@@ -118,75 +118,17 @@
   }
 }
 
-/* Capture only the changing page. Capturing the root also freezes the sidebar's hit targets. */
-:root {
-  view-transition-name: none;
-}
-/* Native route snapshots use the same page-slide tokens; the sidebar stays put. */
-.library-route {
-  view-transition-name: library-page;
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-}
-::view-transition-group(library-page),
-::view-transition-group(library-filter) {
-  animation-duration: var(--page-slide-dur);
-  animation-timing-function: var(--page-slide-ease);
-}
-::view-transition-old(library-page) {
-  animation: library-page-out var(--page-fade-dur) var(--page-fade-ease) both;
-}
-::view-transition-new(library-page) {
-  animation: library-page-in var(--page-slide-dur) var(--page-slide-ease) both;
-}
-:root {
-  --library-page-direction: 1;
-}
-:root[data-library-direction="back"] {
-  --library-page-direction: -1;
+/* A new page fades up once it is ready. The first load stays still. */
+@media (prefers-reduced-motion: no-preference) {
+  .library-route[data-enter] {
+    animation: library-page-in 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
 }
 @keyframes library-page-in {
   from {
     opacity: 0;
-    transform: translateX(calc(var(--page-slide-distance) * var(--library-page-direction)));
-    filter: blur(var(--page-blur));
+    transform: translateY(4px);
   }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-    filter: blur(0);
-  }
-}
-@keyframes library-page-out {
-  from {
-    opacity: 1;
-    transform: translateX(0);
-    filter: blur(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateX(calc(var(--page-slide-distance) * var(--library-page-direction) * -1));
-    filter: blur(var(--page-blur));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    /* biome-ignore lint/complexity/noImportantStyles: Accessibility preference overrides snapshot animations. */
-    animation: none !important;
-  }
-}
-
-/* Keep navigation interruptible while the snapshot layer animates. */
-::view-transition,
-::view-transition-group(*),
-::view-transition-image-pair(*),
-::view-transition-old(*),
-::view-transition-new(*) {
-  pointer-events: none;
 }
 
 .t-tabs[data-input="keyboard"] {

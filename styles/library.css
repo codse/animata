@@ -189,7 +189,7 @@
   display: none;
 }
 .collection {
-  padding: var(--space-xl) clamp(16px, 2vw, 32px) var(--space-2xl);
+  padding: var(--space-lg) clamp(16px, 2vw, 32px) var(--space-2xl);
   container: gallery / inline-size;
   max-width: 1900px;
   margin-inline: auto;
@@ -202,13 +202,19 @@ html[data-browse-query] .collection {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 40px;
-  margin-bottom: var(--space-md);
+  min-height: 32px;
+  margin-bottom: var(--space-sm);
+}
+.collection-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
 }
 .collection-heading-label {
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
 }
 .collection-heading h1 {
@@ -218,29 +224,42 @@ html[data-browse-query] .collection {
   line-height: var(--app-ui-title-line, 20px);
   letter-spacing: -0.015em;
 }
-.collection-heading-label > span {
-  font-size: var(--app-ui-label-size, 13px);
+.collection-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
   color: hsl(var(--muted-foreground));
   white-space: nowrap;
-  line-height: var(--app-ui-label-line, 16px);
-  font-weight: var(--app-ui-medium, 500);
 }
 .collection-search {
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: var(--app-ui-button-height, 32px);
-  padding: 0 10px;
+  padding: 0 4px 0 10px;
+  border: 1px solid hsl(var(--foreground) / 0.08);
   border-radius: var(--app-ui-button-radius, 10px);
+  background: hsl(var(--foreground) / 0.045);
   color: hsl(var(--muted-foreground));
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+.collection-search:hover {
+  border-color: hsl(var(--foreground) / 0.14);
 }
 .collection-search:focus-within {
-  outline: 1px solid hsl(var(--border));
+  border-color: hsl(var(--foreground) / 0.24);
+  background: hsl(var(--background));
   color: hsl(var(--foreground));
+}
+.collection-search input::placeholder {
+  color: hsl(var(--muted-foreground));
 }
 .collection-search input {
   min-width: 0;
-  width: 150px;
+  width: 200px;
   background: transparent;
   outline: none;
   font-size: var(--app-ui-body-size, 14px);
@@ -250,8 +269,8 @@ html[data-browse-query] .collection {
 .collection-search button {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   border-radius: var(--app-ui-button-radius, 10px);
   transition: opacity 150ms ease-in-out;
 }
@@ -275,13 +294,15 @@ html[data-browse-query] .collection {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: var(--space-sm) 0 var(--space-lg);
+  padding: var(--space-xs) 0 var(--space-md);
   background: hsl(var(--background));
 }
 .collection-subsections.t-tabs {
   display: flex;
   gap: 2px;
-  padding: 0 0 12px;
+  /* Pull the row out by the tab padding so labels line up with the title above. */
+  margin: var(--space-xs) -10px 0;
+  padding: 0 0 var(--space-md);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -589,8 +610,11 @@ html[data-browse-query] .collection {
     flex: 1 0 100%;
     min-height: 36px;
   }
+  .collection-heading-actions {
+    flex: 1 0 100%;
+  }
   .collection-search {
-    width: 100%;
+    flex: 1;
     padding-inline: 0;
   }
   .collection-search input {
@@ -855,7 +879,6 @@ html[data-browse-query] .collection {
 }
 .collection-categories .t-tabs-pill {
   height: 32px;
-  view-transition-name: library-filter;
 }
 .collection-categories .t-tab[aria-current] {
   background: transparent;
@@ -882,11 +905,10 @@ html {
   scrollbar-gutter: stable;
 }
 @media (min-width: 768px) {
+  /* Content sits flush beside the sidebar: one surface, one hairline between them. */
   .library-main {
-    margin: 8px 8px 8px 240px;
-    min-height: calc(100svh - 16px);
-    border: 1px solid hsl(var(--foreground) / 0.07);
-    border-radius: 12px;
-    box-shadow: 0 1px 2px hsl(var(--foreground) / 0.025);
+    margin-left: 240px;
+    min-height: 100svh;
+    border-left: 1px solid hsl(var(--foreground) / 0.07);
   }
 }

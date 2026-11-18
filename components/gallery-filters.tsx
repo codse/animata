@@ -76,6 +76,11 @@ export const galleryFilterActions = {
   },
 };
 
+/** The filters in the address bar right now (the same object the hook returns once in sync). */
+export function readGalleryFilters() {
+  return read();
+}
+
 export function useGalleryFilters() {
   return useSyncExternalStore(subscribe, read, () => DEFAULTS);
 }

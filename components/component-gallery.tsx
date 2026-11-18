@@ -4,7 +4,11 @@ import { ChevronDown, Search, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { memo, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 import CarbonAds from "@/components/ads";
-import { galleryFilterActions, useGalleryFilters } from "@/components/gallery-filters";
+import {
+  galleryFilterActions,
+  readGalleryFilters,
+  useGalleryFilters,
+} from "@/components/gallery-filters";
 import { LibraryPreview } from "@/components/library-preview";
 import {
   LibraryLink,
@@ -15,6 +19,25 @@ import type { LibraryComponent } from "@/lib/component-library";
 import { getCollectionHref, type LibraryCollection } from "@/lib/component-taxonomy";
 
 const PAGE_SIZE = 24;
+
+function matchItems(
+  items: LibraryComponent[],
+  collection: string | undefined,
+  section: string | undefined,
+  query: string,
+) {
+  const tokens = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  return items.filter(
+    (item) =>
+      (!collection || item.collection === collection) &&
+      (!section || item.section === section) &&
+      tokens.every((token) =>
+        `${item.title} ${item.description} ${item.categoryTitle} ${item.group}`
+          .toLowerCase()
+          .includes(token),
+      ),
+  );
+}
 
 /**
  * One tile. Memoized on the item, so changing filters only mounts tiles that enter the
@@ -106,9 +129,10 @@ export function ComponentGallery({
     return params.size ? `${path}?${params}` : path;
   }
 
+  // A filtered URL starts hidden over the unfiltered static grid; reveal once the grid matches it.
   useEffect(() => {
-    delete document.documentElement.dataset.browseQuery;
-  }, []);
+    if (results === readGalleryFilters()) delete document.documentElement.dataset.browseQuery;
+  }, [results]);
 
   useEffect(() => {
     const pointer = () => setKeyboard(false);
@@ -150,22 +174,17 @@ export function ComponentGallery({
   }, [selectedCategory, section?.slug, immediate]);
 
   const filtered = useMemo(() => {
-    const tokens = results.q.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    const result = items.filter(
-      (item) =>
-        (!resultsCollection || item.collection === resultsCollection.slug) &&
-        (!resultsSection || item.section === resultsSection.slug) &&
-        tokens.every((token) =>
-          `${item.title} ${item.description} ${item.categoryTitle} ${item.group}`
-            .toLowerCase()
-            .includes(token),
-        ),
-    );
+    const result = matchItems(items, resultsCollection?.slug, resultsSection?.slug, results.q);
     if (results.sort === "az") result.sort((a, b) => a.title.localeCompare(b.title));
     if (results.sort === "recent")
       result.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
     return result;
   }, [items, results, resultsCollection, resultsSection]);
+  // The count follows the active filter at once, ahead of the deferred grid.
+  const count = useMemo(
+    () => matchItems(items, collection?.slug, section?.slug, filters.q).length,
+    [items, collection, section, filters.q],
+  );
 
   // The page count belongs to one filter; a new filter starts again from the first page.
   const filterKey = `${resultsCollection?.slug}:${resultsSection?.slug}:${results.q}:${results.sort}`;
@@ -203,73 +222,36 @@ export function ComponentGallery({
       <header className="collection-heading">
         <div className="collection-heading-label">
           <h1>{section?.title ?? collection?.title ?? (discover ? "Explore" : "Components")}</h1>
-          <span>
-            {filtered.length} {filtered.length === 1 ? "component" : "components"}
-          </span>
+          <span className="collection-count">{count}</span>
         </div>
-        <div className="collection-search">
-          <Search size={15} aria-hidden="true" />
-          <label htmlFor={searchId} className="sr-only">
-            Search components
-          </label>
-          <input
-            id={searchId}
-            ref={searchRef}
-            value={query}
-            placeholder="Search components…"
-            onChange={(event) => setQuery(event.target.value)}
-          />
-          <button
-            type="button"
-            aria-label="Clear search"
-            disabled={!query}
-            aria-hidden={!query}
-            tabIndex={query ? 0 : -1}
-            data-visible={Boolean(query)}
-            onClick={() => {
-              setQuery("");
-              searchRef.current?.focus();
-            }}
-          >
-            <X size={15} />
-          </button>
-        </div>
-      </header>
-      <div className="[&:not(:has(#carbonads))]:hidden">
-        <CarbonAds />
-      </div>
-      <div className="collection-filter-bars">
-        <div className="collection-toolbar">
-          {!singleCollection && (
-            <>
-              <Link
-                className="collection-category-all"
-                href={browseHref()}
-                scroll={false}
-                aria-current={!collection ? "page" : undefined}
-              >
-                All
-              </Link>
-              <nav
-                ref={categoryRef}
-                className="collection-categories t-tabs"
-                aria-label="Component collections"
-              >
-                <span className="t-tabs-pill" aria-hidden="true" />
-                {collections.map((category) => (
-                  <Link
-                    className="t-tab"
-                    key={category.slug}
-                    href={browseHref(category.slug)}
-                    scroll={false}
-                    aria-current={selectedCategory === category.slug ? "page" : undefined}
-                  >
-                    {category.title}
-                  </Link>
-                ))}
-              </nav>
-            </>
-          )}
+        <div className="collection-heading-actions">
+          <div className="collection-search">
+            <Search size={15} aria-hidden="true" />
+            <label htmlFor={searchId} className="sr-only">
+              Search components
+            </label>
+            <input
+              id={searchId}
+              ref={searchRef}
+              value={query}
+              placeholder="Search components…"
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            <button
+              type="button"
+              aria-label="Clear search"
+              disabled={!query}
+              aria-hidden={!query}
+              tabIndex={query ? 0 : -1}
+              data-visible={Boolean(query)}
+              onClick={() => {
+                setQuery("");
+                searchRef.current?.focus();
+              }}
+            >
+              <X size={15} />
+            </button>
+          </div>
           <div className="collection-sort">
             <label className="sr-only" htmlFor={`${searchId}-sort`}>
               Sort components
@@ -290,6 +272,41 @@ export function ComponentGallery({
             <ChevronDown size={13} aria-hidden="true" />
           </div>
         </div>
+      </header>
+      <div className="[&:not(:has(#carbonads))]:hidden">
+        <CarbonAds />
+      </div>
+      <div className="collection-filter-bars">
+        {!singleCollection && (
+          <div className="collection-toolbar">
+            <Link
+              className="collection-category-all"
+              href={browseHref()}
+              scroll={false}
+              aria-current={!collection ? "page" : undefined}
+            >
+              All
+            </Link>
+            <nav
+              ref={categoryRef}
+              className="collection-categories t-tabs"
+              aria-label="Component collections"
+            >
+              <span className="t-tabs-pill" aria-hidden="true" />
+              {collections.map((category) => (
+                <Link
+                  className="t-tab"
+                  key={category.slug}
+                  href={browseHref(category.slug)}
+                  scroll={false}
+                  aria-current={selectedCategory === category.slug ? "page" : undefined}
+                >
+                  {category.title}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        )}
         <AnimatePresence initial={false}>
           {collection && (
             <motion.div
@@ -331,7 +348,7 @@ export function ComponentGallery({
         </AnimatePresence>
       </div>
       <span role="status" className="sr-only">
-        {filtered.length} {filtered.length === 1 ? "example" : "examples"}
+        {count} {count === 1 ? "component" : "components"}
       </span>
       <div className="collection-results">
         <GalleryGrid items={visible} pending={isPending} />

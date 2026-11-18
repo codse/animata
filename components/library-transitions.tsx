@@ -1,136 +1,36 @@
 "use client";
 
 import NextLink from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   type ComponentProps,
-  createContext,
   type ReactNode,
-  useCallback,
-  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
+  useState,
 } from "react";
 import { galleryFilterActions } from "@/components/gallery-filters";
 
-type Navigate = (href: string, scroll?: boolean, animate?: boolean) => void;
-const NavigationContext = createContext<Navigate | null>(null);
-
-export function LibraryTransitions({ children }: { children: ReactNode }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const active = useRef<ViewTransition | null>(null);
-  const pending = useRef<{ path: string; finish: () => void } | null>(null);
-  const generation = useRef(0);
-
-  useLayoutEffect(() => {
-    if (pending.current?.path === pathname) pending.current.finish();
-  }, [pathname]);
-
-  useEffect(
-    () => () => {
-      generation.current++;
-      active.current?.skipTransition();
-      pending.current?.finish();
-    },
-    [],
-  );
-
-  const navigate = useCallback<Navigate>(
-    (href, scroll, animate = true) => {
-      const target = new URL(href, window.location.href);
-      const push = () => router.push(href, { scroll });
-      const current = ++generation.current;
-      active.current?.skipTransition();
-      pending.current?.finish();
-      if (
-        !animate ||
-        !document.startViewTransition ||
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-        target.pathname === pathname
-      ) {
-        active.current = null;
-        delete document.documentElement.dataset.libraryTransition;
-        push();
-        return;
-      }
-      document.documentElement.dataset.libraryDirection =
-        target.pathname.split("/").length < pathname.split("/").length ? "back" : "forward";
-      document.documentElement.dataset.libraryTransition = "pending";
-      const transition = document.startViewTransition(() => {
-        if (current !== generation.current) return;
-        return new Promise<void>((resolve) => {
-          // Slow routes must never hold the old snapshot indefinitely.
-          const timer = window.setTimeout(() => {
-            transition.skipTransition();
-            finish();
-          }, 150);
-          function finish() {
-            window.clearTimeout(timer);
-            if (pending.current?.finish === finish) pending.current = null;
-            resolve();
-          }
-          pending.current = { path: target.pathname, finish };
-          push();
-        });
-      });
-      active.current = transition;
-      void transition.ready
-        .then(() => {
-          if (active.current === transition)
-            document.documentElement.dataset.libraryTransition = "animating";
-        })
-        .catch(() => {});
-      void transition.finished
-        .catch(() => {})
-        .finally(() => {
-          if (active.current === transition) {
-            active.current = null;
-            delete document.documentElement.dataset.libraryTransition;
-          }
-        });
-    },
-    [pathname, router],
-  );
-
-  return <NavigationContext.Provider value={navigate}>{children}</NavigationContext.Provider>;
-}
-
-export function LibraryLink({
-  onNavigate,
-  onClick,
-  href,
-  scroll,
-  ...props
-}: ComponentProps<typeof NextLink>) {
-  const navigate = useContext(NavigationContext);
-  const pointerActivation = useRef(false);
+/**
+ * Pointer navigation fades the next page in once it is ready. The old page stays interactive
+ * until then: no frozen snapshot, and no hard cut when a route is slow.
+ */
+export function LibraryLink({ onNavigate, href, ...props }: ComponentProps<typeof NextLink>) {
   return (
     <NextLink
       {...props}
       href={href}
-      scroll={scroll}
       onClick={(event) => {
-        pointerActivation.current = event.detail > 0;
-        document.documentElement.dataset.libraryInput = pointerActivation.current
-          ? "pointer"
-          : "keyboard";
-        onClick?.(event);
+        document.documentElement.dataset.libraryInput = event.detail > 0 ? "pointer" : "keyboard";
+        props.onClick?.(event);
       }}
       onNavigate={(event) => {
-        let cancelled = false;
-        onNavigate?.({
-          preventDefault: () => {
-            cancelled = true;
-            event.preventDefault();
-          },
-        });
-        if (cancelled) return;
-        if (!navigate || typeof href !== "string" || !href.startsWith("/") || href.startsWith("//"))
-          return;
-        event.preventDefault();
-        navigate(href, scroll, pointerActivation.current);
+        onNavigate?.(event);
+        if (typeof href !== "string") return;
+        const target = new URL(href, window.location.href);
+        if (target.pathname !== window.location.pathname)
+          document.documentElement.dataset.libraryNavigated = "";
       }}
     />
   );
@@ -219,7 +119,23 @@ export function useSlidingPill(selection: string | undefined) {
   return ref;
 }
 
-/** Pointer navigation owns snapshots; history and keyboard navigation remain immediate. */
+/** Keyed by path: each page mounts fresh, and only a page reached by a link plays the fade. */
 export function LibraryRoute({ children }: { children: ReactNode }) {
-  return <div className="library-route min-w-0 flex-1">{children}</div>;
+  const pathname = usePathname();
+  return <RouteFrame key={pathname}>{children}</RouteFrame>;
+}
+
+function RouteFrame({ children }: { children: ReactNode }) {
+  // Read once at mount. The first load (and hydration) never has the flag, so it renders still.
+  // Keyboard navigation stays instant. Deciding here means a page already on screen never refades.
+  const [enter] = useState(() => {
+    if (typeof document === "undefined") return false;
+    const { libraryNavigated, libraryInput } = document.documentElement.dataset;
+    return libraryNavigated !== undefined && libraryInput !== "keyboard";
+  });
+  return (
+    <div className="library-route min-w-0 flex-1" data-enter={enter || undefined}>
+      {children}
+    </div>
+  );
 }
