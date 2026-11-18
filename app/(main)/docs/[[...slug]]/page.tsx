@@ -1,9 +1,14 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ChevronRightIcon, ExternalLinkIcon } from "@radix-ui/react-icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import NavMenu from "@/app/(main)/docs/[[...slug]]/nav-menu";
 import CarbonAds from "@/components/ads";
+import { ComponentGallery } from "@/components/component-gallery";
+import { ComponentWorkbench } from "@/components/component-workbench";
 import { DocDemoLinks } from "@/components/doc-demo-links";
 import { DocJsonLd } from "@/components/doc-json-ld";
 import { Mdx } from "@/components/mdx-components";
@@ -12,6 +17,14 @@ import { DashboardTableOfContents } from "@/components/toc";
 import { badgeVariants } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { siteConfig } from "@/config/site";
+import { getComponentCategories } from "@/lib/component-categories";
+import { getComponentLibrary } from "@/lib/component-library";
+import { getPreviewSize, getStageSupport } from "@/lib/component-preview-layout";
+import {
+  getCollectionHref,
+  getLibraryCollections,
+  legacyCategoryViews,
+} from "@/lib/component-taxonomy";
 import { buildDocMetadata } from "@/lib/metadata";
 import ogManifest from "@/lib/og-manifest.json";
 import {
@@ -73,6 +86,78 @@ export default async function DocPage({ params }: DocPageProps) {
     notFound();
   }
 
+  const category = isCategoryIndexDoc(doc)
+    ? getComponentCategories().find((item) => item.slug === doc.slugAsParams)
+    : undefined;
+  if (category) {
+    return (
+      <Suspense>
+        <ComponentGallery
+          items={getComponentLibrary()}
+          collections={getLibraryCollections(getComponentLibrary())}
+          collectionPage={legacyCategoryViews[category.slug]}
+        />
+      </Suspense>
+    );
+  }
+
+  const library = getComponentLibrary();
+  const componentIndex = library.findIndex((item) => item.href === doc.slug);
+  const component = library[componentIndex];
+  if (component?.story) {
+    const peers = library.filter((item) => item.collection === component.collection);
+    const peerIndex = peers.findIndex((item) => item.href === component.href);
+    let sourceCode: string | undefined;
+    try {
+      sourceCode = await readFile(
+        join(process.cwd(), "animata", `${doc.slugAsParams}.tsx`),
+        "utf8",
+      );
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+    const guide = doc.body
+      .replace(/<ComponentPreview\b[^>]*\/>/, "")
+      .replace(/<PreviewContainer>\s*<Modal\s*\/>\s*<\/PreviewContainer>/, "")
+      .replace(/^## Installation\s*$/m, "");
+    const filename = `${doc.slugAsParams.split("/").pop()}.tsx`;
+    return (
+      <>
+        <DocJsonLd doc={doc} />
+        <ComponentWorkbench
+          key={doc.slug}
+          title={doc.title}
+          description={doc.description}
+          story={component.story}
+          previewSize={getPreviewSize(component)}
+          stageSupport={getStageSupport(component)}
+          sourceId={doc.slugAsParams}
+          collection={{ title: component.group, href: getCollectionHref(component.collection) }}
+          category={component.categoryTitle}
+          categoryHref={getCollectionHref(component.collection, component.section)}
+          filename={filename}
+          sourceCode={sourceCode}
+          previous={peers[peerIndex - 1]}
+          next={peers[peerIndex + 1]}
+          guide={
+            <>
+              <DocDemoLinks docSlug={doc.slugAsParams} />
+              <Mdx code={guide} filePath={getMdxFilePath(doc)} />
+              <div className="[&:not(:has(#carbonads))]:hidden">
+                <CarbonAds />
+              </div>
+            </>
+          }
+          source={
+            sourceCode ? (
+              <Mdx code={`\`\`\`\`tsx\n${sourceCode}\n\`\`\`\``} filePath={getMdxFilePath(doc)} />
+            ) : undefined
+          }
+        />
+      </>
+    );
+  }
+
   const toc = await getTableOfContents(doc.body);
   const hasToc = doc.toc && toc?.items?.length;
 
@@ -81,9 +166,12 @@ export default async function DocPage({ params }: DocPageProps) {
       <DocJsonLd doc={doc} />
       <main
         id="main-content"
-        className={cn("relative py-6 lg:grid lg:grid-cols-[1fr_200px] lg:gap-10 lg:py-8", {
-          "lg:grid-cols-[1fr]": !hasToc,
-        })}
+        className={cn(
+          "relative mx-auto max-w-[1440px] px-4 py-6 sm:px-7 lg:grid lg:grid-cols-[minmax(0,1fr)_180px] lg:gap-8 lg:py-8",
+          {
+            "lg:grid-cols-[1fr]": !hasToc,
+          },
+        )}
       >
         <div className="docs-content mx-auto w-full min-w-0">
           <div className="mb-4 flex items-center space-x-1 text-sm text-muted-foreground">
@@ -96,22 +184,18 @@ export default async function DocPage({ params }: DocPageProps) {
             {doc.description && (
               <p className="w-full text-balance text-muted-foreground">{doc.description}</p>
             )}
-            <div
-              className={cn("flex items-center space-x-2 text-sm text-muted-foreground", {
-                invisible: !doc.labels?.length,
-              })}
-            >
-              {doc.labels?.map((label) => {
-                return (
+            {doc.labels?.length ? (
+              <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                {doc.labels.map((label) => (
                   <span
                     key={label}
                     className={cn(badgeVariants({ variant: "secondary" }), "gap-1")}
                   >
                     {label}
                   </span>
-                );
-              })}
-            </div>
+                ))}
+              </div>
+            ) : null}
           </div>
           {doc.links ? (
             <div className="flex items-center space-x-2 pt-4">
@@ -140,11 +224,12 @@ export default async function DocPage({ params }: DocPageProps) {
             </div>
           ) : null}
           <DocDemoLinks docSlug={doc.slugAsParams} />
-          <div className="relative w-fit overflow-y-hidden">
-            <CarbonAds />
-          </div>
           <div className="pb-12">
             <Mdx code={doc.body} filePath={getMdxFilePath(doc)} />
+            {/* The ad slot sits after the content and takes no space until an ad loads. */}
+            <div className="relative w-fit overflow-y-hidden [&:not(:has(#carbonads))]:hidden">
+              <CarbonAds />
+            </div>
 
             <div className="my-3 text-right">
               <Link

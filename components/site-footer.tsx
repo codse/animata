@@ -121,7 +121,12 @@ export function SiteFooter() {
               ))}
             </SiblingFocusNav>
 
-            <div className={cn(footerColNewsletterClassName, "w-full min-w-0 overflow-visible")}>
+            <div
+              className={cn(
+                footerColNewsletterClassName,
+                "site-footer-newsletter w-full min-w-0 overflow-visible",
+              )}
+            >
               <NewsletterSection brand />
             </div>
           </div>

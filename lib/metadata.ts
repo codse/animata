@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { siteConfig } from "@/config/site";
+import { getCollectionHref, getComponentPlacement } from "@/lib/component-taxonomy";
 import {
   getPublishedCategoryDocs,
   isCategoryIndexDoc,
@@ -89,7 +90,12 @@ function buildDocTitle(doc: PublishedDoc & SeoFields): Metadata["title"] {
     return { absolute: `${doc.title} | ${BRAND_SUFFIX}` };
   }
 
-  const categoryLabel = category ? titleCase(humanizeCategory(category)) : "UI";
+  const categoryLabel =
+    doc.collection && doc.section
+      ? getComponentPlacement(doc).section.title
+      : category
+        ? titleCase(humanizeCategory(category))
+        : "UI";
   return {
     absolute: `Animated ${doc.title} — ${categoryLabel} React Component (Tailwind CSS) | ${BRAND_SUFFIX}`,
   };
@@ -208,12 +214,26 @@ export function buildDocMetadata(doc: PublishedDoc, ogImage: string): Metadata {
 
 function buildBreadcrumbJsonLd(doc: PublishedDoc) {
   const [category, component] = doc.slugAsParams.split("/");
+  const placement = doc.collection && doc.section ? getComponentPlacement(doc) : undefined;
   const items: Array<{ name: string; url: string }> = [
     { name: "Home", url: absoluteUrl("/") },
-    { name: "Docs", url: absoluteUrl("/docs") },
+    {
+      name: placement ? "Components" : "Docs",
+      url: absoluteUrl(placement ? "/components" : "/docs"),
+    },
   ];
 
-  if (isGuideDoc(doc)) {
+  if (placement) {
+    items.push({
+      name: placement.collection.title,
+      url: absoluteUrl(getCollectionHref(placement.collection.slug)),
+    });
+    items.push({
+      name: placement.section.title,
+      url: absoluteUrl(getCollectionHref(placement.collection.slug, placement.section.slug)),
+    });
+    items.push({ name: doc.title, url: absoluteUrl(doc.slug) });
+  } else if (isGuideDoc(doc)) {
     items.push({ name: "Guides", url: absoluteUrl("/docs/guides/animated-react-buttons") });
     items.push({ name: doc.title, url: absoluteUrl(doc.slug) });
   } else if (isCategoryIndexDoc(doc)) {
@@ -366,12 +386,7 @@ export function buildBlogMetadata(blog: PublishedBlog): Metadata {
     description,
     path: blog.slug,
     type: "article",
-    keywords: [
-      blog.title,
-      ...(blog.labels ?? []),
-      "animated React components",
-      "Tailwind CSS",
-    ],
+    keywords: [blog.title, ...(blog.labels ?? []), "animated React components", "Tailwind CSS"],
   });
 }
 

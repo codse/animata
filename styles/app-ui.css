@@ -1,0 +1,40 @@
+/* App controls share one scale. Display typography and artwork stay component-owned. */
+:root {
+  --app-ui-font: var(--font-sans, Inter, ui-sans-serif, system-ui, sans-serif);
+  --app-ui-text: #333333;
+  --app-ui-subtle: #777777;
+  --app-ui-title-size: 16px;
+  --app-ui-title-line: 20px;
+  --app-ui-label-size: 13px;
+  --app-ui-label-line: 16px;
+  --app-ui-body-size: 14px;
+  --app-ui-body-line: 20px;
+  --app-ui-medium: 500;
+  --app-ui-button-height: 32px;
+  --app-ui-button-radius: 10px;
+  --app-ui-button-fill: #080904;
+  --app-ui-button-hover: #23241f;
+  --app-ui-button-pressed: #000000;
+  --app-ui-button-tone: #f1f0ec;
+  --app-ui-button-tone-hover: #e7e6e1;
+  --app-ui-button-tone-pressed: #dddcd6;
+  --app-ui-data-row: 40px;
+  --app-ui-store-row: 44px;
+  --app-ui-badge-height: 20px;
+  --app-ui-badge-radius: 6px;
+  --app-ui-badge-fill: #caface;
+  --app-ui-badge-text: #15b042;
+  --app-ui-switch-width: 24px;
+  --app-ui-switch-height: 14px;
+  --app-ui-switch-thumb: 10px;
+  --app-ui-switch-on: #0077e6;
+}
+
+.dark {
+  --app-ui-button-fill: #f2f2f2;
+  --app-ui-button-hover: #ffffff;
+  --app-ui-button-pressed: #dfdcd5;
+  --app-ui-button-tone: #20201e;
+  --app-ui-button-tone-hover: #2e2d2a;
+  --app-ui-button-tone-pressed: #383733;
+}

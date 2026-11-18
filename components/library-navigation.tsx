@@ -1,0 +1,258 @@
+"use client";
+
+import * as Dialog from "@radix-ui/react-dialog";
+import {
+  BookOpen,
+  Compass,
+  FileClock,
+  Github,
+  Grid2X2,
+  Handshake,
+  Menu,
+  Search,
+  Wrench,
+  X,
+} from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { CommandMenu, type CommandMenuNav } from "@/components/command-menu";
+import { useGalleryFilters } from "@/components/gallery-filters";
+import { LibraryBrowseLink as Link } from "@/components/library-transitions";
+import { ModeToggle } from "@/components/mode-toggle";
+import { useMounted } from "@/hooks/use-mounted";
+import { brandLabelClassName } from "@/lib/brand-label";
+import { type LibraryCollection, legacyCategoryViews } from "@/lib/component-taxonomy";
+import { cn } from "@/lib/utils";
+
+const mobileQuery = "(max-width: 767px)";
+function subscribeToViewport(onChange: () => void) {
+  const media = window.matchMedia(mobileQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+function getMobileSnapshot() {
+  return window.matchMedia(mobileQuery).matches;
+}
+function getServerSnapshot() {
+  return false;
+}
+
+export function LibraryNavigation({
+  collections,
+  searchNav,
+}: {
+  collections: LibraryCollection[];
+  searchNav: CommandMenuNav;
+}) {
+  const pathname = usePathname().replace(/\/$/, "") || "/";
+  const mounted = useMounted();
+  const { collection: urlCollection, section: urlSection } = useGalleryFilters();
+  // The static HTML has no query; highlight URL filters once hydrated.
+  const collectionQuery = mounted ? urlCollection : "";
+  const sectionQuery = mounted ? urlSection : "";
+  const documentCollection = collections.find((group) =>
+    group.sections.some((section) => section.items.some((item) => item.href === pathname)),
+  );
+  const documentSection = documentCollection?.sections.find((section) =>
+    section.items.some((item) => item.href === pathname),
+  );
+  const legacyView = legacyCategoryViews[pathname.replace(/^\/docs\//, "")];
+  const browsePage = pathname === "/" || pathname === "/components";
+  const activeCollection =
+    documentCollection?.slug ?? legacyView?.collection ?? (browsePage ? collectionQuery : "");
+  const activeSection =
+    documentSection?.slug ?? legacyView?.section ?? (browsePage ? sectionQuery : "");
+  const isMobile = useSyncExternalStore(subscribeToViewport, getMobileSnapshot, getServerSnapshot);
+  const reduceMotion = useReducedMotion();
+  const [open, setOpen] = useState(false);
+  const previousPath = useRef(`${pathname}:${activeCollection}:${activeSection}`);
+  const navigationRef = useRef<HTMLElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Remeasure the active link after route or filter selection changes.
+  useEffect(() => {
+    if (isMobile && !open) return;
+    const navigation = navigationRef.current;
+    const active = Array.from(navigation?.querySelectorAll('a[aria-current="page"]') ?? []).pop();
+    if (!navigation || !active) return;
+    const bounds = navigation.getBoundingClientRect();
+    const activeBounds = active.getBoundingClientRect();
+    if (activeBounds.top < bounds.top || activeBounds.bottom > bounds.bottom)
+      navigation.scrollTop += activeBounds.top - bounds.top - navigation.clientHeight / 2;
+  }, [pathname, activeCollection, activeSection, isMobile, open]);
+  useEffect(() => {
+    if (previousPath.current !== `${pathname}:${activeCollection}:${activeSection}`) {
+      setOpen(false);
+      previousPath.current = `${pathname}:${activeCollection}:${activeSection}`;
+    }
+  }, [pathname, activeCollection, activeSection]);
+  useEffect(() => {
+    if (!isMobile) setOpen(false);
+  }, [isMobile]);
+  const componentsActive = pathname === "/components" || Boolean(documentCollection || legacyView);
+  const navigation = (
+    <>
+      <div className="library-sidebar-brand">
+        <Link
+          href="/"
+          aria-label="Animata home"
+          className={cn("library-wordmark", brandLabelClassName)}
+        >
+          animata<span className="brand-period">.</span>
+        </Link>
+        {isMobile && (
+          <Dialog.Close className="sidebar-dismiss" aria-label="Close navigation">
+            <X size={20} />
+          </Dialog.Close>
+        )}
+      </div>
+      <div className="sidebar-search">
+        <Search size={14} aria-hidden="true" />
+        <CommandMenu nav={searchNav} />
+      </div>
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: Native links support keyboard activation. */}
+      <nav
+        ref={navigationRef}
+        aria-label="Library navigation"
+        className="library-sidebar-nav"
+        onClick={(event) => {
+          if ((event.target as HTMLElement).closest("a")) setOpen(false);
+        }}
+      >
+        <h2 className="sidebar-section-label">Browse</h2>
+        <div className="sidebar-primary">
+          <Link
+            href="/"
+            className="sidebar-link"
+            aria-current={pathname === "/" ? "page" : undefined}
+          >
+            <Compass aria-hidden="true" />
+            Explore
+          </Link>
+          <Link
+            href="/components"
+            className="sidebar-link"
+            aria-current={componentsActive ? "page" : undefined}
+          >
+            <Grid2X2 aria-hidden="true" />
+            Components
+          </Link>
+        </div>
+        {collections.map((group) => (
+          <div key={group.slug} className="sidebar-primary">
+            <h2 className="sidebar-section-label">
+              <Link
+                href={group.href}
+                scroll={false}
+                aria-current={
+                  activeCollection === group.slug && !activeSection ? "page" : undefined
+                }
+              >
+                {group.title}
+              </Link>
+            </h2>
+            {group.sections.map((category) => (
+              <Link
+                key={category.slug}
+                href={category.href}
+                scroll={false}
+                className="sidebar-link"
+                aria-current={
+                  activeCollection === group.slug && activeSection === category.slug
+                    ? "page"
+                    : undefined
+                }
+              >
+                {category.title}
+                <span className="ml-auto text-muted-foreground text-xs">{category.count}</span>
+              </Link>
+            ))}
+          </div>
+        ))}
+        <h2 className="sidebar-section-label">Resources</h2>
+        {[
+          { href: "/docs/setup", label: "Getting started", icon: BookOpen },
+          { href: "/docs/changelog", label: "Changelog", icon: FileClock },
+          { href: "/resources", label: "Tools & resources", icon: Wrench },
+          { href: "/docs/contributing", label: "Contribute", icon: Handshake },
+        ].map(({ href, label, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className="sidebar-link"
+            aria-current={pathname === href ? "page" : undefined}
+          >
+            <Icon aria-hidden="true" />
+            {label}
+          </Link>
+        ))}
+      </nav>
+      <div className="library-sidebar-bottom">
+        <div className="sidebar-colophon">
+          <a
+            className="sidebar-link"
+            href="https://github.com/codse/animata"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Github aria-hidden="true" />
+            GitHub
+          </a>
+          <ModeToggle />
+        </div>
+      </div>
+    </>
+  );
+  return (
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <div className="library-mobile-bar">
+        <Link href="/" className={cn("library-wordmark", brandLabelClassName)}>
+          animata<span className="brand-period">.</span>
+        </Link>
+        <Dialog.Trigger asChild>
+          <button type="button" aria-label="Open navigation">
+            <Menu size={20} />
+          </button>
+        </Dialog.Trigger>
+      </div>
+      {!isMobile && (
+        <aside id="library-navigation" className="library-sidebar">
+          {navigation}
+        </aside>
+      )}
+      <AnimatePresence>
+        {open && isMobile && (
+          <Dialog.Portal forceMount>
+            <Dialog.Overlay forceMount asChild>
+              <motion.div
+                className="library-navigation-scrim"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, transition: { duration: reduceMotion ? 0 : 0.15 } }}
+                transition={{ duration: reduceMotion ? 0 : 0.25 }}
+              />
+            </Dialog.Overlay>
+            <Dialog.Content forceMount asChild aria-describedby={undefined}>
+              <motion.aside
+                id="library-navigation"
+                className="library-shell library-sidebar library-sidebar-mobile"
+                initial={{ x: reduceMotion ? 0 : "-100%", opacity: reduceMotion ? 0 : 1 }}
+                animate={{ x: 0, opacity: 1 }}
+                exit={{
+                  x: reduceMotion ? 0 : "-100%",
+                  opacity: reduceMotion ? 0 : 1,
+                  transition: { duration: reduceMotion ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] },
+                }}
+                transition={
+                  reduceMotion ? { duration: 0.12 } : { type: "spring", bounce: 0, duration: 0.32 }
+                }
+              >
+                <Dialog.Title className="sr-only">Component library navigation</Dialog.Title>
+                {navigation}
+              </motion.aside>
+            </Dialog.Content>
+          </Dialog.Portal>
+        )}
+      </AnimatePresence>
+    </Dialog.Root>
+  );
+}

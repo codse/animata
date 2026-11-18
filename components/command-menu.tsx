@@ -15,10 +15,15 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
-import { docsConfig } from "@/config/docs";
 import { cn } from "@/lib/utils";
+import type { MainNavItem, SidebarNavItem } from "@/types";
 
-export function CommandMenu({ ...props }: ComponentPropsWithoutRef<typeof CommandDialog>) {
+export type CommandMenuNav = { mainNav: MainNavItem[]; sidebarNav: SidebarNavItem[] };
+
+export function CommandMenu({
+  nav,
+  ...props
+}: ComponentPropsWithoutRef<typeof CommandDialog> & { nav: CommandMenuNav }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const { setTheme } = useTheme();
@@ -69,7 +74,7 @@ export function CommandMenu({ ...props }: ComponentPropsWithoutRef<typeof Comman
         <CommandList>
           <CommandEmpty>No results found.</CommandEmpty>
           <CommandGroup heading="Links">
-            {docsConfig.mainNav.flatMap((navItem) =>
+            {nav.mainNav.flatMap((navItem) =>
               navItem.external
                 ? []
                 : [
@@ -86,7 +91,7 @@ export function CommandMenu({ ...props }: ComponentPropsWithoutRef<typeof Comman
                   ],
             )}
           </CommandGroup>
-          {docsConfig.sidebarNav.map((group) => (
+          {nav.sidebarNav.map((group) => (
             <CommandGroup key={group.title} heading={group.title}>
               {group.items?.flatMap((navItem) => {
                 if (navItem.items?.length) {

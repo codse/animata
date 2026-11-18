@@ -1,0 +1,231 @@
+.component-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: clip;
+  border: 1px solid hsl(var(--border));
+  border-radius: 16px;
+  background: hsl(var(--background));
+}
+.component-stage[data-panel="open"] {
+  grid-template-columns: minmax(0, 1fr) 300px;
+}
+.stage-area {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: clamp(500px, 68svh, 720px);
+  background: var(--preview-surface, hsl(var(--foreground) / 0.035));
+}
+/* A reserved strip, so controls can never cover the preview. */
+.stage-controls {
+  display: flex;
+  flex-wrap: wrap;
+  flex: none;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 16px;
+  font-size: var(--app-ui-label-size, 13px);
+  line-height: var(--app-ui-label-line, 16px);
+  font-weight: var(--app-ui-medium, 500);
+}
+.stage-icon,
+.stage-toggle,
+.stage-view button,
+.stage-copy {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  height: 32px;
+  border-radius: 8px;
+  color: hsl(var(--foreground));
+  transition:
+    background-color 160ms ease-out,
+    box-shadow 160ms ease-out;
+}
+.stage-icon,
+.stage-toggle {
+  background: hsl(var(--background));
+}
+.stage-icon {
+  width: 32px;
+}
+.stage-toggle {
+  padding-inline: 12px;
+}
+.stage-icon:hover,
+.stage-toggle:hover {
+  background: hsl(var(--muted));
+}
+.stage-toggle[aria-pressed="true"],
+.stage-icon[aria-pressed="true"] {
+  background: hsl(var(--foreground) / 0.08);
+  box-shadow: inset 0 0 0 1.5px hsl(var(--foreground));
+}
+.stage-scale {
+  padding-inline: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: hsl(var(--muted-foreground));
+}
+.stage-view {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: hsl(var(--foreground) / 0.06);
+}
+.stage-view button {
+  width: 32px;
+  height: 28px;
+  border-radius: 6px;
+  color: hsl(var(--muted-foreground));
+}
+.stage-view button[aria-pressed="true"] {
+  background: hsl(var(--background));
+  box-shadow: inset 0 0 0 1px hsl(var(--border));
+  color: hsl(var(--foreground));
+}
+.stage-copy {
+  gap: 6px;
+  padding-inline: 12px;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+.stage-copy:hover {
+  background: hsl(var(--foreground) / 0.88);
+}
+.stage-copy-wide {
+  flex: 1;
+}
+.component-stage button:focus-visible {
+  outline: 2px solid #ffcc00;
+  outline-offset: 2px;
+}
+.stage-canvas {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+  margin: 0 24px 24px;
+  overflow: hidden;
+}
+.stage-canvas[data-view="phone"] {
+  place-items: stretch center;
+}
+.stage-viewport {
+  transform-origin: top left;
+}
+.stage-canvas[data-view="phone"] .stage-fit,
+.stage-canvas[data-view="phone"] .stage-viewport {
+  height: 100%;
+}
+.stage-canvas[data-view="phone"] .stage-viewport {
+  overflow: auto;
+  outline: 1px solid hsl(var(--border));
+  border-radius: 8px;
+}
+.stage-specimen,
+.stage-story {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+/* Browsers can't force the reduced-motion media query, so end motion directly. */
+.stage-viewport[data-reduce-motion] *,
+.stage-viewport[data-reduce-motion] *::before,
+.stage-viewport[data-reduce-motion] *::after {
+  animation-delay: 0s !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-delay: 0s !important;
+  transition-duration: 0.01ms !important;
+}
+.stage-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: clamp(500px, 68svh, 720px);
+  border-left: 1px solid hsl(var(--border));
+}
+.stage-panel h2 {
+  flex: none;
+  padding: 16px 16px 8px;
+  font-size: var(--app-ui-label-size, 13px);
+  font-weight: var(--app-ui-medium, 500);
+  line-height: var(--app-ui-label-line, 16px);
+}
+.stage-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.stage-panel footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  border-top: 1px solid hsl(var(--border));
+}
+.stage-reset {
+  height: 32px;
+  padding-inline: 8px;
+  border-radius: 8px;
+  font-size: var(--app-ui-label-size, 13px);
+  font-weight: var(--app-ui-medium, 500);
+}
+.stage-reset:hover {
+  background: hsl(var(--muted));
+}
+.stage-fallback {
+  grid-column: 1 / -1;
+  padding: 16px;
+  border-top: 1px solid hsl(var(--border));
+  font-size: var(--app-ui-label-size, 13px);
+  line-height: var(--app-ui-label-line, 16px);
+}
+.stage-fallback > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.stage-fallback textarea {
+  display: block;
+  width: 100%;
+  height: 160px;
+  padding: 12px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 18px;
+  resize: vertical;
+}
+@media (max-width: 860px) {
+  .component-stage[data-panel="open"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stage-panel {
+    height: auto;
+    max-height: 420px;
+    border-left: 0;
+    border-top: 1px solid hsl(var(--border));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-icon,
+  .stage-toggle,
+  .stage-view button,
+  .stage-copy {
+    transition: none;
+  }
+}

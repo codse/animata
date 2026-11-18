@@ -3,6 +3,7 @@
 import React, { Fragment } from "react";
 
 import { Icons } from "@/components/icons";
+import { publishedStoryLoaders } from "@/lib/generated/published-loaders";
 import { cn } from "@/lib/utils";
 
 interface ComponentPreviewProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -65,20 +66,12 @@ type ArgType = {
   options?: string[];
 };
 
-function PropsEditor({
-  args,
-  initialArgs,
-  argTypes,
-  onChange,
-  onReset,
-}: {
-  args: Record<string, unknown>;
-  initialArgs: Record<string, unknown>;
-  argTypes: Record<string, ArgType>;
-  onChange: (key: string, value: unknown) => void;
-  onReset: () => void;
-}) {
-  const editableArgs = Object.entries(args).filter(([key]) => {
+function getEditableArgs(
+  args: Record<string, unknown>,
+  argTypes: Record<string, ArgType>,
+  embedded = false,
+) {
+  return Object.entries(args).filter(([key]) => {
     if (HIDDEN_PROPS.has(key)) return false;
     if (argTypes[key]?.table?.disable) return false;
     // Allow args with options even if value type isn't primitive
@@ -88,20 +81,40 @@ function PropsEditor({
       typeof val === "boolean" ||
       typeof val === "number" ||
       typeof val === "string" ||
-      Array.isArray(val)
+      (!embedded && Array.isArray(val))
     );
   });
+}
+
+function PropsEditor({
+  args,
+  initialArgs,
+  argTypes,
+  onChange,
+  onReset,
+  embedded = false,
+}: {
+  args: Record<string, unknown>;
+  initialArgs: Record<string, unknown>;
+  argTypes: Record<string, ArgType>;
+  onChange: (key: string, value: unknown) => void;
+  onReset: () => void;
+  embedded?: boolean;
+}) {
+  const editableArgs = getEditableArgs(args, argTypes, embedded);
 
   if (editableArgs.length === 0) return null;
 
   const hasChanges = editableArgs.some(([key]) => args[key] !== initialArgs[key]);
 
   return (
-    <div className="border-t bg-muted/30 px-4 py-3">
+    <div className={embedded ? "px-4 pb-3" : "border-t bg-muted/30 px-4 py-3"}>
       <div className="mb-2 flex items-center justify-between">
-        <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-          Props
-        </div>
+        {!embedded && (
+          <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Props
+          </div>
+        )}
         {hasChanges && (
           <button
             type="button"
@@ -309,12 +322,16 @@ function loadStoryModule(
   };
 }
 
-function StoryRenderer({
+export function StoryRenderer({
   name,
   showOtherStories = true,
+  canvasOnly = false,
+  layout,
 }: {
   name: string;
   showOtherStories?: boolean | string;
+  canvasOnly?: boolean;
+  layout?: (parts: { preview: React.ReactNode; editor?: React.ReactNode }) => React.ReactNode;
 }) {
   const includeOtherStories = shouldShowOtherStories(showOtherStories);
 
@@ -330,7 +347,12 @@ function StoryRenderer({
     const [, storyName = "primary"] = name.split("--");
     const exportName = storySlugToExportName(storyName);
 
-    import(`@/animata/${path}.stories`)
+    const load = publishedStoryLoaders[path];
+    if (!load) {
+      dispatchStory({ type: "error", error: "This example is part of the archived collection." });
+      return;
+    }
+    load()
       .then((mod) => {
         const result = loadStoryModule(mod, exportName, includeOtherStories);
         if (typeof result === "string") {
@@ -356,6 +378,10 @@ function StoryRenderer({
   }, [storyData]);
 
   if (error) {
+    if (layout)
+      return layout({ preview: <span className="text-sm text-muted-foreground">{error}</span> });
+    if (canvasOnly)
+      return <span className="text-sm text-muted-foreground">Open example to preview</span>;
     return (
       <div className="preview relative flex min-h-[200px] w-full max-w-full items-center justify-center overflow-x-auto overflow-y-hidden rounded-lg border">
         <div className="text-sm text-muted-foreground">{error}</div>
@@ -364,6 +390,11 @@ function StoryRenderer({
   }
 
   if (!storyData) {
+    if (layout)
+      return layout({
+        preview: <Icons.spinner className="h-4 w-4 animate-spin text-muted-foreground" />,
+      });
+    if (canvasOnly) return null;
     return (
       <div className="preview relative flex min-h-[200px] w-full max-w-full items-center justify-center overflow-x-auto overflow-y-hidden rounded-lg border">
         <div className="flex items-center text-sm text-muted-foreground">
@@ -381,6 +412,29 @@ function StoryRenderer({
   ) : storyData.Component ? (
     React.createElement(storyData.Component, args)
   ) : null;
+
+  if (canvasOnly) return preview;
+
+  if (layout) {
+    const editable = getEditableArgs(args, storyData.argTypes, true).length > 0;
+    return layout({
+      preview: (
+        <div key={argsKey} className="stage-story">
+          {preview}
+        </div>
+      ),
+      editor: editable ? (
+        <PropsEditor
+          args={args}
+          initialArgs={storyData.initialArgs}
+          argTypes={storyData.argTypes}
+          onChange={handleChange}
+          onReset={handleReset}
+          embedded
+        />
+      ) : undefined,
+    });
+  }
 
   return (
     <>

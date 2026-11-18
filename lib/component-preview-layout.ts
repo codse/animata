@@ -1,0 +1,76 @@
+import type { LibraryComponent } from "@/lib/component-library";
+
+/**
+ * How a component sits in a gallery tile. Tiles share one surface and inner margin; these
+ * fields are per-component overrides, not defaults.
+ */
+export type PreviewFraming = {
+  /** The component's native canvas, scaled down to fit the tile. */
+  size: [number, number];
+  offsetY?: number;
+  /** Replaces the shared tile surface, for components that need their own backdrop. */
+  surface?: string;
+  /** Fills the tile with no inner margin, for self-contained cards. */
+  edgeToEdge?: boolean;
+  /** Upper bound on scale; defaults to 1 so small components keep their real size. */
+  maxScale?: number;
+};
+
+// Canvas dimensions frame the canonical stories without replacing their content.
+const framing: Record<string, PreviewFraming> = {
+  "/docs/scroll/aperture-reveal": { size: [1040, 640], edgeToEdge: true },
+  "/docs/list/avatar-list": { size: [384, 176] },
+  "/docs/list/flipping-cards": { size: [648, 536] },
+  "/docs/list/menu-animation": { size: [432, 344] },
+  "/docs/list/orbiting-items": { size: [384, 384] },
+  "/docs/list/orbiting-items-3-d": { size: [736, 512] },
+  "/docs/list/reveal-image": { size: [560, 496] },
+  "/docs/list/transaction-list": { size: [348, 416] },
+  "/docs/text/bold-copy": { size: [220, 150] },
+  "/docs/background/boids-ecosystem": { size: [540, 384] },
+  "/docs/widget/weather-card": { size: [248, 280] },
+  "/docs/card/card-stack": { size: [350, 400], offsetY: 32 },
+  "/docs/card/case-study-card": { size: [228, 280] },
+  "/docs/image/tilted-cover": { size: [224, 280] },
+  "/docs/widget/clock-with-photo": { size: [208, 208], edgeToEdge: true },
+  "/docs/widget/music-widget": { size: [208, 208], edgeToEdge: true },
+  "/docs/widget/delivery-card": { size: [208, 208], edgeToEdge: true },
+  "/docs/hero/shape-shifter": { size: [380, 320] },
+  "/docs/tabs/gooey-tabs": { size: [340, 200] },
+  "/docs/container/animated-border-trail": { size: [400, 220] },
+  "/docs/container/announcement-ribbon": { size: [500, 180] },
+  "/docs/container/cursor-tracker": { size: [300, 330] },
+  "/docs/container/marquee": { size: [480, 256], offsetY: 48 },
+  "/docs/container/sibling-focus-nav": { size: [440, 300] },
+};
+const categorySizes: Record<string, [number, number]> = {
+  button: [300, 180],
+  tabs: [380, 220],
+  text: [480, 320],
+  card: [420, 520],
+  image: [400, 460],
+  widget: [290, 330],
+  hero: [800, 520],
+  background: [480, 360],
+  list: [420, 500],
+  graphs: [440, 360],
+};
+
+// Slow needs CSS or Web Animations playback; Reduce motion needs a reduced state to show.
+const stageSupport: Record<string, { slow: boolean; reduceMotion: boolean }> = {
+  "/docs/card/card-stack": { slow: false, reduceMotion: true },
+  "/docs/scroll/aperture-reveal": { slow: true, reduceMotion: true },
+  "/docs/text/kinetic-center-build": { slow: true, reduceMotion: false },
+};
+
+export function getStageSupport(item: LibraryComponent) {
+  return stageSupport[item.href] ?? { slow: false, reduceMotion: false };
+}
+
+export function getPreviewFraming(item: LibraryComponent): PreviewFraming {
+  return framing[item.href] ?? { size: categorySizes[item.category] ?? [440, 380] };
+}
+
+export function getPreviewSize(item: LibraryComponent): [number, number] {
+  return getPreviewFraming(item).size;
+}

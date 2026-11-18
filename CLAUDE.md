@@ -19,6 +19,10 @@ Animata is a free, open-source library of animated React components built with N
 - All new components must be theme-responsive (light + dark)
 - **New component category?** Add a category glyph for `/components` — read `content/docs/contributing/category-glyphs.mdx` (three-shade tokens, stroke tiers, `cg-motion` hover). Full repo spec: `content/docs/contributing/category-glyphs-spec.md`. Do not put spec markdown under `animata/` (webpack lazy-loads that tree).
 
+## Design decisions
+
+Read `docs/DESIGN_DECISIONS.md` before changing site UI. It covers color, type, previews, the component page stage, and the word list. Add new decisions there. Private notes, when present, are in `_internal/design-decisions.md`, and nothing from that file belongs in public text.
+
 ## Public text stays public-safe
 
 This repo is open source. Everything that leaves the machine is public: PR titles and descriptions, PR, review, and issue comments, commit messages, branch names, code comments, docs, changelogs, demo copy, and Storybook stories. Public text describes the work on its own terms — what changed and why it helps people using Animata. Nothing else.

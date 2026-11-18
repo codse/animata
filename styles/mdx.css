@@ -1,18 +1,18 @@
 @reference "./globals.css";
 
-[data-theme="light"] {
+pre[data-theme="light"] {
   display: block;
 }
 
-[data-theme="dark"] {
+pre[data-theme="dark"] {
   display: none;
 }
 
-.dark [data-theme="light"] {
+.dark pre[data-theme="light"] {
   display: none;
 }
 
-.dark [data-theme="dark"] {
+.dark pre[data-theme="dark"] {
   display: block;
 }
 

@@ -1,0 +1,101 @@
+# Design decisions
+
+Settled decisions for the site and docs. Read this before changing site UI, then follow the code it points to. Add a decision here when one is made, and keep each one short.
+
+When sources disagree, trust them in this order:
+
+1. The code, for component APIs, props, and defaults.
+2. This file, for design decisions.
+3. [App UI scale](./APP_UI.md), [Playgrounds](./PLAYGROUNDS.md), and [Interaction quality](./INTERACTION_QUALITY.md), for detail.
+
+## Principles
+
+- **The component is the subject.** The interface stays quiet so motion leads. Remove anything that competes with a preview.
+- **Show motion, not a finished state.** A still image of a component should show it mid-movement.
+- **Every control earns its place.** If removing it makes nothing harder, remove it.
+- **One click over hidden menus.** Keep common actions visible. Reserve menus for long lists.
+- **Say what is true.** Use real props, real behavior, and real numbers.
+
+## Color
+
+- Use flat, solid color. No gradients or glows in site UI.
+- Ink and warm neutrals carry the interface. Actions are ink.
+- Yellow `#ffcc00` is for highlights and motion. Never use it for actions, focus, selected states, or large fields.
+- Focus is a 2px ink ring with a 2px gap. Selected is a 1px ink outline with a neutral wash.
+- Buttons are flat pills with Knile labels and no shadow. Text labels roll on hover with `RollText`, and buttons scale down slightly when pressed.
+- Violet is for inline links only.
+- Never use copper, rust, bronze, or brown-orange accents.
+
+## Type
+
+- `--font-display` is Knile, for titles and display text.
+- `--font-sans` is Alcyone, for the interface and body text.
+- `--font-mono` is Paper Mono, for values and prop names.
+- Component page titles use Knile Medium (500), with tracking of `-0.012em`. Other display text still uses Knile Bold.
+- Prefer one size and weight changes for hierarchy. Keep interface text near reading size.
+- Knile and Alcyone are licensed web fonts. Keep them gitignored under `public/fonts/atipo/`, and load them with `@font-face`. Never install them on a system or commit them.
+
+## Layout
+
+- Group with space first, background shapes second, and lines last.
+- The gap between groups is at least twice the gap within a group.
+- Avoid a box inside a box. Use a container only when it has a job.
+- Keep to a 4px rhythm.
+- Icons are 14, 16, or 20px. Use Phosphor in new UI.
+
+## Previews
+
+- **Previews match the page mode.** Light page, light preview. Dark page, dark preview. Never invert a preview for contrast. Separate it with a surface step and a hairline instead.
+- Preview cards carry no chrome: no progress lines, timecodes, or labels on the image. The name and category sit below the card.
+- A preview shows the component at its best moment, mid-motion where that reads well.
+
+## Component page stage
+
+`components/component-stage.tsx`. One stage serves every component, so it must hold up for small components, large ones, and any number of props.
+
+- Controls sit in a reserved strip at the top of the stage, so they never cover a preview. Do not float controls over the canvas.
+- There is no control bar and no dropdowns. Every option is one click.
+- The Props panel is on the right. It disappears when a component has no editable props.
+- **Copy code is the primary action.** It sits in the panel footer, and moves into the control strip when the panel is hidden or absent.
+- **Reset appears only after a prop changes.**
+- The scale shows only when a component has to shrink to fit.
+- Previews replay after a change finishes, not on every step of a drag. Playgrounds with running state, such as an upload queue, keep that state and do not replay.
+- If clipboard access fails, show the code as selectable text.
+- Slow and Reduce motion appear only where they work. Declare support in `stageSupport` in `lib/component-preview-layout.ts`. A control that does nothing is worse than no control.
+  - Slow needs CSS or Web Animations playback. It cannot slow JavaScript-driven Motion animations.
+  - Browsers cannot force the reduced-motion media query, so Reduce motion cuts motion directly. A component's own reduced-motion design may differ.
+- Pressed controls use an ink outline with a subtle wash.
+
+## Word list
+
+Use these exact words in the interface.
+
+| Use | Not | Means |
+| --- | --- | --- |
+| Replay | Restart, Play again | Run the animation from the start |
+| Slow | Slow-mo, Speed, Rate | Play the preview at quarter speed |
+| Reduce motion | Accessibility mode, Calm mode | Show the reduced-motion version |
+| Desktop, Phone | Viewport, Device, Size | The width the preview renders at |
+| Full stage | Expand, Fullscreen, Maximize | Hide the Props panel |
+| Preset | Template, Example, Variant | A saved set of props |
+| Reset | Clear, Restore, Revert | Return every prop to its default |
+| Copy code | Export, Get code, Use this | Copy the component with your props |
+
+## Writing
+
+- Lead with facts: counts, behavior, and what a thing does. Avoid slogans.
+- Cut filler words. Say each thing once.
+- Prop names keep their exact code spelling.
+
+## Considered and rejected
+
+Do not bring these back without a new reason.
+
+| Idea | Why not |
+| --- | --- |
+| Inverted previews | They hide how a component ships in the current mode |
+| Progress lines and timecodes on cards | Chrome that competes with the subject |
+| Filmstrip of frames on the stage | Frames look identical when small, and thumbnails fail for very large or very small components |
+| Speed and size dropdowns | Form fields in a playback area add weight and hide a one-click choice |
+| One options button for all controls | Hides controls behind an unlabeled icon |
+| Separate step buttons | Not needed to see, tune, or copy a component |

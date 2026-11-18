@@ -60,10 +60,7 @@ function NewsletterInput({
         <Button
           type="submit"
           disabled={isLoading}
-          className={cn(
-            "shrink-0 bg-[hsl(var(--accent))] text-white shadow-none hover:bg-[hsl(var(--accent))]/90! hover:text-white!",
-            compact ? "h-10 rounded-md px-5" : "w-full sm:w-auto",
-          )}
+          className={cn("shrink-0", compact ? "h-10 rounded-md px-5" : "w-full sm:w-auto")}
         >
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {isLoading ? "Please wait" : "Subscribe"}

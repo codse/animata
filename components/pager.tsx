@@ -1,6 +1,6 @@
 import { ChevronLeftIcon, ChevronRightIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { ButtonLabel, buttonVariants } from "@/components/ui/button";
 import { docsConfig } from "@/config/docs";
 import { cn } from "@/lib/utils";
 import type { NavItem, NavItemWithChildren } from "@/types";
@@ -19,18 +19,21 @@ export function DocsPager({ doc }: DocsPagerProps) {
   return (
     <div className="flex flex-row items-center justify-between">
       {pager?.prev?.href && (
-        <Link href={pager.prev.href} className={buttonVariants({ variant: "outline" })}>
-          <ChevronLeftIcon className="mr-2 h-4 w-4" />
-          {pager.prev.title}
+        <Link
+          href={pager.prev.href}
+          className={cn(buttonVariants({ variant: "outline" }), "group/roll")}
+        >
+          <ChevronLeftIcon className="mr-2 h-4 w-4 transition-transform duration-150 ease-out group-hover/roll:-translate-x-0.5 motion-reduce:transition-none" />
+          <ButtonLabel text={pager.prev.title} />
         </Link>
       )}
       {pager?.next?.href && (
         <Link
           href={pager.next.href}
-          className={cn(buttonVariants({ variant: "outline" }), "ml-auto")}
+          className={cn(buttonVariants({ variant: "outline" }), "group/roll ml-auto")}
         >
-          {pager.next.title}
-          <ChevronRightIcon className="ml-2 h-4 w-4" />
+          <ButtonLabel text={pager.next.title} />
+          <ChevronRightIcon className="ml-2 h-4 w-4 transition-transform duration-150 ease-out group-hover/roll:translate-x-0.5 motion-reduce:transition-none" />
         </Link>
       )}
     </div>
