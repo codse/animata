@@ -1,7 +1,15 @@
+/*
+ * 60 / 30 / 10.
+ * 60  canvas: the content area (--background).
+ * 30  shade: sidebar, preview tiles, stage, fields; --shade-hover and --shade-strong step it
+ *     up for hover and selected, --border draws its edge. One warm hue for every step.
+ * 10  ink for actions, active labels and focus; the brand yellow for highlights only.
+ */
 .library-shell {
-  /* One preview surface for gallery tiles and the component stage. */
-  --preview-surface: hsl(var(--foreground) / 0.035);
-  --preview-radius: 12px;
+  /* One preview surface for gallery tiles and the stage: a softer step of the shade, because
+     tiles fill most of the canvas and the full shade would outweigh it. */
+  --preview-surface: color-mix(in oklab, hsl(var(--shade)) 62%, hsl(var(--background)));
+  --preview-radius: var(--radius-container);
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 12px;
@@ -13,13 +21,24 @@
   --layer-sidebar: 40;
   --layer-scrim: 44;
   --layer-drawer: 45;
-  --background: 40 20% 99%;
-  --foreground: 0 0% 20%;
-  --muted-foreground: 0 0% 46.666667%;
-  --border: 40 6% 88%;
-  --sidebar-background: 40 9% 96%;
-  --sidebar-active: 40 6% 91%;
-  --ring: 0 0% 35%;
+  --background: 45 25% 98.6%;
+  --shade: 42 16% 94.6%;
+  --shade-hover: 41 13% 92.2%;
+  --shade-strong: 40 11% 89.4%;
+  --border: 40 10% 86.6%;
+  /* Raised: a control that sits on a shade (fields in the sidebar, the active segment). */
+  --raised: 0 0% 100%;
+  --radius-container: 12px;
+  --radius-control: 10px;
+  --radius-inner: 8px;
+  --gutter: 24px;
+  --foreground: 40 8% 12%;
+  --muted-foreground: 40 5% 41%;
+  --muted: var(--shade);
+  --highlight: 48 100% 50%;
+  --sidebar-background: var(--shade);
+  --sidebar-active: var(--shade-strong);
+  --ring: 40 8% 12%;
   --color-ring: hsl(var(--ring));
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
@@ -30,13 +49,15 @@
   font-family: var(--font-sans);
 }
 .dark .library-shell {
-  --background: 0 0% 9%;
-  --foreground: 0 0% 94%;
-  --muted-foreground: 0 0% 67%;
-  --border: 0 0% 22%;
-  --sidebar-background: 0 0% 12%;
-  --sidebar-active: 0 0% 20%;
-  --ring: 0 0% 75%;
+  --background: 40 5% 6.5%;
+  --shade: 40 4% 10.2%;
+  --shade-hover: 40 3% 13%;
+  --shade-strong: 40 3% 16%;
+  --border: 40 3% 18.5%;
+  --raised: 40 3% 19.5%;
+  --foreground: 40 12% 93%;
+  --muted-foreground: 40 4% 63%;
+  --ring: 40 12% 93%;
 }
 .library-sidebar {
   position: fixed;
@@ -80,10 +101,11 @@
   height: var(--app-ui-button-height, 32px);
   max-height: none;
   padding: 0 9px 0 30px;
-  border: 1px solid hsl(var(--foreground) / 0.07);
+  border: 1px solid hsl(var(--border));
   box-shadow: 0 1px 2px hsl(var(--foreground) / 0.04);
-  border-radius: var(--app-ui-button-radius, 10px);
-  background: hsl(var(--background));
+  border-radius: var(--radius-control);
+  background: hsl(var(--raised));
+  font-family: var(--font-sans);
   font-size: var(--app-ui-label-size, 13px);
   line-height: var(--app-ui-label-line, 16px);
   font-weight: var(--app-ui-medium, 500);
@@ -105,11 +127,12 @@
 .sidebar-primary {
   margin-bottom: 24px;
 }
+/* Section labels step down a size and sit in the subtle color, so the links lead. */
 .sidebar-section-label {
-  margin: 0 8px 6px;
+  margin: 0 8px 4px;
   color: hsl(var(--muted-foreground));
-  font-size: var(--app-ui-label-size, 13px);
-  line-height: var(--app-ui-label-line, 16px);
+  font-size: 12px;
+  line-height: 16px;
   font-weight: var(--app-ui-medium, 500);
 }
 .sidebar-section-label > a {
@@ -132,20 +155,20 @@
   gap: 8px;
   padding: 0 8px;
   margin-block: 2px;
-  border-radius: 6px;
+  border-radius: var(--radius-inner);
   white-space: nowrap;
   height: 28px;
   min-height: 28px;
   font-size: var(--app-ui-label-size, 13px);
   line-height: var(--app-ui-label-line, 16px);
-  color: hsl(var(--muted-foreground));
+  color: hsl(var(--foreground) / 0.8);
   font-weight: var(--app-ui-medium, 500);
   transition:
     background-color 130ms,
     color 130ms;
 }
 .sidebar-link:hover {
-  background: hsl(var(--foreground) / 0.045);
+  background: hsl(var(--shade-hover));
   color: hsl(var(--foreground));
 }
 .sidebar-link[aria-current] {
@@ -189,7 +212,7 @@
   display: none;
 }
 .collection {
-  padding: var(--space-lg) clamp(16px, 2vw, 32px) var(--space-2xl);
+  padding: var(--space-xl) var(--gutter) var(--space-2xl);
   container: gallery / inline-size;
   max-width: 1900px;
   margin-inline: auto;
@@ -203,7 +226,7 @@ html[data-browse-query] .collection {
   justify-content: space-between;
   gap: 16px;
   min-height: 32px;
-  margin-bottom: var(--space-sm);
+  margin-bottom: var(--space-md);
 }
 .collection-heading-actions {
   display: flex;
@@ -218,11 +241,11 @@ html[data-browse-query] .collection {
   min-width: 0;
 }
 .collection-heading h1 {
-  font-family: var(--font-brand);
-  font-size: var(--app-ui-title-size, 16px);
-  font-weight: var(--app-ui-medium, 500);
-  line-height: var(--app-ui-title-line, 20px);
-  letter-spacing: -0.015em;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 28px;
+  letter-spacing: -0.012em;
 }
 .collection-count {
   font-family: var(--font-mono);
@@ -238,19 +261,19 @@ html[data-browse-query] .collection {
   gap: 8px;
   min-height: var(--app-ui-button-height, 32px);
   padding: 0 4px 0 10px;
-  border: 1px solid hsl(var(--foreground) / 0.08);
-  border-radius: var(--app-ui-button-radius, 10px);
-  background: hsl(var(--foreground) / 0.045);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: hsl(var(--shade));
   color: hsl(var(--muted-foreground));
   transition:
     background-color 150ms ease,
     border-color 150ms ease;
 }
 .collection-search:hover {
-  border-color: hsl(var(--foreground) / 0.14);
+  background: hsl(var(--shade-hover));
 }
 .collection-search:focus-within {
-  border-color: hsl(var(--foreground) / 0.24);
+  border-color: hsl(var(--border));
   background: hsl(var(--background));
   color: hsl(var(--foreground));
 }
@@ -301,8 +324,8 @@ html[data-browse-query] .collection {
   display: flex;
   gap: 2px;
   /* Pull the row out by the tab padding so labels line up with the title above. */
-  margin: var(--space-xs) -10px 0;
-  padding: 0 0 var(--space-md);
+  margin: 0 -10px;
+  padding: 0 0 var(--space-xl);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -318,7 +341,7 @@ html[data-browse-query] .collection {
   align-items: center;
   height: 32px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   font-size: var(--app-ui-label-size, 13px);
   line-height: var(--app-ui-label-line, 16px);
   font-weight: var(--app-ui-medium, 500);
@@ -335,8 +358,8 @@ html[data-browse-query] .collection {
 .collection-subsections .t-tabs-pill {
   top: 0;
   height: 32px;
-  border-radius: 8px;
-  background: hsl(var(--foreground) / 0.06);
+  border-radius: var(--radius-control);
+  background: hsl(var(--shade-strong));
 }
 @media (max-width: 767px) {
   .workbench-collection-crumb {
@@ -376,7 +399,7 @@ html[data-browse-query] .collection {
   border-radius: var(--app-ui-button-radius, 10px);
   font-size: var(--app-ui-label-size, 13px);
   color: hsl(var(--muted-foreground));
-  background: hsl(var(--foreground) / 0.045);
+  background: hsl(var(--shade));
   transition:
     color 130ms,
     background 130ms;
@@ -386,7 +409,7 @@ html[data-browse-query] .collection {
 .collection-categories a:hover,
 .collection-category-all:hover {
   color: hsl(var(--foreground));
-  background: hsl(var(--foreground) / 0.08);
+  background: hsl(var(--shade-hover));
 }
 .collection-categories a[aria-current],
 .collection-category-all[aria-current] {
@@ -406,9 +429,9 @@ html[data-browse-query] .collection {
   appearance: none;
   padding: 0 28px 0 12px;
   min-height: 32px;
-  border: 1px solid hsl(var(--border));
-  border-radius: var(--app-ui-button-radius, 10px);
-  background: hsl(var(--background));
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: hsl(var(--shade));
   color: hsl(var(--foreground));
   font-size: var(--app-ui-label-size, 13px);
   cursor: pointer;
@@ -494,7 +517,7 @@ html[data-browse-query] .collection {
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-sm);
-  padding: var(--space-sm) 2px 0;
+  padding: var(--space-sm) 0 0;
 }
 .collection-caption h2 {
   min-width: 0;
@@ -503,13 +526,13 @@ html[data-browse-query] .collection {
   text-overflow: ellipsis;
   font-size: 13px;
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 16px;
   color: hsl(var(--foreground));
 }
 .collection-caption span {
   flex-shrink: 0;
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 16px;
   color: hsl(var(--muted-foreground));
 }
 .collection-item:has(.example-link:active) .example-frame {
@@ -656,9 +679,9 @@ html[data-browse-query] .collection {
 
 .component-detail-title {
   font-family: var(--font-display);
-  font-size: clamp(32px, 4vw, 44px);
+  font-size: 40px;
   font-weight: 500;
-  line-height: 1;
+  line-height: 44px;
   letter-spacing: -0.012em;
 }
 .component-workbench {
@@ -669,8 +692,8 @@ html[data-browse-query] .collection {
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  min-height: var(--app-ui-data-row, 40px);
-  padding: 8px 24px;
+  min-height: 48px;
+  padding: 0 var(--gutter);
   border-bottom: 1px solid hsl(var(--border));
   font-size: var(--app-ui-label-size, 13px);
   line-height: var(--app-ui-label-line, 16px);
@@ -688,13 +711,13 @@ html[data-browse-query] .collection {
   width: 100%;
   max-width: 1280px;
   margin-inline: auto;
-  padding: 32px 24px 48px;
+  padding: 32px var(--gutter) 48px;
 }
 .workbench-header > p {
   color: hsl(var(--muted-foreground));
-  font-size: 15px;
+  font-size: 16px;
   line-height: 24px;
-  margin-top: 12px;
+  margin-top: 8px;
   font-weight: 400;
 }
 .workbench-information {
@@ -703,20 +726,28 @@ html[data-browse-query] .collection {
   min-width: 0;
 }
 .workbench-tabs.t-tabs {
-  --tabs-bar-bg: hsl(var(--foreground) / 0.045);
-  --tabs-pill-bg: hsl(var(--background));
+  --tabs-bar-bg: hsl(var(--shade));
+  --tabs-pill-bg: hsl(var(--raised));
   --tabs-text-muted: hsl(var(--muted-foreground));
   --tabs-text-active: hsl(var(--foreground));
-  margin-top: 20px;
+  margin-top: 24px;
+  padding: 2px;
   font-size: var(--app-ui-label-size, 13px);
-  border-radius: 13px;
+  border-radius: var(--radius-container);
   line-height: var(--app-ui-label-line, 16px);
   font-weight: var(--app-ui-medium, 500);
 }
 .workbench-tabs .t-tab,
 .workbench-tabs .t-tabs-pill {
-  border-radius: var(--app-ui-button-radius, 10px);
+  border-radius: var(--radius-control);
   min-height: var(--app-ui-button-height, 32px);
+}
+.workbench-tabs .t-tabs-pill {
+  top: 2px;
+}
+/* MDX paragraphs default to a 28px line; guide copy reads at 24px. */
+.workbench-guide p {
+  line-height: 24px;
 }
 .workbench-tabs .t-tab[aria-selected="true"] {
   font-weight: 500;
@@ -827,7 +858,7 @@ html[data-browse-query] .collection {
 }
 .library-mobile-bar > button:active,
 .sidebar-dismiss:active {
-  background: hsl(var(--foreground) / 0.08);
+  background: hsl(var(--shade-strong));
 }
 
 .workbench-breadcrumb > div:last-child a {
@@ -838,7 +869,7 @@ html[data-browse-query] .collection {
   border-radius: 5px;
 }
 .workbench-breadcrumb > div:last-child a:hover {
-  background: hsl(var(--foreground) / 0.045);
+  background: hsl(var(--shade-hover));
 }
 @media (max-width: 767px) {
   .workbench-breadcrumb > div:last-child a {
@@ -909,6 +940,25 @@ html {
   .library-main {
     margin-left: 240px;
     min-height: 100svh;
-    border-left: 1px solid hsl(var(--foreground) / 0.07);
+    border-left: 1px solid hsl(var(--border));
+  }
+}
+
+/* Sidebar counts are values: mono, a step smaller, subtle. */
+.sidebar-count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+}
+@media (max-width: 767px) {
+  .library-shell {
+    --gutter: 16px;
+  }
+  .component-detail-title {
+    font-size: 32px;
+    line-height: 36px;
   }
 }

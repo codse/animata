@@ -101,7 +101,9 @@ export function ComponentWorkbench({
             <StoryRenderer
               name={story}
               showOtherStories={false}
-              layout={({ preview, editor }) => <ComponentStage preview={preview} panel={editor} />}
+              layout={({ preview, editor, footerAction }) => (
+                <ComponentStage preview={preview} panel={editor} footerAction={footerAction} />
+              )}
             />
           )}
         </StageProvider>

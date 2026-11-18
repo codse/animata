@@ -88,7 +88,8 @@ export function LibraryNavigation({
   useEffect(() => {
     if (!isMobile) setOpen(false);
   }, [isMobile]);
-  const componentsActive = pathname === "/components" || Boolean(documentCollection || legacyView);
+  // One selected row at a time: a selected category takes over from the top-level link.
+  const componentsActive = pathname === "/components" && !activeSection;
   const navigation = (
     <>
       <div className="library-sidebar-brand">
@@ -163,7 +164,7 @@ export function LibraryNavigation({
                 }
               >
                 {category.title}
-                <span className="ml-auto text-muted-foreground text-xs">{category.count}</span>
+                <span className="sidebar-count">{category.count}</span>
               </Link>
             ))}
           </div>

@@ -114,7 +114,16 @@ export function useSlidingPill(selection: string | undefined) {
       move(false);
     });
     observer.observe(bar);
-    return () => observer.disconnect();
+    // Tabs change width without the bar resizing when a web font finishes loading.
+    for (const tab of bar.querySelectorAll(".t-tab")) observer.observe(tab);
+    let live = true;
+    void document.fonts?.ready.then(() => {
+      if (live) move(false);
+    });
+    return () => {
+      live = false;
+      observer.disconnect();
+    };
   }, [selection]);
   return ref;
 }

@@ -19,6 +19,8 @@ When sources disagree, trust them in this order:
 ## Color
 
 - Use flat, solid color. No gradients or glows in site UI.
+- Surfaces follow 60 / 30 / 10. The canvas (`--background`) is the 60. The shade family is the 30: `--shade` for the sidebar, panels and fields, `--shade-hover` for hover, `--shade-strong` for selected states and pills, `--border` for edges. Preview tiles and the stage use a softer step of the shade, because they cover most of the canvas. Ink and the brand yellow are the 10.
+- Every surface step shares one warm hue, in light and dark. Use the shade tokens, not translucent foreground washes.
 - Ink and warm neutrals carry the interface. Actions are ink.
 - Yellow `#ffcc00` is for highlights and motion. Never use it for actions, focus, selected states, or large fields.
 - Focus is a 2px ink ring with a 2px gap. Selected is a 1px ink outline with a neutral wash.

@@ -3,7 +3,7 @@
   grid-template-columns: minmax(0, 1fr);
   overflow: clip;
   border: 1px solid hsl(var(--border));
-  border-radius: 16px;
+  border-radius: var(--radius-container, 12px);
   background: hsl(var(--background));
 }
 .component-stage[data-panel="open"] {
@@ -14,7 +14,7 @@
   flex-direction: column;
   min-width: 0;
   height: clamp(500px, 68svh, 720px);
-  background: var(--preview-surface, hsl(var(--foreground) / 0.035));
+  background: var(--preview-surface);
 }
 /* A reserved strip, so controls can never cover the preview. */
 .stage-controls {
@@ -38,7 +38,7 @@
   justify-content: center;
   align-items: center;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--radius-control, 10px);
   color: hsl(var(--foreground));
   transition:
     background-color 160ms ease-out,
@@ -46,7 +46,7 @@
 }
 .stage-icon,
 .stage-toggle {
-  background: hsl(var(--background));
+  background: transparent;
 }
 .stage-icon {
   width: 32px;
@@ -56,11 +56,11 @@
 }
 .stage-icon:hover,
 .stage-toggle:hover {
-  background: hsl(var(--muted));
+  background: hsl(var(--shade-hover));
 }
 .stage-toggle[aria-pressed="true"],
 .stage-icon[aria-pressed="true"] {
-  background: hsl(var(--foreground) / 0.08);
+  background: hsl(var(--shade-strong));
   box-shadow: inset 0 0 0 1.5px hsl(var(--foreground));
 }
 .stage-scale {
@@ -73,23 +73,26 @@
   display: inline-flex;
   gap: 2px;
   padding: 2px;
-  border-radius: 8px;
-  background: hsl(var(--foreground) / 0.06);
+  border-radius: var(--radius-control, 10px);
+  background: hsl(var(--shade-strong));
 }
 .stage-view button {
   width: 32px;
   height: 28px;
-  border-radius: 6px;
+  border-radius: var(--radius-inner, 8px);
   color: hsl(var(--muted-foreground));
 }
 .stage-view button[aria-pressed="true"] {
-  background: hsl(var(--background));
+  background: hsl(var(--raised, var(--background)));
   box-shadow: inset 0 0 0 1px hsl(var(--border));
   color: hsl(var(--foreground));
 }
 .stage-copy {
   gap: 6px;
   padding-inline: 12px;
+  font-size: var(--app-ui-label-size, 13px);
+  line-height: var(--app-ui-label-line, 16px);
+  font-weight: var(--app-ui-medium, 500);
   background: hsl(var(--foreground));
   color: hsl(var(--background));
 }
@@ -99,8 +102,9 @@
 .stage-copy-wide {
   flex: 1;
 }
+/* Focus is a 2px ink ring with a 2px gap; yellow stays a highlight color. */
 .component-stage button:focus-visible {
-  outline: 2px solid #ffcc00;
+  outline: 2px solid hsl(var(--foreground));
   outline-offset: 2px;
 }
 .stage-canvas {
@@ -124,7 +128,7 @@
 .stage-canvas[data-view="phone"] .stage-viewport {
   overflow: auto;
   outline: 1px solid hsl(var(--border));
-  border-radius: 8px;
+  border-radius: var(--radius-container, 12px);
 }
 .stage-specimen,
 .stage-story {
@@ -175,12 +179,12 @@
 .stage-reset {
   height: 32px;
   padding-inline: 8px;
-  border-radius: 8px;
+  border-radius: var(--radius-control, 10px);
   font-size: var(--app-ui-label-size, 13px);
   font-weight: var(--app-ui-medium, 500);
 }
 .stage-reset:hover {
-  background: hsl(var(--muted));
+  background: hsl(var(--shade-hover, var(--muted)));
 }
 .stage-fallback {
   grid-column: 1 / -1;

@@ -1,5 +1,6 @@
+/* DialKit insets its rows 12px; this lines the rows up with the panel title and Copy code. */
 .playground-dials {
-  padding: 0 10px;
+  padding: 0 4px;
 }
 .playground-loading-controls {
   display: grid;

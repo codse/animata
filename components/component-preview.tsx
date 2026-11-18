@@ -1,10 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import React, { Fragment } from "react";
 
 import { Icons } from "@/components/icons";
 import { publishedStoryLoaders } from "@/lib/generated/published-loaders";
 import { cn } from "@/lib/utils";
+import "@/components/playground/playground.css";
 
 interface ComponentPreviewProps extends React.HTMLAttributes<HTMLDivElement> {
   name: string;
@@ -55,6 +57,18 @@ function storyIdToPath(name: string): string {
 }
 
 // Props that shouldn't appear in the editor
+// DialKit loads on component pages only; gallery tiles and MDX previews never pull it in.
+const StoryDials = dynamic(() => import("@/components/playground/story-dials"), {
+  ssr: false,
+  loading: () => (
+    <div className="playground-loading-controls" aria-hidden="true">
+      {[0, 1, 2].map((row) => (
+        <span key={row} />
+      ))}
+    </div>
+  ),
+});
+
 const HIDDEN_PROPS = new Set(["children", "className", "style", "key", "ref"]);
 
 // Storybook internal exports to skip when collecting other stories
@@ -231,6 +245,7 @@ type StoryViewState = {
 type StoryViewAction =
   | { type: "loaded"; storyData: StoryData; args: Record<string, unknown> }
   | { type: "setArg"; key: string; value: unknown }
+  | { type: "setArgs"; values: Record<string, unknown> }
   | { type: "error"; error: string };
 
 function storyViewReducer(state: StoryViewState, action: StoryViewAction): StoryViewState {
@@ -241,6 +256,8 @@ function storyViewReducer(state: StoryViewState, action: StoryViewAction): Story
       return state.storyData
         ? { ...state, args: { ...state.args, [action.key]: action.value } }
         : state;
+    case "setArgs":
+      return state.storyData ? { ...state, args: { ...state.args, ...action.values } } : state;
     case "error":
       return { storyData: null, args: {}, error: action.error };
     default:
@@ -331,7 +348,11 @@ export function StoryRenderer({
   name: string;
   showOtherStories?: boolean | string;
   canvasOnly?: boolean;
-  layout?: (parts: { preview: React.ReactNode; editor?: React.ReactNode }) => React.ReactNode;
+  layout?: (parts: {
+    preview: React.ReactNode;
+    editor?: React.ReactNode;
+    footerAction?: React.ReactNode;
+  }) => React.ReactNode;
 }) {
   const includeOtherStories = shouldShowOtherStories(showOtherStories);
 
@@ -377,6 +398,24 @@ export function StoryRenderer({
     }
   }, [storyData]);
 
+  // Stage editing: DialKit streams values; the preview remounts once per finished change.
+  const [revision, setRevision] = React.useState(0);
+  const [resetSignal, setResetSignal] = React.useState(0);
+  // DialKit normalizes some defaults (color names become hex), so "changed" compares against
+  // the first values the panel reports rather than the story's raw args.
+  const [dialBaseline, setDialBaseline] = React.useState<{
+    story: string;
+    values: Record<string, unknown>;
+  }>();
+  const handleDials = React.useCallback(
+    (values: Record<string, unknown>) => {
+      setDialBaseline((current) => (current?.story === name ? current : { story: name, values }));
+      dispatchStory({ type: "setArgs", values });
+    },
+    [name],
+  );
+  const handleCommit = React.useCallback(() => setRevision((value) => value + 1), []);
+
   if (error) {
     if (layout)
       return layout({ preview: <span className="text-sm text-muted-foreground">{error}</span> });
@@ -416,22 +455,41 @@ export function StoryRenderer({
   if (canvasOnly) return preview;
 
   if (layout) {
-    const editable = getEditableArgs(args, storyData.argTypes, true).length > 0;
+    const keys = getEditableArgs(storyData.initialArgs, storyData.argTypes, true).map(
+      ([key]) => key,
+    );
+    const baseline = dialBaseline?.story === name ? dialBaseline.values : storyData.initialArgs;
+    const changed = keys.some((key) => args[key] !== baseline[key]);
     return layout({
       preview: (
-        <div key={argsKey} className="stage-story">
+        <div key={revision} className="stage-story">
           {preview}
         </div>
       ),
-      editor: editable ? (
-        <PropsEditor
-          args={args}
-          initialArgs={storyData.initialArgs}
+      editor: keys.length ? (
+        <StoryDials
+          id={name}
+          title="Props"
+          args={storyData.initialArgs}
           argTypes={storyData.argTypes}
-          onChange={handleChange}
-          onReset={handleReset}
-          embedded
+          keys={keys}
+          resetSignal={resetSignal}
+          onChange={handleDials}
+          onCommit={handleCommit}
         />
+      ) : undefined,
+      footerAction: changed ? (
+        <button
+          type="button"
+          className="stage-reset"
+          onClick={() => {
+            setResetSignal((value) => value + 1);
+            handleReset();
+            handleCommit();
+          }}
+        >
+          Reset
+        </button>
       ) : undefined,
     });
   }

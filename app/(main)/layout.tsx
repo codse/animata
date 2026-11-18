@@ -34,7 +34,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         <div className="flex min-h-screen min-w-0 flex-col library-main">
           <SiteHeader />
           <LibraryRoute>{children}</LibraryRoute>
-          <footer className="mx-4 mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-border py-6 text-xs text-muted-foreground sm:mx-7">
+          <footer className="mx-4 mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-border py-6 text-xs text-muted-foreground sm:mx-6">
             <p>Animata · Open source</p>
             <div className="flex gap-5">
               <Link href="/docs">Documentation</Link>
