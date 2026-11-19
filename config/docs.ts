@@ -1,12 +1,11 @@
 import { docs as allDocs } from "#site/content";
 
-import { DEFAULT_GROUP, DEFAULT_ITEM, itemHref } from "@/app/demo/demos";
+import { DEFAULT_DEMO_HREF } from "@/app/demo/default-demo";
 import { hasPublishedCategoryItems } from "@/lib/docs";
 import { publishedCategoryItemCount } from "@/lib/published-docs";
 import type { MainNavItem, SidebarNavItem } from "@/types";
 
-const defaultDemoHref =
-  DEFAULT_GROUP && DEFAULT_ITEM ? itemHref(DEFAULT_GROUP, DEFAULT_ITEM) : "/demo";
+const defaultDemoHref = DEFAULT_DEMO_HREF;
 
 interface DocsConfig {
   mainNav: MainNavItem[];
