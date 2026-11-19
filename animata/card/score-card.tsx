@@ -31,67 +31,57 @@ export default function LiveScoreWidget({
   const awScore = awayScore + awayScoreDelta;
 
   return (
-    <div className="p-8">
+    <div className="flex w-[420px] max-w-full flex-col items-end gap-3">
       <motion.div
-        className={cn("rounded-xl p-1", scored ? "bg-sky-900 dark:bg-sky-950" : "bg-none")}
-        animate={{ height: scored ? 160 : 100 }}
+        className={cn(
+          "w-full overflow-hidden rounded-xl p-1",
+          scored ? "bg-sky-900 shadow-sm dark:bg-sky-950" : "bg-none",
+        )}
+        animate={{ height: scored ? 164 : 120 }}
         transition={{ type: "spring", stiffness: 200, damping: 20 }}
       >
-        <div className="mx-auto flex w-[440px] items-center justify-evenly rounded-lg border border-border bg-card p-4 text-card-foreground">
-          {/* Home Team */}
-          <div className="flex flex-col">
-            <img
-              src={homeTeam.logo}
-              alt={homeTeam.name}
-              className="mb-2 h-[70px] w-[70px] object-contain"
-            />
-            {!scored && <span>{homeTeam.name}</span>}
+        <div className="flex h-28 items-center justify-evenly rounded-lg border border-border bg-card p-4 text-card-foreground shadow-sm">
+          <div className="flex w-24 flex-col items-center gap-2">
+            <img src={homeTeam.logo} alt={homeTeam.name} className="size-12 object-contain" />
+            {!scored && <span className="text-[15px] font-medium">{homeTeam.name}</span>}
           </div>
 
-          {/* Score */}
-          <div className="text-center">
+          <div className="flex flex-col items-center gap-1 text-center">
             <motion.div
-              className="text-4xl font-bold"
-              animate={popAnimation ? { opacity: [1, 0, 1] } : { opacity: 1 }} // Popping animation
-              transition={{ duration: 0.5 }} // Control animation speed
+              className="text-[34px] font-semibold leading-none tabular-nums tracking-tight"
+              animate={popAnimation ? { opacity: [1, 0, 1] } : { opacity: 1 }}
+              transition={{ duration: 0.5 }}
               onAnimationComplete={() => setPopAnimation(false)}
             >
               {homeScore}-{awScore}
             </motion.div>
-            <div className="text-base">{matchTime}</div>
+            <div className="text-[13px] text-muted-foreground">{matchTime}</div>
           </div>
 
-          {/* Away Team */}
-          <div className="flex flex-col">
-            <img
-              src={awayTeam.logo}
-              alt={awayTeam.name}
-              className="mb-2 h-[70px] w-[70px] object-contain"
-            />
-            {!scored && <span>{awayTeam.name}</span>}
+          <div className="flex w-24 flex-col items-center gap-2">
+            <img src={awayTeam.logo} alt={awayTeam.name} className="size-12 object-contain" />
+            {!scored && <span className="text-[15px] font-medium">{awayTeam.name}</span>}
           </div>
         </div>
         {scored && (
           <motion.div
-            className="py-2"
+            className="flex h-11 items-center justify-between px-3"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 4 }}
           >
-            <div className="flex items-center justify-between">
-              <div className="ml-4 flex items-center text-lg text-white">
-                <FootbalIcon />
-                <span className="ml-2 text-white">{scorer} scores!</span>
-              </div>
-              <span className="mr-4 text-lg text-white/60">now</span>
+            <div className="flex items-center gap-2 text-[15px] font-medium text-white">
+              <FootbalIcon />
+              <span>{scorer} scores!</span>
             </div>
+            <span className="text-[13px] text-white/60">now</span>
           </motion.div>
         )}
       </motion.div>
 
       <button
         type="button"
-        className="absolute bottom-4 right-4 rounded-full bg-primary p-2 text-primary-foreground"
+        className="h-9 rounded-md bg-primary px-4 text-[15px] font-medium text-primary-foreground"
         onClick={() => {
           setScored(true);
           setPopAnimation(true);

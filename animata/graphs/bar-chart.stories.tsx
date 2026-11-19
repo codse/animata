@@ -14,168 +14,61 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+const progress = [45, 25, 15, 10, 15, 30, 70, 45, 10, 15, 10, 10, 10, 85, 90, 15];
+const labels = "ABCDEFGHIJKLMNOP";
+
+function Frame({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex w-52 flex-col rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm">
+      <p className="text-[13px] text-muted-foreground">Requests</p>
+      <p className="text-[22px] font-semibold leading-tight tabular-nums">1,284</p>
+      <div className="mt-3 h-12">{children}</div>
+    </div>
+  );
+}
+
 export const Primary: Story = {
   args: {
     items: [
-      {
-        label: "A",
-        progress: 45,
-        className: "rounded-md bg-blue-600/45",
-      },
-      { label: "B", progress: 25, className: "rounded-md bg-blue-600/25" },
-      { label: "C", progress: 15, className: "rounded-md bg-blue-600/15" },
-      { label: "B", progress: 10, className: "rounded-md bg-blue-600/20" },
-      { label: "C", progress: 15, className: "rounded-md bg-blue-600/15" },
-      { label: "D", progress: 30, className: "rounded-md bg-blue-600/30" },
-      { label: "E", progress: 70, className: "rounded-md bg-blue-600/70" },
-      {
-        label: "A",
-        progress: 45,
-        className: "rounded-md bg-blue-600/45",
-      },
-      { label: "B", progress: 10, className: "rounded-md bg-blue-600/20" },
-      { label: "C", progress: 15, className: "rounded-md bg-blue-600/15" },
-      { label: "B", progress: 10, className: "rounded-md bg-blue-600/20" },
-      { label: "B", progress: 10, className: "rounded-md bg-blue-600/20" },
-      { label: "B", progress: 10, className: "rounded-md bg-blue-600/20" },
-      { label: "C", progress: 85, className: "rounded-md bg-blue-600/85" },
-      {
-        label: "D",
-        progress: 90,
-        className: "rounded-md bg-blue-600/90",
-      },
-      { label: "E", progress: 15, className: "rounded-md bg-blue-600/15" },
+      { label: "A", progress: 45, className: "rounded-xs bg-blue-600/45 dark:bg-blue-400/45" },
+      { label: "B", progress: 25, className: "rounded-xs bg-blue-600/25 dark:bg-blue-400/25" },
+      { label: "C", progress: 15, className: "rounded-xs bg-blue-600/15 dark:bg-blue-400/15" },
+      { label: "D", progress: 10, className: "rounded-xs bg-blue-600/20 dark:bg-blue-400/20" },
+      { label: "E", progress: 15, className: "rounded-xs bg-blue-600/15 dark:bg-blue-400/15" },
+      { label: "F", progress: 30, className: "rounded-xs bg-blue-600/30 dark:bg-blue-400/30" },
+      { label: "G", progress: 70, className: "rounded-xs bg-blue-600/70 dark:bg-blue-400/70" },
+      { label: "H", progress: 45, className: "rounded-xs bg-blue-600/45 dark:bg-blue-400/45" },
+      { label: "I", progress: 10, className: "rounded-xs bg-blue-600/20 dark:bg-blue-400/20" },
+      { label: "J", progress: 15, className: "rounded-xs bg-blue-600/15 dark:bg-blue-400/15" },
+      { label: "K", progress: 10, className: "rounded-xs bg-blue-600/20 dark:bg-blue-400/20" },
+      { label: "L", progress: 10, className: "rounded-xs bg-blue-600/20 dark:bg-blue-400/20" },
+      { label: "M", progress: 10, className: "rounded-xs bg-blue-600/20 dark:bg-blue-400/20" },
+      { label: "N", progress: 85, className: "rounded-xs bg-blue-600/85 dark:bg-blue-400/85" },
+      { label: "O", progress: 90, className: "rounded-xs bg-blue-600/90 dark:bg-blue-400/90" },
+      { label: "P", progress: 15, className: "rounded-xs bg-blue-600/15 dark:bg-blue-400/15" },
     ],
-    height: 4 * 12, // h-12 * 4
+    height: 48,
   },
-  render: (args) => {
-    return (
-      <div className="flex flex-col gap-2">
-        <strong className="text-blue-500">Bar chart</strong>
-        <div className="group rounded-lg border border-border bg-card p-2">
-          {/** The height & width are important */}
-          <div className="border-bottom relative box-border h-12 w-52 border-border">
-            <BarChart {...args} />
-          </div>
-        </div>
-      </div>
-    );
-  },
+  render: (args) => (
+    <Frame>
+      <BarChart {...args} />
+    </Frame>
+  ),
 };
 
 export const WithFilledBackground: Story = {
   args: {
-    items: [
-      {
-        label: "A",
-        containerClassName: "bg-cyan-300",
-        progress: 45,
-        className: "bg-cyan-600",
-      },
-      {
-        label: "B",
-        containerClassName: "bg-cyan-300",
-        progress: 25,
-        className: "bg-cyan-600",
-      },
-      {
-        label: "C",
-        containerClassName: "bg-cyan-300",
-        progress: 15,
-        className: "bg-cyan-600",
-      },
-      {
-        label: "B",
-        containerClassName: "bg-cyan-300",
-        progress: 10,
-        className: "bg-cyan-600",
-      },
-      {
-        label: "C",
-        containerClassName: "bg-cyan-300",
-        progress: 15,
-        className: "bg-cyan-600",
-      },
-      {
-        label: "D",
-        containerClassName: "bg-cyan-300",
-        progress: 30,
-        className: "bg-cyan-600",
-      },
-      {
-        label: "B",
-        containerClassName: "bg-cyan-300",
-        progress: 10,
-        className: "bg-cyan-600",
-      },
-      {
-        label: "B",
-        containerClassName: "bg-cyan-300",
-        progress: 10,
-        className: "bg-cyan-600",
-      },
-      {
-        label: "C",
-        containerClassName: "bg-cyan-300",
-        progress: 85,
-        className: "bg-cyan-600",
-      },
-      {
-        label: "D",
-        progress: 90,
-        containerClassName: "bg-cyan-300",
-        className: "bg-cyan-600",
-      },
-      {
-        label: "E",
-        progress: 15,
-        containerClassName: "bg-cyan-300",
-        className: "bg-cyan-600",
-      },
-      {
-        label: "E",
-        containerClassName: "bg-cyan-300",
-        progress: 70,
-        className: "bg-cyan-600",
-      },
-      {
-        label: "A",
-        containerClassName: "bg-cyan-300",
-        progress: 45,
-        className: "bg-cyan-600",
-      },
-      {
-        label: "B",
-        containerClassName: "bg-cyan-300",
-        progress: 10,
-        className: "bg-cyan-600",
-      },
-      {
-        label: "C",
-        containerClassName: "bg-cyan-300",
-        progress: 15,
-        className: "bg-cyan-600",
-      },
-      {
-        label: "B",
-        containerClassName: "bg-cyan-300",
-        progress: 10,
-        className: "bg-cyan-600",
-      },
-    ],
-    height: 4 * 12, // h-12 * 4
+    items: progress.map((value, index) => ({
+      label: labels[index],
+      progress: value,
+      containerClassName: "rounded-xs bg-foreground/10",
+      className: "rounded-xs bg-cyan-600 dark:bg-cyan-400",
+    })),
+    height: 48,
   },
-  render: (args) => {
-    return (
-      <div className="flex flex-col gap-2">
-        <strong className="text-blue-500">Bar chart</strong>
-        <div className="group rounded-lg border border-border bg-card p-2">
-          {/** The height & width are important */}
-          <div className="border-bottom relative box-border h-12 w-52 border-border">
-            <BarChart {...args} />
-          </div>
-        </div>
-      </div>
-    );
-  },
+  render: (args) => (
+    <Frame>
+      <BarChart {...args} />
+    </Frame>
+  ),
 };

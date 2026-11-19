@@ -18,10 +18,15 @@ export const Primary: Story = {
   args: {
     gap: 100,
     progress: 70,
-    size: 150,
+    size: 174,
     progressWidth: 10,
     circleWidth: 10,
     rounded: true,
     showValue: true,
   },
+  render: (args) => (
+    <div className="rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm">
+      <GaugeChart {...args} />
+    </div>
+  ),
 };

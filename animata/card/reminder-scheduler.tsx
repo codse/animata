@@ -23,21 +23,19 @@ const ReminderScheduler: React.FC<ReminderSchedulerProps> = ({
   const selectedDays = isRepeating ? new Set(["Th", "Fr", "Su"]) : new Set(["Mo", "We", "Sa"]);
   const repeatSelectId = useId();
   return (
-    <div className="mx-auto max-w-sm rounded-xl border border-border bg-card p-6 text-card-foreground shadow-sm">
-      {/* Toggle Switch */}
-      <div className="mb-4 flex items-center justify-between">
-        <span className="text-xl text-foreground">Is repeating</span>
+    <div className="flex w-[420px] max-w-full flex-col gap-4 rounded-xl border border-border bg-card p-6 text-card-foreground shadow-sm">
+      <div className="flex items-center justify-between">
+        <span className="text-[15px] font-medium text-foreground">Is repeating</span>
         <Switch toggle={toggleRepeating} value={isRepeating} />
       </div>
 
-      {/* Repeat Interval Dropdown */}
       <div
         className={cn(
-          "mb-4 flex justify-between transition-opacity duration-500 ease-in-out",
+          "flex items-center justify-between transition-opacity duration-500 ease-in-out",
           !isRepeating && "opacity-40",
         )}
       >
-        <label htmlFor={repeatSelectId} className="mt-5 text-foreground">
+        <label htmlFor={repeatSelectId} className="text-[15px] font-medium text-foreground">
           Repeat
         </label>
         <select
@@ -45,7 +43,7 @@ const ReminderScheduler: React.FC<ReminderSchedulerProps> = ({
           disabled={!isRepeating}
           value={repeatInterval}
           onChange={(e) => setRepeatInterval(e.target.value)}
-          className="mt-2 block w-[70%] rounded-md border border-border bg-card px-3 py-3 font-semibold text-foreground shadow-sm focus:border-border focus:outline-hidden"
+          className="block h-9 w-[70%] rounded-md border border-border bg-card px-3 text-[15px] font-medium text-foreground shadow-sm focus:border-border focus:outline-hidden"
         >
           <option value="Daily">Daily</option>
           <option value="Weekly">Weekly</option>
@@ -53,9 +51,8 @@ const ReminderScheduler: React.FC<ReminderSchedulerProps> = ({
         </select>
       </div>
 
-      {/* Day Selection */}
       <div className="flex items-center rounded-lg bg-muted p-4">
-        <div className="grid grid-cols-7 justify-around gap-2">
+        <div className="grid w-full grid-cols-7 justify-items-center gap-2">
           {daysOfWeek.map((day) => (
             <SwapText
               key={day}
@@ -63,8 +60,8 @@ const ReminderScheduler: React.FC<ReminderSchedulerProps> = ({
               initialText={day}
               finalText={day}
               supportsHover={false}
-              initialTextClassName="w-[37px] h-[37px] item-center text-center opacity-50 text-sm text-foreground rounded-md p-2"
-              finalTextClassName="w-[37px] h-[37px] item-center text-center text-sm text-foreground bg-card rounded-md p-2"
+              initialTextClassName="w-[37px] h-[37px] items-center text-center opacity-50 text-[13px] font-medium text-foreground rounded-md p-2"
+              finalTextClassName="w-[37px] h-[37px] items-center text-center text-[13px] font-medium text-foreground bg-card rounded-md p-2"
             />
           ))}
         </div>
@@ -126,7 +123,7 @@ function SwapText({
       }, 100);
     }
     return () => {
-      clearTimeout(timeoutId); // clear the timeout when component unmounts
+      clearTimeout(timeoutId);
     };
   }, [check]);
   const common = "block transition-transform duration-1000 ease-slow";
@@ -137,7 +134,7 @@ function SwapText({
         type="button"
         disabled={disableClick}
         className={cn(
-          "group/reminder w-full cursor-pointer select-none border-0 bg-transparent p-0 text-left text-3xl font-bold text-inherit",
+          "group/reminder w-full cursor-pointer select-none border-0 bg-transparent p-0 text-left text-inherit",
           textClassName,
         )}
         onClick={() => !disableClick && setActive((current) => !current)}

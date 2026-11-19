@@ -30,20 +30,7 @@ export const Primary: Story = {
         itemName: "Squirtle",
       },
     ],
-    width: 250, // Fixed width
     surveyTitle: "Pokemon Survey ?",
   },
-  render: (args) => {
-    return (
-      <>
-        <strong className="my-2 p-3 text-3xl text-blue-500">Survey Card</strong>
-        <div className="group rounded-xl border bg-white p-9 shadow-2xl">
-          {/* Adjust width to be fixed and control growth by width */}
-          <div className="border-bottom relative box-border h-auto w-full overflow-visible">
-            <SurveyCard {...args} />
-          </div>
-        </div>
-      </>
-    );
-  },
+  render: (args) => <SurveyCard {...args} />,
 };

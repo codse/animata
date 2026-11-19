@@ -103,10 +103,10 @@ export const Primary: Story = {
         >
           <CardStackProfileMasks />
 
-          <div className="relative flex flex-col px-4 pb-10 pt-16 sm:px-6 sm:pt-20">
+          <div className="relative flex flex-col px-6 pb-12 pt-16">
             <StoryLiveRegion />
 
-            <CardStack.Viewport className="min-h-[26rem] pt-20 sm:min-h-[28rem] sm:pt-24">
+            <CardStack.Viewport className="h-96">
               <CardStack.List>
                 {(item: CardStackProfileItem, index, layer) => (
                   <CardStackProfileCard
@@ -119,13 +119,13 @@ export const Primary: Story = {
                         <CardStack.Trigger aria-label="Show next card" className="ml-auto">
                           <ArrowRight
                             aria-hidden
-                            className="size-6 shrink-0 text-muted-foreground"
+                            className="size-5 shrink-0 text-muted-foreground"
                           />
                         </CardStack.Trigger>
                       ) : (
                         <ArrowRight
                           aria-hidden
-                          className="ml-auto size-6 shrink-0 text-muted-foreground"
+                          className="ml-auto size-5 shrink-0 text-muted-foreground"
                         />
                       )
                     }

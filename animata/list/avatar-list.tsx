@@ -56,7 +56,7 @@ export default function AvatarList({
 }) {
   const avatars = items ?? data;
   const sizes: Record<"sm" | "md" | "lg", string> = {
-    lg: "m-3 size-6",
+    lg: "m-3 size-16",
     md: "m-2 size-12",
     sm: "m-1 size-8",
   };
@@ -80,9 +80,9 @@ export default function AvatarList({
               className={cn("rounded-full object-cover", sizes[size] ?? sizes.md)}
             />
           </div>
-          <div className="absolute bottom-full left-1/2 -translate-x-1/2 translate-y-2 transform whitespace-nowrap rounded-md bg-foreground p-2 text-background opacity-0 transition-all duration-300 ease-in-out group-hover/avatar:-translate-y-2 group-hover/avatar:opacity-100">
-            <div className="text-sm font-semibold">{item.name}</div>
-            <div className="text-sm">{item.position}</div>
+          <div className="absolute bottom-full left-1/2 -translate-x-1/2 translate-y-2 transform whitespace-nowrap rounded-lg bg-foreground px-3 py-2 text-background opacity-0 shadow-lg transition-all duration-300 ease-in-out group-hover/avatar:-translate-y-2 group-hover/avatar:opacity-100">
+            <div className="text-[15px] font-medium leading-tight">{item.name}</div>
+            <div className="text-[13px] leading-tight text-background/70">{item.position}</div>
           </div>
         </div>
       ))}

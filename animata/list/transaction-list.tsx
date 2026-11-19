@@ -42,37 +42,37 @@ export default function TransactionList({ transactions }: { transactions: Transa
               exit={{ opacity: 0 }}
               transition={{ duration: 0.15 }}
             >
-              <h2 className="pl-6 pt-4 text-lg font-semibold text-muted-foreground">
-                Transactions
-              </h2>
-              <div className="space-y-0.5 p-2">
+              <div className="flex flex-col gap-0.5 p-2">
+                <h2 className="px-3 pb-1 pt-2 text-lg font-semibold leading-tight text-foreground">
+                  Transactions
+                </h2>
                 {transactions.map((transaction) => (
                   <motion.button
                     key={transaction.id}
                     layoutId={`card-${transaction.id}`}
-                    className="flex w-full cursor-pointer items-center justify-between rounded-lg p-2 transition-colors hover:bg-muted"
+                    className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-muted"
                     onClick={() => setSelectedId(transaction.id)}
                     transition={spring}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
                       <motion.div
                         layoutId={`icon-${transaction.id}`}
-                        className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground"
+                        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground [&_svg]:size-4"
                         transition={spring}
                       >
                         {transaction.icon}
                       </motion.div>
-                      <div className="text-left">
+                      <div className="min-w-0 text-left">
                         <motion.p
                           layoutId={`name-${transaction.id}`}
-                          className="text-sm font-medium text-foreground"
+                          className="truncate text-[15px] font-medium leading-tight text-foreground"
                           transition={spring}
                         >
                           {transaction.name}
                         </motion.p>
                         <motion.p
                           layoutId={`type-${transaction.id}`}
-                          className="text-xs text-muted-foreground"
+                          className="truncate text-[13px] leading-tight text-muted-foreground"
                           transition={spring}
                         >
                           {transaction.type}
@@ -81,23 +81,21 @@ export default function TransactionList({ transactions }: { transactions: Transa
                     </div>
                     <motion.p
                       layoutId={`amount-${transaction.id}`}
-                      className="text-sm font-semibold text-muted-foreground"
+                      className="shrink-0 text-[15px] font-medium tabular-nums text-foreground"
                       transition={spring}
                     >
                       ${Math.abs(transaction.amount).toFixed(2)}
                     </motion.p>
                   </motion.button>
                 ))}
-              </div>
-              <div className="px-3 pb-3">
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="flex w-full items-center justify-center gap-2 rounded-md bg-muted py-2.5 text-sm font-medium text-muted-foreground"
+                  className="mt-1 flex h-9 w-full items-center justify-center gap-2 rounded-md bg-muted px-4 text-[13px] font-medium text-muted-foreground"
                   transition={spring}
                 >
                   All Transactions
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="size-4" />
                 </motion.button>
               </div>
             </motion.div>
@@ -118,7 +116,7 @@ export default function TransactionList({ transactions }: { transactions: Transa
                 >
                   <motion.div
                     layoutId={`icon-${selected.id}`}
-                    className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary text-primary-foreground"
+                    className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground [&_svg]:size-5"
                     transition={spring}
                   >
                     {selected.icon}
@@ -129,9 +127,9 @@ export default function TransactionList({ transactions }: { transactions: Transa
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 0.15 }}
                   onClick={() => setSelectedId(null)}
-                  className="flex h-7 w-7 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors hover:text-foreground"
+                  className="flex size-8 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="size-4" />
                 </motion.button>
               </div>
 
@@ -139,14 +137,14 @@ export default function TransactionList({ transactions }: { transactions: Transa
                 <div className="space-y-0.5">
                   <motion.p
                     layoutId={`name-${selected.id}`}
-                    className="font-medium text-foreground"
+                    className="text-lg font-semibold leading-tight text-foreground"
                     transition={spring}
                   >
                     {selected.name}
                   </motion.p>
                   <motion.p
                     layoutId={`type-${selected.id}`}
-                    className="text-sm text-muted-foreground"
+                    className="text-[13px] text-muted-foreground"
                     transition={spring}
                   >
                     {selected.type}
@@ -154,7 +152,7 @@ export default function TransactionList({ transactions }: { transactions: Transa
                 </div>
                 <motion.p
                   layoutId={`amount-${selected.id}`}
-                  className="text-lg font-bold text-foreground"
+                  className="text-[22px] font-semibold leading-tight tabular-nums text-foreground"
                   transition={spring}
                 >
                   ${Math.abs(selected.amount).toFixed(2)}
@@ -167,18 +165,16 @@ export default function TransactionList({ transactions }: { transactions: Transa
                 transition={{ delay: 0.1, duration: 0.25 }}
                 className="space-y-4"
               >
-                <div className="mt-4 space-y-1.5 text-sm text-muted-foreground">
+                <div className="mt-4 space-y-1.5 text-[13px] tabular-nums text-muted-foreground">
                   <p>#{selected.id}</p>
                   <p>{selected.date}</p>
                   <p>{selected.time}</p>
                 </div>
-                <div className="border-t border-dashed border-border pt-4 text-sm text-muted-foreground">
-                  <p className="font-medium text-muted-foreground">
-                    Paid Via {selected.paymentMethod}
-                  </p>
+                <div className="border-t border-dashed border-border pt-4 text-[13px] text-muted-foreground">
+                  <p className="font-medium text-foreground">Paid Via {selected.paymentMethod}</p>
                   <div className="mt-2 flex items-center gap-2">
-                    <CreditCard className="h-5 w-5" />
-                    <p>XXXX {selected.cardLastFour}</p>
+                    <CreditCard className="size-4" />
+                    <p className="tabular-nums">XXXX {selected.cardLastFour}</p>
                     {selected.cardType === "visa" ? <VisaLogo /> : <MasterCardLogo />}
                   </div>
                 </div>

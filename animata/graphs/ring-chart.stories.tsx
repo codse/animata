@@ -16,13 +16,13 @@ type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {
   args: {
-    size: 96,
+    size: 68,
     gap: 4,
-    width: 20,
+    width: 14,
     rings: [
       {
         progress: 10,
-        trackClassName: "text-rose-600/10",
+        trackClassName: "text-rose-600/20",
         progressClassName: "text-rose-600",
       },
       {
@@ -32,9 +32,14 @@ export const Primary: Story = {
       },
       {
         progress: 40,
-        trackClassName: "text-teal-400/30",
+        trackClassName: "text-teal-400/20",
         progressClassName: "text-teal-400",
       },
     ],
   },
+  render: (args) => (
+    <div className="grid size-52 place-items-center rounded-xl border border-border bg-card p-4 shadow-sm">
+      <Rings {...args} />
+    </div>
+  ),
 };

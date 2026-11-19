@@ -23,7 +23,7 @@ const RosettaLogo: React.FC = () => (
       textAnchor="middle"
       fill="white"
       fontSize="20"
-      fontWeight="bold"
+      fontWeight="600"
     >
       R
     </text>

@@ -1,19 +1,22 @@
 import { ArrowRight } from "lucide-react";
 
+import { cn } from "@/lib/utils";
+
 interface MenuAnimationProps {
   menuItems: string[];
+  className?: string;
 }
 
-export default function MenuAnimation({ menuItems }: MenuAnimationProps) {
+export default function MenuAnimation({ menuItems, className }: MenuAnimationProps) {
   return (
-    <div className="flex min-w-fit flex-col gap-2 overflow-hidden px-10">
-      {menuItems.map((item, index) => (
-        <div key={index} className="group/menu flex items-center gap-2">
-          <ArrowRight className="size-5 -translate-x-full text-foreground opacity-0 transition-all duration-300 ease-out hover:z-20 group-hover/menu:translate-x-0 group-hover/menu:text-blue-500 group-hover/menu:opacity-100 md:size-10" />
+    <div className={cn("flex min-w-fit flex-col gap-2 overflow-hidden px-10", className)}>
+      {menuItems.map((item) => (
+        <div key={item} className="group/menu flex items-center gap-3">
+          <ArrowRight className="size-9 shrink-0 -translate-x-full text-foreground opacity-0 transition-all duration-300 ease-out group-hover/menu:translate-x-0 group-hover/menu:text-blue-500 group-hover/menu:opacity-100 dark:group-hover/menu:text-blue-400" />
 
-          <h1 className="z-10 -translate-x-6 cursor-pointer font-mono font-semibold text-foreground transition-transform duration-300 ease-out group-hover/menu:translate-x-0 group-hover/menu:text-blue-500 md:-translate-x-12 md:text-4xl md:group-hover/menu:translate-x-0">
+          <span className="z-10 -translate-x-12 cursor-pointer whitespace-nowrap text-4xl font-semibold tracking-tight text-foreground transition-transform duration-300 ease-out group-hover/menu:translate-x-0 group-hover/menu:text-blue-500 dark:group-hover/menu:text-blue-400">
             {item}
-          </h1>
+          </span>
         </div>
       ))}
     </div>

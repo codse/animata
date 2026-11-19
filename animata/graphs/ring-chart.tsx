@@ -38,7 +38,7 @@ interface RingChartProps {
 const sampleRings: RingItem[] = [
   {
     progress: 10,
-    trackClassName: "text-rose-600/10",
+    trackClassName: "text-rose-600/20",
     progressClassName: "text-rose-600",
   },
   {
@@ -48,7 +48,7 @@ const sampleRings: RingItem[] = [
   },
   {
     progress: 40,
-    trackClassName: "text-teal-400/30",
+    trackClassName: "text-teal-400/20",
     progressClassName: "text-teal-400",
   },
 ];
@@ -64,8 +64,6 @@ const calculateRingSize = ({
   total: number;
 }) => {
   const position = total - index;
-  // Size of the smallest ring + ring width on 2 side + gap on 2 side
-  // offset by the position.
   return size + position * width * 2 + gap * position * 2;
 };
 
@@ -86,13 +84,10 @@ export default function RingChart({
 
   return (
     <div
-      className={cn(
-        "relative flex items-center justify-center rounded-xl border border-border bg-card",
-        className,
-      )}
+      className={cn("relative flex shrink-0 items-center justify-center", className)}
       style={{
-        minWidth: totalWidth + gap * rings.length * 4,
-        minHeight: totalWidth + gap * rings.length * 4,
+        minWidth: totalWidth,
+        minHeight: totalWidth,
       }}
     >
       {rings.map((ring, index) => {

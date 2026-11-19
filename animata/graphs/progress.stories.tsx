@@ -27,17 +27,15 @@ export const Primary: Story = {
   args: {
     progress: 30,
   },
-  render: (args) => {
-    return (
-      <div className="rounded-xl border border-border bg-card p-8">
-        <strong className="font-normal text-muted-foreground">
-          <strong>{args.progress}%</strong> progress
-        </strong>
-        {/** The height & width are important */}
-        <div className="h-[12px] w-96">
-          <Progress {...args} />
-        </div>
+  render: (args) => (
+    <div className="group/progress w-96 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm">
+      <div className="flex items-baseline justify-between">
+        <p className="text-[13px] text-muted-foreground">Progress</p>
+        <p className="text-[22px] font-semibold leading-tight tabular-nums">{args.progress}%</p>
       </div>
-    );
-  },
+      <div className="mt-3 h-3">
+        <Progress {...args} />
+      </div>
+    </div>
+  ),
 };

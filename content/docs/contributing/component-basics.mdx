@@ -111,3 +111,44 @@ Buttons in the library are showcase buttons, the main action on a page.
 | Icon | `size-4`, with `gap-2` |
 
 Buttons that recreate a brand keep that brand's shape and size.
+
+### Cards
+
+A card holds one piece of content, such as a post, a case study or a comment.
+
+| Part | Recipe |
+| --- | --- |
+| Portrait | `w-72` (288px), with `aspect-[3/4]` when the card has a fixed shape |
+| Landscape | `w-[420px]` |
+| Surface | `rounded-xl border bg-card p-6 shadow-sm`, or no border on a colored or photo surface |
+| Title | `text-lg font-semibold leading-tight` (18px) |
+| Body | `text-[15px] text-muted-foreground` |
+| Meta | `text-[13px] text-muted-foreground` |
+| Media inside a card | `rounded-lg`, inset by the card padding, or full bleed to the card edge |
+
+### Lists
+
+| Part | Recipe |
+| --- | --- |
+| Row | `min-h-12 gap-3 px-3`, rows `rounded-lg` on hover |
+| Label | `text-[15px] font-medium` |
+| Meta | `text-[13px] text-muted-foreground` |
+| Avatar or icon well | `size-8` |
+| List on a surface | the card surface, with `p-2` so rows reach near the edge |
+
+Lists whose items are large display text use `text-4xl` or `text-6xl`, `font-semibold tracking-tight`.
+
+### Charts
+
+Charts are parts that sit inside a widget or card, so they have no surface of their own. Examples frame them with the widget surface.
+
+| Part | Recipe |
+| --- | --- |
+| Labels and axes | `text-[13px] text-muted-foreground` |
+| Value | `text-[22px] font-semibold tabular-nums`, or `text-[34px]` when the value is the chart's focus |
+| Track | `text-foreground/10` or `bg-foreground/10` |
+| Series | Tailwind hues, or the `--accent` token for a single series |
+
+### One type scale
+
+All recipes draw from the same steps: 13, 15, 18, 22 and 34px, plus display sizes for type-led components. A widget skips 18. A card skips 22 and 34 unless it shows a number.

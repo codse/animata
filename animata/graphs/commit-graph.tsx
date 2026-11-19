@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 const getColor = (count: number): string => {
   const colors: { [key: number]: string } = {
-    0: "bg-muted",
+    0: "bg-foreground/10",
     1: "bg-green-200 dark:bg-green-900",
     2: "bg-green-400 dark:bg-green-700",
   };

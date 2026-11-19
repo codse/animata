@@ -29,22 +29,21 @@ export default function GlowingCard({
   return (
     <div
       className={cn(
-        "rounded-xl p-0.5 transition-[box-shadow,filter] duration-500 ease-in-out hover:shadow-glow hover:brightness-150",
+        "aspect-[3/4] w-72 rounded-xl p-0.5 shadow-sm transition-[box-shadow,filter] duration-500 ease-in-out hover:shadow-glow hover:brightness-150",
         className,
       )}
       style={{ backgroundImage: gradient }}
       {...props}
     >
-      <div className="relative w-56 overflow-hidden rounded-lg">
+      <div className="relative h-full overflow-hidden rounded-lg">
         <div
           aria-hidden
           className="blur-20 pointer-events-none absolute inset-0 rounded-lg transition-[filter] duration-500 ease-in-out"
           style={{ backgroundImage: gradient }}
         />
-        <div className="relative flex h-64 flex-col gap-2 bg-blue-950 p-4">
-          <div className="mb-2 text-xl font-semibold text-white">Glowing</div>
-
-          <div className="flex-1 text-sm font-medium text-white/80">
+        <div className="relative flex h-full flex-col gap-2 bg-blue-950 p-6">
+          <div className="text-lg font-semibold leading-tight text-white">Glowing</div>
+          <div className="flex-1 text-[15px] text-white/80">
             A glowing card is a card that glows.
           </div>
         </div>

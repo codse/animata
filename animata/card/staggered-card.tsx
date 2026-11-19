@@ -50,10 +50,9 @@ export default function StaggeredCard({
 
   return (
     <div className={cn("relative h-fit w-fit", className)} {...props}>
-      {/* feel free to replace the button with your own */}
       <button
         type="button"
-        className="cursor-pointer rounded-md bg-primary px-3 py-1.5 text-lg font-medium text-primary-foreground active:bg-primary/90"
+        className="h-9 cursor-pointer rounded-md bg-primary px-4 text-[15px] font-medium text-primary-foreground active:bg-primary/90"
         onClick={toggleOpen}
       >
         Click to open
@@ -67,10 +66,9 @@ export default function StaggeredCard({
             exit="closed"
             variants={{ closed: { scale: 0.85, opacity: 0 }, open: { scale: 1, opacity: 1 } }}
             transition={{ duration: 0.15, ease: easeOut, delay: openingDelay }}
-            className="absolute right-0 top-full mt-2 w-max origin-top-right rounded-xl border border-border bg-popover text-popover-foreground shadow-lg"
+            className="absolute right-0 top-full mt-2 w-max origin-top-right rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-lg"
           >
             <div ref={containerRef} className="relative" onMouseLeave={resetHoverRect}>
-              {/* hover effect */}
               <AnimatePresence>
                 {hoverRect && containerRect && (
                   <motion.div
@@ -94,7 +92,7 @@ export default function StaggeredCard({
                       },
                     }}
                     transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute left-0 top-0 h-8 w-16 rounded-md bg-muted"
+                    className="absolute left-0 top-0 h-8 w-16 rounded-lg bg-muted"
                   />
                 )}
               </AnimatePresence>
@@ -112,7 +110,7 @@ export default function StaggeredCard({
                     }}
                   >
                     <a
-                      className="relative z-10 block w-full cursor-pointer rounded-md px-8 py-3.5 text-center"
+                      className="relative z-10 flex min-h-12 w-full cursor-pointer items-center justify-center rounded-lg px-8 text-[15px] font-medium"
                       onClick={toggleOpen}
                       href={link.href}
                     >

@@ -26,14 +26,16 @@ export const Primary: Story = {
         <img
           src="https://images.unsplash.com/photo-1525373698358-041e3a460346?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.0.3"
           alt="Programming"
-          className="h-full w-full rounded-xl object-cover shadow-lg shadow-black/40"
+          className="h-full w-full rounded-xl object-cover shadow-sm"
         />
-        <div className="absolute bottom-4 left-4 text-xl font-bold text-white">Programming</div>
+        <div className="absolute inset-x-6 bottom-6 text-lg font-semibold leading-tight text-white">
+          Programming
+        </div>
       </FlipCard.Front>
-      <FlipCard.Back className="rounded-xl bg-black/80 p-4 text-slate-200">
+      <FlipCard.Back className="rounded-xl bg-black/80 p-6 text-white shadow-sm">
         <div className="flex min-h-full flex-col gap-2">
-          <h1 className="text-base font-bold text-white">What is programming?</h1>
-          <p className="mt-1 border-t border-t-gray-200 py-4 text-base font-medium leading-normal text-gray-100">
+          <h1 className="text-lg font-semibold leading-tight text-white">What is programming?</h1>
+          <p className="mt-1 border-t border-white/20 pt-4 text-[15px] text-white/80">
             Computer programming or coding is the composition of sequences of instructions, called
             programs, that computers can follow to perform tasks.
           </p>
@@ -53,14 +55,16 @@ export const Secondary: Story = {
         <img
           src="https://images.unsplash.com/photo-1717966313670-a42f6908be92?q=80&w=600&auto=format&fit=crop&ixlib=rb-4.0.3"
           alt="Bibek Bhattarai"
-          className="h-full w-full rounded-xl object-cover shadow-lg shadow-black/40"
+          className="h-full w-full rounded-xl object-cover shadow-sm"
         />
-        <div className="absolute bottom-4 left-4 text-xl font-bold text-white">Bibek Bhattarai</div>
+        <div className="absolute inset-x-6 bottom-6 text-lg font-semibold leading-tight text-white">
+          Bibek Bhattarai
+        </div>
       </FlipCard.Front>
-      <FlipCard.Back className="rounded-xl bg-black/80 p-4 text-slate-200">
+      <FlipCard.Back className="rounded-xl bg-black/80 p-6 text-white shadow-sm">
         <div className="flex min-h-full flex-col gap-2">
-          <h1 className="text-base font-bold text-white">Software Engineer</h1>
-          <p className="mt-1 border-t border-t-gray-200 py-4 text-base font-medium leading-normal text-gray-100">
+          <h1 className="text-lg font-semibold leading-tight text-white">Software Engineer</h1>
+          <p className="mt-1 border-t border-white/20 pt-4 text-[15px] text-white/80">
             I am a full-stack developer with a passion for building beautiful and functional
             applications.
           </p>

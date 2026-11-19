@@ -17,9 +17,9 @@ function RevealImageListItem({ text, images }: ShowImageListItemProps) {
 
   return (
     <div className="group/reveal relative h-fit w-fit overflow-visible py-8">
-      <h1 className="text-7xl font-bold text-foreground transition-opacity duration-500 group-hover/reveal:opacity-40">
+      <p className="text-6xl font-semibold tracking-tight text-foreground transition-opacity duration-500 group-hover/reveal:opacity-40">
         {text}
-      </h1>
+      </p>
       <div className={container}>
         <div className={effect}>
           <img alt={images[1].alt} src={images[1].src} className="h-full w-full object-cover" />
@@ -82,8 +82,10 @@ export default function RevealImageList() {
     },
   ];
   return (
-    <div className="flex flex-col gap-1 rounded-sm bg-background px-8 py-4">
-      <h3 className="text-sm font-semibold uppercase text-muted-foreground">Our services</h3>
+    <div className="flex flex-col gap-1 px-8 py-4">
+      <h3 className="text-[13px] font-medium uppercase tracking-wide text-muted-foreground">
+        Our services
+      </h3>
       {items.map((item, index) => (
         <RevealImageListItem key={index} text={item.text} images={item.images} />
       ))}

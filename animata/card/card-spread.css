@@ -32,8 +32,8 @@
 
   .card-spread-container {
     --card-gap: 0.75rem;
-    /* 4× w-48 + 3× gap-3 — never shrink or deck offsets miss grid tracks */
-    @apply grid w-fit min-w-[calc(4*12rem+3*0.75rem)] shrink-0 grid-cols-4 gap-3;
+    /* 4× w-52 + 3× gap-3 — never shrink or deck offsets miss grid tracks */
+    @apply grid w-fit min-w-[calc(4*13rem+3*0.75rem)] shrink-0 grid-cols-4 gap-3;
   }
 
   .card-spread-toggle {
@@ -41,7 +41,7 @@
   }
 
   .card-spread-open {
-    @apply relative inline-flex cursor-pointer items-center rounded-full border border-border bg-background px-3.5 py-1.5 text-sm font-medium text-foreground transition-colors select-none;
+    @apply relative inline-flex cursor-pointer items-center rounded-full border border-border bg-background px-3.5 py-1.5 text-[15px] font-medium text-foreground transition-colors select-none;
   }
 
   .card-spread-open:hover {

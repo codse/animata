@@ -4,7 +4,14 @@ import { type ReactNode, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
 const Icon = ({ children, className }: { children: string; className?: string }) => (
-  <div className={cn("font-mono text-xl font-bold", className)}>{children}</div>
+  <div
+    className={cn(
+      "flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-[15px] font-semibold",
+      className,
+    )}
+  >
+    {children}
+  </div>
 );
 
 interface Item {
@@ -18,28 +25,28 @@ interface Item {
 const itemListDefault: Item[] = [
   {
     id: "Item-001",
-    icon: <Icon className="text-red-500">N</Icon>,
+    icon: <Icon className="text-red-600 dark:text-red-400">N</Icon>,
     name: "Netflix",
     type: "Entertainment",
     amount: 13.2,
   },
   {
     id: "Item-002",
-    icon: <Icon className="text-blue-500">G</Icon>,
+    icon: <Icon className="text-blue-600 dark:text-blue-400">G</Icon>,
     name: "Google",
     type: "Advertising",
     amount: 18.9,
   },
   {
     id: "Item-003",
-    icon: <Icon className="text-red-500">Y</Icon>,
+    icon: <Icon className="text-red-600 dark:text-red-400">Y</Icon>,
     name: "YouTube",
     type: "Entertainment",
     amount: 23.5,
   },
   {
     id: "Item-004",
-    icon: <Icon className="text-green-500">S</Icon>,
+    icon: <Icon className="text-green-600 dark:text-green-400">S</Icon>,
     name: "Shopify",
     type: "Advertising",
     amount: 162.0,
@@ -53,7 +60,7 @@ const itemListDefault: Item[] = [
   },
 ];
 
-const TransitionList = ({ itemList }: { itemList?: Item[] }) => {
+const TransitionList = ({ itemList, className }: { itemList?: Item[]; className?: string }) => {
   const [list, setList] = useState<Item[]>(itemList || itemListDefault);
 
   useEffect(() => {
@@ -71,22 +78,31 @@ const TransitionList = ({ itemList }: { itemList?: Item[] }) => {
   }, [list]);
 
   return (
-    <div className="h-36 w-full min-w-96 overflow-hidden rounded-lg bg-secondary">
+    <div
+      className={cn(
+        "h-42 w-80 overflow-hidden rounded-xl border border-border bg-card p-2 text-card-foreground shadow-sm",
+        className,
+      )}
+    >
       <AnimatePresence>
         {list.map((item) => (
           <motion.div
             key={item.id}
             animate={{ height: "3rem", scale: 1 }}
-            exit={{ height: 0, scale: 0, margin: 0 }}
+            exit={{ height: 0, scale: 0, marginBottom: 0 }}
             transition={{ duration: 0.5 }}
-            className="m-2 flex h-12 items-center rounded-lg border border-border bg-primary/5 text-secondary-foreground"
+            className="mb-0.5 flex h-12 items-center gap-3 overflow-hidden rounded-lg px-3 transition-colors hover:bg-muted"
           >
-            <div className="ml-4 w-8">{item.icon}</div>
-            <div className="flex flex-1 justify-between px-4">
-              <div>{item.name}</div>
-              <div>{item.type}</div>
-              <div>{item.amount}</div>
+            {item.icon}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[15px] font-medium leading-tight">{item.name}</p>
+              <p className="truncate text-[13px] leading-tight text-muted-foreground">
+                {item.type}
+              </p>
             </div>
+            <p className="shrink-0 text-[15px] font-medium tabular-nums">
+              ${item.amount.toFixed(2)}
+            </p>
           </motion.div>
         ))}
       </AnimatePresence>

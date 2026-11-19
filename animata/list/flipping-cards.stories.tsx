@@ -61,28 +61,30 @@ export const Primary: Story = {
       {demoItems.map((item, index) => (
         <FlippingCards.Item key={item.title}>
           <FlippingCards.Item.Front className="flex bg-background">
-            <div className="flex w-full flex-col border border-border px-3 py-4 text-sm text-foreground">
-              <span className="border-t-2 border-foreground pt-1">{item.font}</span>
-              <span className="mt-4 border-b-2 border-foreground px-1 font-serif text-8xl">
+            <div className="flex w-full flex-col border border-border px-3 py-4 text-foreground">
+              <span className="border-t-2 border-foreground pt-1 text-[13px] font-medium">
+                {item.font}
+              </span>
+              <span className="mt-4 border-b-2 border-foreground px-1 pb-2 text-6xl font-semibold tracking-tight">
                 {item.title}
               </span>
-              <div className="mt-12 flex items-center justify-between">
-                <span>{index + 1}</span>
-                <PlusCircle size={18} />
+              <div className="mt-auto flex items-center justify-between text-[13px] text-muted-foreground">
+                <span className="tabular-nums">{index + 1}</span>
+                <PlusCircle className="size-4" />
               </div>
             </div>
           </FlippingCards.Item.Front>
           <FlippingCards.Item.Back
-            className="flex flex-col justify-between overflow-hidden py-4 text-sm"
+            className="flex flex-col justify-between overflow-hidden py-4 text-accent-foreground"
             style={{ backgroundColor: getFlippingCardsAccent(index) }}
           >
             <img alt="" src={item.image} className="size-32 px-2" />
-            <Marquee className="font-serif text-5xl text-white" applyMask={false}>
+            <Marquee className="text-4xl font-semibold tracking-tight" applyMask={false}>
               {item.font.split(" ")[0]}
             </Marquee>
-            <div className="flex items-center justify-between px-3">
-              <span className="text-black">See more</span>
-              <PlusCircle size={18} color="black" />
+            <div className="flex items-center justify-between px-3 text-[13px] font-medium">
+              <span>See more</span>
+              <PlusCircle className="size-4" />
             </div>
           </FlippingCards.Item.Back>
         </FlippingCards.Item>

@@ -30,12 +30,12 @@ const initialCards = [
 
 const Row = ({ color, title, value }: RowProps) => {
   return (
-    <div className="flex h-14 w-full items-center justify-between rounded-lg bg-card/75 p-2">
-      <div className="text-lg">
-        <span className={cn("mx-2 size-8 rounded-sm px-3", color)} />
+    <div className="flex min-h-12 w-full items-center justify-between gap-3 rounded-lg bg-card/75 px-3">
+      <div className="flex items-center gap-3 text-[15px] font-medium">
+        <span className={cn("size-4 rounded-sm", color)} />
         {title}
       </div>
-      <span className="mx-2 text-muted-foreground">{value}</span>
+      <span className="text-[13px] text-muted-foreground">{value}</span>
     </div>
   );
 };
@@ -51,7 +51,7 @@ export default function BlueStackCards() {
     });
   };
   return (
-    <div className="h-[40rem]">
+    <div className="h-[30rem] w-full">
       <div className="relative flex h-full w-full items-center justify-center">
         {cards.map((card, index) => (
           <button
@@ -64,8 +64,8 @@ export default function BlueStackCards() {
             style={{
               transform: `translateY(${index}px) translateX(-${index * 50}px)`,
               zIndex: cards.length - index,
-              height: 380 - index * 50,
-              width: 400 - index * 50,
+              height: 384 - index * 48,
+              width: 420 - index * 48,
             }}
             onClick={() => {
               handleCardClick(index);
@@ -79,21 +79,20 @@ export default function BlueStackCards() {
                 },
               }}
               className={cn(
-                "h-full w-full cursor-pointer overflow-y-scroll rounded-xl p-4 text-foreground",
+                "h-full w-full cursor-pointer overflow-y-auto rounded-xl p-6 text-foreground shadow-sm",
                 card.color,
               )}
             >
               <div className="group/blur h-full backdrop-blur-sm">
-                <h2 className="text-xl font-semibold">{card.title}</h2>
-                <p className="text-base text-muted-foreground">
+                <h2 className="text-lg font-semibold leading-tight">{card.title}</h2>
+                <p className="mt-1 text-[15px] text-muted-foreground">
                   System of colors built out of brand.
                 </p>
-                <div className="my-3 flex flex-col gap-4">
+                <div className="mt-4 flex flex-col gap-2">
                   <Row color="bg-red-600" title="Red" value="Value: #C80036" />
                   <Row color="bg-pink-600" title="Pink" value="Value: #FF0080" />
-                  <Row color="bg-green-600" title="Green" value="Value: #o01212" />
-
-                  <Row color="bg-green-600" title="Orange" value="Value: #FF7F3E" />
+                  <Row color="bg-green-600" title="Green" value="Value: #16A34A" />
+                  <Row color="bg-orange-500" title="Orange" value="Value: #FF7F3E" />
                 </div>
               </div>
             </motion.div>
