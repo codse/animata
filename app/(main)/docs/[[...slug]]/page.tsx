@@ -105,8 +105,14 @@ export default async function DocPage({ params }: DocPageProps) {
   const componentIndex = library.findIndex((item) => item.href === doc.slug);
   const component = library[componentIndex];
   if (component?.story) {
-    const peers = library.filter((item) => item.collection === component.collection);
-    const peerIndex = peers.findIndex((item) => item.href === component.href);
+    // Back and Next walk the categories in sidebar order and cross into the next category at either
+    // end; the scrubber shows the current category.
+    const ordered = getComponentCategories().flatMap((category) =>
+      library.filter((item) => item.category === category.slug),
+    );
+    const orderedIndex = ordered.findIndex((item) => item.href === component.href);
+    const pick = (item?: (typeof library)[number]) =>
+      item ? { title: item.title, href: item.href } : undefined;
     let sourceCode: string | undefined;
     try {
       sourceCode = await readFile(
@@ -136,8 +142,14 @@ export default async function DocPage({ params }: DocPageProps) {
           category={component.categoryTitle}
           categoryHref={getCollectionHref(component.collection, component.section)}
           sourceCode={sourceCode}
-          previous={peers[peerIndex - 1]}
-          next={peers[peerIndex + 1]}
+          pager={{
+            previous: pick(ordered[orderedIndex - 1]),
+            next: pick(ordered[orderedIndex + 1]),
+            items: ordered
+              .filter((item) => item.category === component.category)
+              .map((item) => ({ title: item.title, href: item.href })),
+            currentHref: component.href,
+          }}
           markdownHref={`/docs/${doc.slugAsParams}.md`}
           guide={
             <>

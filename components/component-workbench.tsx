@@ -1,9 +1,9 @@
 "use client";
 
 import * as Tabs from "@radix-ui/react-tabs";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { ComponentPager } from "@/components/component-pager";
 import { StoryRenderer } from "@/components/component-preview";
 import { ComponentStage, StageProvider } from "@/components/component-stage";
 import { CopyForAI } from "@/components/copy-for-ai";
@@ -23,8 +23,7 @@ export function ComponentWorkbench({
   guide,
   source,
   sourceCode,
-  previous,
-  next,
+  pager,
   markdownHref,
 }: {
   title: string;
@@ -39,8 +38,7 @@ export function ComponentWorkbench({
   guide: ReactNode;
   source?: ReactNode;
   sourceCode?: string;
-  previous?: { title: string; href: string };
-  next?: { title: string; href: string };
+  pager: Parameters<typeof ComponentPager>[0];
   markdownHref: string;
 }) {
   const Playground = getPlayground(sourceId);
@@ -74,18 +72,6 @@ export function ComponentWorkbench({
           </Link>
           <span className="opacity-40">/</span>
           <span className="truncate">{title}</span>
-        </div>
-        <div className="flex gap-4">
-          {previous && (
-            <Link href={previous.href} aria-label={`Previous: ${previous.title}`}>
-              <ChevronLeft size={18} aria-hidden="true" />
-            </Link>
-          )}
-          {next && (
-            <Link href={next.href} aria-label={`Next: ${next.title}`}>
-              <ChevronRight size={18} aria-hidden="true" />
-            </Link>
-          )}
         </div>
       </nav>
       <div className="workbench-panels">
@@ -168,6 +154,7 @@ export function ComponentWorkbench({
           </Tabs.Root>
         </section>
       </div>
+      <ComponentPager {...pager} />
     </main>
   );
 }

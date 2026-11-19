@@ -68,6 +68,8 @@ When sources disagree, trust them in this order:
   - Slow needs CSS or Web Animations playback. It cannot slow JavaScript-driven Motion animations.
   - Browsers cannot force the reduced-motion media query, so Reduce motion cuts motion directly. A component's own reduced-motion design may differ.
 - Pressed controls use an ink outline with a subtle wash.
+- **Back and Next live in a footer that stays on screen.** They are fixed-width (200px, 140px on phones), so the layout never moves with a neighbor's name, and they walk the categories in sidebar order without dead ends. ← and → page when no field has focus. Next uses the strong shade, not ink.
+- The scrubber between them is a pointer shortcut only: one hairline per component in the category, growing from a shared baseline by pixel distance to the pointer, each on its own spring. It is hidden on touch and from screen readers, since the sidebar lists every component.
 
 ## Word list
 

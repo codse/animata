@@ -928,20 +928,151 @@ html[data-browse-query] .collection {
   background: hsl(var(--shade-strong));
 }
 
-.workbench-breadcrumb > div:last-child a {
-  display: grid;
-  place-items: center;
-  min-width: 32px;
-  min-height: 32px;
-  border-radius: 5px;
+/* Component pager: stays on screen at the bottom while the page scrolls. Fixed-width steps so the
+   layout never shifts with a neighbor's name; the scrubber between them is a pointer shortcut. */
+.component-pager {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--layer-toolbar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px var(--gutter) max(8px, env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid hsl(var(--border));
+  background: hsl(var(--background));
 }
-.workbench-breadcrumb > div:last-child a:hover {
+.pager-step {
+  display: flex;
+  flex: 0 0 200px;
+  align-items: center;
+  gap: 10px;
+  width: 200px;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px 0 6px;
+  border-radius: var(--radius-container);
+  background: hsl(var(--shade));
+  color: hsl(var(--foreground));
+  transition: background-color 150ms ease;
+}
+.pager-step[data-direction="next"] {
+  flex-direction: row-reverse;
+  padding: 0 6px 0 14px;
+  text-align: right;
+  background: hsl(var(--shade-strong));
+}
+.pager-step[data-empty] {
+  visibility: hidden;
+}
+.pager-step:hover {
   background: hsl(var(--shade-hover));
 }
+.pager-step[data-direction="next"]:hover {
+  background: hsl(var(--shade-strong) / 0.7);
+}
+.pager-step:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+.pager-arrow {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-inner);
+  background: hsl(var(--raised));
+}
+.pager-label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.pager-label small {
+  font-size: 11px;
+  line-height: 14px;
+  color: hsl(var(--muted-foreground));
+}
+.pager-label span {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pager-scrubber {
+  position: relative;
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+}
+.pager-lines {
+  display: flex;
+  align-items: flex-end;
+  max-width: 100%;
+  height: 46px;
+  padding-bottom: 6px;
+  overflow: hidden;
+}
+.pager-line {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-end;
+  justify-content: center;
+  width: 8px;
+  height: 100%;
+}
+.pager-line > span {
+  width: 1px;
+  height: 10px;
+  background: hsl(var(--muted-foreground) / 0.5);
+  transform-origin: 50% 100%;
+}
+.pager-line[data-current] > span {
+  background: hsl(var(--foreground));
+}
+.pager-line:hover > span {
+  background: hsl(var(--foreground));
+}
+.pager-hint {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  padding: 4px 8px;
+  background: hsl(var(--shade-strong));
+  color: hsl(var(--foreground));
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: left 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: none), (pointer: coarse), (max-width: 767px) {
+  .pager-scrubber {
+    visibility: hidden;
+  }
+}
 @media (max-width: 767px) {
-  .workbench-breadcrumb > div:last-child a {
-    min-width: 44px;
-    min-height: 44px;
+  .component-pager {
+    padding-inline: 16px;
+  }
+  .pager-step {
+    flex-basis: 140px;
+    width: 140px;
+  }
+  .pager-label small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pager-hint,
+  .pager-step {
+    transition: none;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
