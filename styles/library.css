@@ -32,6 +32,8 @@
   --radius-control: 10px;
   --radius-inner: 8px;
   --gutter: 24px;
+  /* The shared top row (wordmark, page titles, breadcrumbs) sits at y 12 to 44. */
+  --top-row: 12px;
   --foreground: 40 8% 12%;
   --muted-foreground: 40 5% 41%;
   --muted: var(--shade);
@@ -65,12 +67,12 @@
   width: 240px;
   display: flex;
   flex-direction: column;
-  padding: 24px 12px 12px;
+  padding: var(--top-row) 12px 12px;
   z-index: var(--layer-sidebar);
   background: hsl(var(--sidebar-background));
 }
 .library-sidebar-brand {
-  /* The top row: y 24 to 56 on every page, shared with page titles and breadcrumbs. */
+  /* The shared top row on every page, with page titles and breadcrumbs. */
   display: flex;
   align-items: center;
   height: 32px;
@@ -232,7 +234,7 @@
   display: none;
 }
 .collection {
-  padding: var(--space-xl) var(--gutter) var(--space-2xl);
+  padding: var(--top-row) var(--gutter) var(--space-2xl);
   container: gallery / inline-size;
   max-width: 1900px;
   margin-inline: auto;
@@ -346,17 +348,17 @@ html[data-browse-query] .collection {
 .collection-results {
   position: relative;
 }
-/* Stuck, the chip row sits on the shared top row (24–56) beside the wordmark. The shadow paints
-   the canvas over the 24px above it without moving layout, and a hairline marks the edge. */
+/* Stuck, the chip row sits on the shared top row beside the wordmark. The shadow paints the
+   canvas over the gap above it without moving layout, and a hairline marks the edge. */
 .collection-filter-bars {
   position: sticky;
-  top: 24px;
+  top: var(--top-row);
   z-index: var(--layer-toolbar);
   background: hsl(var(--background));
 }
 .collection-filter-bars[data-stuck] {
   box-shadow:
-    0 -24px 0 hsl(var(--background)),
+    0 calc(var(--top-row) * -1) 0 hsl(var(--background)),
     0 1px 0 hsl(var(--border));
 }
 .collection-toolbar {
@@ -645,6 +647,10 @@ html[data-browse-query] .collection {
   .library-mobile-bar .library-wordmark {
     font-size: 22px;
   }
+  /* The breadcrumb sticks under the mobile header instead of sliding beneath it. */
+  .library-main .workbench-breadcrumb {
+    top: 56px;
+  }
   .collection {
     padding: 8px 16px 24px;
   }
@@ -720,15 +726,20 @@ html[data-browse-query] .collection {
 .component-workbench {
   font-family: var(--font-sans);
 }
+/* Sticky like the pager, so a component page is bar, content, pager. Its row lines up with the
+   wordmark. */
 .workbench-breadcrumb {
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-toolbar);
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  /* Content sits in the shared top row (y 24 to 56). */
-  min-height: 72px;
-  padding: 24px var(--gutter) 16px;
+  height: calc(var(--top-row) * 2 + 32px);
+  padding: 0 var(--gutter);
   border-bottom: 1px solid hsl(var(--border));
+  background: hsl(var(--background));
   font-size: var(--app-ui-label-size, 13px);
   line-height: var(--app-ui-label-line, 16px);
   font-weight: var(--app-ui-medium, 500);
@@ -738,6 +749,26 @@ html[data-browse-query] .collection {
 }
 .workbench-breadcrumb a:hover {
   color: hsl(var(--foreground));
+}
+.workbench-github {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  margin-right: -10px;
+  border-radius: 8px;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.workbench-github:hover {
+  background: hsl(var(--shade));
+}
+.workbench-github svg {
+  width: 16px;
+  height: 16px;
 }
 .workbench-panels {
   display: grid;

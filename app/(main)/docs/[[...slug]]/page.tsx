@@ -20,11 +20,7 @@ import { siteConfig } from "@/config/site";
 import { getComponentCategories } from "@/lib/component-categories";
 import { getComponentLibrary } from "@/lib/component-library";
 import { getPreviewSize, getStageSupport } from "@/lib/component-preview-layout";
-import {
-  getCollectionHref,
-  getLibraryCollections,
-  legacyCategoryViews,
-} from "@/lib/component-taxonomy";
+import { getLibraryCollections, legacyCategoryViews } from "@/lib/component-taxonomy";
 import { buildDocMetadata } from "@/lib/metadata";
 import ogManifest from "@/lib/og-manifest.json";
 import {
@@ -105,14 +101,6 @@ export default async function DocPage({ params }: DocPageProps) {
   const componentIndex = library.findIndex((item) => item.href === doc.slug);
   const component = library[componentIndex];
   if (component?.story) {
-    // Back and Next walk the categories in sidebar order and cross into the next category at either
-    // end; the scrubber shows the current category.
-    const ordered = getComponentCategories().flatMap((category) =>
-      library.filter((item) => item.category === category.slug),
-    );
-    const orderedIndex = ordered.findIndex((item) => item.href === component.href);
-    const pick = (item?: (typeof library)[number]) =>
-      item ? { title: item.title, href: item.href } : undefined;
     let sourceCode: string | undefined;
     try {
       sourceCode = await readFile(
@@ -138,18 +126,6 @@ export default async function DocPage({ params }: DocPageProps) {
           previewSize={getPreviewSize(component)}
           stageSupport={getStageSupport(component)}
           sourceId={doc.slugAsParams}
-          collection={{ title: component.group, href: getCollectionHref(component.collection) }}
-          category={component.categoryTitle}
-          categoryHref={getCollectionHref(component.collection, component.section)}
-          sourceCode={sourceCode}
-          pager={{
-            previous: pick(ordered[orderedIndex - 1]),
-            next: pick(ordered[orderedIndex + 1]),
-            items: ordered
-              .filter((item) => item.category === component.category)
-              .map((item) => ({ title: item.title, href: item.href })),
-            currentHref: component.href,
-          }}
           markdownHref={`/docs/${doc.slugAsParams}.md`}
           guide={
             <>
@@ -182,7 +158,7 @@ export default async function DocPage({ params }: DocPageProps) {
       <main
         id="main-content"
         className={cn(
-          "relative mx-auto max-w-[1440px] px-4 pb-6 pt-6 sm:px-7 lg:grid lg:grid-cols-[minmax(0,1fr)_180px] lg:gap-8 lg:pb-8",
+          "relative mx-auto max-w-[1440px] px-4 pb-6 pt-3 sm:px-7 lg:grid lg:grid-cols-[minmax(0,1fr)_180px] lg:gap-8 lg:pb-8",
           {
             "lg:grid-cols-[1fr]": !hasToc,
           },

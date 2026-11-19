@@ -3,11 +3,10 @@
 import * as Tabs from "@radix-ui/react-tabs";
 import { motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
-import { ComponentPager } from "@/components/component-pager";
 import { StoryRenderer } from "@/components/component-preview";
 import { ComponentStage, StageProvider } from "@/components/component-stage";
 import { CopyForAI } from "@/components/copy-for-ai";
-import { LibraryLink as Link, useSlidingPill } from "@/components/library-transitions";
+import { useSlidingPill } from "@/components/library-transitions";
 import { getPlayground } from "@/components/playground/loader";
 
 export function ComponentWorkbench({
@@ -17,13 +16,9 @@ export function ComponentWorkbench({
   description,
   story,
   sourceId,
-  collection,
-  category,
-  categoryHref,
   guide,
   source,
   sourceCode,
-  pager,
   markdownHref,
 }: {
   title: string;
@@ -32,13 +27,9 @@ export function ComponentWorkbench({
   description: string;
   story: string;
   sourceId: string;
-  collection: { title: string; href: string };
-  category: string;
-  categoryHref: string;
   guide: ReactNode;
   source?: ReactNode;
   sourceCode?: string;
-  pager: Parameters<typeof ComponentPager>[0];
   markdownHref: string;
 }) {
   const Playground = getPlayground(sourceId);
@@ -61,19 +52,6 @@ export function ComponentWorkbench({
   const tabsRef = useSlidingPill(panel);
   return (
     <main id="main-content" className="component-workbench">
-      <nav className="workbench-breadcrumb" aria-label="Component breadcrumb">
-        <div className="flex min-w-0 items-center gap-3">
-          <Link href={collection.href} className="workbench-collection-crumb">
-            {collection.title}
-          </Link>
-          <span className="workbench-collection-crumb opacity-40">/</span>
-          <Link href={categoryHref} className="flex items-center gap-2">
-            {category}
-          </Link>
-          <span className="opacity-40">/</span>
-          <span className="truncate">{title}</span>
-        </div>
-      </nav>
       <div className="workbench-panels">
         <header className="workbench-header">
           <h1 className="component-detail-title">{title}</h1>
@@ -154,7 +132,6 @@ export function ComponentWorkbench({
           </Tabs.Root>
         </section>
       </div>
-      <ComponentPager {...pager} />
     </main>
   );
 }

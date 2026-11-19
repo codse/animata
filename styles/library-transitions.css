@@ -119,16 +119,13 @@
 }
 
 /*
- * Page changes fade through. The page and footer fade out (100ms, matching EXIT_MS in
+ * Page changes fade through. Only the page content fades out (100ms, matching EXIT_MS in
  * library-transitions.tsx), the route swaps on a blank frame, then the next page fades in.
  * Opacity only: nothing moves, so the scroll reset is never seen.
  * The first load stays still.
  */
 @media (prefers-reduced-motion: no-preference) {
-  .library-footer {
-    transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  :root[data-library-leaving] :is(.library-route, .library-footer) {
+  :root[data-library-leaving] .library-route {
     opacity: 0;
     transition: opacity 100ms cubic-bezier(0.33, 1, 0.68, 1);
   }

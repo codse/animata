@@ -13,7 +13,7 @@ import {
 import { galleryFilterActions } from "@/components/gallery-filters";
 
 /**
- * Pointer navigation fades through: the current page and footer fade out while the next route
+ * Pointer navigation fades through: the current page content fades out while the next route
  * loads, the scroll reset happens unseen, and the next page fades in. Keyboard navigation stays
  * instant.
  */
