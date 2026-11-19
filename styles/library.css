@@ -1160,3 +1160,143 @@ html {
     line-height: 36px;
   }
 }
+
+/* Accent picker: luminous orbs drawn on canvas. Weight comes from physical springs (set inline as
+   linear() curves), a contact shadow in each orb's own color, and a dot that travels to the pick. */
+.accent-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding-bottom: 4px;
+}
+.accent-orb {
+  --sc: 1;
+  --lift: 0px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.accent-orb canvas {
+  position: relative;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  transform: translateY(var(--lift)) scale(var(--sc));
+  transition: transform var(--accent-spring-duration, 520ms)
+    var(--accent-spring, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.accent-orb::before {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 16px;
+  height: 4px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: var(--orb-color);
+  filter: blur(3px);
+  opacity: 0;
+  transform: scaleX(0.6);
+  transition:
+    opacity 300ms,
+    transform var(--accent-spring-duration, 520ms)
+    var(--accent-spring, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.accent-orb[aria-checked="true"] {
+  --sc: 1.22;
+  --lift: -2px;
+}
+.accent-orb[aria-checked="true"]::before {
+  opacity: 0.55;
+  transform: scaleX(1.15);
+}
+@media (hover: hover) and (pointer: fine) {
+  .accent-orb:not([aria-checked="true"]):hover {
+    --sc: 1.08;
+    --lift: -1px;
+  }
+  .accent-orb:not([aria-checked="true"]):hover::before {
+    opacity: 0.3;
+    transform: scaleX(0.9);
+  }
+}
+.accent-orb:active canvas {
+  --sc: 0.94;
+  --lift: 1px;
+  transition-duration: var(--accent-press-duration, 160ms);
+  transition-timing-function: var(--accent-press, ease-out);
+}
+.accent-orb:focus-visible {
+  outline: none;
+}
+.accent-orb:focus-visible canvas {
+  border-radius: 50%;
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+.accent-dot {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: hsl(var(--foreground));
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .accent-orb canvas,
+  .accent-orb::before {
+    transition: none;
+  }
+}
+/* Floating dock: the accent picker sits in a small pill at the bottom center of the gallery. The
+   gallery leaves room under its last row so the dock never covers a tile. */
+.collection:has(.accent-dock) {
+  padding-bottom: 104px;
+}
+.accent-dock {
+  position: fixed;
+  bottom: max(20px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+  left: 50%;
+  z-index: var(--layer-toolbar);
+  padding: 4px 10px 2px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  background: hsl(var(--raised));
+  box-shadow: 0 10px 28px -14px rgb(0 0 0 / 0.35);
+  transform: translateX(-50%);
+}
+.accent-dock .accent-picker {
+  height: 40px;
+  padding-bottom: 6px;
+}
+.accent-dock .accent-orb {
+  width: 34px;
+  height: 40px;
+}
+.accent-dock .accent-orb canvas {
+  width: 28px;
+  height: 28px;
+}
+.accent-dock .accent-orb::before {
+  bottom: 6px;
+  width: 20px;
+  margin-left: -10px;
+}
+@media (min-width: 768px) {
+  /* Centered on the gallery column (the window minus the 240px sidebar), not the window. */
+  .accent-dock {
+    left: calc(50% + 120px);
+  }
+}

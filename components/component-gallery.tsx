@@ -3,6 +3,7 @@
 import { ArrowDownUp, ChevronDown } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { memo, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
+import { AccentPicker } from "@/components/accent-picker";
 import CarbonAds from "@/components/ads";
 import {
   galleryFilterActions,
@@ -344,6 +345,9 @@ export function ComponentGallery({
       <div className="collection-results">
         <GalleryGrid items={visible} pending={isPending} />
         {hasMore && <div ref={moreRef} className="collection-more" aria-hidden="true" />}
+      </div>
+      <div className="accent-dock">
+        <AccentPicker />
       </div>
     </main>
   );

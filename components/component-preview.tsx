@@ -4,6 +4,8 @@ import dynamic from "next/dynamic";
 import React, { Fragment } from "react";
 
 import { Icons } from "@/components/icons";
+import { accentPalette, isDefaultAccent, useAccent } from "@/lib/accent";
+import { accentArgs } from "@/lib/accent-args";
 import { publishedStoryLoaders } from "@/lib/generated/published-loaders";
 import { cn } from "@/lib/utils";
 import "@/components/playground/playground.css";
@@ -363,6 +365,27 @@ export function StoryRenderer({
   });
   const { storyData, args, error } = storyState;
 
+  // The picked accent reaches previews two ways: the --accent token for components that read it,
+  // and props for components listed in accentArgs. The default accent changes nothing.
+  const accent = useAccent();
+  const storyPath = storyIdToPath(name);
+  const accentOverlay = React.useMemo(() => {
+    if (isDefaultAccent(accent)) return undefined;
+    return accentArgs[storyPath]?.(accentPalette(accent));
+  }, [accent, storyPath]);
+  const accentStyle = React.useMemo(
+    () =>
+      isDefaultAccent(accent)
+        ? undefined
+        : ({
+            display: "contents",
+            "--accent": accentPalette(accent).channels,
+          } as React.CSSProperties),
+    [accent],
+  );
+  const overlayRef = React.useRef(accentOverlay);
+  overlayRef.current = accentOverlay;
+
   React.useEffect(() => {
     const path = storyIdToPath(name);
     const [, storyName = "primary"] = name.split("--");
@@ -380,7 +403,11 @@ export function StoryRenderer({
           dispatchStory({ type: "error", error: result });
           return;
         }
-        dispatchStory({ type: "loaded", storyData: result, args: result.initialArgs });
+        dispatchStory({
+          type: "loaded",
+          storyData: result,
+          args: { ...result.initialArgs, ...overlayRef.current },
+        });
       })
       .catch((err) => {
         console.error(`Failed to load story ${path}:`, err);
@@ -394,7 +421,11 @@ export function StoryRenderer({
 
   const handleReset = React.useCallback(() => {
     if (storyData) {
-      dispatchStory({ type: "loaded", storyData, args: storyData.initialArgs });
+      dispatchStory({
+        type: "loaded",
+        storyData,
+        args: { ...storyData.initialArgs, ...overlayRef.current },
+      });
     }
   }, [storyData]);
 
@@ -407,14 +438,31 @@ export function StoryRenderer({
     story: string;
     values: Record<string, unknown>;
   }>();
+  const dialKey = `${name}:${accent.id}`;
   const handleDials = React.useCallback(
     (values: Record<string, unknown>) => {
-      setDialBaseline((current) => (current?.story === name ? current : { story: name, values }));
+      setDialBaseline((current) =>
+        current?.story === dialKey ? current : { story: dialKey, values },
+      );
       dispatchStory({ type: "setArgs", values });
     },
-    [name],
+    [dialKey],
   );
   const handleCommit = React.useCallback(() => setRevision((value) => value + 1), []);
+
+  // A new accent swaps the accent props in place: keys the old accent set go back to the story's
+  // values, the new ones apply, and the preview remounts once.
+  const previousOverlay = React.useRef(accentOverlay);
+  React.useEffect(() => {
+    const previous = previousOverlay.current;
+    previousOverlay.current = accentOverlay;
+    if (previous === accentOverlay || !storyData) return;
+    const restore = Object.fromEntries(
+      Object.keys(previous ?? {}).map((key) => [key, storyData.initialArgs[key]]),
+    );
+    dispatchStory({ type: "setArgs", values: { ...restore, ...accentOverlay } });
+    setRevision((value) => value + 1);
+  }, [accentOverlay, storyData]);
 
   if (error) {
     if (layout)
@@ -452,25 +500,31 @@ export function StoryRenderer({
     React.createElement(storyData.Component, args)
   ) : null;
 
-  if (canvasOnly) return preview;
+  const themed = accentStyle ? <div style={accentStyle}>{preview}</div> : preview;
+
+  if (canvasOnly) return themed;
 
   if (layout) {
     const keys = getEditableArgs(storyData.initialArgs, storyData.argTypes, true).map(
       ([key]) => key,
     );
-    const baseline = dialBaseline?.story === name ? dialBaseline.values : storyData.initialArgs;
+    const baseline =
+      dialBaseline?.story === dialKey
+        ? dialBaseline.values
+        : { ...storyData.initialArgs, ...accentOverlay };
     const changed = keys.some((key) => args[key] !== baseline[key]);
     return layout({
       preview: (
         <div key={revision} className="stage-story">
-          {preview}
+          {themed}
         </div>
       ),
       editor: keys.length ? (
         <StoryDials
-          id={name}
+          key={dialKey}
+          id={dialKey}
           title="Props"
-          args={storyData.initialArgs}
+          args={{ ...storyData.initialArgs, ...accentOverlay }}
           argTypes={storyData.argTypes}
           keys={keys}
           resetSignal={resetSignal}
@@ -500,7 +554,7 @@ export function StoryRenderer({
         key={argsKey}
         className="preview relative flex min-h-[200px] w-full max-w-full items-center justify-center overflow-x-auto overflow-y-hidden rounded-lg border bg-dot-pattern p-4 has-[.full-content]:overflow-auto has-[.full-content]:p-0 has-[role=tablist]:overflow-visible has-[role=tablist]:p-2"
       >
-        {preview}
+        {themed}
       </div>
       <PropsEditor
         args={args}

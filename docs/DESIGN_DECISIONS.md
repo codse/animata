@@ -52,6 +52,10 @@ When sources disagree, trust them in this order:
 - A preview shows the component at its best moment, mid-motion where that reads well.
 - Code windows follow the page mode too. A shade tray holds the label bar and a raised code panel, with concentric corners: the tray radius equals the panel radius plus the 4px inset.
 
+- **The accent picker is the one place the site uses rendered light.** Each color is a small sphere drawn on canvas, with soft shading in its own hue, a faint rim tint, and grain. It stays true to its swatch so it reads as a color first. This is a deliberate exception to flat color.
+- The picker floats in a small dock at the bottom center of the gallery, centered on the gallery column. It is not on component pages, where the pager owns the bottom edge; the pick still applies there. Components opt in through `lib/accent-args.ts` (props) or by reading the `--accent` token.
+- Motion on the picker uses physical springs (mass, stiffness, damping) baked into `linear()` curves, so selection has weight with one small settle.
+
 ## Component page stage
 
 `components/component-stage.tsx`. One stage serves every component, so it must hold up for small components, large ones, and any number of props.
