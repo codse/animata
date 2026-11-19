@@ -22,11 +22,8 @@ export default function FaqSection({ data }: FaqSectionProps) {
   const [openItem, setOpenItem] = useState<string | null>(null);
 
   return (
-    <div
-      className="mx-auto max-w-md rounded-xl bg-card p-4 text-card-foreground"
-      style={{ maxWidth: "700px", minWidth: "700px" }}
-    >
-      <div className="mb-4 text-sm text-muted-foreground">Every day, 9:01 AM</div>
+    <div className="mx-auto w-[min(700px,100%)] rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+      <div className="mb-4 text-[13px] text-muted-foreground">Every day, 9:01 AM</div>
 
       <Accordion.Root
         type="single"
@@ -37,13 +34,10 @@ export default function FaqSection({ data }: FaqSectionProps) {
         {data.map((item) => (
           <Accordion.Item value={item.id.toString()} key={item.id} className="mb-2">
             <Accordion.Header>
-              <Accordion.Trigger
-                className="flex w-full items-center justify-start gap-x-4"
-                style={{ width: "100%" }}
-              >
+              <Accordion.Trigger className="flex w-full items-center justify-start gap-x-4">
                 <div
                   className={cn(
-                    "relative flex items-center space-x-2 rounded-xl p-2 hover:bg-cyan-50 dark:hover:bg-cyan-950",
+                    "relative flex items-center space-x-2 rounded-lg px-3 py-2 hover:bg-cyan-50 dark:hover:bg-cyan-950",
                     openItem === item.id.toString() ? "bg-cyan-50 dark:bg-cyan-950" : "bg-muted",
                   )}
                 >
@@ -60,16 +54,18 @@ export default function FaqSection({ data }: FaqSectionProps) {
                       {item.icon}
                     </span>
                   )}
-                  <span className="font-medium text-foreground">{item.question}</span>
+                  <span className="text-left text-[15px] font-medium text-foreground">
+                    {item.question}
+                  </span>
                 </div>
 
-                <span className="cursor-pointer text-lg font-bold text-muted-foreground">
+                <span className="shrink-0 cursor-pointer text-muted-foreground">
                   {openItem === item.id.toString() ? (
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 24 24"
-                      fill="#7CB9E8"
-                      className="size-6"
+                      fill="currentColor"
+                      className="size-6 text-blue-500"
                     >
                       <path
                         fillRule="evenodd"
@@ -106,13 +102,13 @@ export default function FaqSection({ data }: FaqSectionProps) {
                 style={{ width: "100%", overflow: "hidden" }}
               >
                 <div
-                  className="ml-7 mt-1 rounded-lg p-3 md:ml-16"
+                  className="ml-7 mt-1 p-3 md:ml-16"
                   style={{
                     textAlign: "left",
                     width: "100%",
                   }}
                 >
-                  <div className="relative max-w-xs rounded-xl bg-blue-500 px-4 py-2 text-white">
+                  <div className="relative max-w-xs rounded-lg bg-blue-500 px-4 py-2 text-[15px] text-white">
                     {item.answer}
                     <div className="absolute bottom-0 right-0 h-0 w-0 border-l-[10px] border-t-[10px] border-l-transparent border-t-blue-500"></div>
                   </div>

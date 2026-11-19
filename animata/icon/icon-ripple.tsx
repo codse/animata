@@ -30,8 +30,8 @@ interface IconRippleProps extends React.HTMLAttributes<HTMLDivElement> {
 export default function IconRipple({
   icon: Icon = Mic,
   iconSize = 24,
-  iconColor = "#ddd",
-  borderColor = "#ddd",
+  iconColor = "hsl(var(--muted-foreground))",
+  borderColor = "hsl(var(--border))",
   inset = "10px",
 }: IconRippleProps) {
   const customBorderStyle = {

@@ -19,7 +19,7 @@ export default function ShadowImage({
         alt=""
         {...props}
         className={cn(
-          "mx-auto h-auto max-w-sm cursor-pointer rounded-md shadow-none transition-shadow duration-300",
+          "mx-auto h-auto max-w-sm cursor-pointer rounded-xl shadow-none transition-shadow duration-300",
           shadowSize,
           shadowColor,
           className,

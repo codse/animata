@@ -53,8 +53,8 @@ const RULES = [
   },
   {
     id: "weight",
-    pattern: /\bfont-(?:black|extrabold|light|thin)\b/g,
-    hint: "Use font-medium for labels and font-semibold for headings.",
+    pattern: /\bfont-(?:black|extrabold|bold|light|thin)\b/g,
+    hint: "Use font-medium for labels and font-semibold for headings and numbers.",
     skipIn: new Set(["text"]),
   },
 ];

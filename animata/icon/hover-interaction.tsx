@@ -13,6 +13,8 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { type ElementType, useState } from "react";
 
+import { cn } from "@/lib/utils";
+
 type IconSize = "1" | "2" | "3" | "4"; // source: https://www.radix-ui.com/themes/docs/components/icon-button
 
 interface IconHoverProps {
@@ -28,10 +30,10 @@ const sizeClasses: Record<IconSize, string> = {
 };
 
 const textSizeClasses: Record<IconSize, string> = {
-  "1": "text-sm",
-  "2": "text-base",
-  "3": "text-lg",
-  "4": "text-xl",
+  "1": "text-[13px]",
+  "2": "text-[15px]",
+  "3": "text-[15px]",
+  "4": "text-lg",
 };
 
 const getIconForTitle = (title: string) => {
@@ -105,7 +107,10 @@ export default function HoverInteraction({
       onMouseLeave={() => setIsHovered(false)}
     >
       <span
-        className={`relative text-center font-medium text-muted-foreground transition-colors duration-200 group-hover/icon:text-foreground ${textSizeClass}`}
+        className={cn(
+          "relative text-center font-medium text-muted-foreground transition-colors duration-200 group-hover/icon:text-foreground",
+          textSizeClass,
+        )}
       >
         {formattedTitle}
       </span>

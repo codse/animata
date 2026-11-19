@@ -14,7 +14,7 @@ export function SplitRevealProgressCount({
   return (
     <p
       className={cn(
-        "mt-3 text-center text-[11px] font-medium tabular-nums tracking-[0.12em]",
+        "mt-3 text-center text-[13px] font-medium tabular-nums tracking-[0.12em]",
         className,
       )}
       style={{ color: `color-mix(in srgb, ${foregroundColor} 45%, transparent)` }}

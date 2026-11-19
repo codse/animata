@@ -131,7 +131,10 @@ function FluidTabsList({
   return (
     <nav
       aria-label={ariaLabel}
-      className={cn("relative overflow-visible rounded-full bg-muted p-1 shadow-sm", className)}
+      className={cn(
+        "relative flex h-11 items-center overflow-visible rounded-full bg-muted p-1",
+        className,
+      )}
       {...props}
     >
       <div
@@ -163,7 +166,7 @@ function FluidTabsIcon({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
       aria-hidden
-      className={cn("inline-flex shrink-0 empty:hidden [&_svg]:size-[18px]", className)}
+      className={cn("inline-flex shrink-0 empty:hidden [&_svg]:size-4", className)}
       {...props}
     />
   );
@@ -209,7 +212,7 @@ function FluidTabsTab({
       }}
       className={cn(
         tabFocusClass("rounded-full"),
-        "relative z-10 flex flex-1 items-center justify-center px-4 py-2.5 text-sm font-semibold",
+        "relative z-10 flex h-9 flex-1 items-center justify-center px-4 text-sm font-medium",
         "motion-reduce:transition-none",
         className,
       )}

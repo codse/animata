@@ -31,17 +31,17 @@ function BentoCard({
   return (
     <MovingGradient
       animated={false}
-      className={cn("border bg-card text-card-foreground", className)}
+      className={cn("rounded-xl border bg-card text-card-foreground shadow-sm", className)}
       gradientClassName={cn("opacity-10", gradient)}
     >
-      <section className="flex h-full flex-col gap-2 p-4">
+      <section className="flex h-full flex-col gap-2 p-6">
         <header>
           <div className="mb-2 flex items-center gap-2">
             {icon}
-            <p className="text-md line-clamp-1 font-semibold">{title}</p>
+            <p className="line-clamp-1 text-lg font-semibold leading-tight">{title}</p>
           </div>
         </header>
-        <div className="flex-1 text-sm font-medium text-muted-foreground">{description}</div>
+        <div className="flex-1 text-[15px] text-muted-foreground">{description}</div>
         {children}
       </section>
     </MovingGradient>
@@ -57,9 +57,9 @@ function GetGradient() {
       className="sm:col-span-1 sm:row-span-2"
       gradient="from-cyan-900 via-60% via-sky-600 to-indigo-600"
     >
-      <div className="group/grid relative flex cursor-pointer flex-col justify-end bg-primary p-2.5 text-2xl tracking-tight text-primary-foreground md:text-4xl">
+      <div className="group/grid relative flex cursor-pointer flex-col justify-end rounded-lg bg-primary p-3 text-4xl tracking-tight text-primary-foreground">
         <div className="font-normal">Get</div>
-        <div className="-mt-2 font-bold">Gradients</div>
+        <div className="-mt-2 font-semibold">Gradients</div>
         <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary-foreground transition-transform duration-700 group-hover/grid:rotate-[360deg] md:h-8 md:w-8">
           <ArrowRight size={16} className="text-blue-600" />
         </div>
@@ -93,7 +93,7 @@ function RadialGradient() {
       gradient="from-lime-300 via-60% via-green-200 to-lime-200"
       className="group/grid sm:col-span-1"
     >
-      <div className="flex w-full flex-row justify-end gap-2 rounded-md border-yellow-200 bg-yellow-100 p-2 dark:border-yellow-900 dark:bg-yellow-950">
+      <div className="flex w-full flex-row justify-end gap-2 rounded-lg border-yellow-200 bg-yellow-100 p-2 dark:border-yellow-900 dark:bg-yellow-950">
         <HeartPulse
           size={16}
           className="delay-150 duration-75 group-hover/grid:animate-in group-hover/grid:slide-in-from-right-full"

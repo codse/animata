@@ -49,7 +49,7 @@ function Cylinder({
       )}
     >
       <WaveReveal
-        className={cn("min-w-fit px-4 text-xl font-bold text-purple-950 md:px-6 md:text-6xl")}
+        className={cn("min-w-fit px-4 text-lg font-semibold text-purple-950 md:px-6 md:text-6xl")}
         text={text ?? ""}
         blur={false}
         direction="up"

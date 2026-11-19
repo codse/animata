@@ -110,7 +110,7 @@ function DockIcon({
               initial={{ opacity: 0, y: 10, x: "-50%" }} // Initial animation state
               animate={{ opacity: 1, y: 0, x: "-50%" }} // Animation to visible state
               exit={{ opacity: 0, y: 2, x: "-50%" }} // Animation to exit state
-              className="absolute -top-8 left-1/2 w-fit -translate-x-1/2 whitespace-pre rounded-md border border-border bg-popover/80 px-2 py-0.5 text-xs text-popover-foreground"
+              className="absolute -top-8 left-1/2 w-fit -translate-x-1/2 whitespace-pre rounded-md border border-border bg-popover/80 px-2 py-0.5 text-[13px] text-popover-foreground"
             >
               {title} {/* Tooltip text */}
             </motion.div>

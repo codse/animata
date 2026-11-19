@@ -36,10 +36,8 @@ export const Primary: Story = {
       { icon: Facebook, href: "https://www.facebook.com/", label: "Facebook" },
       { icon: Codepen, href: "https://www.codepen.io/", label: "Codepen" },
     ],
-    iconColor: "#ffffff",
-    backgroundColor: "rgba(0, 0, 0, 0.92)",
     animationDuration: 220,
-    togglerSize: 44,
+    togglerSize: 48,
     triggerLabel: "Social links",
   },
 };

@@ -105,7 +105,11 @@ function ShiftTabsList({
   const count = tabs.length;
 
   return (
-    <nav aria-label={ariaLabel} className={cn("overflow-visible", className)} {...props}>
+    <nav
+      aria-label={ariaLabel}
+      className={cn("w-fit overflow-visible rounded-lg bg-muted p-1", className)}
+      {...props}
+    >
       <div
         role="tablist"
         tabIndex={0}
@@ -119,7 +123,7 @@ function ShiftTabsList({
             handleTabListKeyDown(event, count, setActiveIndex, setFocusedIndex);
           }
         }}
-        className="flex flex-wrap items-center justify-center gap-3 sm:gap-4"
+        className="flex min-h-9 flex-wrap items-center justify-center gap-1"
       >
         {tabs.map((tab, index) => (
           <ShiftTabSlot key={tab.key ?? index} index={index}>
@@ -133,10 +137,7 @@ function ShiftTabsList({
 
 function ShiftTabsLabel({ className, ...props }: ComponentProps<"span">) {
   return (
-    <span
-      className={cn("select-none px-1 text-center font-mono text-sm font-medium", className)}
-      {...props}
-    />
+    <span className={cn("select-none text-center text-sm font-medium", className)} {...props} />
   );
 }
 
@@ -175,11 +176,11 @@ function ShiftTabsTab({
         }
       }}
       className={cn(
-        tabFocusClass("rounded-lg"),
+        tabFocusClass("rounded-md"),
         "transition-colors duration-200",
         "active:scale-[0.97] motion-reduce:active:scale-100",
         isSelected
-          ? "bg-foreground border-b-2 border-b-accent"
+          ? "relative bg-foreground after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-b-md after:bg-accent"
           : "bg-transparent hover:bg-foreground",
         className,
       )}
@@ -187,7 +188,7 @@ function ShiftTabsTab({
     >
       <span
         className={cn(
-          "flex h-10 items-center justify-center rounded-md border-2 bg-background px-4",
+          "flex h-9 items-center justify-center rounded-md border-2 bg-background px-4",
           "transition-transform duration-200 ease-out motion-reduce:transition-none motion-reduce:hover:rotate-0",
           isSelected
             ? "rotate-0 border-accent text-accent"

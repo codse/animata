@@ -149,6 +149,40 @@ Charts are parts that sit inside a widget or card, so they have no surface of th
 | Track | `text-foreground/10` or `bg-foreground/10` |
 | Series | Tailwind hues, or the `--accent` token for a single series |
 
+### Bento grids
+
+| Part | Recipe |
+| --- | --- |
+| Grid | `grid gap-4`, tiles span whole columns and rows |
+| Tile | the card surface: `rounded-xl p-6`, `border bg-card shadow-sm` or a colored fill |
+| Tile text | card type: 18 title, 15 body, 13 meta; 34 for a number; one display size per grid at most |
+
+### Heroes and sections
+
+| Part | Recipe |
+| --- | --- |
+| Eyebrow | `text-[13px] font-medium uppercase tracking-wide text-muted-foreground` |
+| Heading | `text-5xl font-semibold tracking-tight` (48px), or `text-6xl` (60px) on wide layouts |
+| Lede | `text-lg text-muted-foreground` (18px) |
+| Actions | the button recipe |
+| Cards inside | the card recipe |
+
+### Tabs
+
+| Part | Recipe |
+| --- | --- |
+| Track | `h-11 p-1`, `bg-muted` |
+| Tab | `h-9 px-4 text-sm font-medium` |
+| Shape | `rounded-full` track and tabs, unless the effect needs corners (goo, shifting panels), then `rounded-lg` track with `rounded-md` tabs |
+
+### Skeletons
+
+Skeletons use the widget tile: `size-52 rounded-xl border bg-card p-4 shadow-sm`, with bars `rounded-md bg-muted`.
+
+### Everything else
+
+Containers, images, overlays, progress and floating actions use the card surface and the shared type scale. Weights stay at 400, 500 and 600. Text effects choose their own size and weight, because type is the effect.
+
 ### One type scale
 
-All recipes draw from the same steps: 13, 15, 18, 22 and 34px, plus display sizes for type-led components. A widget skips 18. A card skips 22 and 34 unless it shows a number.
+All recipes draw from the same steps: 13, 15, 18, 22 and 34px, plus display sizes for type-led components: 36, 48 and 60px (`text-4xl`, `text-5xl`, `text-6xl`). A widget skips 18. A card skips 22 and 34 unless it shows a number.

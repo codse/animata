@@ -54,7 +54,7 @@ export default function TiltedCover({
         {/* Cover Content */}
         <div
           className={cn(
-            "border-box pointer-events-none absolute inset-0 h-full w-full rounded-xl border-[6px] bg-card transition-all delay-75 duration-500 ease-slow group-hover/tilt:transform-none! group-hover/tilt:opacity-0",
+            "border-box pointer-events-none absolute inset-0 h-full w-full rounded-xl border-4 bg-card transition-all delay-75 duration-500 ease-slow group-hover/tilt:transform-none! group-hover/tilt:opacity-0",
             {
               "group-hover/tilt:left-[200%]": tiltLeft,
               "group-hover/tilt:-left-[200%]": !tiltLeft,
@@ -64,7 +64,7 @@ export default function TiltedCover({
             transform: tiltCover ? `perspective(400px) rotateY(${factor * 20}deg)` : undefined,
           }}
         >
-          <div className="h-full w-full rounded-md object-cover">
+          <div className="h-full w-full overflow-hidden rounded-lg">
             {image ? (
               /* Use `next/image` and remove the line below. */
               /* eslint-disable-next-line @next/next/no-img-element */
@@ -72,7 +72,7 @@ export default function TiltedCover({
                 src=""
                 alt=""
                 {...image}
-                className={cn("h-full w-full rounded-md object-cover", image?.className)}
+                className={cn("h-full w-full rounded-lg object-cover", image?.className)}
               />
             ) : (
               cover

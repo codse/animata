@@ -8,10 +8,10 @@ interface PhotoBoothProps extends HtmlHTMLAttributes<HTMLDivElement> {
 const PhotoBooth = ({ collections, className, ...props }: PhotoBoothProps) => {
   return (
     <div
-      className="group/booth flex w-full max-w-3xl justify-center rounded-xl bg-muted p-3"
+      className="group/booth flex w-full max-w-3xl justify-center rounded-xl border bg-card p-6 shadow-sm"
       {...props}
     >
-      <div className="grid min-w-full grid-cols-2 place-content-center place-items-center gap-4 p-3 sm:grid-cols-4">
+      <div className="grid min-w-full grid-cols-2 place-content-center place-items-center gap-4 sm:grid-cols-4">
         {collections.map((image, index) => (
           <div
             key={`alt_${index}`}

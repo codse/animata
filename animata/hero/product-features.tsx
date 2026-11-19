@@ -24,12 +24,12 @@ function FeatureCard({ feature, className, zIndexOffset = 0, ...props }: Feature
     <>
       <img src={imageUrl} alt="" className="z-0 absolute inset-0 h-full w-full object-cover" />
       <div className="z-10 flex h-full w-full flex-col gap-2 bg-linear-to-t from-zinc-800/40 from-15% to-transparent p-3">
-        <small className="inline w-fit rounded-xl bg-orange-950/50 px-2 py-1 text-xs font-medium leading-none text-white">
+        <small className="inline w-fit rounded-full bg-orange-950/50 px-2 py-1 text-[13px] font-medium leading-none text-white">
           {category}
         </small>
 
         <div className="flex-1" />
-        <h3 className="rounded-xl bg-blue-950/30 p-3 text-base font-bold leading-none text-white backdrop-blur-sm">
+        <h3 className="rounded-lg bg-blue-950/30 p-3 text-lg font-semibold leading-tight text-white backdrop-blur-sm">
           {title}
         </h3>
       </div>
@@ -85,9 +85,9 @@ export default function ProductFeatures() {
             duration: 0.5,
           },
         }}
-        className="flex max-w-md flex-col items-center gap-2 text-center"
+        className="flex max-w-xl flex-col items-center gap-4 px-4 text-center"
       >
-        <h1 className="text-3xl font-bold text-orange-600 dark:text-orange-400">
+        <h1 className="text-5xl font-semibold tracking-tight text-balance text-orange-600 dark:text-orange-400">
           Pots of Joy: Ceramic Chic!
         </h1>
         <div className="block text-balance text-lg text-muted-foreground">
@@ -111,7 +111,7 @@ export default function ProductFeatures() {
       >
         <button
           type="button"
-          className="box-border inline-block h-11 cursor-pointer touch-manipulation whitespace-nowrap rounded-full border-b-4 border-solid border-transparent bg-orange-600 px-4 py-3 text-center text-sm font-bold uppercase leading-5 tracking-wider text-white shadow-lg outline-hidden transition-all duration-200 hover:brightness-110 active:border-b-0 active:border-t-4 active:bg-none disabled:cursor-auto"
+          className="box-border inline-flex h-12 cursor-pointer touch-manipulation items-center whitespace-nowrap rounded-full border-b-4 border-solid border-transparent bg-orange-600 px-6 text-center text-sm font-semibold uppercase tracking-wider text-white shadow-lg outline-hidden transition-all duration-200 hover:brightness-110 active:border-b-0 active:border-t-4 active:bg-none disabled:cursor-auto"
         >
           Ready to clay &rarr;
           <span className="absolute inset-0 -z-10 rounded-full border-b-4 border-solid border-transparent bg-orange-500" />

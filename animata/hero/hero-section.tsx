@@ -13,7 +13,7 @@ import WaterTracker from "../widget/water-tracker";
 // Button Component
 function Button({ children }: { children: React.ReactNode }) {
   return (
-    <UIButton className="w-32 bg-linear-to-r from-blue-400 to-sky-300">
+    <UIButton className="h-12 px-6 text-sm font-semibold bg-linear-to-r from-blue-400 to-sky-300">
       <p>{children}</p>
     </UIButton>
   );
@@ -31,7 +31,7 @@ function ImageWithWave() {
         alt="Animata logo"
       />
       <WaveReveal
-        className="my-4 pl-[0px] text-foreground sm:text-[60px] md:px-0 md:text-[70px] lg:text-[80px]"
+        className="my-4 pl-[0px] text-foreground text-5xl sm:text-6xl md:px-0"
         text="ANIMATA"
       />
     </div>
@@ -41,7 +41,7 @@ function ImageWithWave() {
 // CardLabel Component
 function CardLabel({ text }: { text: string }) {
   return (
-    <div className="mb-3 mt-2 flex w-full justify-center rounded-xl bg-slate-800 p-2">
+    <div className="mb-3 mt-2 flex w-full justify-center rounded-lg bg-slate-800 p-2">
       <TypingText repeat={false} className="w-full self-start text-yellow-300" text={text} />
     </div>
   );

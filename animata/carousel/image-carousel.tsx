@@ -27,7 +27,7 @@ export default function ImageCarousel({ items: initialItems }: IImageCarouselPro
   const visibleItems = visibleIndices.map((index) => initialItems[index]);
 
   return (
-    <div className="carousel-container relative h-[500px] w-[600px] overflow-hidden rounded-xl border-2 border-border bg-card p-2">
+    <div className="carousel-container relative h-[500px] w-[600px] overflow-hidden rounded-xl border bg-card p-6 shadow-sm">
       <button
         type="button"
         aria-label="Previous slide"
@@ -48,7 +48,7 @@ export default function ImageCarousel({ items: initialItems }: IImageCarouselPro
         <div
           key={item.id}
           className={
-            "absolute left-[50%] top-[20%] z-10 h-[250px] w-[200px] animate-fadeIn rounded-xl bg-muted"
+            "absolute left-[50%] top-[20%] z-10 h-[250px] w-[200px] animate-fadeIn rounded-lg bg-muted"
           }
           style={{
             backgroundImage: `url(${item.image})`,

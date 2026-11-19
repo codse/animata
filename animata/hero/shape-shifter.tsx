@@ -51,7 +51,7 @@ export default function ShapeShifter({
   return (
     <div
       className={cn(
-        "text-md group/shifter flex min-h-96 w-full min-w-fit flex-col items-center justify-center gap-3 font-bold text-foreground transition-all sm:flex-row sm:text-xl",
+        "group/shifter flex min-h-96 w-full min-w-fit flex-col items-center justify-center gap-3 text-[22px] font-semibold tracking-tight text-foreground transition-all sm:flex-row",
         containerClassName,
       )}
     >

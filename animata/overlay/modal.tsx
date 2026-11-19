@@ -12,7 +12,7 @@ export default function Modal({ modalSize = "lg" }: { modalSize?: "sm" | "lg" })
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="h-9 rounded-md bg-indigo-800 px-4 font-medium text-white transition-opacity hover:opacity-90"
+        className="h-9 rounded-md bg-indigo-800 px-4 text-sm font-medium text-white transition-opacity hover:opacity-90"
       >
         Open Modal
       </button>
@@ -49,16 +49,11 @@ export default function Modal({ modalSize = "lg" }: { modalSize?: "sm" | "lg" })
               )}
             >
               <div className="flex flex-col gap-3">
-                <CircleAlert className="mx-auto text-white" size={48} />
-                <h3
-                  id="modal-title"
-                  className={cn("text-center text-3xl font-semibold", {
-                    "text-2xl": modalSize === "sm",
-                  })}
-                >
+                <CircleAlert className="mx-auto text-white" size={40} />
+                <h3 id="modal-title" className="text-center text-lg font-semibold leading-tight">
                   Welcome to the modal!
                 </h3>
-                <p className="mb-1 text-center">
+                <p className="mb-1 text-center text-[15px] text-white/80">
                   Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
                   incididunt ut labore et dolore magna.
                 </p>
@@ -66,14 +61,14 @@ export default function Modal({ modalSize = "lg" }: { modalSize?: "sm" | "lg" })
                   <button
                     type="button"
                     onClick={() => setIsOpen(false)}
-                    className="h-9 w-full rounded-md bg-transparent font-semibold text-white transition-colors hover:bg-white/30"
+                    className="h-9 w-full rounded-md bg-transparent px-4 text-sm font-medium text-white transition-colors hover:bg-white/30"
                   >
                     Close!
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsOpen(false)}
-                    className="h-9 w-full rounded-md bg-white font-semibold text-indigo-600 transition-opacity hover:opacity-80"
+                    className="h-9 w-full rounded-md bg-white px-4 text-sm font-medium text-indigo-600 transition-opacity hover:opacity-80"
                   >
                     Understood!
                   </button>

@@ -53,7 +53,7 @@ export default function ConfirmationMessage({
       <div className="flex h-64 max-w-lg flex-col items-center justify-center">
         <div className="flex h-20 items-center justify-center overflow-hidden rounded-full bg-green-800">
           {/* Checkmark */}
-          <div className="z-10 flex h-20 w-20 flex-col content-center items-center justify-center rounded-full bg-green-800 text-3xl text-white">
+          <div className="z-10 flex h-20 w-20 flex-col content-center items-center justify-center rounded-full bg-green-800 text-[34px] text-white">
             {" "}
             {/* Adjusted size */}
             &#10003;
@@ -67,7 +67,7 @@ export default function ConfirmationMessage({
             transition={{ delay: 0.5, duration: 0.8 }}
           >
             <motion.div
-              className="flex items-center text-nowrap pr-6 text-lg text-white"
+              className="flex items-center text-nowrap pr-6 text-lg font-medium text-white"
               initial={{ x: -1000, zIndex: -10 }}
               animate={{ x: 0, zIndex: 1 }}
               transition={{ duration: 1.0, delay: 0.3 }}
@@ -85,14 +85,14 @@ export default function ConfirmationMessage({
           transition={{ delay: 1.2, duration: 0.5 }}
         >
           {/* Message box */}
-          <div className="my-4 flex h-fit w-full rounded-lg border border-border/40 bg-card/90 p-6 py-4 shadow-lg backdrop-blur-md">
-            <div className="mr-4 flex h-12 min-w-12 items-center justify-center rounded-full bg-green-800 text-white">
+          <div className="my-4 flex h-fit w-full gap-4 rounded-xl border bg-card/90 p-6 shadow-lg backdrop-blur-md">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-green-800 text-[15px] font-medium text-white">
               {labelName[0]}
             </div>
-            <div className="text-card-foreground">
-              <p className="text-xl font-semibold text-muted-foreground">{labelName}</p>
+            <div className="flex flex-col gap-1 text-card-foreground">
+              <p className="text-lg font-semibold leading-tight">{labelName}</p>
               <motion.p
-                className="max-w-[390px] truncate text-wrap font-semibold"
+                className="max-w-[390px] truncate text-wrap text-[15px] text-muted-foreground"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 2, duration: 0.9 }}

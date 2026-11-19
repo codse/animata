@@ -72,20 +72,20 @@ export default function Pricing({
       )}
     >
       <div className="mb-3 flex justify-center">
-        <div className="relative w-3/4 rounded-full bg-muted p-1 pb-2">
+        <div className="relative flex h-11 w-3/4 rounded-full bg-muted p-1">
           <motion.div
-            className="absolute h-[38px] w-[calc(50%-6px)] rounded-full bg-background shadow-sm"
+            className="absolute h-9 w-[calc(50%-4px)] rounded-full bg-background shadow-sm"
             layoutId="cycleBackground"
-            initial={billingCycle === "Monthly" ? { x: 2 } : { x: "calc(100% + 2px)" }}
-            animate={billingCycle === "Monthly" ? { x: 2 } : { x: "calc(100% + 2px)" }}
+            initial={billingCycle === "Monthly" ? { x: 0 } : { x: "100%" }}
+            animate={billingCycle === "Monthly" ? { x: 0 } : { x: "100%" }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
           />
-          <div className="relative z-10 flex">
+          <div className="relative z-10 flex w-full">
             {["Monthly", "Yearly"].map((cycle) => (
               <motion.button
                 key={cycle}
                 className={cn(
-                  "z-20 w-1/2 rounded-full py-1 text-lg font-semibold transition-colors duration-200",
+                  "z-20 h-9 w-1/2 rounded-full px-4 text-sm font-medium transition-colors duration-200",
                   billingCycle === cycle ? "text-foreground" : "text-muted-foreground",
                 )}
                 onClick={(e) => {
@@ -131,9 +131,9 @@ export default function Pricing({
           </AnimatePresence>
           <div className="relative z-10 flex items-center justify-between">
             <div>
-              <span className="font-semibold">{plan.name}</span>
+              <span className="text-lg font-semibold leading-tight">{plan.name}</span>
               {plan.popular && (
-                <span className="ml-2 rounded-md bg-yellow-300 px-2 py-1 text-xs font-medium text-yellow-950">
+                <span className="ml-2 rounded-md bg-yellow-300 px-2 py-1 text-[13px] font-medium text-yellow-950">
                   Popular
                 </span>
               )}
@@ -166,7 +166,7 @@ export default function Pricing({
 
       <motion.button
         className={cn(
-          "w-full bg-primary py-3 font-medium text-primary-foreground",
+          "h-12 w-full bg-primary px-6 text-sm font-semibold text-primary-foreground",
           innerRadiusClasses[outerRadius],
         )}
         whileTap={{ scale: 0.95 }}
@@ -226,8 +226,10 @@ function AnimatedPrice({
 
   return (
     <div>
-      <span className="text-2xl font-bold">{price}</span>
-      <span className="text-muted-foreground">/{billingCycle.toLowerCase().slice(0, -2)}</span>
+      <span className="text-[22px] font-semibold tabular-nums">{price}</span>
+      <span className="text-[15px] text-muted-foreground">
+        /{billingCycle.toLowerCase().slice(0, -2)}
+      </span>
     </div>
   );
 }

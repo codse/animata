@@ -21,8 +21,8 @@ export const Primary: Story = {
   args: {
     icon: Mic,
     iconSize: 24,
-    iconColor: "#ddd",
-    borderColor: "#ddd",
+    iconColor: "hsl(var(--muted-foreground))",
+    borderColor: "hsl(var(--border))",
     inset: "10px",
   },
 };

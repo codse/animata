@@ -111,7 +111,7 @@ const AnimatedImage = forwardRef<AnimatedImageRef, AnimatedImageProps>(function 
       alt=""
       aria-hidden
       draggable={false}
-      className="pointer-events-none absolute h-56 w-44 -translate-x-1/2 -translate-y-1/2 select-none object-cover"
+      className="pointer-events-none absolute h-56 w-44 -translate-x-1/2 -translate-y-1/2 select-none rounded-xl object-cover"
     />
   );
 });
