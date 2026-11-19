@@ -16,6 +16,12 @@ const ibmPlex = IBM_Plex_Sans({
   preload: false,
 });
 
+const PRELOADED_FONTS = [
+  "https://assets.animata.design/fonts/atipo/alcyone-regular.v2.woff2",
+  "https://assets.animata.design/fonts/atipo/alcyone-medium.v2.woff2",
+  "https://assets.animata.design/fonts/atipo/knile-bold.v2.woff2?r=1",
+];
+
 export const metadata: Metadata = {
   title: {
     default: `Free Animated React Components | ${siteConfig.name}`,
@@ -95,6 +101,17 @@ export default function RootLayout({ children }: RootLayoutProps) {
     >
       <head>
         <link rel="preconnect" href="https://assets.animata.design" crossOrigin="anonymous" />
+        {/* Every page sets body text in Alcyone and titles in Knile; start them with the HTML. */}
+        {PRELOADED_FONTS.map((href) => (
+          <link
+            key={href}
+            rel="preload"
+            href={href}
+            as="font"
+            type="font/woff2"
+            crossOrigin="anonymous"
+          />
+        ))}
         {/* Filtered gallery URLs prerender unfiltered; hide the grid until it hydrates with the URL's filters. */}
         <script
           // biome-ignore lint/security/noDangerouslySetInnerHtml: static, first-party bootstrap.
