@@ -66,7 +66,7 @@ export default function StaggeredCard({
             exit="closed"
             variants={{ closed: { scale: 0.85, opacity: 0 }, open: { scale: 1, opacity: 1 } }}
             transition={{ duration: 0.15, ease: easeOut, delay: openingDelay }}
-            className="absolute right-0 top-full mt-2 w-max origin-top-right rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-lg"
+            className="absolute right-0 top-full mt-2 w-max origin-top-right rounded-2xl [corner-shape:squircle] border border-border bg-popover p-2 text-popover-foreground shadow-lg"
           >
             <div ref={containerRef} className="relative" onMouseLeave={resetHoverRect}>
               <AnimatePresence>
@@ -92,7 +92,7 @@ export default function StaggeredCard({
                       },
                     }}
                     transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute left-0 top-0 h-8 w-16 rounded-lg bg-muted"
+                    className="absolute left-0 top-0 h-8 w-16 rounded-xl [corner-shape:squircle] bg-muted"
                   />
                 )}
               </AnimatePresence>
@@ -110,7 +110,7 @@ export default function StaggeredCard({
                     }}
                   >
                     <a
-                      className="relative z-10 flex min-h-12 w-full cursor-pointer items-center justify-center rounded-lg px-8 text-[15px] font-medium"
+                      className="relative z-10 flex min-h-12 w-full cursor-pointer items-center justify-center rounded-xl [corner-shape:squircle] px-8 text-[15px] font-medium"
                       onClick={toggleOpen}
                       href={link.href}
                     >

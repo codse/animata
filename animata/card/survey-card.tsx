@@ -39,7 +39,7 @@ export default function SurveyCard({ items, width, surveyTitle, className }: Sur
   return (
     <div
       className={cn(
-        "relative flex w-72 flex-col items-start gap-4 overflow-hidden rounded-xl border border-border bg-card p-6 text-card-foreground shadow-sm",
+        "relative flex w-72 flex-col items-start gap-4 overflow-hidden rounded-4xl [corner-shape:squircle] bg-card p-6 text-card-foreground shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)] dark:bg-foreground/[0.06]",
         className,
       )}
       style={width === undefined ? undefined : { width }}

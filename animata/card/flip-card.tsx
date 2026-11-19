@@ -46,7 +46,7 @@ function FlipCardRoot({ rotate = "y", className, children, ...props }: FlipCardR
       >
         <div
           className={cn(
-            "relative h-full rounded-xl transition-transform duration-500 ease-out transform-3d will-change-transform motion-reduce:transition-none",
+            "relative h-full rounded-4xl [corner-shape:squircle] transition-transform duration-500 ease-out transform-3d will-change-transform motion-reduce:transition-none",
             ROTATION_CLASS[rotate].hover,
           )}
         >

@@ -14,7 +14,7 @@ export const WebHooks = ({ leftBoxElem, rightBoxElem }: webHooksCardCommentProps
     <div className="relative h-24 w-[420px]">
       <div
         className={cn(
-          "relative z-10 flex h-24 w-40 items-center justify-center rounded-xl border-2 bg-card p-4 text-center text-lg font-semibold leading-tight text-card-foreground shadow-sm transition-colors duration-500",
+          "relative z-10 flex h-24 w-40 items-center justify-center rounded-2xl [corner-shape:squircle] border-2 bg-card p-4 text-center text-lg font-semibold leading-tight text-card-foreground shadow-sm transition-colors duration-500",
           isHovered ? "border-lime-500" : "border-border",
         )}
         onMouseEnter={() => setIsHovered(true)}
@@ -41,7 +41,7 @@ export const WebHooks = ({ leftBoxElem, rightBoxElem }: webHooksCardCommentProps
 
       <div
         className={cn(
-          "absolute left-[260px] top-0 z-10 flex h-24 w-40 items-center justify-center rounded-xl border-2 bg-card p-4 text-center text-lg font-semibold leading-tight text-card-foreground shadow-sm transition-colors duration-500",
+          "absolute left-[260px] top-0 z-10 flex h-24 w-40 items-center justify-center rounded-2xl [corner-shape:squircle] border-2 bg-card p-4 text-center text-lg font-semibold leading-tight text-card-foreground shadow-sm transition-colors duration-500",
           isHovered ? "border-lime-500" : "border-border",
         )}
       >

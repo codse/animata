@@ -27,7 +27,7 @@ export default function NoticeCard({
   return (
     <div className="relative w-72">
       <motion.div
-        className="absolute inset-0 rounded-xl border border-border bg-card shadow-sm"
+        className="absolute inset-0 rounded-4xl [corner-shape:squircle] bg-card shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)] dark:bg-foreground/[0.06]"
         animate={{ scale: isAccepted ? 0.97 : 1 }}
         transition={{
           duration: 0.5,
@@ -39,7 +39,7 @@ export default function NoticeCard({
 
       <button
         type="button"
-        className="relative z-10 w-full rounded-xl border-0 bg-transparent p-6 text-center text-card-foreground"
+        className="relative z-10 w-full rounded-4xl [corner-shape:squircle] border-0 bg-transparent p-6 text-center text-card-foreground"
         onClick={handleClick}
       >
         <div className="flex flex-col items-center">
@@ -65,7 +65,7 @@ export default function NoticeCard({
 
           <div
             className={cn(
-              "relative mt-6 flex h-12 w-full cursor-pointer items-center rounded-lg px-1 transition-colors duration-300",
+              "relative mt-6 flex h-12 w-full cursor-pointer items-center rounded-xl [corner-shape:squircle] px-1 transition-colors duration-300",
               bgClass,
             )}
           >

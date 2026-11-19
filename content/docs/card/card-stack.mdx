@@ -63,7 +63,7 @@ const items: Person[] = [
     <CardStack.Viewport className="min-h-96">
       <CardStack.List>
         {(item, index, layer) => (
-          <CardStack.Card key={item.id} layer={layer} stackIndex={index} className="aspect-[3/4] w-72 rounded-xl border bg-card p-6 shadow-sm">
+          <CardStack.Card key={item.id} layer={layer} stackIndex={index} className="aspect-[3/4] w-72 rounded-4xl [corner-shape:squircle] bg-card p-6 shadow-sm">
             <p className="text-[15px] font-medium">{item.name}</p>
             <p className="text-[13px] text-muted-foreground">{item.role}</p>
             {index === 0 ? (

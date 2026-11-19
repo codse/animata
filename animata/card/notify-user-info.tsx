@@ -30,7 +30,7 @@ export default function NotifyUserInfo({
         damping: 10,
         duration: 0.6,
       }}
-      className="relative w-[420px] max-w-full overflow-hidden rounded-xl border border-border bg-card p-6 text-card-foreground shadow-sm"
+      className="relative w-[420px] max-w-full overflow-hidden rounded-4xl [corner-shape:squircle] bg-card p-6 text-card-foreground shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)] dark:bg-foreground/[0.06]"
       role="alert"
       aria-live="polite"
     >
@@ -97,7 +97,7 @@ export default function NotifyUserInfo({
               delay: 1.4,
               duration: 0.6,
             }}
-            className="ml-11 rounded-lg bg-muted p-3"
+            className="ml-11 rounded-xl [corner-shape:squircle] bg-muted p-3"
           >
             <div className="flex items-start">
               <p className="text-[13px] text-muted-foreground">

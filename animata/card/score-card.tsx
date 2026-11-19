@@ -34,13 +34,13 @@ export default function LiveScoreWidget({
     <div className="flex w-[420px] max-w-full flex-col items-end gap-3">
       <motion.div
         className={cn(
-          "w-full overflow-hidden rounded-xl p-1",
+          "w-full overflow-hidden rounded-4xl [corner-shape:squircle] p-1",
           scored ? "bg-sky-900 shadow-sm dark:bg-sky-950" : "bg-none",
         )}
         animate={{ height: scored ? 164 : 120 }}
         transition={{ type: "spring", stiffness: 200, damping: 20 }}
       >
-        <div className="flex h-28 items-center justify-evenly rounded-lg border border-border bg-card p-4 text-card-foreground shadow-sm">
+        <div className="flex h-28 items-center justify-evenly rounded-xl [corner-shape:squircle] border border-border bg-card p-4 text-card-foreground shadow-sm">
           <div className="flex w-24 flex-col items-center gap-2">
             <img src={homeTeam.logo} alt={homeTeam.name} className="size-12 object-contain" />
             {!scored && <span className="text-[15px] font-medium">{homeTeam.name}</span>}

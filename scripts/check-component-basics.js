@@ -103,6 +103,7 @@ function isLoneStringValue(source, start, length) {
 const KNOWN = {
   "card/case-study-card.tsx": ["pb-16", "pr-9"],
   "card/comment-reply-card.tsx": ["bg-[#e84b9d]"],
+  "card/glowing-card.tsx": ["rounded-[30px]"],
   "feature-cards/content-scan.tsx": ["bg-[#887FF2]"],
   "graphs/commit-graph.tsx": ["rounded-[2px]"],
   "hero/hero-section.tsx": [

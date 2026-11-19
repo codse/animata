@@ -123,11 +123,12 @@ A card holds one piece of content, such as a post, a case study or a comment.
 | --- | --- |
 | Portrait | `w-72` (288px), with `aspect-[3/4]` when the card has a fixed shape |
 | Landscape | `w-[420px]` |
-| Surface | `rounded-xl border bg-card p-6 shadow-sm`, or no border on a colored or photo surface |
+| Shape | `rounded-4xl [corner-shape:squircle]`, the same 32px squircle as widgets. Blocks inside use `rounded-xl [corner-shape:squircle]`; a card nested in a card uses `rounded-2xl [corner-shape:squircle]` |
+| Surface | `bg-card p-6` with the tile shadow, no border; colored and photo surfaces keep their fill |
 | Title | `text-lg font-semibold leading-tight` (18px) |
 | Body | `text-[15px] text-muted-foreground` |
 | Meta | `text-[13px] text-muted-foreground` |
-| Media inside a card | `rounded-lg`, inset by the card padding, or full bleed to the card edge |
+| Media inside a card | `rounded-xl [corner-shape:squircle]`, inset by the card padding, or full bleed to the card edge |
 
 ### Lists
 
@@ -180,7 +181,7 @@ Charts are parts that sit inside a widget or card, so they have no surface of th
 
 ### Skeletons
 
-Skeletons use the widget tile: `size-52 rounded-xl border bg-card p-4 shadow-sm`, with bars `rounded-md bg-muted`.
+Skeletons use the widget tile: `size-52`, the 32px squircle and the tile shadow, with bars `rounded-md bg-muted`.
 
 ### Everything else
 

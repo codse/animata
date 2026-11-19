@@ -30,7 +30,7 @@ const initialCards = [
 
 const Row = ({ color, title, value }: RowProps) => {
   return (
-    <div className="flex min-h-12 w-full items-center justify-between gap-3 rounded-lg bg-card/75 px-3">
+    <div className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl [corner-shape:squircle] bg-card/75 px-3">
       <div className="flex items-center gap-3 text-[15px] font-medium">
         <span className={cn("size-4 rounded-sm", color)} />
         {title}
@@ -79,7 +79,7 @@ export default function BlueStackCards() {
                 },
               }}
               className={cn(
-                "h-full w-full cursor-pointer overflow-y-auto rounded-xl p-6 text-foreground shadow-sm",
+                "h-full w-full cursor-pointer overflow-y-auto rounded-4xl [corner-shape:squircle] p-6 text-foreground shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)]",
                 card.color,
               )}
             >
