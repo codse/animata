@@ -1,8 +1,7 @@
 import { docs as allDocs } from "#site/content";
+import { categoryLabels } from "@/lib/component-taxonomy";
 
 export type PublishedDoc = (typeof allDocs)[number];
-
-const RESERVED_INDEX_SLUGS = new Set(["", "setup", "changelog", "contributing"]);
 
 export function getPublishedDocs(): PublishedDoc[] {
   return allDocs.filter((doc) => doc.published);
@@ -25,9 +24,11 @@ export function publishedCategoryItemCount(categorySlug: string): number {
 }
 
 export function isCategoryIndexDoc(doc: PublishedDoc) {
-  if (!doc.slugAsParams || RESERVED_INDEX_SLUGS.has(doc.slugAsParams)) {
-    return false;
-  }
+  return Object.hasOwn(categoryLabels, doc.slugAsParams);
+}
 
-  return !doc.slugAsParams.includes("/");
+/** A component page lives one level under a component category, such as text/bottom-up-letters. */
+export function isComponentDoc(doc: PublishedDoc) {
+  const [category, name] = doc.slugAsParams.split("/");
+  return Boolean(name) && Object.hasOwn(categoryLabels, category);
 }

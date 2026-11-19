@@ -5,6 +5,7 @@ import { getCollectionHref, getComponentPlacement } from "@/lib/component-taxono
 import {
   getPublishedCategoryDocs,
   isCategoryIndexDoc,
+  isComponentDoc,
   type PublishedDoc,
 } from "@/lib/published-docs";
 import { absoluteUrl } from "@/lib/utils";
@@ -86,7 +87,7 @@ function buildDocTitle(doc: PublishedDoc & SeoFields): Metadata["title"] {
     };
   }
 
-  if (isGuideDoc(doc)) {
+  if (!isComponentDoc(doc)) {
     return { absolute: `${doc.title} | ${BRAND_SUFFIX}` };
   }
 
