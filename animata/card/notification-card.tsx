@@ -27,14 +27,14 @@ const NotificationCard: React.FC<NotificationCardProps> = ({
         initial={{ y: -50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className="rounded-lg bg-white p-4 shadow-lg"
+        className="rounded-xl border border-border bg-card p-4 text-card-foreground shadow-lg"
       >
         <div className="flex items-center gap-3">
           <RosettaLogo />
-          <h4 className="text-lg font-semibold text-gray-400">{title}</h4>
+          <h4 className="text-lg font-semibold text-muted-foreground">{title}</h4>
         </div>
         <div className="mt-3">
-          <p className="ml-12 text-base font-bold leading-relaxed text-black">{message}</p>
+          <p className="ml-12 text-base font-semibold leading-relaxed text-foreground">{message}</p>
         </div>
       </motion.div>
 

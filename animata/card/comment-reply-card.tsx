@@ -63,24 +63,24 @@ export default function CommentReplyCard({ initialComments }: { initialComments:
   return (
     <div className="mx-auto max-h-full min-h-96 w-full max-w-md">
       <div
-        className="relative overflow-hidden rounded-lg bg-[#202020] shadow-md"
+        className="relative overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-sm"
         style={{ paddingBottom: "10px" }}
       >
-        <div className="m-2 flex items-center justify-between rounded-3xl bg-[#3d3d40] px-4 py-1 shadow-2xl">
+        <div className="m-2 flex items-center justify-between rounded-lg bg-muted px-4 py-1">
           <div className="flex items-center space-x-2">
             <CommentIcon />
-            <span className="text-lg font-semibold text-white">Comment</span>
+            <span className="text-lg font-semibold text-foreground">Comment</span>
           </div>
           <div className="flex space-x-2">
             <button
               type="button"
-              className="rounded-full p-1 text-gray-400 hover:bg-gray-700 hover:text-white"
+              className="rounded-full p-1 text-muted-foreground hover:bg-background hover:text-foreground"
             >
               <Check size={20} />
             </button>
             <button
               type="button"
-              className="rounded-full p-1 text-gray-400 hover:bg-gray-700 hover:text-white"
+              className="rounded-full p-1 text-muted-foreground hover:bg-background hover:text-foreground"
             >
               <X size={20} />
             </button>
@@ -132,11 +132,11 @@ export default function CommentReplyCard({ initialComments }: { initialComments:
                       </svg>
                     </div>
                     <div>
-                      <span className="font-semibold text-white">{comment.user}</span>
-                      <span className="ml-2 text-sm text-gray-400">{comment.time}</span>
+                      <span className="font-semibold text-foreground">{comment.user}</span>
+                      <span className="ml-2 text-sm text-muted-foreground">{comment.time}</span>
                     </div>
                   </div>
-                  <div className="mt-1 pl-11 text-white">
+                  <div className="mt-1 ml-11 text-foreground">
                     {comment.text.map((text, textIndex) => (
                       <motion.p
                         key={`${comment.id}-${textIndex}`}
@@ -165,7 +165,7 @@ export default function CommentReplyCard({ initialComments }: { initialComments:
             exit={{ opacity: 0, y: -60 }}
             transition={{ duration: 0.3 }}
           >
-            <div className="relative flex items-center rounded-3xl bg-[#3d3d40] p-1">
+            <div className="relative flex items-center rounded-full border border-border bg-muted p-1">
               <div className="mr-3 h-8 w-8 overflow-hidden rounded-full bg-[#e84b9d]">
                 <svg
                   className="h-full w-full text-white opacity-70"
@@ -184,7 +184,7 @@ export default function CommentReplyCard({ initialComments }: { initialComments:
                 ref={inputRef}
                 type="text"
                 aria-label="Reply"
-                className="grow bg-transparent text-white placeholder-gray-400 focus:outline-hidden"
+                className="grow bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-hidden"
                 placeholder="Reply"
                 value={newComment}
                 onChange={(e) => setNewComment(e.target.value)}
@@ -197,7 +197,7 @@ export default function CommentReplyCard({ initialComments }: { initialComments:
               <button
                 type="button"
                 onClick={handleAddComment}
-                className="ml-2 rounded-3xl bg-yellow-400 px-4 py-1 font-semibold text-black transition-colors hover:bg-yellow-500"
+                className="ml-2 rounded-full bg-yellow-400 px-4 py-1 font-semibold text-yellow-950 transition-colors hover:bg-yellow-500"
               >
                 Send
               </button>
@@ -217,7 +217,7 @@ const CommentIcon: React.FC = () => {
       viewBox="0 0 24 24"
       strokeWidth={1.5}
       stroke="currentColor"
-      className="h-6 w-6 text-white"
+      className="h-6 w-6"
     >
       <path
         strokeLinecap="round"

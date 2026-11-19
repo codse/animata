@@ -209,8 +209,8 @@ export function CardStackProfileCard({
       layer={layer}
       stackIndex={index}
       className={cn(
-        "flex flex-col gap-3 rounded-4xl bg-linear-to-br from-pink-100 via-white to-white p-0 shadow-xl ring-1 ring-border",
-        "dark:from-pink-950 dark:via-card dark:to-card",
+        "flex flex-col gap-3 rounded-4xl bg-linear-to-br from-pink-100 via-card to-card p-0 shadow-lg ring-1 ring-border",
+        "dark:from-pink-950",
         className,
       )}
     >

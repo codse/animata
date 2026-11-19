@@ -14,28 +14,28 @@ const initialCards = [
   {
     id: 11,
     title: "Colors",
-    color: "bg-slate-200",
+    color: "bg-muted",
   },
   {
     id: 22,
     title: "System Design",
-    color: "bg-blue-100",
+    color: "bg-blue-100 dark:bg-blue-950",
   },
   {
     id: 33,
     title: "Theming",
-    color: "bg-indigo-100",
+    color: "bg-indigo-100 dark:bg-indigo-950",
   },
 ];
 
 const Row = ({ color, title, value }: RowProps) => {
   return (
-    <div className="flex h-14 w-full items-center justify-between rounded-md bg-white/75 p-2">
+    <div className="flex h-14 w-full items-center justify-between rounded-lg bg-card/75 p-2">
       <div className="text-lg">
-        <span className={cn("mx-2 size-8 rounded px-3", color)} />
+        <span className={cn("mx-2 size-8 rounded-sm px-3", color)} />
         {title}
       </div>
-      <span className="mx-2 text-slate-500">{value}</span>
+      <span className="mx-2 text-muted-foreground">{value}</span>
     </div>
   );
 };
@@ -79,13 +79,15 @@ export default function BlueStackCards() {
                 },
               }}
               className={cn(
-                "h-full w-full cursor-pointer overflow-y-scroll rounded-md p-4",
+                "h-full w-full cursor-pointer overflow-y-scroll rounded-xl p-4 text-foreground",
                 card.color,
               )}
             >
               <div className="group/blur h-full backdrop-blur-sm">
-                <h2 className="text-xl font-bold">{card.title}</h2>
-                <p className="text-base font-light">System of colors built out of brand.</p>
+                <h2 className="text-xl font-semibold">{card.title}</h2>
+                <p className="text-base text-muted-foreground">
+                  System of colors built out of brand.
+                </p>
                 <div className="my-3 flex flex-col gap-4">
                   <Row color="bg-red-600" title="Red" value="Value: #C80036" />
                   <Row color="bg-pink-600" title="Pink" value="Value: #FF0080" />

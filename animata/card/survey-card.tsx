@@ -62,7 +62,7 @@ export default function SurveyCard({ items, width: providedWidth, surveyTitle }:
       onBlur={handleParentMouseOut}
     >
       <div className="flex w-full justify-start">
-        <h1 className="text-2xl font-bold">{surveyTitle}</h1>
+        <h1 className="text-2xl font-semibold">{surveyTitle}</h1>
       </div>
       {items.map((item, index) => {
         const clampedProgress = Math.max(0, item.vote);
@@ -75,14 +75,14 @@ export default function SurveyCard({ items, width: providedWidth, surveyTitle }:
           >
             <div
               className={cn("duration-600 flex h-6 justify-start rounded-full transition-all", {
-                "animate-pulse bg-slate-300": !isParentHovered,
+                "animate-pulse bg-muted": !isParentHovered,
                 "bg-green-600": isParentHovered && maxVote === item.vote,
-                "bg-slate-400": isParentHovered && maxVote !== item.vote,
+                "bg-muted-foreground/40": isParentHovered && maxVote !== item.vote,
               })}
               style={{ width: `${barWidth}%` }}
             />
             <div className="flex h-6 w-3/12 justify-end">
-              <span className="text-xl text-black">{item.itemName}</span>
+              <span className="text-xl text-foreground">{item.itemName}</span>
             </div>
           </div>
         );

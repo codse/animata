@@ -30,7 +30,7 @@ export default function NotifyUserInfo({
         damping: 10,
         duration: 0.6,
       }}
-      className="relative mx-auto max-w-md overflow-hidden rounded-lg bg-white shadow-md"
+      className="relative mx-auto max-w-md overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-sm"
       role="alert"
       aria-live="polite"
     >
@@ -46,7 +46,7 @@ export default function NotifyUserInfo({
           className="relative mb-4 flex items-center"
         >
           <div className="relative mr-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-green-800 text-xl font-bold text-white">
+            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-green-800 text-xl font-semibold text-white">
               {aiName[0]}
             </div>
           </div>
@@ -64,7 +64,7 @@ export default function NotifyUserInfo({
               duration: 0.6,
               ease: "easeInOut",
             }}
-            className="absolute left-[19px] top-0 mt-3 w-1 bg-gray-100"
+            className="absolute left-[19px] top-0 mt-3 w-1 bg-muted"
           />
 
           {/* Animated Content Wrapper */}
@@ -86,13 +86,11 @@ export default function NotifyUserInfo({
                 delay: 1.2,
                 duration: 0.6,
               }}
-              className="mb-4 pl-12 text-gray-700 dark:text-gray-300"
+              className="mb-4 ml-12 text-foreground"
             >
-              <p className="text-black">
+              <p>
                 Hey {userName}, your paper on {paperTopic} was used by{" "}
-                <span className="underline" style={{ color: "#006622" }}>
-                  {doctorName}
-                </span>{" "}
+                <span className="text-green-700 underline dark:text-green-400">{doctorName}</span>{" "}
                 to give an assessment to a patient today.
               </p>
             </motion.div>
@@ -105,11 +103,10 @@ export default function NotifyUserInfo({
                 delay: 1.4,
                 duration: 0.6,
               }}
-              className="ml-12 rounded-md p-3"
-              style={{ backgroundColor: "#EFECE7" }}
+              className="ml-12 rounded-lg bg-muted p-3"
             >
               <div className="flex items-start">
-                <p className="text-sm" style={{ color: "#4C4843" }}>
+                <p className="text-sm text-muted-foreground">
                   You&apos;ve earned {earnings} because a new doctor LLM used your knowledge. This
                   week&apos;s total: {weekTotal}.
                 </p>

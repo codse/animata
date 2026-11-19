@@ -109,6 +109,11 @@ const sidebarNav: SidebarNavItem[] = [
         items: [],
       },
       {
+        title: "Component basics",
+        href: "/docs/contributing/component-basics",
+        items: [],
+      },
+      {
         title: "Changelog",
         href: "/docs/contributing/changelog",
         items: [],

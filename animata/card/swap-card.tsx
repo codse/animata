@@ -36,10 +36,14 @@ export default function SwapCard({
   };
 
   return (
-    <div className="h-[50%] w-96 rounded-md bg-gray-100 p-4">
+    <div className="h-[50%] w-96 rounded-xl bg-muted p-4 text-foreground">
       <div className="flex h-full w-full gap-4 overflow-hidden">
-        <button onClick={handleSwap} type="button" className="m-auto h-12 w-14 border-2 p-3">
-          {isFirstBoxVisible ? <LaptopMinimal color="black" /> : <LocateOff color="black" />}
+        <button
+          onClick={handleSwap}
+          type="button"
+          className="m-auto h-12 w-14 rounded-md border-2 border-border p-3"
+        >
+          {isFirstBoxVisible ? <LaptopMinimal /> : <LocateOff />}
         </button>
         <div className="relative h-80 w-80 overflow-hidden bg-none transition-transform duration-700 ease-in-out">
           <div
@@ -54,14 +58,14 @@ export default function SwapCard({
                 <img
                   src={firstImage}
                   alt={firstTitle}
-                  className="h-full w-full rounded-2xl object-cover shadow-2xl shadow-black/40"
+                  className="h-full w-full rounded-xl object-cover shadow-lg"
                 />
-                <div className="absolute bottom-4 left-4 text-xl font-bold text-white">
+                <div className="absolute bottom-4 left-4 text-xl font-semibold text-white">
                   {firstTitle}
                 </div>
               </FlipCard.Front>
-              <FlipCard.Back className="rounded-2xl bg-black/80 p-4 text-slate-200">
-                <p className="mt-1 border-t border-t-gray-200 py-4 text-base font-medium leading-normal text-gray-100">
+              <FlipCard.Back className="rounded-xl border border-border bg-card p-4 text-card-foreground">
+                <p className="mt-1 border-t border-t-border py-4 text-base font-medium leading-normal">
                   {firstDescription}
                 </p>
               </FlipCard.Back>
@@ -79,14 +83,14 @@ export default function SwapCard({
                 <img
                   src={secondImage}
                   alt={secondTitle}
-                  className="h-full w-full rounded-2xl object-cover shadow-2xl shadow-black/40"
+                  className="h-full w-full rounded-xl object-cover shadow-lg"
                 />
-                <div className="absolute bottom-4 left-4 text-xl font-bold text-white">
+                <div className="absolute bottom-4 left-4 text-xl font-semibold text-white">
                   {secondTitle}
                 </div>
               </FlipCard.Front>
-              <FlipCard.Back className="rounded-2xl bg-black/80 p-4 text-slate-200">
-                <p className="mt-1 border-t border-t-gray-200 py-4 text-base font-medium leading-normal text-gray-100">
+              <FlipCard.Back className="rounded-xl border border-border bg-card p-4 text-card-foreground">
+                <p className="mt-1 border-t border-t-border py-4 text-base font-medium leading-normal">
                   {secondDescription}
                 </p>
               </FlipCard.Back>
@@ -94,7 +98,7 @@ export default function SwapCard({
           </div>
         </div>
       </div>
-      <div className="mt-4 font-bold text-black">
+      <div className="mt-4 font-semibold text-foreground">
         <WaveReveal
           mode="word"
           duration="300ms"

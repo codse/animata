@@ -1,6 +1,8 @@
 import { motion } from "motion/react";
 import { useState } from "react";
 
+import { cn } from "@/lib/utils";
+
 interface Team {
   name: string;
   logo: string;
@@ -29,13 +31,13 @@ export default function LiveScoreWidget({
   const awScore = awayScore + awayScoreDelta;
 
   return (
-    <div className="p-10">
+    <div className="p-8">
       <motion.div
-        className={`rounded-3xl ${scored ? "bg-[#09374d]" : "bg-none"} p-1`}
+        className={cn("rounded-xl p-1", scored ? "bg-sky-900 dark:bg-sky-950" : "bg-none")}
         animate={{ height: scored ? 160 : 100 }}
         transition={{ type: "spring", stiffness: 200, damping: 20 }}
       >
-        <div className="mx-auto flex w-[440px] items-center justify-evenly rounded-3xl bg-black p-4 text-white">
+        <div className="mx-auto flex w-[440px] items-center justify-evenly rounded-lg border border-border bg-card p-4 text-card-foreground">
           {/* Home Team */}
           <div className="flex flex-col">
             <img
@@ -81,7 +83,7 @@ export default function LiveScoreWidget({
                 <FootbalIcon />
                 <span className="ml-2 text-white">{scorer} scores!</span>
               </div>
-              <span className="mr-4 text-lg text-slate-500">now</span>
+              <span className="mr-4 text-lg text-white/60">now</span>
             </div>
           </motion.div>
         )}
@@ -89,7 +91,7 @@ export default function LiveScoreWidget({
 
       <button
         type="button"
-        className="absolute bottom-4 right-4 rounded-full bg-white p-2"
+        className="absolute bottom-4 right-4 rounded-full bg-primary p-2 text-primary-foreground"
         onClick={() => {
           setScored(true);
           setPopAnimation(true);
@@ -110,7 +112,7 @@ export default function LiveScoreWidget({
 function FootbalIcon() {
   return (
     <svg
-      fill="#ffffff"
+      fill="currentColor"
       width="20px"
       height="20px"
       viewBox="0 0 24 24"

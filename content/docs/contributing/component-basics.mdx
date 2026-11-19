@@ -1,0 +1,79 @@
+---
+title: Component basics
+date: 2026-11-19
+description: The shared radius, spacing, color, shadow and type every Animata component draws from.
+---
+
+Animata components get copied into other apps. Most of those apps run a shadcn theme, so the basics come from that theme. When someone changes `--radius` or their colors, every Animata component they installed follows.
+
+Run the checker before you open a PR:
+
+```bash
+node scripts/check-component-basics.js animata/card
+```
+
+It lists each file that steps off the basics and what to use instead. Add `--verbose` to see every match.
+
+## Radius
+
+| Use | Class |
+| --- | --- |
+| Surfaces: cards, panels, widgets | `rounded-xl` |
+| Surfaces inside a surface | `rounded-lg` |
+| Controls: buttons, inputs, chips | `rounded-md` |
+| Small marks inside controls | `rounded-sm` |
+| Pills, avatars, dots, switches | `rounded-full` |
+
+Nested corners stay concentric. An inner surface inset by 4px uses `rounded-lg` inside `rounded-xl`. Leave out `rounded`, `rounded-2xl`, `rounded-3xl` and fixed pixel radii.
+
+## Spacing
+
+Use the steps 1, 1.5, 2, 3, 4, 6 and 8 for padding and gaps.
+
+| Use | Class |
+| --- | --- |
+| Surface, compact | `p-4` |
+| Surface, roomy | `p-6` |
+| Control, default | `h-9 px-4` |
+| Control, small | `h-8 px-3` |
+| Rows in a list | `gap-2` or `gap-3` |
+
+Heroes and sections set their own rhythm. Values in `cqi`, `em` or `%` are fine when a component scales with its container.
+
+## Color
+
+| Use | Class |
+| --- | --- |
+| Surface | `bg-card text-card-foreground` |
+| Page behind a surface | `bg-background` |
+| Wells, tracks, inactive fills | `bg-muted` |
+| Secondary text | `text-muted-foreground` |
+| Lines | `border-border` |
+| Solid control | `bg-primary text-primary-foreground` |
+| Brand moment | `bg-accent text-accent-foreground` or the `--accent` token |
+
+Leave out gray, zinc, slate, neutral and stone, and plain white or black. Theme tokens already cover them, in light and dark.
+
+Hues stay when they carry meaning: green for success, red for errors, a person's avatar color, a chart series. Give each one a `dark:` variant when it sits on a surface.
+
+Background and text effects are exempt, because color is the effect. So are components that recreate a known brand look on purpose.
+
+## Shadow
+
+| Use | Class |
+| --- | --- |
+| Surface at rest | `shadow-sm`, or none with a border |
+| Floating layer: popover, dragged item, toast | `shadow-lg` |
+
+The theme removes shadows in dark mode, so use a border to separate surfaces there. Inset highlights are fine.
+
+## Type
+
+| Use | Class |
+| --- | --- |
+| Body | `text-sm` |
+| Meta, captions | `text-xs text-muted-foreground` |
+| Labels, buttons | `font-medium` |
+| Headings in a component | `font-semibold` |
+
+Text effects choose their own weight.

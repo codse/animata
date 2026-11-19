@@ -17,6 +17,6 @@ type Story = StoryObj<typeof meta>;
 export const Primary: Story = {
   args: {
     title: "Lorem ipsum.",
-    className: "hover:bg-blue-400 hover:border-blue-400 ",
+    className: "hover:bg-blue-400 hover:border-blue-400 hover:text-white",
   },
 };

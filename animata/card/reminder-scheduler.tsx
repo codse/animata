@@ -23,18 +23,21 @@ const ReminderScheduler: React.FC<ReminderSchedulerProps> = ({
   const selectedDays = isRepeating ? new Set(["Th", "Fr", "Su"]) : new Set(["Mo", "We", "Sa"]);
   const repeatSelectId = useId();
   return (
-    <div className="mx-auto max-w-sm rounded-3xl border border-gray-200 bg-white p-6 shadow-md">
+    <div className="mx-auto max-w-sm rounded-xl border border-border bg-card p-6 text-card-foreground shadow-sm">
       {/* Toggle Switch */}
       <div className="mb-4 flex items-center justify-between">
-        <span className="text-xl text-black">Is repeating</span>
+        <span className="text-xl text-foreground">Is repeating</span>
         <Switch toggle={toggleRepeating} value={isRepeating} />
       </div>
 
       {/* Repeat Interval Dropdown */}
       <div
-        className={`mb-4 flex justify-between transition-opacity duration-500 ease-in-out ${!isRepeating ? "opacity-40" : ""}`}
+        className={cn(
+          "mb-4 flex justify-between transition-opacity duration-500 ease-in-out",
+          !isRepeating && "opacity-40",
+        )}
       >
-        <label htmlFor={repeatSelectId} className="mt-5 text-slate-800">
+        <label htmlFor={repeatSelectId} className="mt-5 text-foreground">
           Repeat
         </label>
         <select
@@ -42,7 +45,7 @@ const ReminderScheduler: React.FC<ReminderSchedulerProps> = ({
           disabled={!isRepeating}
           value={repeatInterval}
           onChange={(e) => setRepeatInterval(e.target.value)}
-          className="focus:ring-border-gray-100 mt-2 block w-[70%] rounded-xl border border-gray-100 bg-white px-3 py-3 font-bold text-black shadow-sm focus:border-gray-100 focus:outline-hidden"
+          className="mt-2 block w-[70%] rounded-md border border-border bg-card px-3 py-3 font-semibold text-foreground shadow-sm focus:border-border focus:outline-hidden"
         >
           <option value="Daily">Daily</option>
           <option value="Weekly">Weekly</option>
@@ -51,7 +54,7 @@ const ReminderScheduler: React.FC<ReminderSchedulerProps> = ({
       </div>
 
       {/* Day Selection */}
-      <div className="flex items-center rounded-2xl bg-gray-100 p-4">
+      <div className="flex items-center rounded-lg bg-muted p-4">
         <div className="grid grid-cols-7 justify-around gap-2">
           {daysOfWeek.map((day) => (
             <SwapText
@@ -60,8 +63,8 @@ const ReminderScheduler: React.FC<ReminderSchedulerProps> = ({
               initialText={day}
               finalText={day}
               supportsHover={false}
-              initialTextClassName="w-[37px] h-[37px] item-center text-center opacity-50 text-sm text-black rounded-lg p-2"
-              finalTextClassName="w-[37px] h-[37px] item-center text-center text-sm	 text-black bg-white rounded-lg p-2"
+              initialTextClassName="w-[37px] h-[37px] item-center text-center opacity-50 text-sm text-foreground rounded-md p-2"
+              finalTextClassName="w-[37px] h-[37px] item-center text-center text-sm text-foreground bg-card rounded-md p-2"
             />
           ))}
         </div>
@@ -82,7 +85,7 @@ const Switch = ({ toggle, value }: { toggle: () => void; value: boolean }) => {
         onChange={toggle}
         aria-label="Toggle repeating reminder"
       />
-      <div className="rtl:peer-checked:after:-translate-x-[unset] peer relative h-8 w-[53px] rounded-full bg-gray-200 transition-colors duration-500 after:absolute after:start-[5px] after:top-[4px] after:h-6 after:w-6 after:rounded-full after:border after:border-white after:bg-white after:transition-transform after:duration-300 after:content-[''] peer-checked:bg-[#95ef90] peer-checked:after:translate-x-[19px] peer-checked:after:border-white"></div>
+      <div className="rtl:peer-checked:after:-translate-x-[unset] peer relative h-8 w-[53px] rounded-full bg-input transition-colors duration-500 after:absolute after:start-[5px] after:top-[4px] after:h-6 after:w-6 after:rounded-full after:border after:border-transparent after:bg-background after:shadow-sm after:transition-transform after:duration-300 after:content-[''] peer-checked:bg-green-300 peer-checked:after:translate-x-[19px] dark:peer-checked:bg-green-600"></div>
     </label>
   );
 };

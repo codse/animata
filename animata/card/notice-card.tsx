@@ -21,8 +21,8 @@ export default function NoticeCard({
   };
 
   const bgClass = isAccepted
-    ? "bg-green-300"
-    : "bg-linear-to-r from-slate-50 via-slate-50 to-green-100";
+    ? "bg-green-300 dark:bg-green-800"
+    : "bg-linear-to-r from-muted via-muted to-green-100 dark:to-green-950";
 
   return (
     <div className="flex items-center justify-center">
@@ -30,7 +30,7 @@ export default function NoticeCard({
       <div className="relative max-w-md p-2">
         {/* Mid-level static container */}
         <motion.div
-          className="absolute inset-0 rounded-3xl bg-white shadow-xl"
+          className="absolute inset-0 rounded-xl border border-border bg-card shadow-lg"
           animate={{ scale: isAccepted ? 0.97 : 1 }}
           transition={{
             duration: 0.5,
@@ -43,7 +43,7 @@ export default function NoticeCard({
         {/* Stable inner content */}
         <button
           type="button"
-          className="relative z-10 w-full rounded-3xl border-0 bg-transparent p-6 text-center shadow-md"
+          className="relative z-10 w-full rounded-xl border-0 bg-transparent p-6 text-center text-card-foreground shadow-sm"
           onClick={handleClick}
         >
           <div className="flex min-w-36 flex-col items-center">
@@ -52,9 +52,8 @@ export default function NoticeCard({
               <svg
                 className="h-10 w-10"
                 xmlns="http://www.w3.org/2000/svg"
-                fill="#000"
+                fill="currentColor"
                 viewBox="0 0 246.027 246.027"
-                stroke="#fff"
               >
                 <path
                   d="M242.751,196.508L143.937,25.358c-4.367-7.564-12.189-12.081-20.924-12.081c-8.735,0-16.557,4.516-20.924,12.081
@@ -68,10 +67,10 @@ export default function NoticeCard({
             </div>
 
             {/* Title */}
-            <h2 className="mt-2 text-xl font-bold">{title}</h2>
+            <h2 className="mt-2 text-xl font-semibold">{title}</h2>
 
             {/* Description */}
-            <p className="mt-2 text-gray-600">{description}</p>
+            <p className="mt-2 text-muted-foreground">{description}</p>
 
             {/* Toggle Button */}
             <div
@@ -82,21 +81,23 @@ export default function NoticeCard({
             >
               {/* Toggle Handle */}
               <div
-                className={`h-10 w-1/2 transform rounded-lg bg-white shadow-lg drop-shadow-md transition-transform duration-500 ${
-                  isAccepted ? "translate-x-full" : ""
-                }`}
+                className={cn(
+                  "h-10 w-1/2 transform rounded-lg bg-card shadow-sm transition-transform duration-500",
+                  isAccepted && "translate-x-full",
+                )}
               ></div>
 
               {/* Accept Text */}
               <span
-                className={`absolute right-4 transform font-bold text-green-800 transition-transform duration-500 ${
-                  isAccepted ? "opacity-0" : "opacity-100"
-                }`}
+                className={cn(
+                  "absolute right-4 transform font-semibold text-green-800 transition-transform duration-500 dark:text-green-300",
+                  isAccepted ? "opacity-0" : "opacity-100",
+                )}
               >
                 <svg
                   className="mr-1 inline-block h-5 w-5"
                   xmlns="http://www.w3.org/2000/svg"
-                  fill="#000"
+                  fill="currentColor"
                   viewBox="0 0 48 48"
                   stroke="currentColor"
                 >

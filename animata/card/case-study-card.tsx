@@ -15,20 +15,20 @@ interface CaseStudyCardProps extends React.HTMLAttributes<HTMLDivElement> {
 const ContentCard: React.FC<CaseStudyCardProps> = ({ title, category, image, logo }) => {
   return (
     <div
-      className="relative flex h-full flex-col items-start justify-between rounded-lg p-4"
+      className="relative flex h-full flex-col items-start justify-between rounded-xl p-4"
       style={{
         backgroundImage: `url(${image})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
       }}
     >
-      {image && <div className="opacity-70 rounded-lg absolute inset-0 bg-black" />}
+      {image && <div className="absolute inset-0 rounded-xl bg-black/70" />}
 
       <div className="relative z-10">
-        {category && <div className="text-xs text-gray-200">{category}</div>}
+        {category && <div className="text-xs text-white/80">{category}</div>}
 
         {title && (
-          <div className="mr-2 text-lg font-bold leading-tight tracking-wide text-red-300">
+          <div className="mr-2 text-lg font-semibold leading-tight tracking-wide text-red-300">
             {title}
           </div>
         )}
@@ -44,7 +44,7 @@ const ContentCard: React.FC<CaseStudyCardProps> = ({ title, category, image, log
 const SimpleImageCard: React.FC<CaseStudyCardProps> = ({ image }) => {
   return (
     <div
-      className="relative flex w-full flex-col items-start justify-between rounded-lg p-4"
+      className="relative flex w-full flex-col items-start justify-between rounded-xl p-4"
       style={{
         backgroundImage: `url(${image})`,
         backgroundSize: "cover",
@@ -60,7 +60,11 @@ const HoverRevealSlip = ({ show }: { show: React.ReactNode }) => {
   return (
     <div className={cn("group/study relative h-60 w-52 perspective-[1000px]")}>
       {/* Back cover - static */}
-      <div className={cn("absolute inset-0 h-full w-48 rounded-lg bg-gray-50 shadow-md")}></div>
+      <div
+        className={cn(
+          "absolute inset-0 h-full w-48 rounded-xl border border-border bg-muted shadow-sm",
+        )}
+      ></div>
 
       {/* Card container with slight book opening effect on hover */}
       <div
@@ -69,13 +73,20 @@ const HoverRevealSlip = ({ show }: { show: React.ReactNode }) => {
         )}
       >
         {/* Front side of the card */}
-        <div className={cn("h-full w-full rounded-lg bg-white shadow-md", common)}>{show}</div>
+        <div
+          className={cn(
+            "h-full w-full rounded-xl border border-border bg-card text-card-foreground shadow-sm",
+            common,
+          )}
+        >
+          {show}
+        </div>
       </div>
 
       {/* Sliding link/tab coming out from behind */}
       <div
         className={cn(
-          "z-1 absolute bottom-0 right-0 flex h-48 w-14 -translate-x-10 transform items-start justify-start rounded-r-lg bg-green-600 pl-2 pt-2 text-xs font-bold text-white transition-transform duration-300 ease-in-out backface-hidden group-hover/study:translate-x-0 group-hover/study:rotate-[5deg]",
+          "z-1 absolute bottom-0 right-0 flex h-48 w-14 -translate-x-10 transform items-start justify-start rounded-r-lg bg-green-600 pl-2 pt-2 text-xs font-semibold text-white transition-transform duration-300 ease-in-out backface-hidden group-hover/study:translate-x-0 group-hover/study:rotate-[5deg]",
         )}
       >
         <div className="-rotate-90 whitespace-nowrap pb-16 pr-9">CLICK TO READ</div>
