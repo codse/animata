@@ -110,13 +110,47 @@ function buildFull(byCategory, index) {
   return parts.join("\n");
 }
 
+function categoryTitle(slug) {
+  return (
+    CATEGORY_ORDER.find((category) => category.slug === slug)?.title ??
+    slug.replace(/-/g, " ").replace(/^./, (letter) => letter.toUpperCase())
+  );
+}
+
+/** The index the MCP server searches: every doc that has an installable registry item. */
+function buildCatalog(byCategory) {
+  const components = [];
+  for (const [category, items] of byCategory) {
+    for (const item of items) {
+      const slug = `${category}/${item.name}`;
+      if (!fs.existsSync(path.join(PUBLIC_DIR, "r", `${slug}.json`))) continue;
+      components.push({
+        slug,
+        category,
+        categoryTitle: categoryTitle(category),
+        title: item.title,
+        description: item.description,
+        docs: item.docUrl,
+        markdown: item.url,
+        registry: `${SITE_URL}/r/${slug}.json`,
+      });
+    }
+  }
+  components.sort((a, b) => a.slug.localeCompare(b.slug));
+  return { site: SITE_URL, components };
+}
+
 function main() {
   const byCategory = collectDocs();
   const index = buildIndex(byCategory);
   const full = buildFull(byCategory, index);
+  const catalog = buildCatalog(byCategory);
 
   fs.writeFileSync(path.join(PUBLIC_DIR, "llms.txt"), `${index}\n`);
   fs.writeFileSync(path.join(PUBLIC_DIR, "llms-full.txt"), `${full}\n`);
+  fs.mkdirSync(path.join(PUBLIC_DIR, "r"), { recursive: true });
+  fs.writeFileSync(path.join(PUBLIC_DIR, "r", "catalog.json"), `${JSON.stringify(catalog)}\n`);
+  console.log(`catalog: wrote ${catalog.components.length} components to public/r/catalog.json`);
 
   const indexKb = (Buffer.byteLength(index) / 1024).toFixed(1);
   const fullKb = (Buffer.byteLength(full) / 1024).toFixed(1);
