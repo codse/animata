@@ -1,0 +1,101 @@
+---
+title: Use with AI
+seoTitle: Use Animata with AI, a free MCP server for Claude Code, Cursor, and VS Code
+date: 2026-11-19
+description: Connect Animata to Claude Code, Cursor, VS Code, Codex, and other AI coding tools through a free MCP server, Markdown pages, and llms.txt.
+---
+
+Animata gives AI coding tools three ways in. All of them are free and need no account or key.
+
+| Option | Best for |
+| --- | --- |
+| MCP server | Letting your editor's agent search, read, and install components on its own |
+| Copy for AI | Pasting one component into a chat |
+| llms.txt | Tools that read a site index |
+
+## MCP server
+
+The server lives at `https://animata.design/api/mcp`. It speaks Streamable HTTP, so tools connect to the URL directly with nothing to install.
+
+### Claude Code
+
+```bash
+claude mcp add --transport http animata https://animata.design/api/mcp
+```
+
+### Cursor
+
+Add the server to `~/.cursor/mcp.json`, or to `.cursor/mcp.json` in a project.
+
+```json label="mcp.json"
+{
+  "mcpServers": {
+    "animata": {
+      "url": "https://animata.design/api/mcp"
+    }
+  }
+}
+```
+
+### VS Code
+
+Add the server to `.vscode/mcp.json` in your project.
+
+```json label=".vscode/mcp.json"
+{
+  "servers": {
+    "animata": {
+      "type": "http",
+      "url": "https://animata.design/api/mcp"
+    }
+  }
+}
+```
+
+### Codex
+
+Add the server to `~/.codex/config.toml`.
+
+```toml label="config.toml"
+[mcp_servers.animata]
+url = "https://animata.design/api/mcp"
+```
+
+### Windsurf
+
+Add the server to `~/.codeium/windsurf/mcp_config.json`.
+
+```json label="mcp_config.json"
+{
+  "mcpServers": {
+    "animata": {
+      "serverUrl": "https://animata.design/api/mcp"
+    }
+  }
+}
+```
+
+### Tools
+
+Every tool is read-only.
+
+| Tool | What it does |
+| --- | --- |
+| `search_components` | Finds components by name, category, or effect, such as "gradient text" or "card hover" |
+| `list_categories` | Lists categories with their component counts |
+| `list_components` | Lists every component in one category |
+| `get_component` | Returns a component's full page as Markdown: description, install command, props, and source |
+| `get_install_command` | Returns the shadcn command for pnpm, npm, yarn, or bun |
+
+Ask your agent for what you want to build, for example "add an animated text reveal to the hero". It searches, reads the component, and installs it with the shadcn CLI into your project.
+
+## Copy for AI
+
+Every component page has **Copy for AI** beside the Installation and Source tabs. It copies the page as Markdown, with the description, install command, props, and full source, ready to paste into a chat.
+
+The same Markdown is at the page URL plus `.md`, for example [`/docs/text/bottom-up-letters.md`](/docs/text/bottom-up-letters.md).
+
+## llms.txt
+
+- [`/llms.txt`](/llms.txt) lists every component with a one-line description and a link to its Markdown.
+- [`/llms-full.txt`](/llms-full.txt) holds every component page, source included, in one file.

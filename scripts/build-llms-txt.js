@@ -74,6 +74,8 @@ function buildIndex(byCategory) {
     "",
     `Install any component with: \`pnpm dlx shadcn@latest add ${SITE_URL}/r/{category}/{component}.json\``,
     "",
+    `MCP server (Streamable HTTP, free, no key): ${SITE_URL}/api/mcp. Setup for Claude Code, Cursor, VS Code, Codex and Windsurf: ${SITE_URL}/docs/ai`,
+    "",
     "## Guides & comparisons",
     "",
     `- [Top Animated React Buttons (2026)](${SITE_URL}/docs/guides/animated-react-buttons)`,

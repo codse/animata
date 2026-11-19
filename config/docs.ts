@@ -51,6 +51,11 @@ const sidebarNav: SidebarNavItem[] = [
         items: [],
       },
       {
+        title: "Use with AI",
+        href: "/docs/ai",
+        items: [],
+      },
+      {
         title: "Guides",
         href: "/docs/guides/animated-react-buttons",
         items: [
