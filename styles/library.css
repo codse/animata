@@ -759,12 +759,51 @@ html[data-browse-query] .collection {
   max-width: 760px;
   min-width: 0;
 }
+/* The detail tabs lead; Copy for AI holds the end of the same row. */
+.workbench-tabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-top: 24px;
+}
+.copy-for-ai {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--app-ui-label-size, 13px);
+  line-height: var(--app-ui-label-line, 16px);
+  color: hsl(var(--muted-foreground));
+}
+.copy-for-ai :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-inner);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.copy-for-ai a {
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.copy-for-ai :is(button, a):hover {
+  color: hsl(var(--foreground));
+  background: hsl(var(--shade-hover));
+}
+.copy-for-ai :is(button, a):focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
 .workbench-tabs.t-tabs {
   --tabs-bar-bg: hsl(var(--shade));
   --tabs-pill-bg: hsl(var(--raised));
   --tabs-text-muted: hsl(var(--muted-foreground));
   --tabs-text-active: hsl(var(--foreground));
-  margin-top: 24px;
   padding: 2px;
   font-size: var(--app-ui-label-size, 13px);
   border-radius: var(--radius-container);

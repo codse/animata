@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node ./scripts/build-demo-sources.js && velite --watch & next dev & storybook dev -p 6006 --no-open & wait",
+    "dev": "node ./scripts/build-demo-sources.js && node ./scripts/build-docs-markdown.js && velite --watch & next dev & storybook dev -p 6006 --no-open & wait",
     "build": "velite && node ./scripts/build-demo-sources.js && node ./scripts/validate-demo-registry.js && node ./scripts/build-registry.js && node ./scripts/build-docs-markdown.js && node ./scripts/build-llms-txt.js && storybook build -o public/preview && next build --webpack",
     "start": "next start",
     "lint": "biome check .",

@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { StoryRenderer } from "@/components/component-preview";
 import { ComponentStage, StageProvider } from "@/components/component-stage";
+import { CopyForAI } from "@/components/copy-for-ai";
 import { LibraryLink as Link, useSlidingPill } from "@/components/library-transitions";
 import { getPlayground } from "@/components/playground/loader";
 
@@ -24,6 +25,7 @@ export function ComponentWorkbench({
   sourceCode,
   previous,
   next,
+  markdownHref,
 }: {
   title: string;
   previewSize: [number, number];
@@ -39,6 +41,7 @@ export function ComponentWorkbench({
   sourceCode?: string;
   previous?: { title: string; href: string };
   next?: { title: string; href: string };
+  markdownHref: string;
 }) {
   const Playground = getPlayground(sourceId);
   const [panel, setPanel] = useState<"guide" | "source">("guide");
@@ -113,17 +116,20 @@ export function ComponentWorkbench({
             onPointerDownCapture={() => setKeyboard(false)}
             onKeyDownCapture={() => setKeyboard(true)}
           >
-            <Tabs.List ref={tabsRef} aria-label="Detail panel" className="workbench-tabs t-tabs">
-              <span className="t-tabs-pill" aria-hidden="true" />
-              <Tabs.Trigger value="guide" className="t-tab">
-                Installation
-              </Tabs.Trigger>
-              {source && (
-                <Tabs.Trigger value="source" className="t-tab">
-                  Source
+            <div className="workbench-tabs-row">
+              <Tabs.List ref={tabsRef} aria-label="Detail panel" className="workbench-tabs t-tabs">
+                <span className="t-tabs-pill" aria-hidden="true" />
+                <Tabs.Trigger value="guide" className="t-tab">
+                  Installation
                 </Tabs.Trigger>
-              )}
-            </Tabs.List>
+                {source && (
+                  <Tabs.Trigger value="source" className="t-tab">
+                    Source
+                  </Tabs.Trigger>
+                )}
+              </Tabs.List>
+              <CopyForAI markdownHref={markdownHref} />
+            </div>
             <motion.div
               ref={panelRef}
               initial={false}

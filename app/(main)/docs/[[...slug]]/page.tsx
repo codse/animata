@@ -138,6 +138,7 @@ export default async function DocPage({ params }: DocPageProps) {
           sourceCode={sourceCode}
           previous={peers[peerIndex - 1]}
           next={peers[peerIndex + 1]}
+          markdownHref={`/docs/${doc.slugAsParams}.md`}
           guide={
             <>
               <DocDemoLinks docSlug={doc.slugAsParams} />
