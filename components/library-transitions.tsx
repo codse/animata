@@ -1,7 +1,7 @@
 "use client";
 
 import NextLink from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   type ComponentProps,
   type ReactNode,
@@ -13,10 +13,17 @@ import {
 import { galleryFilterActions } from "@/components/gallery-filters";
 
 /**
- * Pointer navigation fades the next page in once it is ready. The old page stays interactive
- * until then: no frozen snapshot, and no hard cut when a route is slow.
+ * Pointer navigation fades through: the current page and footer fade out while the next route
+ * loads, the scroll reset happens unseen, and the next page fades in. Keyboard navigation stays
+ * instant.
  */
+let leavingTimer: ReturnType<typeof setTimeout> | undefined;
+const BROWSE_PATH = /^\/(components\/?)?$/;
+/** Matches the exit in library-transitions.css. */
+const EXIT_MS = 100;
+
 export function LibraryLink({ onNavigate, href, ...props }: ComponentProps<typeof NextLink>) {
+  const router = useRouter();
   return (
     <NextLink
       {...props}
@@ -29,8 +36,27 @@ export function LibraryLink({ onNavigate, href, ...props }: ComponentProps<typeo
         onNavigate?.(event);
         if (typeof href !== "string") return;
         const target = new URL(href, window.location.href);
-        if (target.pathname !== window.location.pathname)
-          document.documentElement.dataset.libraryNavigated = "";
+        if (target.pathname === window.location.pathname) return;
+        if (BROWSE_PATH.test(target.pathname)) galleryFilterActions.prime(target);
+        const root = document.documentElement;
+        root.dataset.libraryNavigated = "";
+        if (
+          root.dataset.libraryInput === "keyboard" ||
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+          return;
+        // Swap pages on a blank frame: start the route once the current page has faded out.
+        event.preventDefault();
+        root.dataset.libraryLeaving = "";
+        clearTimeout(leavingTimer);
+        leavingTimer = setTimeout(() => {
+          // A different page always opens at the top; scroll={false} is for filters on one page.
+          const options = { scroll: true };
+          if (props.replace) router.replace(href, options);
+          else router.push(href, options);
+          // A navigation that never commits must not leave the page hidden.
+          leavingTimer = setTimeout(() => delete root.dataset.libraryLeaving, 2000);
+        }, EXIT_MS);
       }}
     />
   );
@@ -142,6 +168,11 @@ function RouteFrame({ children }: { children: ReactNode }) {
     const { libraryNavigated, libraryInput } = document.documentElement.dataset;
     return libraryNavigated !== undefined && libraryInput !== "keyboard";
   });
+  // The next page is in: end the exit before it paints.
+  useLayoutEffect(() => {
+    clearTimeout(leavingTimer);
+    delete document.documentElement.dataset.libraryLeaving;
+  }, []);
   return (
     <div className="library-route min-w-0 flex-1" data-enter={enter || undefined}>
       {children}

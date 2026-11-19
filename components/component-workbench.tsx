@@ -22,7 +22,6 @@ export function ComponentWorkbench({
   guide,
   source,
   sourceCode,
-  filename,
   previous,
   next,
 }: {
@@ -38,7 +37,6 @@ export function ComponentWorkbench({
   guide: ReactNode;
   source?: ReactNode;
   sourceCode?: string;
-  filename: string;
   previous?: { title: string; href: string };
   next?: { title: string; href: string };
 }) {
@@ -157,7 +155,6 @@ export function ComponentWorkbench({
                   className="workbench-source docs-content t-page"
                   data-page-id="2"
                 >
-                  <p className="workbench-filename">{filename}</p>
                   {source}
                 </Tabs.Content>
               )}

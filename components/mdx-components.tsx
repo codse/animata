@@ -11,6 +11,7 @@ import rehypePrettyCode, {
 import rehypeSlug from "rehype-slug";
 import { codeImport } from "remark-code-import";
 import remarkGfm from "remark-gfm";
+import { createCssVariablesTheme } from "shiki";
 import type { NpmCommands, TouchCommands, UnistNode, UnistTree } from "types/unist";
 import { visit } from "unist-util-visit";
 import { VFile } from "vfile";
@@ -61,6 +62,26 @@ type CodeElementNode = UnistNode & {
   };
 };
 
+const codeTheme = createCssVariablesTheme({
+  name: "animata",
+  variablePrefix: "--code-",
+  variableDefaults: {},
+  fontStyle: false,
+}) as unknown as PrettyCodeOptions["theme"];
+
+const SHELL_LANGUAGES = new Set(["bash", "sh", "shell", "zsh"]);
+
+/** Label shown in a code window's bar. */
+function codeWindowLabel(language?: string) {
+  if (!language) return "Code";
+  if (SHELL_LANGUAGES.has(language)) return "Terminal";
+  return (
+    { tsx: "TSX", jsx: "JSX", ts: "TypeScript", js: "JavaScript", css: "CSS", mdx: "MDX" }[
+      language
+    ] ?? language.toUpperCase()
+  );
+}
+
 const rehypeEnableLineNumbers = () => (tree: UnistTree) => {
   visit(tree, (node: CodeElementNode) => {
     if (node.type !== "element" || node.tagName !== "code") return;
@@ -72,6 +93,11 @@ const rehypeEnableLineNumbers = () => (tree: UnistTree) => {
     const rawMeta =
       typeof meta === "string" ? meta : typeof meta?.__raw === "string" ? meta.__raw : "";
     if (rawMeta.includes("hideLineNumbers")) return;
+    if (SHELL_LANGUAGES.has(lang)) {
+      node.properties ??= {};
+      node.properties["data-prompt"] = "";
+      return;
+    }
 
     const lines = (node.children ?? []).filter(
       (child) =>
@@ -110,6 +136,12 @@ const setupCodeSnippet = () => (tree: UnistTree) => {
         if (copyId) {
           (node as UnistNode & { __copyId__?: string }).__copyId__ = copyId[1];
         }
+
+        // `label="name.tsx"` names the code window, in place of the language.
+        const label = meta.match(/label="([^"]*)"/);
+        if (label) {
+          (node as UnistNode & { __label__?: string }).__label__ = label[1];
+        }
       }
 
       (node as UnistNode & { __rawString__?: string }).__rawString__ = codeEl.children?.[0]?.value;
@@ -119,7 +151,11 @@ const setupCodeSnippet = () => (tree: UnistTree) => {
 
 const postProcess = () => (tree: UnistTree) => {
   visit(tree, "element", (node: UnistNode) => {
-    const rawNode = node as UnistNode & { __rawString__?: string; __copyId__?: string };
+    const rawNode = node as UnistNode & {
+      __rawString__?: string;
+      __copyId__?: string;
+      __label__?: string;
+    };
     if (rawNode.__rawString__) {
       if (node.tagName !== "pre") {
         const [pre] = node.children ?? [];
@@ -129,8 +165,10 @@ const postProcess = () => (tree: UnistTree) => {
         if (!pre.properties) pre.properties = {};
         pre.properties.__copyId__ = rawNode.__copyId__;
         pre.properties.__rawString__ = rawNode.__rawString__;
+        if (rawNode.__label__) pre.properties.__label__ = rawNode.__label__;
         Reflect.deleteProperty(rawNode, "__rawString__");
         Reflect.deleteProperty(rawNode, "__copyId__");
+        Reflect.deleteProperty(rawNode, "__label__");
 
         const rawString = pre.properties.__rawString__ as string | undefined;
 
@@ -221,6 +259,7 @@ const components = {
     __src__,
     __event__,
     __copyId__,
+    __label__,
     __windows__,
     __unix__,
     __bunCommand__,
@@ -230,6 +269,7 @@ const components = {
     ...props
   }: React.HTMLAttributes<HTMLPreElement> & {
     __copyId__?: string;
+    __label__?: string;
     __rawString__?: string;
     __withMeta__?: boolean;
     __src__?: string;
@@ -240,46 +280,33 @@ const components = {
       return <CopyProxy id={`source-${__copyId__}`} value={__rawString__} />;
     }
 
+    const language = (props as { "data-language"?: string })["data-language"];
+    const npm = __npmCommand__ && __yarnCommand__ && __pnpmCommand__ && __bunCommand__;
     return (
-      <>
-        <pre
-          className={cn(
-            "mb-4 mt-6 max-h-[650px] overflow-x-auto rounded-lg bg-zinc-800 py-4",
-            inlineCodePreResetClasses,
-            "[&_code]:font-mono [&_code]:text-sm",
-            className,
-          )}
-          {...props}
-        />
-
-        {__rawString__ && !__windows__ && (
-          <CopyButton
-            value={__rawString__}
-            src={__src__}
-            event={__event__}
-            className={cn("absolute right-4 top-4", __withMeta__ && "top-16")}
-          />
-        )}
-
-        {__windows__ && __unix__ && (
-          <CopyTouchCommandButton
-            commands={{ __windows__, __unix__ }}
-            className="absolute right-4 top-4"
-          />
-        )}
-
-        {__npmCommand__ && __yarnCommand__ && __pnpmCommand__ && __bunCommand__ && (
-          <CopyNpmCommandButton
-            commands={{
-              __npmCommand__,
-              __yarnCommand__,
-              __pnpmCommand__,
-              __bunCommand__,
-            }}
-            className={cn("absolute right-4 top-4", __withMeta__ && "top-16")}
-          />
-        )}
-      </>
+      <div className="code-window" data-language={language}>
+        <div className="code-window-bar">
+          <span className="code-window-label">{__label__ ?? codeWindowLabel(language)}</span>
+          {npm ? (
+            <CopyNpmCommandButton
+              commands={{ __npmCommand__, __yarnCommand__, __pnpmCommand__, __bunCommand__ }}
+              className="code-window-copy"
+            />
+          ) : __windows__ && __unix__ ? (
+            <CopyTouchCommandButton
+              commands={{ __windows__, __unix__ }}
+              className="code-window-copy"
+            />
+          ) : __rawString__ ? (
+            <CopyButton
+              value={__rawString__}
+              src={__src__}
+              event={__event__}
+              className="code-window-copy"
+            />
+          ) : null}
+        </div>
+        <pre className={cn("code-window-body", inlineCodePreResetClasses, className)} {...props} />
+      </div>
     );
   },
   code: ({ className, ...props }: HTMLAttributes<HTMLElement>) => {
@@ -427,7 +454,8 @@ const mdxOptions: Omit<CompileOptions, "outputFormat" | "providerImportSource"> 
     [
       rehypePrettyCode,
       {
-        theme: "github-dark",
+        // Token colors are CSS variables, set with the code window tokens in styles/mdx.css.
+        theme: codeTheme,
         onVisitLine(node: LineElement) {
           if (node.children.length === 0) {
             node.children = [{ type: "text", value: " " }];

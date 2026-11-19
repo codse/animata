@@ -10,26 +10,35 @@ import { useSyncExternalStore } from "react";
 export type GalleryFilters = {
   collection: string;
   section: string;
-  q: string;
   sort: string;
 };
 
-const KEYS = ["collection", "section", "q", "sort"] as const;
-const DEFAULTS: GalleryFilters = { collection: "", section: "", q: "", sort: "featured" };
+const KEYS = ["collection", "section", "sort"] as const;
+const DEFAULTS: GalleryFilters = { collection: "", section: "", sort: "featured" };
 const listeners = new Set<() => void>();
 let snapshot = { search: "", filters: DEFAULTS };
+/** Filters of a browse link whose route has not committed yet. */
+let primed: string | null = null;
+
+function normalize(pathname: string) {
+  return pathname.replace(/\/$/, "") || "/";
+}
 
 function parse(search: string): GalleryFilters {
   const params = new URLSearchParams(search);
   return {
     collection: params.get("collection") ?? DEFAULTS.collection,
     section: params.get("section") ?? DEFAULTS.section,
-    q: params.get("q") ?? DEFAULTS.q,
     sort: params.get("sort") ?? DEFAULTS.sort,
   };
 }
 
 function read() {
+  // Next renders the next page before it updates the address bar; read the link's filters then.
+  if (primed !== null) {
+    if (normalize(window.location.pathname) !== primed) return snapshot.filters;
+    primed = null;
+  }
   const { search } = window.location;
   // Same search string, same object: subscribers only re-render when a filter changes.
   if (search !== snapshot.search) snapshot = { search, filters: parse(search) };
@@ -66,6 +75,11 @@ function write(
 }
 
 export const galleryFilterActions = {
+  /** A link to another browse page: its filters apply from the first render of that page. */
+  prime(target: URL) {
+    primed = normalize(target.pathname);
+    snapshot = { search: target.search, filters: parse(target.search) };
+  },
   /** Apply the filters encoded in a browse URL as a new history entry. */
   browse(target: URL) {
     write(Object.fromEntries(KEYS.map((key) => [key, target.searchParams.get(key)])), "push");

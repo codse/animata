@@ -107,7 +107,7 @@ export function LibraryNavigation({
         )}
       </div>
       <div className="sidebar-search">
-        <Search size={14} aria-hidden="true" />
+        <Search size={16} aria-hidden="true" />
         <CommandMenu nav={searchNav} />
       </div>
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: Native links support keyboard activation. */}

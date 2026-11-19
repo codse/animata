@@ -135,7 +135,6 @@ export default async function DocPage({ params }: DocPageProps) {
           collection={{ title: component.group, href: getCollectionHref(component.collection) }}
           category={component.categoryTitle}
           categoryHref={getCollectionHref(component.collection, component.section)}
-          filename={filename}
           sourceCode={sourceCode}
           previous={peers[peerIndex - 1]}
           next={peers[peerIndex + 1]}
@@ -150,7 +149,10 @@ export default async function DocPage({ params }: DocPageProps) {
           }
           source={
             sourceCode ? (
-              <Mdx code={`\`\`\`\`tsx\n${sourceCode}\n\`\`\`\``} filePath={getMdxFilePath(doc)} />
+              <Mdx
+                code={`\`\`\`\`tsx label="${filename}"\n${sourceCode}\n\`\`\`\``}
+                filePath={getMdxFilePath(doc)}
+              />
             ) : undefined
           }
         />
@@ -167,14 +169,14 @@ export default async function DocPage({ params }: DocPageProps) {
       <main
         id="main-content"
         className={cn(
-          "relative mx-auto max-w-[1440px] px-4 py-6 sm:px-7 lg:grid lg:grid-cols-[minmax(0,1fr)_180px] lg:gap-8 lg:py-8",
+          "relative mx-auto max-w-[1440px] px-4 pb-6 pt-6 sm:px-7 lg:grid lg:grid-cols-[minmax(0,1fr)_180px] lg:gap-8 lg:pb-8",
           {
             "lg:grid-cols-[1fr]": !hasToc,
           },
         )}
       >
         <div className="docs-content mx-auto w-full min-w-0">
-          <div className="mb-4 flex items-center space-x-1 text-sm text-muted-foreground">
+          <div className="mb-4 flex h-8 items-center space-x-1 text-sm text-muted-foreground">
             <div className="overflow-hidden text-ellipsis whitespace-nowrap">Docs</div>
             <ChevronRightIcon className="h-4 w-4" />
             <NavMenu title={doc.title} />

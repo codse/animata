@@ -70,13 +70,18 @@
   background: hsl(var(--sidebar-background));
 }
 .library-sidebar-brand {
-  padding: 0 8px 24px;
+  /* The top row: y 24 to 56 on every page, shared with page titles and breadcrumbs. */
+  display: flex;
+  align-items: center;
+  height: 32px;
+  margin-bottom: 16px;
+  padding: 0 8px;
 }
 .library-wordmark {
   display: inline-flex;
   align-items: baseline;
   font-family: var(--font-brand);
-  font-size: 28px;
+  font-size: 22px;
   font-weight: 650;
   letter-spacing: -0.06em;
   line-height: 1;
@@ -84,15 +89,17 @@
 .brand-period {
   color: currentColor;
 }
+/* A flat raised field: the one step up from the sidebar shade, no edge, no shadow. */
 .sidebar-search {
   position: relative;
   margin-bottom: 24px;
 }
 .sidebar-search > svg {
+  /* Sits in the nav icon column (x 20) at the nav icon size. */
   position: absolute;
   z-index: 1;
-  top: 9px;
-  left: 10px;
+  top: 8px;
+  left: 8px;
   color: hsl(var(--muted-foreground));
   pointer-events: none;
 }
@@ -100,22 +107,35 @@
   width: 100%;
   height: var(--app-ui-button-height, 32px);
   max-height: none;
-  padding: 0 9px 0 30px;
-  border: 1px solid hsl(var(--border));
-  box-shadow: 0 1px 2px hsl(var(--foreground) / 0.04);
-  border-radius: var(--radius-control);
+  gap: 8px;
+  padding: 0 8px 0 32px;
+  border: 0;
+  box-shadow: none;
+  border-radius: var(--radius-inner);
   background: hsl(var(--raised));
+  color: hsl(var(--muted-foreground));
   font-family: var(--font-sans);
   font-size: var(--app-ui-label-size, 13px);
   line-height: var(--app-ui-label-line, 16px);
-  font-weight: var(--app-ui-medium, 500);
+  font-weight: 400;
+  transition: color 130ms;
+}
+.sidebar-search > button:hover {
+  background: hsl(var(--raised));
+  color: hsl(var(--foreground));
+}
+.sidebar-search > button:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
 }
 .sidebar-search kbd {
-  font-family: var(--font-sans);
-  border: 0;
-  background: none;
-  padding: 0;
-  opacity: 0.65;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: hsl(var(--shade));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  color: hsl(var(--muted-foreground));
 }
 .library-sidebar-nav {
   flex: 1;
@@ -223,22 +243,8 @@ html[data-browse-query] .collection {
 .collection-heading {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
   min-height: 32px;
   margin-bottom: var(--space-md);
-}
-.collection-heading-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  min-width: 0;
-}
-.collection-heading-label {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
 }
 .collection-heading h1 {
   font-family: var(--font-display);
@@ -247,71 +253,111 @@ html[data-browse-query] .collection {
   line-height: 28px;
   letter-spacing: -0.012em;
 }
-.collection-count {
+/* The count rides on the selected chip, so it always describes what the grid shows. */
+.chip-count {
+  margin-left: 6px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 11px;
   line-height: 16px;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   color: hsl(var(--muted-foreground));
-  white-space: nowrap;
 }
-.collection-search {
+.collection-category-all[aria-current] .chip-count,
+.collection-categories a[aria-current] .chip-count {
+  color: hsl(var(--background) / 0.7);
+}
+
+/* Chips scroll on the left; search and sort hold the end of the same sticky row. */
+.collection-filter-bars {
   display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+.collection-filter-stack {
+  flex: 1;
+  min-width: 0;
+}
+.collection-tools {
+  display: flex;
+  flex-shrink: 0;
   align-items: center;
-  gap: 8px;
-  min-height: var(--app-ui-button-height, 32px);
-  padding: 0 4px 0 10px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
-  background: hsl(var(--shade));
+  height: 32px;
+  /* Bleed by the control inset so the last glyph meets the grid edge, as the chips do on the left. */
+  margin-right: -8px;
+}
+.collection-filter-stack:has(> .collection-toolbar) + .collection-tools {
+  margin-top: var(--space-xs);
+}
+.collection-tools::before {
+  content: "";
+  width: 1px;
+  height: 16px;
+  margin-right: var(--space-xs);
+  background: hsl(var(--border));
+}
+
+.collection-sort {
+  position: relative;
+  flex-shrink: 0;
   color: hsl(var(--muted-foreground));
+}
+.collection-sort select {
+  appearance: none;
+  height: 32px;
+  padding: 0 26px 0 28px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  font-size: var(--app-ui-label-size, 13px);
+  line-height: var(--app-ui-label-line, 16px);
+  font-weight: var(--app-ui-medium, 500);
+  cursor: pointer;
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease;
+    background-color 130ms,
+    color 130ms;
 }
-.collection-search:hover {
+.collection-sort select:hover {
   background: hsl(var(--shade-hover));
-}
-.collection-search:focus-within {
-  border-color: hsl(var(--border));
-  background: hsl(var(--background));
   color: hsl(var(--foreground));
 }
-.collection-search input::placeholder {
-  color: hsl(var(--muted-foreground));
+.collection-sort select:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: -2px;
 }
-.collection-search input {
-  min-width: 0;
-  width: 200px;
-  background: transparent;
-  outline: none;
-  font-size: var(--app-ui-body-size, 14px);
-  line-height: var(--app-ui-body-line, 20px);
-  font-weight: 400;
-}
-.collection-search button {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: var(--app-ui-button-radius, 10px);
-  transition: opacity 150ms ease-in-out;
-}
-.collection-search button[data-visible="false"] {
-  opacity: 0;
+.collection-sort > svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
   pointer-events: none;
 }
+.collection-sort > svg:first-of-type {
+  left: 8px;
+}
+.collection-sort > svg:last-of-type {
+  right: 8px;
+}
 .collection-subsection-reveal {
-  overflow: clip;
+  /* Clip the height reveal only; the row bleeds 10px past each side so labels align. */
+  overflow-x: visible;
+  overflow-y: clip;
 }
 .collection-results {
   position: relative;
 }
+/* Stuck, the chip row sits on the shared top row (24–56) beside the wordmark. The shadow paints
+   the canvas over the 24px above it without moving layout, and a hairline marks the edge. */
 .collection-filter-bars {
   position: sticky;
-  top: 0;
+  top: 24px;
   z-index: var(--layer-toolbar);
   background: hsl(var(--background));
+}
+.collection-filter-bars[data-stuck] {
+  box-shadow:
+    0 -24px 0 hsl(var(--background)),
+    0 1px 0 hsl(var(--border));
 }
 .collection-toolbar {
   display: flex;
@@ -323,8 +369,10 @@ html[data-browse-query] .collection {
 .collection-subsections.t-tabs {
   display: flex;
   gap: 2px;
-  /* Pull the row out by the tab padding so labels line up with the title above. */
-  margin: 0 -10px;
+  /* Pull the row out by the tab padding so labels line up with the title above. It stops
+     short of the search and sort tools and fades out under its last 24px. */
+  margin: 0 0 0 -10px;
+  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
   padding: 0 0 var(--space-xl);
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -420,30 +468,6 @@ html[data-browse-query] .collection {
 .collection-category-all:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -3px;
-}
-.collection-sort {
-  position: relative;
-  flex-shrink: 0;
-}
-.collection-sort select {
-  appearance: none;
-  padding: 0 28px 0 12px;
-  min-height: 32px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
-  background: hsl(var(--shade));
-  color: hsl(var(--foreground));
-  font-size: var(--app-ui-label-size, 13px);
-  cursor: pointer;
-  line-height: var(--app-ui-label-line, 16px);
-  font-weight: var(--app-ui-medium, 500);
-}
-.collection-sort > svg {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
 }
 .collection-grid {
   display: grid;
@@ -619,30 +643,39 @@ html[data-browse-query] .collection {
     background: hsl(var(--background));
   }
   .library-mobile-bar .library-wordmark {
-    font-size: 28px;
+    font-size: 22px;
   }
   .collection {
     padding: 8px 16px 24px;
   }
   .collection-heading {
-    flex-wrap: wrap;
-    gap: 4px;
-    margin-bottom: 0;
+    min-height: 44px;
+    margin-bottom: var(--space-xs);
   }
-  .collection-heading-label {
-    flex: 1 0 100%;
-    min-height: 36px;
+  .collection-tools {
+    height: 44px;
   }
-  .collection-heading-actions {
-    flex: 1 0 100%;
+  .collection-sort select {
+    height: 44px;
   }
-  .collection-search {
-    flex: 1;
-    padding-inline: 0;
+  /* Below the 56px phone bar, which already gives the stuck row its top edge. */
+  .collection-filter-bars {
+    top: 56px;
   }
-  .collection-search input {
-    width: 100%;
-    font-size: 16px;
+  .collection-filter-bars[data-stuck] {
+    box-shadow: 0 1px 0 hsl(var(--border));
+  }
+  /* Sort is icon-only on phones so the chips keep the row; the native picker shows the options. */
+  .collection-sort select {
+    width: 44px;
+    padding: 0;
+    color: transparent;
+  }
+  .collection-sort > svg:first-of-type {
+    left: 15px;
+  }
+  .collection-sort > svg:last-of-type {
+    display: none;
   }
   .collection-toolbar {
     top: 56px;
@@ -692,8 +725,9 @@ html[data-browse-query] .collection {
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  min-height: 48px;
-  padding: 0 var(--gutter);
+  /* Content sits in the shared top row (y 24 to 56). */
+  min-height: 72px;
+  padding: 24px var(--gutter) 16px;
   border-bottom: 1px solid hsl(var(--border));
   font-size: var(--app-ui-label-size, 13px);
   line-height: var(--app-ui-label-line, 16px);
@@ -790,13 +824,6 @@ html[data-browse-query] .collection {
 .workbench-guide > :first-child {
   margin-top: 8px;
 }
-.workbench-filename {
-  margin-bottom: 12px;
-  font-size: var(--app-ui-label-size, 13px);
-  color: hsl(var(--muted-foreground));
-  line-height: var(--app-ui-label-line, 16px);
-  font-weight: var(--app-ui-medium, 500);
-}
 .workbench-source figure {
   margin-top: 0;
 }
@@ -828,9 +855,10 @@ html[data-browse-query] .collection {
   box-shadow: 12px 0 50px #00000014;
 }
 .library-sidebar-mobile .library-sidebar-brand {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
+  /* Room for the 44px close button. */
+  height: 44px;
+  margin-bottom: 12px;
 }
 .sidebar-dismiss {
   display: grid;

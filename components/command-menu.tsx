@@ -64,10 +64,8 @@ export function CommandMenu({
         onClick={() => setOpen(true)}
         {...props}
       >
-        <span className="inline-flex flex-1">Search...</span>
-        <kbd className="pointer-events-none hidden shrink-0 select-none items-center gap-1 rounded border border-border bg-background px-1.5 font-mono text-[10px] font-medium text-muted-foreground sm:flex">
-          <span className="text-xs">⌘</span>K
-        </kbd>
+        <span className="inline-flex flex-1">Search components</span>
+        <kbd className="pointer-events-none hidden shrink-0 select-none sm:flex">⌘K</kbd>
       </Button>
       <CommandDialog open={open} onOpenChange={setOpen}>
         <CommandInput placeholder="Type a command or search..." />

@@ -21,68 +21,177 @@ pre[data-theme="dark"] {
   @apply relative;
 }
 
-[data-rehype-pretty-code-fragment] code,
-[data-rehype-pretty-code-figure] code {
-  @apply grid min-w-full break-words rounded-none border-0 bg-transparent p-0;
+/*
+ * Code window. A shade tray holds a label bar and a raised code panel, with concentric
+ * corners (tray radius = panel radius + inset). It follows the page: a warm white panel in
+ * light, a warm near-black panel in dark. Syntax colors come from the site palette; yellow
+ * marks highlighted lines only.
+ */
+.code-window {
+  --code-inset: 4px;
+  --code-radius: 12px;
+  --code-tray: hsl(var(--shade, 42 16% 94.6%));
+  --code-tray-edge: hsl(var(--border, 40 10% 86.6%));
+  --code-surface: hsl(0 0% 100%);
+  /* Shiki writes this inline on the panel. */
+  --code-background: var(--code-surface);
+  --code-edge: hsl(40 10% 88%);
+  --code-hover: hsl(var(--shade-hover, 41 13% 92.2%));
+  --code-line: hsl(42 30% 95%);
+  --code-selection: hsl(42 20% 88%);
+  --code-muted: hsl(40 5% 42%);
+  --code-faint: hsl(40 6% 70%);
+  --code-foreground: hsl(40 8% 14%);
+  --code-token-keyword: hsl(222 60% 44%);
+  --code-token-function: hsl(40 10% 8%);
+  --code-token-string: hsl(146 40% 29%);
+  --code-token-string-expression: hsl(146 40% 29%);
+  --code-token-constant: hsl(192 70% 30%);
+  --code-token-parameter: hsl(40 8% 28%);
+  --code-token-comment: hsl(40 5% 52%);
+  --code-token-punctuation: hsl(40 5% 46%);
+  --code-token-link: hsl(222 60% 44%);
+  position: relative;
+  margin-top: 16px;
+  padding: 0 var(--code-inset) var(--code-inset);
+  border: 1px solid var(--code-tray-edge);
+  border-radius: var(--code-radius);
+  background: var(--code-tray);
+  color: var(--code-foreground);
+}
+.dark .code-window {
+  --code-surface: hsl(40 6% 7%);
+  --code-edge: hsl(40 5% 15%);
+  --code-line: hsl(40 5% 11%);
+  --code-selection: hsl(40 8% 24%);
+  --code-muted: hsl(40 4% 60%);
+  --code-faint: hsl(40 4% 30%);
+  --code-foreground: hsl(40 14% 90%);
+  --code-token-keyword: hsl(218 70% 76%);
+  --code-token-function: hsl(40 18% 97%);
+  --code-token-string: hsl(138 26% 68%);
+  --code-token-string-expression: hsl(138 26% 68%);
+  --code-token-constant: hsl(48 95% 64%);
+  --code-token-parameter: hsl(40 10% 78%);
+  --code-token-comment: hsl(40 4% 46%);
+  --code-token-punctuation: hsl(40 5% 56%);
+  --code-token-link: hsl(218 70% 76%);
+}
+.code-window + .code-window {
+  margin-top: 12px;
+}
+.code-window-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 32px;
+  padding: 0 0 0 8px;
+}
+.code-window-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.02em;
+  color: var(--code-muted);
+}
+.code-window .code-window-copy {
+  position: static;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--code-muted);
+  box-shadow: none;
+}
+.code-window .code-window-copy:hover {
+  background: var(--code-hover);
+  color: var(--code-foreground);
+}
+.code-window .code-window-copy:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 0;
+}
+.code-window .code-window-copy svg {
+  width: 13px;
+  height: 13px;
+}
+.code-window-body {
+  max-height: 650px;
+  margin: 0;
+  padding: 12px 0;
+  overflow: auto;
+  border: 1px solid var(--code-edge);
+  border-radius: calc(var(--code-radius) - var(--code-inset));
+  background: var(--code-surface);
+  scrollbar-width: thin;
+  scrollbar-color: var(--code-faint) transparent;
+}
+.code-window-body code {
+  display: grid;
+  min-width: 100%;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 20px;
+  font-variant-ligatures: none;
+  font-feature-settings: normal;
+  font-synthesis: none;
   counter-reset: line;
-  box-decoration-break: clone;
+  color: var(--code-foreground);
+}
+.code-window-body ::selection {
+  background: var(--code-selection);
+}
+.code-window-body [data-line] {
+  display: inline-block;
+  width: 100%;
+  min-height: 20px;
+  padding: 0 12px;
 }
 
-.line,
-[data-line] {
-  @apply inline-block min-h-[1rem] w-full px-4 py-0.5;
+/* Line numbers sit in the faint step and never enter a selection. */
+.code-window-body code[data-line-numbers] > [data-line] {
+  padding-left: 12px;
 }
-
-[data-rehype-pretty-code-figure] code[data-line-numbers] {
-  counter-reset: line;
-}
-
-[data-rehype-pretty-code-figure] code[data-line-numbers] > .line,
-[data-rehype-pretty-code-figure] code[data-line-numbers] > [data-line] {
-  @apply pl-2 pr-4;
-}
-
-[data-rehype-pretty-code-figure] code[data-line-numbers] > .line::before,
-[data-rehype-pretty-code-figure] code[data-line-numbers] > [data-line]::before {
-  @apply text-xs text-zinc-50/40;
+.code-window-body code[data-line-numbers] > [data-line]::before {
   counter-increment: line;
   content: counter(line);
   display: inline-block;
-  width: 1.8rem;
-  margin-right: 1.4rem;
+  width: 2ch;
+  margin-right: 16px;
   text-align: right;
+  color: var(--code-faint);
   user-select: none;
 }
-
-[data-rehype-pretty-code-figure] code[data-line-numbers-max-digits="2"] > .line::before,
-[data-rehype-pretty-code-figure] code[data-line-numbers-max-digits="2"] > [data-line]::before {
-  width: 2.25rem;
+.code-window-body code[data-line-numbers-max-digits="3"] > [data-line]::before {
+  width: 3ch;
+}
+.code-window-body code[data-line-numbers-max-digits="4"] > [data-line]::before {
+  width: 4ch;
 }
 
-[data-rehype-pretty-code-figure] code[data-line-numbers-max-digits="3"] > .line::before,
-[data-rehype-pretty-code-figure] code[data-line-numbers-max-digits="3"] > [data-line]::before {
-  width: 2.75rem;
+/* Shell commands carry a prompt instead of line numbers. */
+.code-window-body code[data-prompt] > [data-line]::before {
+  content: "$";
+  margin-right: 8px;
+  color: var(--code-faint);
+  user-select: none;
+}
+.code-window-dim {
+  color: var(--code-muted);
+}
+.code-window-name {
+  color: var(--code-token-function);
 }
 
-[data-rehype-pretty-code-figure] code[data-line-numbers-max-digits="4"] > .line::before,
-[data-rehype-pretty-code-figure] code[data-line-numbers-max-digits="4"] > [data-line]::before {
-  width: 3.25rem;
+.code-window-body .line--highlighted {
+  background: var(--code-line);
+  box-shadow: inset 2px 0 0 hsl(48 100% 50%);
 }
-
-pre .line--highlighted {
-  @apply bg-zinc-600/70;
-}
-
-pre .line-highlighted span {
-  @apply relative;
-}
-
-pre .word--highlighted {
-  @apply rounded-md border-zinc-700/70 bg-zinc-700/50 p-1;
-}
-
-.dark pre .word--highlighted {
-  @apply bg-zinc-900;
+.code-window-body .word--highlighted {
+  border-radius: 4px;
+  padding: 1px 2px;
+  background: var(--code-selection);
 }
 
 [data-rehype-pretty-code-title] {
@@ -109,6 +218,15 @@ pre .word--highlighted {
   @apply my-4;
 }
 
+/* Sections open with twice the space of subsections (h3, 32px) so the hierarchy reads. */
 .mdx > h2 {
-  @apply my-4;
+  @apply mt-12 mb-4;
+}
+.mdx > h2:first-child {
+  @apply mt-0;
+}
+
+/* Whatever follows a code window sits one paragraph gap below it; headings keep their own. */
+[data-rehype-pretty-code-figure] + :not(h1, h2, h3, h4) {
+  margin-top: 24px;
 }

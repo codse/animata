@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Search, X } from "lucide-react";
+import { ArrowDownUp, ChevronDown } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { memo, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 import CarbonAds from "@/components/ads";
@@ -24,18 +24,10 @@ function matchItems(
   items: LibraryComponent[],
   collection: string | undefined,
   section: string | undefined,
-  query: string,
 ) {
-  const tokens = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   return items.filter(
     (item) =>
-      (!collection || item.collection === collection) &&
-      (!section || item.section === section) &&
-      tokens.every((token) =>
-        `${item.title} ${item.description} ${item.categoryTitle} ${item.group}`
-          .toLowerCase()
-          .includes(token),
-      ),
+      (!collection || item.collection === collection) && (!section || item.section === section),
   );
 }
 
@@ -90,20 +82,17 @@ export function ComponentGallery({
   discover?: boolean;
   collectionPage?: { collection: string; section?: string };
 }) {
-  const searchId = useId();
+  const sortId = useId();
   const reducedMotion = useReducedMotion();
   const [keyboard, setKeyboard] = useState(false);
   const filtersMounted = useRef(false);
   const immediate = Boolean(reducedMotion || keyboard);
   const resizeTransition = { duration: immediate ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] as const };
-  const searchRef = useRef<HTMLInputElement>(null);
   const filters = useGalleryFilters();
   // The active filter and the search field update at once; the grid follows at lower priority.
   const results = useDeferredValue(filters);
   const isPending = results !== filters;
-  const query = filters.q;
   const sort = filters.sort;
-  const setQuery = (value: string) => galleryFilterActions.update({ q: value || null });
   const singleCollection = collections.length === 1 ? collections[0] : undefined;
   const collection =
     singleCollection ??
@@ -124,7 +113,6 @@ export function ComponentGallery({
   function browseHref(collectionSlug?: string, sectionSlug?: string) {
     const [path, filters] = getCollectionHref(collectionSlug, sectionSlug, base).split("?");
     const params = new URLSearchParams(filters);
-    if (query) params.set("q", query);
     if (sort !== "featured") params.set("sort", sort);
     return params.size ? `${path}?${params}` : path;
   }
@@ -174,7 +162,7 @@ export function ComponentGallery({
   }, [selectedCategory, section?.slug, immediate]);
 
   const filtered = useMemo(() => {
-    const result = matchItems(items, resultsCollection?.slug, resultsSection?.slug, results.q);
+    const result = matchItems(items, resultsCollection?.slug, resultsSection?.slug);
     if (results.sort === "az") result.sort((a, b) => a.title.localeCompare(b.title));
     if (results.sort === "recent")
       result.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
@@ -182,12 +170,12 @@ export function ComponentGallery({
   }, [items, results, resultsCollection, resultsSection]);
   // The count follows the active filter at once, ahead of the deferred grid.
   const count = useMemo(
-    () => matchItems(items, collection?.slug, section?.slug, filters.q).length,
-    [items, collection, section, filters.q],
+    () => matchItems(items, collection?.slug, section?.slug).length,
+    [items, collection, section],
   );
 
   // The page count belongs to one filter; a new filter starts again from the first page.
-  const filterKey = `${resultsCollection?.slug}:${resultsSection?.slug}:${results.q}:${results.sort}`;
+  const filterKey = `${resultsCollection?.slug}:${resultsSection?.slug}:${results.sort}`;
   const [page, setPage] = useState({ key: filterKey, count: PAGE_SIZE });
   const visibleCount = page.key === filterKey ? page.count : PAGE_SIZE;
   const visible = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
@@ -213,6 +201,30 @@ export function ComponentGallery({
     return () => observer.disconnect();
   }, [hasMore, visibleCount, filterKey]);
 
+  // Mark the filter row while it is stuck, so it can draw its top fill and bottom edge.
+  const barRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const stuck = bar.getBoundingClientRect().top <= parseFloat(getComputedStyle(bar).top) + 0.5;
+      bar.toggleAttribute("data-stuck", stuck && window.scrollY > 0);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
+
   return (
     <main
       id="main-content"
@@ -220,44 +232,97 @@ export function ComponentGallery({
       data-collection={collection ? "category" : "all"}
     >
       <header className="collection-heading">
-        <div className="collection-heading-label">
-          <h1>{section?.title ?? collection?.title ?? (discover ? "Explore" : "Components")}</h1>
-          <span className="collection-count">{count}</span>
+        <h1>{section?.title ?? collection?.title ?? (discover ? "Explore" : "Components")}</h1>
+      </header>
+      <div className="[&:not(:has(#carbonads))]:hidden">
+        <CarbonAds />
+      </div>
+      <div ref={barRef} className="collection-filter-bars">
+        <div className="collection-filter-stack">
+          {!singleCollection && (
+            <div className="collection-toolbar">
+              <Link
+                className="collection-category-all"
+                href={browseHref()}
+                scroll={false}
+                aria-current={!collection ? "page" : undefined}
+              >
+                All
+                {!collection && <span className="chip-count">{count}</span>}
+              </Link>
+              <nav
+                ref={categoryRef}
+                className="collection-categories t-tabs"
+                aria-label="Component collections"
+              >
+                <span className="t-tabs-pill" aria-hidden="true" />
+                {collections.map((category) => (
+                  <Link
+                    className="t-tab"
+                    key={category.slug}
+                    href={browseHref(category.slug)}
+                    scroll={false}
+                    aria-current={selectedCategory === category.slug ? "page" : undefined}
+                  >
+                    {category.title}
+                    {selectedCategory === category.slug && !section && (
+                      <span className="chip-count">{count}</span>
+                    )}
+                  </Link>
+                ))}
+              </nav>
+            </div>
+          )}
+          <AnimatePresence initial={false}>
+            {collection && (
+              <motion.div
+                key="subsections"
+                className="collection-subsection-reveal"
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={resizeTransition}
+              >
+                <nav
+                  ref={sectionRef}
+                  className="collection-subsections t-tabs"
+                  aria-label={`${collection.title} subsections`}
+                >
+                  <span className="t-tabs-pill" aria-hidden="true" />
+                  <Link
+                    className="t-tab"
+                    href={browseHref(collection.slug)}
+                    scroll={false}
+                    aria-current={!section ? "page" : undefined}
+                  >
+                    All {collection.title.toLowerCase()}
+                    {!section && <span className="chip-count">{count}</span>}
+                  </Link>
+                  {collection.sections.map((item) => (
+                    <Link
+                      className="t-tab"
+                      key={item.slug}
+                      href={browseHref(collection.slug, item.slug)}
+                      scroll={false}
+                      aria-current={section?.slug === item.slug ? "page" : undefined}
+                    >
+                      {item.title}
+                      {section?.slug === item.slug && <span className="chip-count">{count}</span>}
+                    </Link>
+                  ))}
+                </nav>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
-        <div className="collection-heading-actions">
-          <div className="collection-search">
-            <Search size={15} aria-hidden="true" />
-            <label htmlFor={searchId} className="sr-only">
-              Search components
-            </label>
-            <input
-              id={searchId}
-              ref={searchRef}
-              value={query}
-              placeholder="Search components…"
-              onChange={(event) => setQuery(event.target.value)}
-            />
-            <button
-              type="button"
-              aria-label="Clear search"
-              disabled={!query}
-              aria-hidden={!query}
-              tabIndex={query ? 0 : -1}
-              data-visible={Boolean(query)}
-              onClick={() => {
-                setQuery("");
-                searchRef.current?.focus();
-              }}
-            >
-              <X size={15} />
-            </button>
-          </div>
+        <div className="collection-tools">
           <div className="collection-sort">
-            <label className="sr-only" htmlFor={`${searchId}-sort`}>
+            <label className="sr-only" htmlFor={`${sortId}-sort`}>
               Sort components
             </label>
+            <ArrowDownUp size={14} aria-hidden="true" />
             <select
-              id={`${searchId}-sort`}
+              id={`${sortId}-sort`}
               value={sort}
               onChange={(event) =>
                 galleryFilterActions.update({
@@ -272,101 +337,12 @@ export function ComponentGallery({
             <ChevronDown size={13} aria-hidden="true" />
           </div>
         </div>
-      </header>
-      <div className="[&:not(:has(#carbonads))]:hidden">
-        <CarbonAds />
-      </div>
-      <div className="collection-filter-bars">
-        {!singleCollection && (
-          <div className="collection-toolbar">
-            <Link
-              className="collection-category-all"
-              href={browseHref()}
-              scroll={false}
-              aria-current={!collection ? "page" : undefined}
-            >
-              All
-            </Link>
-            <nav
-              ref={categoryRef}
-              className="collection-categories t-tabs"
-              aria-label="Component collections"
-            >
-              <span className="t-tabs-pill" aria-hidden="true" />
-              {collections.map((category) => (
-                <Link
-                  className="t-tab"
-                  key={category.slug}
-                  href={browseHref(category.slug)}
-                  scroll={false}
-                  aria-current={selectedCategory === category.slug ? "page" : undefined}
-                >
-                  {category.title}
-                </Link>
-              ))}
-            </nav>
-          </div>
-        )}
-        <AnimatePresence initial={false}>
-          {collection && (
-            <motion.div
-              key="subsections"
-              className="collection-subsection-reveal"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={resizeTransition}
-            >
-              <nav
-                ref={sectionRef}
-                className="collection-subsections t-tabs"
-                aria-label={`${collection.title} subsections`}
-              >
-                <span className="t-tabs-pill" aria-hidden="true" />
-                <Link
-                  className="t-tab"
-                  href={browseHref(collection.slug)}
-                  scroll={false}
-                  aria-current={!section ? "page" : undefined}
-                >
-                  All {collection.title.toLowerCase()}
-                </Link>
-                {collection.sections.map((item) => (
-                  <Link
-                    className="t-tab"
-                    key={item.slug}
-                    href={browseHref(collection.slug, item.slug)}
-                    scroll={false}
-                    aria-current={section?.slug === item.slug ? "page" : undefined}
-                  >
-                    {item.title}
-                  </Link>
-                ))}
-              </nav>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
       <span role="status" className="sr-only">
         {count} {count === 1 ? "component" : "components"}
       </span>
       <div className="collection-results">
         <GalleryGrid items={visible} pending={isPending} />
-        {!filtered.length && (
-          <div className="collection-empty">
-            <h2>No matches.</h2>
-            <p>Try another component name.</p>
-            <button
-              type="button"
-              onClick={() => {
-                setQuery("");
-                searchRef.current?.focus();
-              }}
-            >
-              Clear search
-            </button>
-          </div>
-        )}
         {hasMore && <div ref={moreRef} className="collection-more" aria-hidden="true" />}
       </div>
     </main>

@@ -50,6 +50,7 @@ When sources disagree, trust them in this order:
 - **Previews match the page mode.** Light page, light preview. Dark page, dark preview. Never invert a preview for contrast. Separate it with a surface step and a hairline instead.
 - Preview cards carry no chrome: no progress lines, timecodes, or labels on the image. The name and category sit below the card.
 - A preview shows the component at its best moment, mid-motion where that reads well.
+- Code windows follow the page mode too. A shade tray holds the label bar and a raised code panel, with concentric corners: the tray radius equals the panel radius plus the 4px inset.
 
 ## Component page stage
 
