@@ -1,11 +1,21 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { createContext, type ReactNode, use, useMemo } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { createContext, type ReactNode, use, useEffect, useMemo } from "react";
 import { ComponentPager } from "@/components/component-pager";
 import { GitHubStarLink } from "@/components/github-star-link";
 import { LibraryLink as Link } from "@/components/library-transitions";
-import type { ChromeItem } from "@/lib/component-chrome";
+import type { LibraryCollection } from "@/lib/component-taxonomy";
+
+type ChromeItem = {
+  title: string;
+  href: string;
+  category: string;
+  categoryTitle: string;
+  categoryHref: string;
+  collectionTitle: string;
+  collectionHref: string;
+};
 
 const ChromeContext = createContext<ChromeItem[]>([]);
 
@@ -14,12 +24,30 @@ const ChromeContext = createContext<ChromeItem[]>([]);
  * stay mounted while pages change and only update their labels.
  */
 export function ComponentChromeProvider({
-  items,
+  collections,
   children,
 }: {
-  items: ChromeItem[];
+  collections: LibraryCollection[];
   children: ReactNode;
 }) {
+  // Sidebar order, so Back and Next walk the categories the way the sidebar lists them.
+  const items = useMemo(
+    () =>
+      collections.flatMap((collection) =>
+        collection.sections.flatMap((section) =>
+          section.items.map((item) => ({
+            title: item.title,
+            href: item.href,
+            category: section.slug,
+            categoryTitle: section.title,
+            categoryHref: section.href,
+            collectionTitle: collection.title,
+            collectionHref: collection.href,
+          })),
+        ),
+      ),
+    [collections],
+  );
   return <ChromeContext value={items}>{children}</ChromeContext>;
 }
 
@@ -55,6 +83,13 @@ export function ComponentTopBar() {
 
 export function ComponentPagerBar() {
   const { items, index, item } = useCurrent();
+  const router = useRouter();
+  const previousHref = item ? items[index - 1]?.href : undefined;
+  const nextHref = item ? items[index + 1]?.href : undefined;
+  // Back and Next are the likeliest next pages; fetch them now so paging is instant.
+  useEffect(() => {
+    for (const href of [nextHref, previousHref]) if (href) router.prefetch(href);
+  }, [router, nextHref, previousHref]);
   if (!item) return null;
   const pick = (entry?: ChromeItem) => entry && { title: entry.title, href: entry.href };
   return (

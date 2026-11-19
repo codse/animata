@@ -46,7 +46,9 @@ export function LibraryLink({ onNavigate, href, ...props }: ComponentProps<typeo
         )
           return;
         // Swap pages on a blank frame: start the route once the current page has faded out.
+        // Fetch the next page now, so the request overlaps the fade instead of following it.
         event.preventDefault();
+        router.prefetch(href);
         root.dataset.libraryLeaving = "";
         clearTimeout(leavingTimer);
         leavingTimer = setTimeout(() => {

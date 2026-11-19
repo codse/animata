@@ -12,12 +12,12 @@ import { LibraryNavigation } from "@/components/library-navigation";
 import { LibraryRoute } from "@/components/library-transitions";
 import { SiteHeader } from "@/components/site-header";
 import { TailwindIndicator } from "@/components/tailwind-indicator";
-import { docsConfig } from "@/config/docs";
-import { getComponentChrome } from "@/lib/component-chrome";
 import { getComponentLibrary } from "@/lib/component-library";
 import { getLibraryCollections } from "@/lib/component-taxonomy";
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
+  // One object for the sidebar and the component bar, so the page payload carries it once.
+  const collections = getLibraryCollections(getComponentLibrary());
   return (
     <CSPostHogProvider>
       <div
@@ -31,13 +31,9 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <Suspense>
-          <LibraryNavigation
-            collections={getLibraryCollections(getComponentLibrary())}
-            // Search needs titles and links only; keep the docs collection on the server.
-            searchNav={{ mainNav: docsConfig.mainNav, sidebarNav: docsConfig.sidebarNav }}
-          />
+          <LibraryNavigation collections={collections} />
         </Suspense>
-        <ComponentChromeProvider items={getComponentChrome()}>
+        <ComponentChromeProvider collections={collections}>
           <div className="flex min-h-screen min-w-0 flex-col library-main">
             <SiteHeader />
             <ComponentTopBar />

@@ -17,7 +17,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { CommandMenu, type CommandMenuNav } from "@/components/command-menu";
+import { CommandMenu } from "@/components/command-menu";
 import { useGalleryFilters } from "@/components/gallery-filters";
 import { LibraryBrowseLink as Link } from "@/components/library-transitions";
 import { ModeToggle } from "@/components/mode-toggle";
@@ -39,13 +39,7 @@ function getServerSnapshot() {
   return false;
 }
 
-export function LibraryNavigation({
-  collections,
-  searchNav,
-}: {
-  collections: LibraryCollection[];
-  searchNav: CommandMenuNav;
-}) {
+export function LibraryNavigation({ collections }: { collections: LibraryCollection[] }) {
   const pathname = usePathname().replace(/\/$/, "") || "/";
   const mounted = useMounted();
   const { collection: urlCollection, section: urlSection } = useGalleryFilters();
@@ -109,7 +103,7 @@ export function LibraryNavigation({
       </div>
       <div className="sidebar-search">
         <Search size={16} aria-hidden="true" />
-        <CommandMenu nav={searchNav} />
+        <CommandMenu />
       </div>
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: Native links support keyboard activation. */}
       <nav
