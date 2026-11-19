@@ -3,6 +3,16 @@
 @import "./app-ui.css";
 @import "../animata/text/text-animator-demo.css";
 
+/* Only folders that render on the site generate utilities. Design notes, scripts, templates and
+   archived landing sections stay out of the shipped stylesheet. */
+@source not "../app/(main)/_landing/_archive";
+@source not "../docs";
+@source not "../scripts";
+@source not "../templates";
+@source not "../functions";
+@source not "../public";
+@source not "../*.md";
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
