@@ -108,7 +108,7 @@ export default function SleepTracker({
   return (
     <div
       className={cn(
-        "flex size-52 flex-col rounded-xl border border-border bg-card p-4 font-sans text-card-foreground shadow-sm",
+        "flex size-52 flex-col rounded-4xl [corner-shape:squircle] bg-card p-4 font-sans text-card-foreground shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)] dark:bg-foreground/[0.06]",
         className,
       )}
     >
@@ -121,7 +121,11 @@ export default function SleepTracker({
           <div className="size-2 rounded-full bg-red-500" />
         </div>
       </div>
-      <img className="mt-3 h-16 w-full rounded-lg object-cover" src={image} alt="Sleep Tracker" />
+      <img
+        className="mt-3 h-16 w-full rounded-2xl [corner-shape:squircle] object-cover"
+        src={image}
+        alt="Sleep Tracker"
+      />
 
       <BarChart className="mt-3" items={items} height={40} />
       <div className="mt-auto flex flex-row justify-between text-[13px] leading-none">

@@ -144,7 +144,7 @@ export default function TeamClock({
   return (
     <motion.div
       className={cn(
-        "relative flex flex-col overflow-hidden rounded-lg border transition-shadow duration-300 hover:shadow-lg md:flex-row",
+        "relative flex flex-col overflow-hidden rounded-2xl [corner-shape:squircle] border transition-shadow duration-300 hover:shadow-lg md:flex-row",
         "min-w-26 h-auto w-full md:w-[450px]",
         isMobile ? "team-clock-mobile" : "",
       )}
@@ -157,7 +157,7 @@ export default function TeamClock({
       transition={{ duration: animationDuration }}
     >
       <div
-        className={cn("flex flex-col rounded-lg p-4", {
+        className={cn("flex flex-col rounded-2xl [corner-shape:squircle] p-4", {
           "w-full": isMobile || (!isExpanded && !isMobile),
           "w-1/2": isExpanded && !isMobile,
         })}
@@ -317,7 +317,10 @@ function Clock({
             className="absolute"
             style={{ transform: `rotate(${i * 30}deg) translate(0, -46%)` }}
           >
-            <hr className="h-[20px] w-[3px] rounded-lg" style={{ backgroundColor: textColor }} />
+            <hr
+              className="h-[20px] w-[3px] rounded-2xl [corner-shape:squircle]"
+              style={{ backgroundColor: textColor }}
+            />
           </div>
         ))}
 
@@ -400,7 +403,7 @@ function ListElement(props: ListElementProp) {
 
   return (
     <motion.div
-      className="flex cursor-pointer items-center rounded-lg p-3"
+      className="flex cursor-pointer items-center rounded-2xl [corner-shape:squircle] p-3"
       onMouseEnter={handleEnter}
       onMouseLeave={handleLeave}
       onClick={handleClick}

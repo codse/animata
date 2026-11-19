@@ -65,7 +65,7 @@ function ImageSlot({ minimize, imageSource, imageAlternate }: ImageSlotProps) {
       <img
         src={imageSource.src}
         alt={imageAlternate}
-        className="h-full w-full rounded-lg object-cover"
+        className="h-full w-full rounded-2xl [corner-shape:squircle] object-cover"
       />
     </motion.div>
   );
@@ -81,7 +81,7 @@ function YourImageSlot({ minimize, imageSource, imageAlternate }: ImageSlotProps
       <img
         src={imageSource.src}
         alt={imageAlternate}
-        className="h-full w-full rounded-lg object-cover"
+        className="h-full w-full rounded-2xl [corner-shape:squircle] object-cover"
       />
     </motion.div>
   );
@@ -147,7 +147,7 @@ export default function VideoChat() {
         width,
       )}
     >
-      <div className="flex items-center justify-between rounded-lg px-4 py-2">
+      <div className="flex items-center justify-between rounded-2xl [corner-shape:squircle] px-4 py-2">
         <div className="flex items-center gap-1">
           <Circle fill="red" stroke="none" size={14} />
           <Circle fill="yellow" stroke="none" size={14} />

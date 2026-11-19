@@ -63,7 +63,7 @@ const Header = ({ game }: { game: GameInfo }) => (
 );
 
 const Score = ({ score }: { score: string }) => (
-  <div className="relative flex h-20 w-10 items-center justify-center rounded-lg border-4 border-black bg-neutral-800">
+  <div className="relative flex h-20 w-10 items-center justify-center rounded-2xl [corner-shape:squircle] border-4 border-black bg-neutral-800">
     <p className="text-[48px] font-semibold leading-none tabular-nums">{score}</p>
     <div className="absolute w-full border border-black"></div>
   </div>
@@ -114,7 +114,7 @@ export default function LiveScore({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "group/score relative size-52 overflow-hidden rounded-xl bg-zinc-800 p-4 font-sans text-white shadow-sm",
+        "group/score relative size-52 overflow-hidden rounded-4xl [corner-shape:squircle] bg-zinc-800 p-4 font-sans text-white shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)]",
         className,
       )}
     >

@@ -36,7 +36,10 @@ export default function ClockWithPhoto({ className }: { className?: string }) {
 
   return (
     <div
-      className={cn("group/clock relative size-52 overflow-hidden rounded-xl shadow-sm", className)}
+      className={cn(
+        "group/clock relative size-52 overflow-hidden rounded-4xl [corner-shape:squircle] shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)]",
+        className,
+      )}
     >
       <img
         src="https://images.unsplash.com/photo-1592205644721-2fe5214762ae?q=80&w=600&auto=format&fit=crop&ixlib=rb-4.0.3"

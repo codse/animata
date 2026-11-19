@@ -33,7 +33,7 @@ export default function FlightWidget({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "relative size-52 overflow-hidden rounded-xl bg-linear-to-b from-blue-100 to-teal-100 p-4 pl-20 font-sans text-black shadow-sm",
+        "relative size-52 overflow-hidden rounded-4xl [corner-shape:squircle] bg-linear-to-b from-blue-100 to-teal-100 p-4 pl-20 font-sans text-black shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)]",
         className,
       )}
     >

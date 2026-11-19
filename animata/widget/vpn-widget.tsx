@@ -18,7 +18,7 @@ function SlidingButton({ connected, onConnectedChange, className }: SlidingButto
       role="switch"
       aria-checked={connected}
       className={cn(
-        "touch-manipulation relative flex min-h-11 w-full items-center justify-between overflow-hidden rounded-lg bg-input transition-colors",
+        "touch-manipulation relative flex min-h-11 w-full items-center justify-between overflow-hidden rounded-2xl [corner-shape:squircle] bg-input transition-colors",
         className,
       )}
       onClick={() => onConnectedChange(!connected)}
@@ -94,7 +94,7 @@ export default function VpnConnection({
   return (
     <div
       className={cn(
-        "flex size-52 flex-col rounded-xl bg-sky-950 p-4 font-sans shadow-sm",
+        "flex size-52 flex-col rounded-4xl [corner-shape:squircle] bg-sky-950 p-4 font-sans shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)]",
         className,
       )}
     >
@@ -104,7 +104,7 @@ export default function VpnConnection({
         </p>
         <FlagIcon className="size-[15px] shrink-0 fill-amber-400 text-amber-400" aria-hidden />
       </div>
-      <div className="mt-3 flex min-h-0 flex-1 flex-col gap-2 rounded-lg bg-card p-2 text-card-foreground">
+      <div className="mt-3 flex min-h-0 flex-1 flex-col gap-2 rounded-2xl [corner-shape:squircle] bg-card p-2 text-card-foreground">
         <div className="inline-flex max-w-fit items-center gap-1.5 rounded-md bg-emerald-500/15 px-1.5 py-1">
           <span className="size-2 animate-pulse rounded-full bg-emerald-500" aria-hidden />
           <span className="text-[13px] font-medium leading-none tabular-nums text-emerald-700 dark:text-emerald-400">

@@ -19,7 +19,7 @@ const labels = "ABCDEFGHIJKLMNOP";
 
 function Frame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex w-52 flex-col rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm">
+    <div className="flex w-52 flex-col rounded-4xl [corner-shape:squircle] bg-card p-4 text-card-foreground shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)] dark:bg-foreground/[0.06]">
       <p className="text-[13px] text-muted-foreground">Requests</p>
       <p className="text-[22px] font-semibold leading-tight tabular-nums">1,284</p>
       <div className="mt-3 h-12">{children}</div>

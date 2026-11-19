@@ -16,11 +16,23 @@ const FOREGROUND_ON_COLOR = /^(?:text|fill|stroke|border|ring)-white(?:\/\d+)?$/
 /** Translucent white or black layers are scrims, shines and hover washes, not surfaces. */
 const SCRIM = /^(?:bg|from|via|to)-(?:white|black)\/\d+$/;
 
+/** Widget and chart tiles: 32px squircle outside, 16px squircle on inset blocks. */
+const SQUIRCLE = "[corner-shape:squircle]";
+
+/** The soft surface shadow for tiles, light and dark. */
+const SURFACE_SHADOWS = new Set([
+  "shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)]",
+  "shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)]",
+]);
+
 const RULES = [
   {
     id: "radius",
     pattern: /\brounded(?:-[trblse]{1,2})?(?:-(2xl|3xl|4xl|\[[^\]]+\]))?(?=[\s"'`]|$)/g,
-    allow: (match) => /-(none|xs|sm|md|lg|xl|full)$/.test(match) || PROPORTIONAL.test(match),
+    allow: (match, source) =>
+      /-(none|xs|sm|md|lg|xl|full)$/.test(match) ||
+      PROPORTIONAL.test(match) ||
+      (/-(2xl|4xl)$/.test(match) && source.includes(SQUIRCLE)),
     hint: "Use rounded-md (controls), rounded-lg (inner surfaces), rounded-xl (surfaces), rounded-full (pills).",
   },
   {
@@ -40,7 +52,7 @@ const RULES = [
   {
     id: "shadow",
     pattern: /\bshadow-(?:md|xl|2xl|\[[^\]]+\])/g,
-    allow: (match) => match.startsWith("shadow-[inset"),
+    allow: (match) => match.startsWith("shadow-[inset") || SURFACE_SHADOWS.has(match),
     hint: "Use shadow-sm at rest and shadow-lg for floating layers.",
   },
   {
@@ -138,7 +150,7 @@ for (const file of walk(ROOT)) {
     for (const found of source.matchAll(rule.pattern)) {
       const [match] = found;
       if (KNOWN[rel]?.includes(match)) used.add(`${rel} ${match}`);
-      if (rule.allow?.(match) || KNOWN[rel]?.includes(match)) continue;
+      if (rule.allow?.(match, source) || KNOWN[rel]?.includes(match)) continue;
       if (isLoneStringValue(source, found.index, match.length)) continue;
       issues.push({ rule: rule.id, match });
     }

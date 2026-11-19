@@ -31,7 +31,7 @@ const ToggleSwitch = ({ onChange, defaultChecked }: IToggleSwitchProps) => {
         <div
           className={cn(
             "block h-8 w-14 rounded-full transition-colors",
-            isChecked ? "bg-primary" : "bg-input",
+            isChecked ? "bg-primary" : "bg-foreground/15",
           )}
         />
         <div

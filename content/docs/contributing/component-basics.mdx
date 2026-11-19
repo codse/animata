@@ -83,15 +83,18 @@ Allowed values are not enough on their own. Components in the same family share 
 
 ### Widgets
 
-Widgets are glanceable tiles, like home-screen widgets.
+Widgets are glanceable tiles, like home-screen widgets. A squircle corner keeps the curve continuous, and browsers without `corner-shape` fall back to a round 32px corner. A soft hairline and layered shadow lift the tile instead of a grey border. In dark mode, where shadows disappear, the fill lifts slightly and a light hairline and top edge separate it from the page.
 
 | Part | Recipe |
 | --- | --- |
 | Small | `size-52` (208px) |
 | Wide | `h-52 w-[432px]`, two small tiles and the gap between them |
 | Large | `size-[432px]` |
-| Surface | `rounded-xl border bg-card p-4 shadow-sm` |
-| Colored or photo surface | `rounded-xl p-4 shadow-sm`, no border |
+| Shape | `rounded-4xl [corner-shape:squircle]` (32px squircle). Blocks inset by the padding use `rounded-2xl [corner-shape:squircle]` (16px), so corners stay concentric |
+| Surface | `bg-card p-4`, no border, with the tile shadow below |
+| Colored or photo surface | the same shape and shadow on its own fill |
+| Tile shadow, light | `shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)]` |
+| Tile shadow, dark | `dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)] dark:bg-foreground/[0.06]` |
 | Header | Title `text-[15px] font-semibold`, optional icon `size-[15px] text-muted-foreground` on the right |
 | Meta | `text-[13px] text-muted-foreground` |
 | Value | `text-[22px] tabular-nums` |
@@ -140,7 +143,7 @@ Lists whose items are large display text use `text-4xl` or `text-6xl`, `font-sem
 
 ### Charts
 
-Charts are parts that sit inside a widget or card, so they have no surface of their own. Examples frame them with the widget surface.
+Charts are parts that sit inside a widget or card, so they have no surface of their own. Examples frame them with the widget tile: squircle shape and tile shadow.
 
 | Part | Recipe |
 | --- | --- |

@@ -66,7 +66,12 @@ function eventTimeStart(time: string) {
 function EventRow({ event }: { event: CalendarEventItem }) {
   const variant = VARIANT_STYLES[event.variant ?? "violet"];
   return (
-    <li className={cn("flex shrink-0 gap-2 rounded-md px-2 py-1", variant.chip)}>
+    <li
+      className={cn(
+        "flex shrink-0 gap-2 rounded-2xl [corner-shape:squircle] px-2 py-1",
+        variant.chip,
+      )}
+    >
       <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", variant.dot)} aria-hidden />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className={cn("truncate text-[15px] font-semibold leading-snug", variant.title)}>
@@ -94,7 +99,7 @@ export default function CalendarEvent({
   return (
     <div
       className={cn(
-        "flex size-52 flex-col rounded-xl border border-border bg-card p-4 font-sans text-card-foreground shadow-sm",
+        "flex size-52 flex-col rounded-4xl [corner-shape:squircle] bg-card p-4 font-sans text-card-foreground shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)] dark:bg-foreground/[0.06]",
         className,
       )}
     >
@@ -120,7 +125,7 @@ export default function CalendarEvent({
       )}
 
       {extra > 0 ? (
-        <div className="mt-auto flex h-8 shrink-0 items-center justify-between gap-2 rounded-md bg-muted/60 px-2">
+        <div className="mt-auto flex h-8 shrink-0 items-center justify-between gap-2 rounded-2xl [corner-shape:squircle] bg-muted/60 px-2">
           <p className="shrink-0 text-[13px] font-medium leading-snug text-foreground">
             +{extra} more
           </p>

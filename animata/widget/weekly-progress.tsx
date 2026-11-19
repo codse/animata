@@ -20,7 +20,7 @@ export default function WeeklyProgress({
   return (
     <div
       className={cn(
-        "flex size-52 flex-col rounded-xl border border-border bg-amber-50 p-4 font-sans shadow-sm dark:bg-amber-950/40",
+        "flex size-52 flex-col rounded-4xl [corner-shape:squircle] bg-amber-50 p-4 font-sans shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)] dark:bg-amber-950/40",
         className,
       )}
     >
