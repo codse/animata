@@ -59,13 +59,24 @@ function collectDocs() {
   return byCategory;
 }
 
-function buildIndex(byCategory) {
+/** Categories with installable components: known ones in display order, then any new ones. */
+function orderedCategories(catalog) {
+  const present = new Set(catalog.components.map((component) => component.category));
+  const known = CATEGORY_ORDER.filter(({ slug }) => present.has(slug));
+  const extra = [...present]
+    .filter((slug) => !CATEGORY_ORDER.some((category) => category.slug === slug))
+    .sort()
+    .map((slug) => ({ slug, title: categoryTitle(slug) }));
+  return [...known, ...extra];
+}
+
+function buildIndex(byCategory, catalog) {
   const lines = [
     "# Animata",
     "",
     "> Hand-crafted, animated React components built with Tailwind CSS v4 — free and open source. Install any component with the shadcn CLI or copy/paste the source.",
     "",
-    "Animata is a library of ~130 production-ready animated UI primitives: buttons, cards, widgets, backgrounds, text effects, hero sections, and more. Every component ships with source code, install instructions, and a live preview.",
+    `Animata is a library of ${catalog.components.length} production-ready animated UI primitives: buttons, cards, widgets, backgrounds, text effects, hero sections, and more. Every component ships with source code, install instructions, and a live preview.`,
     "",
     `- Home: ${SITE_URL}`,
     `- Docs: ${SITE_URL}/docs`,
@@ -84,7 +95,7 @@ function buildIndex(byCategory) {
     "",
   ];
 
-  for (const { slug, title } of CATEGORY_ORDER) {
+  for (const { slug, title } of orderedCategories(catalog)) {
     const items = byCategory.get(slug);
     if (!items || items.length === 0) continue;
     lines.push(`## ${title}`);
@@ -99,9 +110,9 @@ function buildIndex(byCategory) {
   return lines.join("\n");
 }
 
-function buildFull(byCategory, index) {
+function buildFull(byCategory, catalog, index) {
   const parts = [index, "", "---", ""];
-  for (const { slug, title } of CATEGORY_ORDER) {
+  for (const { slug, title } of orderedCategories(catalog)) {
     const items = byCategory.get(slug);
     if (!items || items.length === 0) continue;
     parts.push(`# ${title}`, "");
@@ -144,9 +155,9 @@ function buildCatalog(byCategory) {
 
 function main() {
   const byCategory = collectDocs();
-  const index = buildIndex(byCategory);
-  const full = buildFull(byCategory, index);
   const catalog = buildCatalog(byCategory);
+  const index = buildIndex(byCategory, catalog);
+  const full = buildFull(byCategory, catalog, index);
 
   fs.writeFileSync(path.join(PUBLIC_DIR, "llms.txt"), `${index}\n`);
   fs.writeFileSync(path.join(PUBLIC_DIR, "llms-full.txt"), `${full}\n`);
