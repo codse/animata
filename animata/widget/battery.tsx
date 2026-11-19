@@ -53,7 +53,7 @@ export default function Battery({ className, level = 50 }: BatteryProps) {
       </div>
 
       <div className="mt-auto flex items-baseline gap-0.5 text-white">
-        <span className="text-[34px] font-normal leading-none tabular-nums tracking-tight">
+        <span className="text-[34px] font-semibold leading-none tabular-nums tracking-tight">
           {level}
         </span>
         <span className="pb-1 text-[15px] font-medium leading-none">%</span>

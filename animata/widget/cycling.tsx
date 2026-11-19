@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 function CardStack() {
   const backgroundCards = [
     "bg-blue-500/20",
-    "bg-yellow-500/30 ",
+    "bg-yellow-500/30",
     "bg-green-500/40",
     "bg-red-500/50",
   ];
@@ -18,7 +18,7 @@ function CardStack() {
   const progress = 30;
 
   return (
-    <div className="relative w-full flex-1 place-content-end self-center">
+    <div className="relative mt-3 w-full flex-1 place-content-end self-center">
       {backgroundCards.map((card, index) => (
         <div
           key={card}
@@ -28,16 +28,15 @@ function CardStack() {
           }}
         />
       ))}
-      <div className="rounded-md bg-pink-500 px-4 py-2 text-white">
-        <h3 className="text-md flex justify-between font-semibold">
+      <div className="rounded-md bg-pink-500 px-3 py-2 text-white">
+        <div className="mb-2 flex items-center justify-between text-[15px] font-semibold leading-none">
           <span>Goal</span>
-
           <SwapText
             initialText={`${goal}km`}
             finalText={`${(goal * progress) / 100}km`}
-            textClassName="text-md text-white/70"
+            textClassName="text-[15px] font-semibold leading-none tabular-nums text-white/70"
           />
-        </h3>
+        </div>
         <Progress progress={progress} />
       </div>
     </div>
@@ -54,28 +53,21 @@ export default function Cycling({
   return (
     <div
       className={cn(
-        "group/cycling flex h-52 w-52 flex-col rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm",
+        "group/cycling flex size-52 flex-col rounded-xl border border-border bg-card p-4 font-sans text-card-foreground shadow-sm",
         className,
       )}
     >
-      <div className="flex justify-between gap-2">
-        <div>
-          <div className="rounded-full bg-yellow-400/10 p-2">
-            <BikeIcon size={24} className="text-yellow-600 dark:text-yellow-400" />
-          </div>
-        </div>
-
-        <div className="flex-1 text-right">
-          <span className="block text-xl font-semibold uppercase text-muted-foreground">
-            {title}
-          </span>
-          <span className="-mt-1 block text-sm text-muted-foreground">2h 30m</span>
-        </div>
+      <div className="flex shrink-0 items-center justify-between">
+        <p className="text-[15px] font-semibold leading-none text-foreground">{title}</p>
+        <BikeIcon className="size-[15px] text-muted-foreground" strokeWidth={2} aria-hidden />
       </div>
+      <p className="mt-3 text-[22px] font-normal leading-none tabular-nums tracking-tight text-foreground">
+        2h 30m
+      </p>
 
       <CardStack />
 
-      <div className="mt-1 flex items-center justify-center gap-2">
+      <div className="mt-3 flex items-center gap-2 text-[13px] leading-none text-muted-foreground">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 47.5 47.5"
@@ -96,11 +88,11 @@ export default function Cycling({
             />
           </g>
         </svg>
-        <p className="mr-2 text-sm text-foreground">
-          <strong>188</strong> BPM
+        <p className="mr-2">
+          <span className="font-semibold tabular-nums text-foreground">188</span> BPM
         </p>
-        <p className="text-sm text-foreground">
-          <strong>130</strong> AVG
+        <p>
+          <span className="font-semibold tabular-nums text-foreground">130</span> AVG
         </p>
       </div>
     </div>

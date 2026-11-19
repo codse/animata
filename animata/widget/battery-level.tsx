@@ -1,6 +1,7 @@
 import { AppleIcon, Laptop, Phone, Watch } from "lucide-react";
 
 import DonutChart from "@/animata/graphs/donut-chart";
+import { cn } from "@/lib/utils";
 
 const items = [
   {
@@ -21,9 +22,14 @@ const items = [
   },
 ];
 
-export default function BatteryLevel() {
+export default function BatteryLevel({ className }: { className?: string }) {
   return (
-    <div className="grid size-52 grid-cols-2 grid-rows-2 justify-evenly rounded-xl bg-foreground p-4 text-background">
+    <div
+      className={cn(
+        "grid size-52 grid-cols-2 grid-rows-2 place-items-center rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm",
+        className,
+      )}
+    >
       {items.map((item, index) => {
         return (
           <DonutChart
@@ -33,7 +39,7 @@ export default function BatteryLevel() {
             size={76}
             className="relative flex items-center justify-center"
             key={`item_${index}`}
-            trackClassName="text-green-500/50 text-green-100/30"
+            trackClassName="text-green-500/20"
           >
             <item.icon className="absolute" size={24} />
           </DonutChart>

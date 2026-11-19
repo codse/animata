@@ -94,33 +94,33 @@ export default function CalendarEvent({
   return (
     <div
       className={cn(
-        "flex size-52 flex-col rounded-xl border border-border bg-card p-3.5 font-sans text-card-foreground shadow-sm",
+        "flex size-52 flex-col rounded-xl border border-border bg-card p-4 font-sans text-card-foreground shadow-sm",
         className,
       )}
     >
       <div className="flex shrink-0 items-baseline gap-1.5">
-        <p className="text-[15px] font-semibold leading-snug text-rose-500">
+        <p className="text-[15px] font-semibold leading-none text-rose-500">
           {date.toLocaleString("default", { weekday: "short" })}
         </p>
-        <p className="text-[22px] font-normal leading-snug tabular-nums tracking-tight text-foreground">
+        <p className="text-[22px] font-normal leading-none tabular-nums tracking-tight text-foreground">
           {date.getDate()}
         </p>
       </div>
 
       {visible.length > 0 ? (
-        <ul className="mt-2 flex shrink-0 flex-col gap-1">
+        <ul className="mt-3 flex shrink-0 flex-col gap-1">
           {visible.map((event, index) => (
             <EventRow key={`${event.title}-${index}`} event={event} />
           ))}
         </ul>
       ) : (
-        <p className="mt-2 shrink-0 text-[13px] leading-snug text-muted-foreground">
+        <p className="mt-3 shrink-0 text-[13px] leading-snug text-muted-foreground">
           No events today
         </p>
       )}
 
       {extra > 0 ? (
-        <div className="mt-1.5 flex h-8 shrink-0 items-center justify-between gap-2 rounded-md bg-muted/60 px-2.5">
+        <div className="mt-auto flex h-8 shrink-0 items-center justify-between gap-2 rounded-md bg-muted/60 px-2">
           <p className="shrink-0 text-[13px] font-medium leading-snug text-foreground">
             +{extra} more
           </p>

@@ -22,16 +22,16 @@ export default function SecurityAlert({
   return (
     <div
       className={cn(
-        "flex size-52 flex-col overflow-hidden rounded-xl border border-border bg-card font-sans text-card-foreground shadow-sm",
+        "relative flex size-52 flex-col overflow-hidden rounded-xl border border-border bg-card p-4 font-sans text-card-foreground shadow-sm",
         className,
       )}
     >
-      <div className="h-1.5 w-full shrink-0 bg-striped" aria-hidden />
+      <div className="absolute inset-x-0 top-0 h-1.5 bg-striped" aria-hidden />
 
-      <div className="flex min-h-0 flex-1 flex-col p-4">
-        <p className="text-[15px] font-semibold leading-snug text-foreground">{title}</p>
+      <div className="flex min-h-0 flex-1 flex-col">
+        <p className="text-[15px] font-semibold leading-none text-foreground">{title}</p>
 
-        <p className="mt-2 text-[22px] font-normal leading-none tabular-nums tracking-tight text-foreground">
+        <p className="mt-3 text-[22px] font-normal leading-none tabular-nums tracking-tight text-foreground">
           {riskValue}
         </p>
 

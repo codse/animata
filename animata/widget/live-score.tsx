@@ -18,7 +18,6 @@ interface GameInfo {
   lap: number;
 }
 
-// #region placeholder functions
 const maxScore = 10;
 const lapCount = 5;
 
@@ -50,24 +49,22 @@ const getScore = (lastScore?: GameInfo): GameInfo => {
   };
 };
 
-// #endregion
-
 const Header = ({ game }: { game: GameInfo }) => (
-  <div className="flex items-center justify-between p-4">
-    <div className="flex gap-1">
-      <div className="h-6 w-6">{game.teamOne.icon}</div>
-      <p className="font-semibold">{game.teamOne.name}</p>
+  <div className="flex shrink-0 items-center justify-between text-[15px] font-semibold leading-none">
+    <div className="flex items-center gap-1.5">
+      <span aria-hidden>{game.teamOne.icon}</span>
+      <p>{game.teamOne.name}</p>
     </div>
-    <div className="flex gap-1">
-      <p className="font-semibold">{game.teamTwo.name}</p>
-      <div className="h-6 w-6">{game.teamTwo.icon}</div>
+    <div className="flex items-center gap-1.5">
+      <p>{game.teamTwo.name}</p>
+      <span aria-hidden>{game.teamTwo.icon}</span>
     </div>
   </div>
 );
 
 const Score = ({ score }: { score: string }) => (
   <div className="relative flex h-20 w-10 items-center justify-center rounded-lg border-4 border-black bg-neutral-800">
-    <p className="text-5xl font-semibold">{score}</p>
+    <p className="text-[48px] font-semibold leading-none tabular-nums">{score}</p>
     <div className="absolute w-full border border-black"></div>
   </div>
 );
@@ -76,8 +73,7 @@ const Diamond = ({ style }: { style: string }) => (
   <div className={cn("absolute h-1.5 w-1.5 rotate-45 transform bg-gray-500", style)} />
 );
 
-export default function LiveScore() {
-  // #region state
+export default function LiveScore({ className }: { className?: string }) {
   const [game, updateGame] = useState<GameInfo>({
     teamOne: {
       score: Math.floor(Math.random() * maxScore),
@@ -115,29 +111,34 @@ export default function LiveScore() {
     return () => clearTimeout(timeoutId);
   }, []);
 
-  // #endregion
-
   return (
-    <div className="group/score flex size-52 flex-col rounded-xl bg-zinc-800 text-white">
-      <Header game={game} />
-      <div className="flex w-full flex-1 items-center justify-center gap-2 px-4">
-        <div className="flex">
-          <Score score={String(game.teamOne.score).padStart(2, "0").charAt(0)} />
-          <Score score={String(game.teamOne.score).padStart(2, "0").charAt(1)} />
-        </div>
-        <div className="flex">
-          <Score score={String(game.teamTwo.score).padStart(2, "0").charAt(0)} />
-          <Score score={String(game.teamTwo.score).padStart(2, "0").charAt(1)} />
+    <div
+      className={cn(
+        "group/score relative size-52 overflow-hidden rounded-xl bg-zinc-800 p-4 font-sans text-white shadow-sm",
+        className,
+      )}
+    >
+      <div className="flex h-32 flex-col">
+        <Header game={game} />
+        <div className="flex w-full flex-1 items-center justify-center gap-2">
+          <div className="flex">
+            <Score score={String(game.teamOne.score).padStart(2, "0").charAt(0)} />
+            <Score score={String(game.teamOne.score).padStart(2, "0").charAt(1)} />
+          </div>
+          <div className="flex">
+            <Score score={String(game.teamTwo.score).padStart(2, "0").charAt(0)} />
+            <Score score={String(game.teamTwo.score).padStart(2, "0").charAt(1)} />
+          </div>
         </div>
       </div>
 
-      <div className="relative h-14 overflow-hidden rounded-b-xl bg-zinc-950 text-white">
-        <div className="flex h-14 items-center justify-around overflow-hidden p-4 font-medium transition-transform group-hover/score:-translate-y-full">
+      <div className="absolute inset-x-0 bottom-0 h-14 overflow-hidden bg-zinc-950 text-[13px] font-medium leading-none text-white">
+        <div className="flex h-14 items-center justify-around overflow-hidden px-4 transition-transform group-hover/score:-translate-y-full">
           <div className="flex items-center gap-1 tabular-nums">
             <Triangle fill="white" size={6} />
             <p>
               {game.lap}
-              <sup>{["st", "nd", "rd"][game.lap - 1] ?? "th"}</sup>
+              {["st", "nd", "rd"][game.lap - 1] ?? "th"}
             </p>
           </div>
           <div className="flex flex-col items-center justify-center">
@@ -156,7 +157,7 @@ export default function LiveScore() {
             {game.teamOne.win} - {game.teamTwo.win}
           </div>
         </div>
-        <div className="flex h-14 items-center justify-center bg-green-500 text-sm transition-transform group-hover/score:-translate-y-full">
+        <div className="flex h-14 items-center justify-center bg-green-500 transition-transform group-hover/score:-translate-y-full">
           Some other information.
         </div>
       </div>

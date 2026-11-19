@@ -1,4 +1,5 @@
 "use client";
+import { WalletIcon } from "lucide-react";
 import { useMemo } from "react";
 
 import { cn } from "@/lib/utils";
@@ -10,6 +11,7 @@ interface SpendingItem {
 
 interface SpendingDetailsProps {
   spending: SpendingItem[];
+  className?: string;
 }
 export const spendingTrackerProps: SpendingDetailsProps = {
   spending: [
@@ -25,25 +27,32 @@ export const spendingTrackerProps: SpendingDetailsProps = {
 
 export default function ExpenseTracker({
   spending = spendingTrackerProps.spending,
+  className,
 }: SpendingDetailsProps) {
   const totalSpending = spending.reduce((acc, item) => acc + item.amount, 0);
   const periodLabel = useMemo(() => {
     const now = new Date();
-    return `${now.toLocaleString("default", { month: "long" }).toUpperCase()} ${now.getFullYear()}`;
+    return `${now.toLocaleString("default", { month: "long" })} ${now.getFullYear()}`;
   }, []);
 
   return (
     <div
-      className={cn("flex h-52 w-52 flex-col rounded-xl border bg-card p-4 text-card-foreground")}
+      className={cn(
+        "flex size-52 flex-col rounded-xl border border-border bg-card p-4 font-sans text-card-foreground shadow-sm",
+        className,
+      )}
     >
-      <h4 className="mb-1 text-sm font-semibold text-muted-foreground">{periodLabel}</h4>
-      <div className="group/expense flex flex-1 items-end justify-between">
+      <div className="flex shrink-0 items-center justify-between">
+        <p className="text-[15px] font-semibold leading-none text-foreground">{periodLabel}</p>
+        <WalletIcon className="size-[15px] text-muted-foreground" strokeWidth={2} aria-hidden />
+      </div>
+      <div className="group/expense mt-3 flex flex-1 items-end justify-between">
         {spending.map((item, index) => (
           <div
             key={index}
             className="flex cursor-pointer flex-col items-center transition-opacity hover:!opacity-100 group-hover/expense:opacity-50"
           >
-            <div className="mb-1 text-xs text-foreground">{item.day}</div>
+            <div className="mb-1 text-[13px] leading-none text-muted-foreground">{item.day}</div>
             <div
               className="h-20 w-3 rounded-full bg-muted"
               style={{
@@ -62,9 +71,9 @@ export default function ExpenseTracker({
           </div>
         ))}
       </div>
-      <div className="mt-3">
-        <p className="text-xs tracking-wide text-muted-foreground">THIS WEEK SPENDING</p>
-        <p className="text-xl font-bold text-foreground">
+      <div className="mt-3 flex shrink-0 items-baseline justify-between gap-2">
+        <p className="text-[13px] leading-none text-muted-foreground">This week</p>
+        <p className="text-[22px] font-normal leading-none tabular-nums tracking-tight text-foreground">
           ${Intl.NumberFormat().format(totalSpending)}
         </p>
       </div>

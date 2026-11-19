@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from "motion/react";
 import type React from "react";
 import { useState } from "react";
 
+import { cn } from "@/lib/utils";
+
 export interface AnimatedFollowButtonProps {
   initialText: React.ReactElement | string; // Text or element displayed initially
   changeText: React.ReactElement | string; // Text or element displayed after the button is clicked
@@ -50,39 +52,44 @@ const AnimatedFollowButton: React.FC<AnimatedFollowButtonProps> = ({
   return (
     <AnimatePresence mode="wait">
       {isClicked ? (
-        // Button after being clicked
         <motion.button
-          className={`relative flex items-center justify-center w-[200px] h-16 overflow-hidden ${className}`} // Apply custom styling
-          onClick={() => setIsClicked(false)} // On click, toggle button state
-          initial={{ opacity: 0 }} // Initial animation for opacity
-          animate={{ opacity: 1 }} // Animate to full opacity
-          exit={{ opacity: 0 }} // Exit animation for opacity
+          className={cn(
+            "relative flex h-12 min-w-40 items-center justify-center overflow-hidden rounded-full text-sm font-semibold",
+            className,
+          )}
+          onClick={() => setIsClicked(false)}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
         >
-          {/* Change text with defined animation */}
           <motion.span
             key="clicked"
-            className={`relative h-full w-full font-semibold flex items-center justify-center ${changeTextClassName}`} // Apply changeText className
-            {...animation} // Apply selected animation
+            className={cn(
+              "relative flex h-full w-full items-center justify-center px-6",
+              changeTextClassName,
+            )}
+            {...animation}
           >
-            {changeText} {/* Display the changeText */}
+            {changeText}
           </motion.span>
         </motion.button>
       ) : (
-        // Button before being clicked
         <motion.button
-          className={`relative flex items-center justify-center w-[200px] h-16 cursor-pointer ${className}`} // Apply custom styling
-          onClick={() => setIsClicked(true)} // On click, toggle button state
-          initial={{ opacity: 0 }} // Initial animation for opacity
-          animate={{ opacity: 1 }} // Animate to full opacity
-          exit={{ opacity: 0 }} // Exit animation for opacity
+          className={cn(
+            "relative flex h-12 min-w-40 cursor-pointer items-center justify-center overflow-hidden rounded-full text-sm font-semibold",
+            className,
+          )}
+          onClick={() => setIsClicked(true)}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
         >
-          {/* Initial text with defined animation */}
           <motion.span
             key="not-clicked"
-            className="relative font-semibold flex items-center justify-center" // Flexbox for centering text
-            {...animation} // Apply selected animation
+            className="relative flex items-center justify-center px-6"
+            {...animation}
           >
-            {initialText} {/* Display the initialText */}
+            {initialText}
           </motion.span>
         </motion.button>
       )}

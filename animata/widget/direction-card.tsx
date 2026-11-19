@@ -14,6 +14,7 @@ interface Direction {
 interface IDirectionCardProps {
   directionValues: Direction[];
   duration?: number;
+  className?: string;
 }
 
 export const testDirectionProps: IDirectionCardProps = {
@@ -48,6 +49,7 @@ export const testDirectionProps: IDirectionCardProps = {
 function DirectionCard({
   directionValues = testDirectionProps.directionValues,
   duration = 5000,
+  className,
 }: IDirectionCardProps) {
   const [directionState, setDirectionState] = useState({ currentIndex: 0, progress: 0 });
   const { currentIndex, progress } = directionState;
@@ -86,34 +88,36 @@ function DirectionCard({
     <IconComponent size={size} className={cn("text-foreground", color)} />
   );
   return (
-    <div className="direction-card flex size-52 items-start justify-between rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm">
-      <div className="direction-container flex h-full w-[80%] flex-col items-center justify-center gap-3">
-        <p className="text-3xl font-bold text-foreground">
+    <div
+      className={cn(
+        "flex size-52 items-stretch justify-between gap-3 rounded-xl border border-border bg-card p-4 font-sans text-card-foreground shadow-sm",
+        className,
+      )}
+    >
+      <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-3">
+        <p className="text-[34px] font-semibold leading-none tabular-nums tracking-tight text-foreground">
           {currentDirection.distance}
-          <span className="text-muted-foreground">m</span>
+          <span className="text-[15px] font-medium text-muted-foreground">m</span>
         </p>
-        <p className="animate-pulse">{renderIcon(currentIconType, 52, "text-foreground")}</p>
-        <p className="text-md h-8 w-20 text-ellipsis break-all text-center text-muted-foreground">
+        <div className="animate-pulse">{renderIcon(currentIconType, 52, "text-foreground")}</div>
+        <p className="line-clamp-2 w-full text-center text-[13px] leading-snug text-muted-foreground">
           {currentDirection.to}
         </p>
       </div>
-      <div className="progress-icon-container flex h-full w-[100px] flex-row-reverse justify-around">
+      <div className="flex h-full shrink-0 flex-row-reverse justify-between gap-2">
         <div className="relative flex flex-col justify-evenly">
           <div
             style={{ boxShadow: "inset 0px -30px 20px 0px var(--color-card)" }}
-            className="absolute inset-0 shadow"
+            className="absolute inset-0"
           />
           {renderIcon(prevIconType, 32)}
           {renderIcon(currentIconType, 32, "text-green-600 dark:text-green-300")}
           {renderIcon(nextIconType, 32)}
         </div>
-        <div
-          style={{ height: "100%" }}
-          className="progress-bar flex h-full w-[6px] items-end rounded-full bg-muted"
-        >
+        <div className="flex h-full w-1.5 items-end rounded-full bg-muted">
           <div
             style={{ height: `${progress}%` }}
-            className="progress-bar h-full w-[6px] rounded-full bg-green-500 shadow-glow2 dark:bg-green-300"
+            className="w-1.5 rounded-full bg-green-500 shadow-glow2 dark:bg-green-300"
           />
         </div>
       </div>

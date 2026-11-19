@@ -41,7 +41,6 @@ export default function FundWidget({
   const [[activeDiv, direction], setDirection] = useState([0, 0]);
   const [dragDistance, setDragDistance] = useState(0);
 
-  // Reset dragDistance after the drag ends to remove blur/rotate effects
   useEffect(() => {
     if (dragDistance !== 0) {
       const timer = setTimeout(() => {
@@ -59,7 +58,7 @@ export default function FundWidget({
     }),
     active: { y: 0, scale: 1, opacity: 1 },
     exit: (direction: number) => ({
-      y: direction > 0 ? "100%" : "-100%",
+      y: direction > 0 ? "-100%" : "100%",
       scale: 1,
       opacity: 0.2,
     }),
@@ -81,12 +80,9 @@ export default function FundWidget({
     const dragDistanceY = dragInfo.offset.y;
     const swipeThreshold = 20;
 
-    // Only swipe down if not at the first div (activeDiv !== 0)
     if (dragDistanceY > swipeThreshold) {
       swipeToAction(-1);
-    }
-    // Only swipe up if not at the last div (activeDiv !== len - 1)
-    else if (dragDistanceY < -swipeThreshold) {
+    } else if (dragDistanceY < -swipeThreshold) {
       swipeToAction(1);
     }
 
@@ -106,65 +102,69 @@ export default function FundWidget({
   const blurValue = Math.min(Math.abs(dragDistance / 20), 10);
   const rotateYValue = Math.min(dragDistance / 10, 15);
 
+  const fund = funds[activeDiv];
+
   return (
-    <div className={cn("relative flex size-52 items-center justify-center", containerClassName)}>
-      <AnimatePresence initial={false}>
-        <div className="flex h-72 w-64 origin-center scale-[0.72] flex-col items-center">
-          <div className="z-20 flex h-64 w-72 overflow-clip rounded-xl border border-border bg-card px-6 pt-6 text-card-foreground shadow-sm">
-            <motion.div
-              key={activeDiv}
-              custom={direction}
-              className="block h-full w-full"
-              variants={sliderVariants}
-              initial="incoming"
-              animate="active"
-              transition={sliderTransition}
-              drag="y"
-              dragConstraints={{ top: 0, bottom: 0 }}
-              dragElastic={1}
-              onDragEnd={(_, dragInfo) => draghandler(dragInfo)}
-              onDrag={(_event, info) => setDragDistance(info.offset.y)}
-              style={{
-                filter: `blur(${blurValue}px)`,
-                transform: `rotateY(${rotateYValue}deg)`,
-              }}
-            >
-              <div className="h-56 w-56 bg-card">
-                <h1 className="mb-3 text-6xl font-bold">{funds[activeDiv].value}</h1>
-                {funds[activeDiv].change < 0 ? (
-                  <h2 className="text-2xl font-bold text-red-500">
-                    {funds[activeDiv].change}% &#8595;
-                  </h2>
-                ) : (
-                  <h2 className="text-2xl font-bold text-green-500">
-                    {funds[activeDiv].change}% &#8593;
-                  </h2>
+    <div
+      className={cn(
+        "relative flex size-52 overflow-clip rounded-xl border border-border bg-card p-4 font-sans text-card-foreground shadow-sm",
+        backgroundClassName,
+        containerClassName,
+      )}
+    >
+      <div className="relative min-w-0 flex-1">
+        <AnimatePresence initial={false} custom={direction}>
+          <motion.div
+            key={activeDiv}
+            custom={direction}
+            className="absolute inset-0 flex flex-col"
+            variants={sliderVariants}
+            initial="incoming"
+            animate="active"
+            transition={sliderTransition}
+            drag="y"
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={1}
+            onDragEnd={(_, dragInfo) => draghandler(dragInfo)}
+            onDrag={(_event, info) => setDragDistance(info.offset.y)}
+            style={{
+              filter: `blur(${blurValue}px)`,
+              transform: `rotateY(${rotateYValue}deg)`,
+            }}
+          >
+            <p className="text-[15px] font-semibold leading-none text-foreground">{fund.label}</p>
+            <div className="mt-auto">
+              <p className="text-[34px] font-semibold leading-none tabular-nums tracking-tight text-foreground">
+                {fund.value}
+              </p>
+              <p
+                className={cn(
+                  "mt-2 text-[22px] font-normal leading-none tabular-nums tracking-tight",
+                  fund.change < 0 ? "text-red-500" : "text-green-500",
                 )}
-                <h1 className="mb-2 mt-14 text-4xl font-bold text-muted-foreground">
-                  {funds[activeDiv].label}
-                </h1>
-              </div>
-            </motion.div>
-            <div className="-my-2 flex h-full w-10 flex-col items-center justify-center">
-              {funds.map((_, index) => {
-                return (
-                  <motion.span
-                    key={index}
-                    className={cn(
-                      "my-1 h-2 w-2 rounded-full",
-                      index === activeDiv ? "bg-foreground" : "bg-muted-foreground",
-                    )}
-                    initial={{ height: 8 }}
-                    animate={{ height: index === activeDiv ? 30 : 8 }}
-                    onClick={() => skipToDiv(index)}
-                  ></motion.span>
-                );
-              })}
+              >
+                {fund.change}% {fund.change < 0 ? <>&#8595;</> : <>&#8593;</>}
+              </p>
             </div>
-          </div>
-          <div className="z-10 -mt-8 h-10 w-[270px] rounded-b-xl border border-border bg-card shadow-sm"></div>
-        </div>
-      </AnimatePresence>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+      <div className="flex w-4 shrink-0 flex-col items-center justify-center">
+        {funds.map((_, index) => {
+          return (
+            <motion.span
+              key={index}
+              className={cn(
+                "my-1 w-2 rounded-full",
+                index === activeDiv ? "bg-foreground" : "bg-muted-foreground",
+              )}
+              initial={{ height: 8 }}
+              animate={{ height: index === activeDiv ? 30 : 8 }}
+              onClick={() => skipToDiv(index)}
+            />
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -12,7 +12,7 @@ const getColor = (count: number) => {
   return colors[count];
 };
 
-export default function StorageWidget() {
+export default function StorageWidget({ className }: { className?: string }) {
   const columns = 7;
   const rows = 15;
   const storageData = Array.from({ length: rows }, (_, i) =>
@@ -25,15 +25,22 @@ export default function StorageWidget() {
   );
 
   return (
-    <div className="size-52 rounded-xl border border-border bg-card p-4 text-muted-foreground">
-      <div className="flex justify-between">
+    <div
+      className={cn(
+        "flex size-52 flex-col rounded-xl border border-border bg-card p-4 font-sans text-muted-foreground shadow-sm",
+        className,
+      )}
+    >
+      <div className="flex shrink-0 items-start justify-between">
         <div>
-          <div className="flex items-end gap-1">
-            <div className="text-3xl font-semibold text-foreground">5.31</div>
-            <div className="font-semibold">/16 GB</div>
+          <div className="flex items-baseline gap-1">
+            <p className="text-[34px] font-semibold leading-none tabular-nums tracking-tight text-foreground">
+              5.31
+            </p>
+            <p className="text-[13px] font-medium leading-none tabular-nums">/16 GB</p>
           </div>
-          <div className="mt-1 flex items-center">
-            <Ban className="mr-1 rotate-45" size={16} /> 28%
+          <div className="mt-1.5 flex items-center gap-1 text-[13px] leading-none tabular-nums">
+            <Ban className="size-[13px] rotate-45" aria-hidden /> 28%
           </div>
         </div>
         <div className="relative">
@@ -44,19 +51,19 @@ export default function StorageWidget() {
           <Loader className="absolute left-2 top-2 text-foreground" size={22} />
         </div>
       </div>
-      <div className="flex gap-1">
+      <div className="mt-3 flex gap-1">
         {storageData.map((week, i) => (
           <div key={`week-${i}`} className="flex flex-col gap-1">
             {week.map((storageCount, j) => (
               <div
                 key={`week-${i}-day-${j}`}
-                className={cn("h-2 w-2 rounded-xs", getColor(storageCount))}
+                className={cn("size-2 rounded-xs", getColor(storageCount))}
               />
             ))}
           </div>
         ))}
       </div>
-      <div className="flex justify-between font-bold text-muted-foreground">
+      <div className="mt-auto flex justify-between text-[13px] font-semibold leading-none tabular-nums">
         <div className="flex gap-1">
           <p className="text-purple-400">5.90</p>|<p className="text-pink-400">2.15</p>|
           <p className="text-blue-400">2.59</p>

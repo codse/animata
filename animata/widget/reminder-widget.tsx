@@ -21,9 +21,7 @@ const DEFAULT_ITEMS: ReminderWidgetItem[] = [
   { id: "passport", label: "Passport" },
   { id: "citizenship", label: "Citizenship" },
   { id: "birth-cert", label: "Birth certificate" },
-  { id: "license", label: "License" },
   { id: "keys", label: "Keys" },
-  { id: "phone", label: "Phone" },
   { id: "laptop", label: "Laptop" },
   { id: "wallet", label: "Wallet" },
 ];
@@ -50,29 +48,29 @@ export default function ReminderWidget({
   return (
     <div
       className={cn(
-        "flex h-80 w-52 overflow-hidden relative flex-col rounded-xl border border-border bg-card text-card-foreground font-sans shadow-sm",
+        "flex h-52 w-[432px] shrink-0 flex-col rounded-xl border border-border bg-card p-4 font-sans text-card-foreground shadow-sm",
         className,
       )}
     >
-      <div className="flex p-4 pb-2 shrink-0 items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <Bell className="size-[15px] shrink-0 text-sky-500" strokeWidth={2} aria-hidden />
-          <p className="truncate text-[15px] font-semibold leading-snug text-foreground">{title}</p>
+      <div className="flex shrink-0 items-center justify-between gap-2">
+        <p className="truncate text-[15px] font-semibold leading-none text-foreground">{title}</p>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="text-[13px] leading-none tabular-nums text-muted-foreground">
+            {remaining} left
+          </span>
+          <Bell className="size-[15px] text-muted-foreground" strokeWidth={2} aria-hidden />
         </div>
-        <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-muted px-1.5 text-[13px] font-medium tabular-nums leading-none text-muted-foreground">
-          {remaining}
-        </span>
       </div>
 
-      <ul className="px-4 pb-4 flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <ul className="mt-3 grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-x-4 overflow-y-auto">
         {rows.map((item) => (
-          <li key={item.id} className="border-b border-border last:border-b-0">
+          <li key={item.id}>
             <button
               type="button"
               role="checkbox"
               aria-checked={item.done ?? false}
               onClick={() => toggle(item.id)}
-              className="touch-manipulation flex min-h-11 w-full items-center gap-3 py-2 text-left"
+              className="touch-manipulation flex min-h-11 w-full items-center gap-3 text-left"
             >
               <span
                 className={cn(
@@ -97,7 +95,7 @@ export default function ReminderWidget({
               </span>
               <span
                 className={cn(
-                  "min-w-0 flex-1 text-[15px] leading-snug capitalize",
+                  "min-w-0 flex-1 truncate text-[15px] leading-snug capitalize",
                   item.done ? "text-muted-foreground line-through" : "font-medium text-foreground",
                 )}
               >

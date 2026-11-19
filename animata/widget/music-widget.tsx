@@ -37,7 +37,7 @@ export default function MusicWidget({
   return (
     <div
       className={cn(
-        "flex size-52 flex-col rounded-xl bg-linear-to-bl from-indigo-200 to-indigo-700 p-4 text-white shadow-sm dark:from-indigo-900 dark:to-indigo-950",
+        "flex size-52 flex-col rounded-xl bg-linear-to-bl from-indigo-200 to-indigo-700 p-4 font-sans text-white shadow-sm dark:from-indigo-900 dark:to-indigo-950",
         className,
       )}
     >
@@ -71,9 +71,11 @@ export default function MusicWidget({
             />
           </div>
         </div>
-        <div className="space-y-0.5">
-          <p className="line-clamp-1 text-sm font-semibold leading-tight">{track.title}</p>
-          <p className="line-clamp-1 text-xs font-medium text-indigo-200">{track.artist}</p>
+        <div className="mt-3 space-y-0.5">
+          <p className="line-clamp-1 text-[15px] font-semibold leading-tight">{track.title}</p>
+          <p className="line-clamp-1 text-[13px] font-medium leading-tight text-indigo-200">
+            {track.artist}
+          </p>
         </div>
       </div>
 

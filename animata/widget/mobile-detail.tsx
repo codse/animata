@@ -1,6 +1,8 @@
 import { BatteryMedium, Cpu, Database, Volume1 } from "lucide-react";
 import type React from "react";
 
+import { cn } from "@/lib/utils";
+
 interface ProgressBarData {
   label: string;
   value: number;
@@ -15,7 +17,7 @@ const progressBarsData: ProgressBarData[] = [
     max: 100,
     icon: (
       <BatteryMedium
-        size={10}
+        size={13}
         className="text-muted-foreground transition-colors group-hover/mobile:text-foreground"
       />
     ),
@@ -26,7 +28,7 @@ const progressBarsData: ProgressBarData[] = [
     max: 100,
     icon: (
       <Volume1
-        size={10}
+        size={13}
         className="text-muted-foreground transition-colors group-hover/mobile:text-foreground"
       />
     ),
@@ -37,7 +39,7 @@ const progressBarsData: ProgressBarData[] = [
     max: 100,
     icon: (
       <Cpu
-        size={10}
+        size={13}
         className="text-muted-foreground transition-colors group-hover/mobile:text-foreground"
       />
     ),
@@ -48,16 +50,21 @@ const progressBarsData: ProgressBarData[] = [
     max: 100,
     icon: (
       <Database
-        size={10}
+        size={13}
         className="text-muted-foreground transition-colors group-hover/mobile:text-foreground"
       />
     ),
   },
 ];
 
-export default function MobileDetail() {
+export default function MobileDetail({ className }: { className?: string }) {
   return (
-    <div className="grid size-52 grid-cols-2 grid-rows-2 gap-4 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm">
+    <div
+      className={cn(
+        "grid size-52 grid-cols-2 grid-rows-2 gap-3 rounded-xl border border-border bg-card p-4 font-sans text-card-foreground shadow-sm",
+        className,
+      )}
+    >
       {progressBarsData.map((bar) => {
         const percentage = (bar.value / bar.max) * 100;
 
@@ -69,10 +76,10 @@ export default function MobileDetail() {
             <div className="w-full bg-muted-foreground/25" style={{ height: `${percentage}%` }} />
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               {bar.icon && <div className="absolute left-2 top-2">{bar.icon}</div>}
-              <p className="text-xs font-medium text-muted-foreground transition-colors group-hover/mobile:text-foreground">
+              <p className="text-[13px] font-medium leading-none text-muted-foreground transition-colors group-hover/mobile:text-foreground">
                 {bar.label}
               </p>
-              <p className="text-[10px] font-medium text-muted-foreground transition-colors group-hover/mobile:text-foreground">
+              <p className="mt-1 text-[13px] leading-none tabular-nums text-muted-foreground transition-colors group-hover/mobile:text-foreground">
                 {percentage}%
               </p>
             </div>

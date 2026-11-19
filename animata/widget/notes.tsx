@@ -12,12 +12,12 @@ export function NotesCard({ className, title = "Note", children }: NotesCardProp
   return (
     <div
       className={cn(
-        "flex h-64 w-48 flex-col rounded-xl border border-amber-200/80 bg-[#fced99] p-4 font-sans shadow-sm dark:border-amber-900/40 dark:bg-amber-100/90",
+        "flex size-52 flex-col rounded-xl bg-[#fced99] p-4 font-sans shadow-sm dark:bg-amber-100/90",
         className,
       )}
     >
-      <p className="shrink-0 text-[15px] font-semibold leading-snug text-zinc-950">{title}</p>
-      <div className="mt-2 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto text-[13px] leading-snug text-zinc-800">
+      <p className="shrink-0 text-[15px] font-semibold leading-none text-zinc-950">{title}</p>
+      <div className="mt-3 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto text-[13px] leading-snug text-zinc-800">
         {children}
       </div>
     </div>

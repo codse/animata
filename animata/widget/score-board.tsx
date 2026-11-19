@@ -56,7 +56,7 @@ export default function ScoreBoard({
         <span className={cn("font-semibold", STATUS_TONE_CLASS[statusTone])}>{statusLabel}</span>
       </p>
 
-      <div className="mt-2 min-h-0 w-full flex-1">
+      <div className="mt-3 min-h-0 w-full flex-1">
         <BarChart height={90} items={items} />
       </div>
 

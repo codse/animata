@@ -26,19 +26,19 @@ export default function WeatherCard({
         className,
       )}
     >
-      <div className="flex min-h-0 flex-1 flex-col justify-start gap-2">
+      <div className="flex min-h-0 flex-1 flex-col justify-start">
         <p className="text-[15px] font-semibold leading-none text-foreground">{city}</p>
-        <div className="flex items-start gap-2">
+        <div className="mt-3 flex items-start gap-2">
           <CloudSunRain
             className="mt-1 size-8 shrink-0 text-foreground/75"
             strokeWidth={1.75}
             aria-hidden
           />
-          <p className="text-[34px] font-normal leading-none tabular-nums tracking-tight text-foreground">
+          <p className="text-[34px] font-semibold leading-none tabular-nums tracking-tight text-foreground">
             {temperature}&deg;
           </p>
         </div>
-        <p className="text-[13px] leading-none text-muted-foreground">
+        <p className="mt-2 text-[13px] leading-none text-muted-foreground">
           Feels like <span className="tabular-nums">{feelsLike}&deg;</span>
         </p>
       </div>

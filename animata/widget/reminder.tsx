@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BellIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -31,36 +31,37 @@ export default function Reminder({
   return (
     <div
       className={cn(
-        "flex size-52 flex-col justify-between rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm",
+        "flex size-52 flex-col rounded-xl border border-border bg-card p-4 font-sans text-card-foreground shadow-sm",
         className,
       )}
     >
-      <p className="text-center text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        {title}
-      </p>
+      <div className="flex shrink-0 items-center justify-between">
+        <p className="text-[15px] font-semibold leading-none text-foreground">{title}</p>
+        <BellIcon className="size-[15px] text-muted-foreground" strokeWidth={2} aria-hidden />
+      </div>
 
-      <div className="flex items-stretch justify-between gap-2">
+      <div className="mt-3 flex items-stretch justify-between gap-2">
         {buckets.slice(0, 2).map((bucket) => (
           <div
             key={bucket.label}
             className={cn(
-              "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-2 py-3",
+              "flex min-w-0 flex-1 flex-col items-center justify-center gap-1.5 rounded-lg px-2 py-3",
               bucket.className,
             )}
           >
-            <span className="text-2xl font-semibold tabular-nums leading-none text-foreground">
+            <span className="text-[22px] font-normal leading-none tabular-nums tracking-tight text-foreground">
               {bucket.count}
             </span>
-            <span className="w-full border-t border-border/60 pt-1.5 text-center text-xs font-medium text-muted-foreground">
+            <span className="w-full truncate border-t border-border/60 pt-1.5 text-center text-[13px] font-medium leading-none text-muted-foreground">
               {bucket.label}
             </span>
           </div>
         ))}
       </div>
 
-      <div className="flex items-start gap-1.5 text-foreground">
-        <ArrowRight size={16} className="mt-0.5 shrink-0 text-muted-foreground" aria-hidden />
-        <p className="line-clamp-2 text-sm font-medium leading-snug">{nextLabel}</p>
+      <div className="mt-auto flex items-start gap-1.5 text-foreground">
+        <ArrowRight className="mt-0.5 size-[15px] shrink-0 text-muted-foreground" aria-hidden />
+        <p className="line-clamp-2 text-[15px] font-medium leading-snug">{nextLabel}</p>
       </div>
     </div>
   );

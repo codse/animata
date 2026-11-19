@@ -3,6 +3,8 @@
 import { Armchair } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { cn } from "@/lib/utils";
+
 const getTime = () => {
   const now = new Date();
 
@@ -16,7 +18,7 @@ const getTime = () => {
   return now.toLocaleString("en-GB", options);
 };
 
-export default function FlightWidget() {
+export default function FlightWidget({ className }: { className?: string }) {
   const [formattedTime, setFormattedTime] = useState(() => getTime());
 
   useEffect(() => {
@@ -29,45 +31,45 @@ export default function FlightWidget() {
   }, []);
 
   return (
-    <div className="relative flex h-52 w-52 overflow-hidden rounded-xl text-black">
-      <div className="relative w-16 items-center justify-evenly overflow-hidden bg-linear-to-b from-blue-100 to-blue-300">
-        <div className="full absolute bottom-0 left-full flex h-16 w-52 origin-bottom-left -rotate-90 items-center justify-center gap-3 bg-pink-100">
-          <div className="text-lg font-semibold tracking-widest text-red-700">AIR CANADA</div>
+    <div
+      className={cn(
+        "relative size-52 overflow-hidden rounded-xl bg-linear-to-b from-blue-100 to-teal-100 p-4 pl-20 font-sans text-black shadow-sm",
+        className,
+      )}
+    >
+      <div className="absolute inset-y-0 left-0 w-16 overflow-hidden bg-linear-to-b from-blue-100 to-blue-300">
+        <div className="absolute bottom-0 left-full flex h-16 w-52 origin-bottom-left -rotate-90 items-center justify-center gap-3 bg-pink-100">
+          <div className="text-[15px] font-semibold leading-none tracking-widest text-red-700">
+            AIR CANADA
+          </div>
           <img
             src="https://seeklogo.com/images/A/air-canada-logo-A0180CCDB8-seeklogo.com.png"
-            className="h-6 w-6 mix-blend-multiply"
+            className="size-6 mix-blend-multiply"
             alt="Air Canada logo"
           />
         </div>
       </div>
-      <div className="relative h-full w-36 bg-linear-to-b from-blue-100 to-teal-100 p-4 text-sm">
-        {/* The background should match the container's background */}
-        <div className="absolute -left-2 -top-2 z-10 h-4 w-4 rounded-full bg-background" />
-        <div className="flex justify-around pb-2">
-          <div className="flex flex-col text-2xl font-bold">
-            <p>TOR</p>
-            <p>NYC</p>
-          </div>
-          <div>
-            <div className="mt-1.5 rounded-full bg-yellow-400 px-2 font-mono font-bold text-black/75">
-              A50
-            </div>
-          </div>
+      <div className="absolute -top-2 left-14 z-10 size-4 rounded-full bg-background" />
+      <div className="absolute -bottom-2 left-14 z-10 size-4 rounded-full bg-background" />
+
+      <div className="flex items-start justify-between">
+        <div className="flex flex-col gap-1 text-[22px] font-semibold leading-none">
+          <p>TOR</p>
+          <p>NYC</p>
         </div>
-        <div className="mt-2 font-bold tracking-tight text-teal-500">Flight</div>
-        <div className="flex items-center justify-between font-bold">
-          <p>AC951</p>
-          <p className="flex pr-2">
-            <Armchair fill="currentColor" /> 1A
-          </p>
+        <div className="rounded-full bg-yellow-400 px-2 py-1 font-mono text-[13px] font-semibold leading-none text-black/75">
+          A50
         </div>
-        <div className="mt-2 font-bold tracking-tight text-teal-500">Date & time</div>
-        <div className="flex font-bold">
-          <p>{formattedTime}</p>
-        </div>
-        {/* The background should match the container's background */}
-        <div className="absolute -bottom-2 -left-2 z-10 h-4 w-4 rounded-full bg-background" />
       </div>
+      <p className="mt-4 text-[13px] font-medium leading-none text-teal-600">Flight</p>
+      <div className="mt-1.5 flex items-center justify-between text-[13px] font-semibold leading-none tabular-nums">
+        <p>AC951</p>
+        <p className="flex items-center gap-1">
+          <Armchair className="size-4" fill="currentColor" aria-hidden /> 1A
+        </p>
+      </div>
+      <p className="mt-4 text-[13px] font-medium leading-none text-teal-600">Date & time</p>
+      <p className="mt-1.5 text-[13px] font-semibold leading-none tabular-nums">{formattedTime}</p>
     </div>
   );
 }

@@ -89,7 +89,6 @@ function isLoneStringValue(source, start, length) {
 
 /** Single values kept on purpose, listed by file so a clean run means zero files. */
 const KNOWN = {
-  "button/work-button.tsx": ["px-14"],
   "card/case-study-card.tsx": ["pb-16", "pr-9"],
   "card/comment-reply-card.tsx": ["bg-[#e84b9d]"],
   "feature-cards/content-scan.tsx": ["bg-[#887FF2]"],
@@ -124,6 +123,7 @@ const only = process.argv
   .map((arg) => arg.replace(/^(\.\/)?animata\//, ""));
 const verbose = process.argv.includes("--verbose");
 const report = [];
+const used = new Set();
 
 for (const file of walk(ROOT)) {
   const rel = path.relative(ROOT, file);
@@ -137,6 +137,7 @@ for (const file of walk(ROOT)) {
     if (rule.skipIn?.has(category)) continue;
     for (const found of source.matchAll(rule.pattern)) {
       const [match] = found;
+      if (KNOWN[rel]?.includes(match)) used.add(`${rel} ${match}`);
       if (rule.allow?.(match) || KNOWN[rel]?.includes(match)) continue;
       if (isLoneStringValue(source, found.index, match.length)) continue;
       issues.push({ rule: rule.id, match });
@@ -165,4 +166,9 @@ console.log(`\n${report.length} files off the shared basics`);
 for (const rule of RULES) {
   if (byRule.has(rule.id)) console.log(`  ${rule.id}: ${byRule.get(rule.id)}. ${rule.hint}`);
 }
-process.exitCode = report.length ? 1 : 0;
+const stale = Object.entries(KNOWN)
+  .filter(([rel]) => !only.length || only.some((prefix) => rel.startsWith(prefix)))
+  .flatMap(([rel, values]) => values.map((value) => `${rel} ${value}`))
+  .filter((entry) => !used.has(entry));
+for (const entry of stale) console.log(`Stale KNOWN entry, remove it: ${entry}`);
+process.exitCode = report.length || stale.length ? 1 : 0;
