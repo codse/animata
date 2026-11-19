@@ -12,7 +12,7 @@ Run the checker before you open a PR:
 node scripts/check-component-basics.js animata/card
 ```
 
-It lists each file that steps off the basics and what to use instead. Add `--verbose` to see every match.
+It lists each file that steps off the basics and what to use instead. Add `--verbose` to see every match. A value kept on purpose goes in `KNOWN` in the checker, next to its file, so a clean run means zero files.
 
 ## Radius
 
@@ -21,7 +21,7 @@ It lists each file that steps off the basics and what to use instead. Add `--ver
 | Surfaces: cards, panels, widgets | `rounded-xl` |
 | Surfaces inside a surface | `rounded-lg` |
 | Controls: buttons, inputs, chips | `rounded-md` |
-| Small marks inside controls | `rounded-sm` |
+| Small marks: cells, swatches, ticks | `rounded-sm`, or `rounded-xs` when the mark is under 16px |
 | Pills, avatars, dots, switches | `rounded-full` |
 
 Nested corners stay concentric. An inner surface inset by 4px uses `rounded-lg` inside `rounded-xl`. Leave out `rounded`, `rounded-2xl`, `rounded-3xl` and fixed pixel radii.

@@ -45,7 +45,7 @@ function SquareDiv({ bgColor = "bg-green-600", children, onClick }: SquareDivPro
     <button
       type="button"
       className={cn(
-        "flex h-6 w-6 cursor-pointer items-center justify-center rounded-md border-0 p-0 text-inherit",
+        "flex h-6 w-6 cursor-pointer items-center justify-center rounded-md border-0 p-0 text-white",
         bgColor,
       )}
       onClick={onClick}
@@ -65,7 +65,7 @@ function ImageSlot({ minimize, imageSource, imageAlternate }: ImageSlotProps) {
       <img
         src={imageSource.src}
         alt={imageAlternate}
-        className={cn("h-full w-full object-cover", minimize ? "rounded-xl" : "rounded-3xl")}
+        className="h-full w-full rounded-lg object-cover"
       />
     </motion.div>
   );
@@ -81,7 +81,7 @@ function YourImageSlot({ minimize, imageSource, imageAlternate }: ImageSlotProps
       <img
         src={imageSource.src}
         alt={imageAlternate}
-        className={cn("h-full w-full object-cover", minimize ? "rounded-xl" : "rounded-3xl")}
+        className="h-full w-full rounded-lg object-cover"
       />
     </motion.div>
   );
@@ -92,11 +92,11 @@ function ControlIconState({ iconState, toggleIconState }: ControlIconStateProps)
       <SquareDiv onClick={() => toggleIconState("Mic")}>
         <Mic size={18}>{iconState.Mic && <Slash />}</Mic>
       </SquareDiv>
-      <SquareDiv bgColor="bg-slate-400" onClick={() => toggleIconState("Screen")}>
+      <SquareDiv bgColor="bg-muted text-foreground" onClick={() => toggleIconState("Screen")}>
         <Monitor size={18}>{iconState.Screen && <Slash />}</Monitor>
       </SquareDiv>
       <SquareDiv onClick={() => toggleIconState("Video")}>
-        <VideoIcon fill="white" size={18}>
+        <VideoIcon fill="currentColor" size={18}>
           {iconState.Video && <Slash />}
         </VideoIcon>
       </SquareDiv>
@@ -143,9 +143,8 @@ export default function VideoChat() {
       layout
       transition={{ duration: 0.5 }}
       className={cn(
-        "mx-auto select-none bg-gray-700 text-white",
+        "mx-auto select-none rounded-xl border border-border bg-card text-card-foreground",
         width,
-        minimize ? "rounded-xl" : "rounded-3xl",
       )}
     >
       <div className="flex items-center justify-between rounded-lg px-4 py-2">
@@ -165,14 +164,18 @@ export default function VideoChat() {
             ) : (
               <div className="relative flex">
                 <Square size={14} />
-                <Square className="absolute -bottom-[1px] -left-[1px]" fill="white" size={10} />
+                <Square
+                  className="absolute -bottom-[1px] -left-[1px]"
+                  fill="currentColor"
+                  size={10}
+                />
               </div>
             )}
           </button>
           <div className="flex gap-1">
-            <Circle fill="white" size={6} />
-            <Circle fill="white" size={6} />
-            <Circle fill="white" size={6} />
+            <Circle fill="currentColor" size={6} />
+            <Circle fill="currentColor" size={6} />
+            <Circle fill="currentColor" size={6} />
           </div>
         </div>
       </div>

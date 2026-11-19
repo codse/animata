@@ -156,7 +156,7 @@ const ContentScanner: React.FC<ContentScannerProps> = ({
               className="inline-flex h-8 w-6 flex-col items-center justify-center"
             >
               {[digit, (digit + 1) % 10, (digit + 2) % 10].map((n, i) => (
-                <span key={i} className="font-bold leading-8 text-purple-900">
+                <span key={i} className="font-bold leading-8 text-purple-900 dark:text-purple-300">
                   {n}
                 </span>
               ))}
@@ -168,15 +168,15 @@ const ContentScanner: React.FC<ContentScannerProps> = ({
   };
 
   return (
-    <div className="relative mx-auto w-full max-w-2xl rounded-lg bg-white p-14 shadow-md">
-      <div className="pb-5 text-center">
-        <p className="p-5 text-2xl font-bold">Free AI Content Detector</p>
+    <div className="relative mx-auto w-full max-w-2xl rounded-xl border bg-card p-8 text-card-foreground shadow-sm">
+      <div className="pb-4 text-center">
+        <p className="p-4 text-2xl font-semibold">Free AI Content Detector</p>
         <p className="pb-8">Brand new content in seconds. Remove any form of plagiarism</p>
       </div>
 
       <motion.div
         ref={containerRef}
-        className="relative overflow-hidden rounded bg-white p-4 shadow-lg"
+        className="relative overflow-hidden rounded-lg border bg-card p-4 shadow-lg"
         style={{ minHeight: "120px" }}
         initial={{ y: 100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -184,9 +184,8 @@ const ContentScanner: React.FC<ContentScannerProps> = ({
       >
         <div
           ref={contentRef}
-          className="relative"
+          className="relative text-muted-foreground"
           dangerouslySetInnerHTML={{ __html: highlightText(content) }}
-          style={{ color: "#666" }}
         />
         <motion.div
           ref={scannerRef}
@@ -201,21 +200,21 @@ const ContentScanner: React.FC<ContentScannerProps> = ({
         </motion.div>
       </motion.div>
 
-      <div className="rounded">
+      <div>
         <div className="flex justify-center">
           <button
             type="button"
             onClick={startScanning}
-            className="mt-4 rounded bg-[#887FF2] px-4 py-2 text-white"
+            className="mt-4 rounded-md bg-[#887FF2] px-4 py-2 font-medium text-white"
             disabled={scanning}
           >
             {scanning ? "Scanning..." : "Start Scan"}
           </button>
         </div>
-        <div className="relative mt-2 overflow-hidden text-center text-sm text-black">
+        <div className="relative mt-2 overflow-hidden text-center text-sm text-foreground">
           <div className="flex items-center justify-center">
             {aiProbability > 0 && renderAiProbability(Math.floor(aiProbability))}
-            <span className="ml-1 font-bold text-purple-900">%</span>
+            <span className="ml-1 font-bold text-purple-900 dark:text-purple-300">%</span>
             <span className="ml-1">AI Content Probability</span>
           </div>
         </div>

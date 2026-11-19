@@ -31,7 +31,7 @@ function ImageWithWave() {
         alt="Animata logo"
       />
       <WaveReveal
-        className="my-4 pl-[0px] text-slate-300 sm:text-[60px] md:px-0 md:text-[70px] lg:text-[80px]"
+        className="my-4 pl-[0px] text-foreground sm:text-[60px] md:px-0 md:text-[70px] lg:text-[80px]"
         text="ANIMATA"
       />
     </div>
@@ -82,7 +82,7 @@ function Card({ card, index, stackAlign }: { card: string; index: number; stackA
       style={{ boxShadow: index !== 2 ? "inset 0px -10px 30px 0px #1e293b" : "none" }}
       key={index}
       className={cn(
-        `absolute inset-0 text-center text-gray-800 z-${index} ${card} my-6 flex h-full w-full flex-col items-center justify-around rounded-2xl transition-all duration-700 ease-out`,
+        `absolute inset-0 text-center text-gray-800 z-${index} ${card} my-6 flex h-full w-full flex-col items-center justify-around rounded-xl transition-all duration-700 ease-out`,
         card === "card1" && stackAlign && "ml-8 md:ml-0",
         card === "card2" && (!stackAlign ? "-rotate-[15deg]" : "-left-8 ml-8 rotate-0 md:ml-0"),
         card === "card3" && (!stackAlign ? "rotate-[15deg]" : "-left-16 ml-8 rotate-0 md:ml-0"),
@@ -114,7 +114,7 @@ function InfoContainer({ changeStackAlign }: { changeStackAlign: (card: string) 
   return (
     <div className="info-container flex flex-col items-center md:w-[60%] md:items-start">
       <ImageWithWave />
-      <p className="w-full animate-fadeIn text-center text-lg leading-8 text-gray-300 md:w-[80%] md:text-left">
+      <p className="w-full animate-fadeIn text-center text-lg leading-8 text-muted-foreground md:w-[80%] md:text-left">
         Hand-crafted ✍️ interaction animations and effects from around the internet, designed to be{" "}
         {underlinedWord("Beautiful", "card1")}, {underlinedWord("Functional", "card2")}, and{" "}
         {underlinedWord("Interactive", "card3")} 🌍. Ready to copy and paste into your project to
@@ -148,8 +148,8 @@ function HeroSection({ className }: { className?: string }) {
   };
 
   return (
-    <div className={cn("hero-container dark:bg-slate-800", className)}>
-      <div className="inner-container m-auto flex h-full w-[90%] flex-col items-center justify-around dark:bg-slate-800 md:flex-row">
+    <div className={cn("hero-container", className)}>
+      <div className="inner-container m-auto flex h-full w-[90%] flex-col items-center justify-around md:flex-row">
         <InfoContainer changeStackAlign={changeStackAlign} />
         <div className="card-stack-container flex animate-fadeIn items-center justify-center md:m-0 md:w-[40%]">
           <div className="cards relative flex h-[350px] w-[280px] items-center justify-between md:h-[350px] md:w-[300px]">

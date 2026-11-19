@@ -16,7 +16,7 @@ const progressBarsData: ProgressBarData[] = [
     icon: (
       <BatteryMedium
         size={10}
-        className="text-zinc-400 transition-colors group-hover/mobile:text-zinc-300"
+        className="text-muted-foreground transition-colors group-hover/mobile:text-foreground"
       />
     ),
   },
@@ -27,7 +27,7 @@ const progressBarsData: ProgressBarData[] = [
     icon: (
       <Volume1
         size={10}
-        className="text-zinc-400 transition-colors group-hover/mobile:text-zinc-300"
+        className="text-muted-foreground transition-colors group-hover/mobile:text-foreground"
       />
     ),
   },
@@ -36,7 +36,10 @@ const progressBarsData: ProgressBarData[] = [
     value: 75,
     max: 100,
     icon: (
-      <Cpu size={10} className="text-zinc-400 transition-colors group-hover/mobile:text-zinc-300" />
+      <Cpu
+        size={10}
+        className="text-muted-foreground transition-colors group-hover/mobile:text-foreground"
+      />
     ),
   },
   {
@@ -46,7 +49,7 @@ const progressBarsData: ProgressBarData[] = [
     icon: (
       <Database
         size={10}
-        className="text-zinc-400 transition-colors group-hover/mobile:text-zinc-300"
+        className="text-muted-foreground transition-colors group-hover/mobile:text-foreground"
       />
     ),
   },
@@ -54,22 +57,22 @@ const progressBarsData: ProgressBarData[] = [
 
 export default function MobileDetail() {
   return (
-    <div className="grid size-52 grid-cols-2 grid-rows-2 gap-4 rounded-3xl bg-zinc-900 p-4">
+    <div className="grid size-52 grid-cols-2 grid-rows-2 gap-4 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm">
       {progressBarsData.map((bar) => {
         const percentage = (bar.value / bar.max) * 100;
 
         return (
           <div
             key={`item-${bar.label}`}
-            className="group/mobile relative flex flex-col-reverse overflow-hidden rounded-2xl bg-zinc-800"
+            className="group/mobile relative flex flex-col-reverse overflow-hidden rounded-lg bg-muted"
           >
-            <div className="w-full bg-stone-700" style={{ height: `${percentage}%` }} />
+            <div className="w-full bg-muted-foreground/25" style={{ height: `${percentage}%` }} />
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               {bar.icon && <div className="absolute left-2 top-2">{bar.icon}</div>}
-              <p className="text-xs font-bold text-zinc-400 transition-colors group-hover/mobile:text-zinc-300">
+              <p className="text-xs font-medium text-muted-foreground transition-colors group-hover/mobile:text-foreground">
                 {bar.label}
               </p>
-              <p className="text-[10px] font-bold text-zinc-400 transition-colors group-hover/mobile:text-zinc-300">
+              <p className="text-[10px] font-medium text-muted-foreground transition-colors group-hover/mobile:text-foreground">
                 {percentage}%
               </p>
             </div>

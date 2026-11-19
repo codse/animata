@@ -11,7 +11,7 @@ export default function ExternalLinkButton({ text = "Open Link" }: ButtonTitlePr
   return (
     <button
       type="button"
-      className="text-md group/link flex items-center justify-center gap-1 rounded-md bg-pink-600 px-6 py-3 text-white hover:cursor-pointer hover:text-yellow-300"
+      className="group/link flex h-9 items-center justify-center gap-1 rounded-md bg-pink-600 px-4 text-sm font-medium text-white hover:cursor-pointer hover:text-yellow-300"
     >
       <span>{text}</span>
       <ArrowTopRightIcon

@@ -1,6 +1,8 @@
 import { ArrowRight } from "lucide-react";
 import type React from "react";
 
+import { cn } from "@/lib/utils";
+
 interface SlideArrowButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   text?: string;
   primaryColor?: string;
@@ -15,7 +17,10 @@ export default function SlideArrowButton({
   return (
     <button
       type="button"
-      className={`group/slide relative rounded-full border border-white bg-white p-2 text-xl font-semibold ${className}`}
+      className={cn(
+        "group/slide relative rounded-full border border-border bg-card p-2 text-xl font-semibold text-card-foreground",
+        className,
+      )}
       {...props}
     >
       <div
@@ -26,7 +31,7 @@ export default function SlideArrowButton({
           <ArrowRight size={20} />
         </span>
       </div>
-      <span className="relative left-4 z-10 whitespace-nowrap px-8 font-semibold text-black transition-all duration-200 ease-in-out group-hover/slide:-left-3 group-hover/slide:text-white">
+      <span className="relative left-4 z-10 whitespace-nowrap px-8 font-semibold text-card-foreground transition-all duration-200 ease-in-out group-hover/slide:-left-3 group-hover/slide:text-white">
         {text}
       </span>
     </button>

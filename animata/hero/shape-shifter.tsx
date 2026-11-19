@@ -58,7 +58,7 @@ export default function ShapeShifter({
       <div>{prefix}</div>
       <div
         className={cn(
-          "relative animate-[shape-shift] overflow-hidden bg-black p-0 transition-all ease-in-out direction-alternate repeat-infinite group-hover/shifter:[animation-play-state:paused] dark:bg-white",
+          "relative animate-[shape-shift] overflow-hidden bg-foreground p-0 transition-all ease-in-out direction-alternate repeat-infinite group-hover/shifter:[animation-play-state:paused]",
           className,
         )}
         // Magic number based on length of images.

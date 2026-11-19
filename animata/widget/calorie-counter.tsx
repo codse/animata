@@ -32,14 +32,14 @@ export default function CalorieCounter({
   return (
     <div
       className={cn(
-        "calorie-container relative flex h-96 w-52 flex-col items-center justify-start gap-4 rounded-3xl border-2 border-gray-200 bg-gray-100 px-5 py-3 sm:w-72 dark:border-none dark:bg-slate-800",
+        "calorie-container relative flex h-96 w-52 flex-col items-center justify-start gap-4 rounded-xl border-2 border-border bg-card px-4 py-3 text-card-foreground sm:w-72",
         className,
       )}
     >
       <div className="flex w-full flex-row items-center justify-between pt-2">
         <div>
-          <p className="text-gray-400">{weekday}</p>
-          <p className="text-xl dark:text-white">{dateLabel}</p>
+          <p className="text-muted-foreground">{weekday}</p>
+          <p className="text-xl">{dateLabel}</p>
         </div>
         <img
           alt=""
@@ -62,14 +62,14 @@ export default function CalorieCounter({
           className="col-start-1 row-start-1"
         />
         <div className="col-start-1 row-start-1 flex flex-col items-center text-center">
-          <p className="text-gray-400 dark:text-gray-200">Today</p>
-          <p className="text-xl dark:text-white">{fulfilled}Cal</p>
+          <p className="text-muted-foreground">Today</p>
+          <p className="text-xl">{fulfilled}Cal</p>
         </div>
       </div>
 
-      <div className="flex h-14 w-full mt-auto shrink-0 items-center justify-between rounded-xl border-gray-100 bg-gray-400/10 px-4 backdrop-blur-sm sm:w-64">
-        <p className="dark:text-white">Your goal</p>
-        <p className="font-bold text-orange-300">{goal}Cal</p>
+      <div className="flex h-14 w-full mt-auto shrink-0 items-center justify-between rounded-lg bg-muted px-4 backdrop-blur-sm sm:w-64">
+        <p>Your goal</p>
+        <p className="font-bold text-orange-500 dark:text-orange-300">{goal}Cal</p>
       </div>
     </div>
   );

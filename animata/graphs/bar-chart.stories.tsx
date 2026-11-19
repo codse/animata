@@ -52,9 +52,9 @@ export const Primary: Story = {
     return (
       <div className="flex flex-col gap-2">
         <strong className="text-blue-500">Bar chart</strong>
-        <div className="group rounded border border-blue-100 bg-white p-2">
+        <div className="group rounded-lg border border-border bg-card p-2">
           {/** The height & width are important */}
-          <div className="border-bottom relative box-border h-12 w-52 border-zinc-300">
+          <div className="border-bottom relative box-border h-12 w-52 border-border">
             <BarChart {...args} />
           </div>
         </div>
@@ -169,9 +169,9 @@ export const WithFilledBackground: Story = {
     return (
       <div className="flex flex-col gap-2">
         <strong className="text-blue-500">Bar chart</strong>
-        <div className="group rounded border border-blue-100 bg-white p-2">
+        <div className="group rounded-lg border border-border bg-card p-2">
           {/** The height & width are important */}
-          <div className="border-bottom relative box-border h-12 w-52 border-zinc-300">
+          <div className="border-bottom relative box-border h-12 w-52 border-border">
             <BarChart {...args} />
           </div>
         </div>

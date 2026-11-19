@@ -94,7 +94,7 @@ export default function CalendarEvent({
   return (
     <div
       className={cn(
-        "flex size-52 flex-col rounded-3xl border border-border bg-background p-3.5 font-sans shadow-md",
+        "flex size-52 flex-col rounded-xl border border-border bg-card p-3.5 font-sans text-card-foreground shadow-sm",
         className,
       )}
     >

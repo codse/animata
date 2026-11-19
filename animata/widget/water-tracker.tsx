@@ -39,7 +39,7 @@ export default function WaterTracker({
   return (
     <div
       className={cn(
-        "relative flex size-52 overflow-hidden rounded-3xl border border-border bg-card font-sans shadow-md",
+        "relative flex size-52 overflow-hidden rounded-xl border border-border bg-card font-sans text-card-foreground shadow-sm",
         className,
       )}
     >

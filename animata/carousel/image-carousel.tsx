@@ -27,28 +27,28 @@ export default function ImageCarousel({ items: initialItems }: IImageCarouselPro
   const visibleItems = visibleIndices.map((index) => initialItems[index]);
 
   return (
-    <div className="carousel-container relative h-[500px] w-[600px] overflow-hidden rounded-2xl border-2 border-gray-200 bg-white p-2">
+    <div className="carousel-container relative h-[500px] w-[600px] overflow-hidden rounded-xl border-2 border-border bg-card p-2">
       <button
         type="button"
         aria-label="Previous slide"
         onClick={handlePrev}
-        className="navigation-item-left absolute left-0 top-[50%] z-20 flex h-10 w-10 translate-y-[-50%] cursor-pointer items-center justify-center rounded-lg border-0 bg-gray-400/40 bg-clip-padding backdrop-blur-sm backdrop-filter"
+        className="navigation-item-left absolute left-0 top-[50%] z-20 flex h-10 w-10 translate-y-[-50%] cursor-pointer items-center justify-center rounded-md border-0 bg-muted/60 bg-clip-padding backdrop-blur-sm backdrop-filter"
       >
-        <ChevronLeft className="text-gray-800" />
+        <ChevronLeft className="text-foreground" />
       </button>
       <button
         type="button"
         aria-label="Next slide"
         onClick={handleNext}
-        className="navigation-item-right absolute right-0 top-[50%] z-20 flex h-10 w-10 translate-y-[-50%] cursor-pointer items-center justify-center rounded-lg border-0 bg-gray-300/40 bg-clip-padding backdrop-blur-sm backdrop-filter"
+        className="navigation-item-right absolute right-0 top-[50%] z-20 flex h-10 w-10 translate-y-[-50%] cursor-pointer items-center justify-center rounded-md border-0 bg-muted/60 bg-clip-padding backdrop-blur-sm backdrop-filter"
       >
-        <ChevronRight className="text-gray-800" />
+        <ChevronRight className="text-foreground" />
       </button>
       {visibleItems.map((item, index) => (
         <div
           key={item.id}
           className={
-            "absolute left-[50%] top-[20%] z-10 h-[250px] w-[200px] animate-fadeIn rounded-xl bg-gray-500"
+            "absolute left-[50%] top-[20%] z-10 h-[250px] w-[200px] animate-fadeIn rounded-xl bg-muted"
           }
           style={{
             backgroundImage: `url(${item.image})`,

@@ -20,7 +20,7 @@ export default function WeeklyProgress({
   return (
     <div
       className={cn(
-        "flex size-52 flex-col rounded-3xl border border-border bg-amber-50 p-4 font-sans shadow-md dark:bg-amber-950/40",
+        "flex size-52 flex-col rounded-xl border border-border bg-amber-50 p-4 font-sans shadow-sm dark:bg-amber-950/40",
         className,
       )}
     >

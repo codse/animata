@@ -44,7 +44,7 @@ export default function ConfirmationMessage({
     >
       <div
         className={cn(
-          "absolute inset-0 -z-10 h-full w-full items-center bg-linear-to-r from-teal-100 to-green-300",
+          "absolute inset-0 -z-10 h-full w-full items-center bg-linear-to-r from-teal-100 to-green-300 dark:from-teal-950 dark:to-green-900",
           backgroundClassName,
         )}
       />
@@ -85,12 +85,12 @@ export default function ConfirmationMessage({
           transition={{ delay: 1.2, duration: 0.5 }}
         >
           {/* Message box */}
-          <div className="my-4 flex h-fit w-full rounded-lg border border-white/40 bg-white/90 p-6 py-4 shadow-lg backdrop-blur-md">
+          <div className="my-4 flex h-fit w-full rounded-lg border border-border/40 bg-card/90 p-6 py-4 shadow-lg backdrop-blur-md">
             <div className="mr-4 flex h-12 min-w-12 items-center justify-center rounded-full bg-green-800 text-white">
               {labelName[0]}
             </div>
-            <div className="text-gray-800">
-              <p className="text-xl font-bold text-slate-500">{labelName}</p>
+            <div className="text-card-foreground">
+              <p className="text-xl font-semibold text-muted-foreground">{labelName}</p>
               <motion.p
                 className="max-w-[390px] truncate text-wrap font-semibold"
                 initial={{ opacity: 0 }}

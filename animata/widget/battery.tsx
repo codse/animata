@@ -26,7 +26,7 @@ export default function Battery({ className, level = 50 }: BatteryProps) {
   return (
     <div
       className={cn(
-        "relative flex size-52 flex-col rounded-3xl bg-linear-to-br from-sky-600/90 to-sky-400/80 p-4 font-sans shadow-md",
+        "relative flex size-52 flex-col rounded-xl bg-linear-to-br from-sky-600/90 to-sky-400/80 p-4 font-sans shadow-sm",
         className,
       )}
     >

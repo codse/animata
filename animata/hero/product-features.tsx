@@ -37,7 +37,7 @@ function FeatureCard({ feature, className, zIndexOffset = 0, ...props }: Feature
   );
 
   const containerClassName = cn(
-    "relative flex h-64 w-48 flex-col overflow-hidden rounded-2xl shadow-none transition-shadow duration-300 ease-in-out hover:shadow-xl",
+    "relative flex h-64 w-48 flex-col overflow-hidden rounded-xl shadow-none transition-shadow duration-300 ease-in-out hover:shadow-lg",
     className,
   );
 
@@ -72,7 +72,7 @@ export default function ProductFeatures() {
   const yOffset = 30;
 
   return (
-    <section className="storybook-fix flex w-full flex-col items-center gap-4 bg-orange-50 py-10">
+    <section className="storybook-fix flex w-full flex-col items-center gap-4 bg-orange-50 py-10 dark:bg-orange-950/40">
       <motion.header
         initial={{
           y: 100,
@@ -87,8 +87,10 @@ export default function ProductFeatures() {
         }}
         className="flex max-w-md flex-col items-center gap-2 text-center"
       >
-        <h1 className="text-3xl font-black text-orange-600">Pots of Joy: Ceramic Chic!</h1>
-        <div className="block text-balance text-lg text-neutral-500">
+        <h1 className="text-3xl font-bold text-orange-600 dark:text-orange-400">
+          Pots of Joy: Ceramic Chic!
+        </h1>
+        <div className="block text-balance text-lg text-muted-foreground">
           Quirky ceramics for happy spaces. From sleek vases to funky mugs, we&apos;ve got your
           shelves covered.
         </div>
@@ -109,7 +111,7 @@ export default function ProductFeatures() {
       >
         <button
           type="button"
-          className="box-border inline-block h-11 cursor-pointer touch-manipulation whitespace-nowrap rounded-full border-b-4 border-solid border-transparent bg-orange-600 px-4 py-3 text-center text-sm font-bold uppercase leading-5 tracking-wider text-white shadow-2xl outline-hidden transition-all duration-200 hover:brightness-110 active:border-b-0 active:border-t-4 active:bg-none disabled:cursor-auto"
+          className="box-border inline-block h-11 cursor-pointer touch-manipulation whitespace-nowrap rounded-full border-b-4 border-solid border-transparent bg-orange-600 px-4 py-3 text-center text-sm font-bold uppercase leading-5 tracking-wider text-white shadow-lg outline-hidden transition-all duration-200 hover:brightness-110 active:border-b-0 active:border-t-4 active:bg-none disabled:cursor-auto"
         >
           Ready to clay &rarr;
           <span className="absolute inset-0 -z-10 rounded-full border-b-4 border-solid border-transparent bg-orange-500" />

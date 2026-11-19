@@ -47,7 +47,7 @@ export default function StudyTimer({
   return (
     <div
       className={cn(
-        "flex size-52 flex-col rounded-3xl bg-zinc-900 p-4 font-sans text-white shadow-md",
+        "flex size-52 flex-col rounded-xl border border-border bg-card p-4 font-sans text-card-foreground shadow-sm",
         className,
       )}
     >
@@ -63,8 +63,8 @@ export default function StudyTimer({
           <GraduationCap className="relative z-10 size-[18px]" strokeWidth={2} aria-hidden />
         </button>
         <div className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2 py-1">
-          <XCircle className="size-3 fill-zinc-900 text-amber-400" aria-hidden />
-          <span className="text-[13px] font-medium tabular-nums leading-none text-zinc-900">
+          <XCircle className="size-3 fill-amber-950 text-amber-400" aria-hidden />
+          <span className="text-[13px] font-medium tabular-nums leading-none text-amber-950">
             {sessionCount}
           </span>
         </div>
@@ -81,7 +81,7 @@ export default function StudyTimer({
             >
               <span className="tabular-nums">{segment.value}m</span>
               {index !== segments.length - 1 ? (
-                <span className="size-1 rounded-full bg-zinc-600" aria-hidden />
+                <span className="size-1 rounded-full bg-muted-foreground/50" aria-hidden />
               ) : null}
             </span>
           ))}

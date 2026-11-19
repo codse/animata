@@ -12,7 +12,7 @@ export function NotesCard({ className, title = "Note", children }: NotesCardProp
   return (
     <div
       className={cn(
-        "flex h-64 w-48 flex-col rounded-3xl border border-amber-200/80 bg-[#fced99] p-4 font-sans shadow-md dark:border-amber-900/40 dark:bg-amber-100/90",
+        "flex h-64 w-48 flex-col rounded-xl border border-amber-200/80 bg-[#fced99] p-4 font-sans shadow-sm dark:border-amber-900/40 dark:bg-amber-100/90",
         className,
       )}
     >

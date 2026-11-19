@@ -72,7 +72,7 @@ export default function Marquee({
       {applyMask && (
         <div
           className={cn(
-            "pointer-events-none absolute inset-0 z-10 h-full w-full from-white/50 from-5% via-transparent via-50% to-white/50 to-95% dark:from-gray-800/50 dark:via-transparent dark:to-gray-800/50",
+            "pointer-events-none absolute inset-0 z-10 h-full w-full from-background/50 from-5% via-transparent via-50% to-background/50 to-95%",
             {
               "bg-linear-to-b": vertical,
               "bg-linear-to-r": !vertical,

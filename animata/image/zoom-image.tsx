@@ -14,7 +14,7 @@ export default function ZoomImage({ className, zoom, ...props }: ZoomImageProps)
   });
 
   return (
-    <div className="flex h-52 w-52 gap-7">
+    <div className="flex h-52 w-52 gap-6">
       <img
         alt=""
         {...props}

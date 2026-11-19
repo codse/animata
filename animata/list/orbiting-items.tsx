@@ -2,12 +2,12 @@ import { Icons } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 export const testOrbitingItems = [
-  <Icons.gitHub key="github" className="h-6 w-6 text-black" />,
-  <Icons.twitter key="twitter" className="h-6 w-6 text-black" />,
-  <Icons.react key="yarn" className="h-6 w-6 text-black" />,
-  <Icons.tailwind key="tailwind" className="h-6 w-6 text-black" />,
-  <Icons.framerMotion key="framer" className="h-6 w-6 text-black" />,
-  <Icons.apple key="apple" className="h-6 w-6 text-black" />,
+  <Icons.gitHub key="github" className="h-6 w-6 text-foreground" />,
+  <Icons.twitter key="twitter" className="h-6 w-6 text-foreground" />,
+  <Icons.react key="yarn" className="h-6 w-6 text-foreground" />,
+  <Icons.tailwind key="tailwind" className="h-6 w-6 text-foreground" />,
+  <Icons.framerMotion key="framer" className="h-6 w-6 text-foreground" />,
+  <Icons.apple key="apple" className="h-6 w-6 text-foreground" />,
 ];
 
 interface OrbitingItemsProps {
@@ -103,12 +103,12 @@ export default function OrbitingItems({
           className,
         )}
       >
-        <div className="absolute h-full w-full rounded-full border-2 border-gray-500" />
+        <div className="absolute h-full w-full rounded-full border-2 border-muted-foreground" />
         {items.map((item, index) => {
           return (
             <div
               key={index}
-              className="absolute flex h-12 w-12 items-center justify-center rounded-full bg-gray-200"
+              className="absolute flex h-12 w-12 items-center justify-center rounded-full bg-muted"
               style={calculateItemStyle({
                 index,
                 radius,
@@ -121,7 +121,10 @@ export default function OrbitingItems({
         })}
 
         <div
-          className={cn("absolute h-1/2 w-1/2 rounded-full border-2 border-gray-700", reverse)}
+          className={cn(
+            "absolute h-1/2 w-1/2 rounded-full border-2 border-muted-foreground/50",
+            reverse,
+          )}
         />
       </div>
     </div>

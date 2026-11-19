@@ -48,12 +48,12 @@ const cardVariants = {
 export default function ImagesReveal() {
   return (
     <div>
-      <h1 className="text-center text-2xl font-semibold dark:text-white">Airbnb Image Reveal</h1>
+      <h1 className="text-center text-2xl font-semibold text-foreground">Airbnb Image Reveal</h1>
       <div className="relative my-10 ml-10 flex flex-row justify-center md:ml-20">
         {cards.map((card, i) => (
           <motion.img
             key={i}
-            className="relative -ml-10 size-24 rounded-2xl border-[6px] border-white object-cover shadow-xl md:-ml-20 md:size-36"
+            className="relative -ml-10 size-24 rounded-xl border-[6px] border-white object-cover shadow-lg md:-ml-20 md:size-36"
             src={card.src}
             custom={{ index: i, angle: card.angle }}
             initial="hidden"

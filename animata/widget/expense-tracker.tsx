@@ -34,9 +34,7 @@ export default function ExpenseTracker({
 
   return (
     <div
-      className={cn(
-        "flex h-52 w-52 flex-col rounded-3xl border bg-background p-4 dark:border-zinc-700",
-      )}
+      className={cn("flex h-52 w-52 flex-col rounded-xl border bg-card p-4 text-card-foreground")}
     >
       <h4 className="mb-1 text-sm font-semibold text-muted-foreground">{periodLabel}</h4>
       <div className="group/expense flex flex-1 items-end justify-between">
@@ -47,7 +45,7 @@ export default function ExpenseTracker({
           >
             <div className="mb-1 text-xs text-foreground">{item.day}</div>
             <div
-              className="h-20 w-3 rounded-full bg-gray-300 dark:bg-gray-600"
+              className="h-20 w-3 rounded-full bg-muted"
               style={{
                 position: "relative",
                 overflow: "hidden",
@@ -66,7 +64,7 @@ export default function ExpenseTracker({
       </div>
       <div className="mt-3">
         <p className="text-xs tracking-wide text-muted-foreground">THIS WEEK SPENDING</p>
-        <p className="text-xl font-black text-foreground">
+        <p className="text-xl font-bold text-foreground">
           ${Intl.NumberFormat().format(totalSpending)}
         </p>
       </div>

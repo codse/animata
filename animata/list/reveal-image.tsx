@@ -13,11 +13,11 @@ interface ShowImageListItemProps {
 function RevealImageListItem({ text, images }: ShowImageListItemProps) {
   const container = "absolute right-8 -top-1 z-40 h-20 w-16";
   const effect =
-    "relative duration-500 delay-100 shadow-none group-hover/reveal:shadow-xl scale-0 group-hover/reveal:scale-100 opacity-0 group-hover/reveal:opacity-100 group-hover/reveal:w-full group-hover/reveal:h-full w-16 h-16 overflow-hidden transition-all rounded-md";
+    "relative duration-500 delay-100 shadow-none group-hover/reveal:shadow-lg scale-0 group-hover/reveal:scale-100 opacity-0 group-hover/reveal:opacity-100 group-hover/reveal:w-full group-hover/reveal:h-full w-16 h-16 overflow-hidden transition-all rounded-md";
 
   return (
     <div className="group/reveal relative h-fit w-fit overflow-visible py-8">
-      <h1 className="text-7xl font-black text-foreground transition-opacity duration-500 group-hover/reveal:opacity-40">
+      <h1 className="text-7xl font-bold text-foreground transition-opacity duration-500 group-hover/reveal:opacity-40">
         {text}
       </h1>
       <div className={container}>
@@ -83,7 +83,7 @@ export default function RevealImageList() {
   ];
   return (
     <div className="flex flex-col gap-1 rounded-sm bg-background px-8 py-4">
-      <h3 className="text-sm font-black uppercase text-muted-foreground">Our services</h3>
+      <h3 className="text-sm font-semibold uppercase text-muted-foreground">Our services</h3>
       {items.map((item, index) => (
         <RevealImageListItem key={index} text={item.text} images={item.images} />
       ))}

@@ -57,7 +57,7 @@ export default function MusicStackInteraction({ albums }: albumsProps) {
   };
 
   return (
-    <div className="relative mx-auto h-[33rem] w-80 rounded bg-gray-900 p-2 text-white">
+    <div className="relative mx-auto h-[33rem] w-80 rounded-xl bg-gray-900 p-2 text-white">
       <motion.div
         className={cn("h-96 w-full", { "mt-24": !isGridView })}
         style={isGridView ? undefined : carouselStyles}
@@ -84,7 +84,7 @@ export default function MusicStackInteraction({ albums }: albumsProps) {
                 layout
                 src={`${album.cover}?w=200&h=200`}
                 alt={album.title}
-                className="h-auto rounded-xl shadow-md"
+                className="h-auto rounded-xl shadow-sm"
               />
               <motion.div
                 layout
@@ -102,7 +102,7 @@ export default function MusicStackInteraction({ albums }: albumsProps) {
         </motion.div>
       </motion.div>
 
-      <motion.div className="duration-2000 absolute bottom-4 left-0 right-0 -mb-4 flex w-auto items-center justify-center rounded-xl bg-gray-800 p-4 text-white shadow-2xl transition-all">
+      <motion.div className="duration-2000 absolute bottom-4 left-0 right-0 -mb-4 flex w-auto items-center justify-center rounded-xl bg-gray-800 p-4 text-white shadow-lg transition-all">
         <div className="flex w-32 items-center space-x-2 rounded-full bg-gray-900 p-2">
           <button
             type="button"

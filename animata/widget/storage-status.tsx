@@ -10,8 +10,8 @@ interface SectionItem {
 function Section({ label, value, color, total, stretch }: SectionItem & { total: number }) {
   return (
     <div
-      className={cn("relative w-full rounded-md transition-all", color, {
-        "flex-1 text-gray-500": stretch,
+      className={cn("relative w-full rounded-lg transition-all", color, {
+        "flex-1 text-muted-foreground": stretch,
       })}
       style={{ height: `${(value / total) * 100}%` }}
     >
@@ -27,9 +27,9 @@ function Section({ label, value, color, total, stretch }: SectionItem & { total:
           color,
         )}
       >
-        <div className="relative px-3 py-2 font-bold">{value} GB</div>
+        <div className="relative px-3 py-2 font-semibold">{value} GB</div>
       </div>
-      <div className="flex h-full w-full items-center justify-center text-lg font-bold">
+      <div className="flex h-full w-full items-center justify-center text-lg font-semibold">
         {label}
       </div>
     </div>
@@ -43,7 +43,7 @@ const items = [
     stretch: true,
     label: "Free",
     value: 0,
-    color: "bg-gray-300",
+    color: "bg-muted",
   },
   {
     label: "System",
@@ -67,7 +67,7 @@ items[0].value = Math.max(0, total - items.slice(1).reduce((acc, item) => acc + 
 
 export default function StorageStatus() {
   return (
-    <div className="group/storage flex h-96 w-32 flex-col gap-1 rounded-md bg-black p-1 text-white">
+    <div className="group/storage flex h-96 w-32 flex-col gap-1 rounded-xl border border-border bg-card p-1 text-white">
       {items.map((item, index) => (
         <Section key={index} {...item} total={total} />
       ))}

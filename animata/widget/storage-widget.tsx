@@ -1,11 +1,13 @@
 import { Ban, Loader, Minus } from "lucide-react";
 
+import { cn } from "@/lib/utils";
+
 const getColor = (count: number) => {
   const colors: { [key: number]: string } = {
     0: "bg-purple-400",
     1: "bg-pink-400",
     2: "bg-blue-400",
-    3: "bg-gray-600",
+    3: "bg-muted",
   };
   return colors[count];
 };
@@ -23,11 +25,11 @@ export default function StorageWidget() {
   );
 
   return (
-    <div className="size-52 rounded-3xl bg-zinc-800 p-4 text-gray-400">
+    <div className="size-52 rounded-xl border border-border bg-card p-4 text-muted-foreground">
       <div className="flex justify-between">
         <div>
           <div className="flex items-end gap-1">
-            <div className="text-3xl font-semibold text-white">5.31</div>
+            <div className="text-3xl font-semibold text-foreground">5.31</div>
             <div className="font-semibold">/16 GB</div>
           </div>
           <div className="mt-1 flex items-center">
@@ -37,10 +39,9 @@ export default function StorageWidget() {
         <div className="relative">
           <Minus
             size={44}
-            color="white"
-            className="rotate-45 rounded-full border-4 border-black pl-2"
+            className="rotate-45 rounded-full border-4 border-muted pl-2 text-foreground"
           />
-          <Loader className="absolute left-2 top-2" color="white" size={22} />
+          <Loader className="absolute left-2 top-2 text-foreground" size={22} />
         </div>
       </div>
       <div className="flex gap-1">
@@ -49,18 +50,18 @@ export default function StorageWidget() {
             {week.map((storageCount, j) => (
               <div
                 key={`week-${i}-day-${j}`}
-                className={`h-2 w-2 rounded-[2px] ${getColor(storageCount)}`}
+                className={cn("h-2 w-2 rounded-xs", getColor(storageCount))}
               />
             ))}
           </div>
         ))}
       </div>
-      <div className="flex justify-between font-bold text-gray-600">
+      <div className="flex justify-between font-bold text-muted-foreground">
         <div className="flex gap-1">
           <p className="text-purple-400">5.90</p>|<p className="text-pink-400">2.15</p>|
           <p className="text-blue-400">2.59</p>
         </div>
-        <div className="text-gray-300">GB</div>
+        <div className="text-foreground">GB</div>
       </div>
     </div>
   );

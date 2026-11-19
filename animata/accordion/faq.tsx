@@ -4,6 +4,8 @@ import * as Accordion from "@radix-ui/react-accordion";
 import { motion } from "motion/react";
 import { useState } from "react";
 
+import { cn } from "@/lib/utils";
+
 interface FAQItem {
   id: number;
   question: string;
@@ -21,10 +23,10 @@ export default function FaqSection({ data }: FaqSectionProps) {
 
   return (
     <div
-      className="mx-auto max-w-md rounded-lg bg-white p-4"
+      className="mx-auto max-w-md rounded-xl bg-card p-4 text-card-foreground"
       style={{ maxWidth: "700px", minWidth: "700px" }}
     >
-      <div className="mb-4 text-sm text-gray-500">Every day, 9:01 AM</div>
+      <div className="mb-4 text-sm text-muted-foreground">Every day, 9:01 AM</div>
 
       <Accordion.Root
         type="single"
@@ -40,16 +42,17 @@ export default function FaqSection({ data }: FaqSectionProps) {
                 style={{ width: "100%" }}
               >
                 <div
-                  className="relative flex items-center space-x-2 rounded-xl bg-gray-100 p-2 hover:bg-[#E0F7FA]"
-                  style={{
-                    backgroundColor: openItem === item.id.toString() ? "#E0F7FA" : "",
-                  }}
+                  className={cn(
+                    "relative flex items-center space-x-2 rounded-xl p-2 hover:bg-cyan-50 dark:hover:bg-cyan-950",
+                    openItem === item.id.toString() ? "bg-cyan-50 dark:bg-cyan-950" : "bg-muted",
+                  )}
                 >
                   {item.icon && (
                     <span
-                      className={`absolute bottom-6 ${
-                        item.iconPosition === "right" ? "right-0" : "left-0"
-                      }`}
+                      className={cn(
+                        "absolute bottom-6",
+                        item.iconPosition === "right" ? "right-0" : "left-0",
+                      )}
                       style={{
                         transform: item.iconPosition === "right" ? "rotate(7deg)" : "rotate(-4deg)",
                       }}
@@ -57,10 +60,10 @@ export default function FaqSection({ data }: FaqSectionProps) {
                       {item.icon}
                     </span>
                   )}
-                  <span className="font-medium text-gray-700">{item.question}</span>
+                  <span className="font-medium text-foreground">{item.question}</span>
                 </div>
 
-                <span className="cursor-pointer text-lg font-bold text-gray-400">
+                <span className="cursor-pointer text-lg font-bold text-muted-foreground">
                   {openItem === item.id.toString() ? (
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -103,14 +106,13 @@ export default function FaqSection({ data }: FaqSectionProps) {
                 style={{ width: "100%", overflow: "hidden" }}
               >
                 <div
-                  className="ml-7 mt-1 rounded-lg p-3 text-white md:ml-16"
+                  className="ml-7 mt-1 rounded-lg p-3 md:ml-16"
                   style={{
-                    borderRadius: "12px",
                     textAlign: "left",
                     width: "100%",
                   }}
                 >
-                  <div className="relative max-w-xs rounded-2xl bg-blue-500 px-4 py-2 text-white">
+                  <div className="relative max-w-xs rounded-xl bg-blue-500 px-4 py-2 text-white">
                     {item.answer}
                     <div className="absolute bottom-0 right-0 h-0 w-0 border-l-[10px] border-t-[10px] border-l-transparent border-t-blue-500"></div>
                   </div>

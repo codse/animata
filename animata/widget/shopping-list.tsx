@@ -67,7 +67,7 @@ export default function ShoppingList({
   return (
     <div
       className={cn(
-        "flex h-64 w-48 flex-col relative overflow-hidden rounded-3xl border border-border bg-background font-sans shadow-md",
+        "flex h-64 w-48 flex-col relative overflow-hidden rounded-xl border border-border bg-card font-sans text-card-foreground shadow-sm",
         className,
       )}
     >

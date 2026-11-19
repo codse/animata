@@ -31,17 +31,17 @@ function BentoCard({
   return (
     <MovingGradient
       animated={false}
-      className={className}
+      className={cn("border bg-card text-card-foreground", className)}
       gradientClassName={cn("opacity-10", gradient)}
     >
       <section className="flex h-full flex-col gap-2 p-4">
         <header>
           <div className="mb-2 flex items-center gap-2">
             {icon}
-            <p className="text-md line-clamp-1 font-bold">{title}</p>
+            <p className="text-md line-clamp-1 font-semibold">{title}</p>
           </div>
         </header>
-        <div className="flex-1 text-sm font-medium text-black/75">{description}</div>
+        <div className="flex-1 text-sm font-medium text-muted-foreground">{description}</div>
         {children}
       </section>
     </MovingGradient>
@@ -57,13 +57,13 @@ function GetGradient() {
       className="sm:col-span-1 sm:row-span-2"
       gradient="from-cyan-900 via-60% via-sky-600 to-indigo-600"
     >
-      <div className="group/grid relative flex cursor-pointer flex-col justify-end bg-zinc-950 p-2.5 text-2xl tracking-tight text-gray-100 md:text-4xl">
-        <div className="font-light">Get</div>
+      <div className="group/grid relative flex cursor-pointer flex-col justify-end bg-primary p-2.5 text-2xl tracking-tight text-primary-foreground md:text-4xl">
+        <div className="font-normal">Get</div>
         <div className="-mt-2 font-bold">Gradients</div>
-        <div className="flex h-6 w-6 items-center justify-center rounded-full border bg-white transition-transform duration-700 group-hover/grid:rotate-[360deg] md:h-8 md:w-8">
+        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary-foreground transition-transform duration-700 group-hover/grid:rotate-[360deg] md:h-8 md:w-8">
           <ArrowRight size={16} className="text-blue-600" />
         </div>
-        <div className="absolute right-2 top-2 h-2 w-2 rounded-full bg-white opacity-50 transition-opacity duration-700 group-hover/grid:opacity-25" />
+        <div className="absolute right-2 top-2 h-2 w-2 rounded-full bg-primary-foreground opacity-50 transition-opacity duration-700 group-hover/grid:opacity-25" />
       </div>
     </BentoCard>
   );
@@ -78,8 +78,8 @@ function LinearGradient() {
       gradient="from-red-300 via-60% via-rose-300 to-red-200"
       className="group/grid sm:col-span-1"
     >
-      <div className="h-4 w-full rounded-sm bg-gray-100 group-hover/grid:animate-pulse group-hover/grid:bg-gray-300" />
-      <div className="h-4 w-1/2 rounded-sm bg-gray-100 group-hover/grid:animate-pulse group-hover/grid:bg-gray-300" />
+      <div className="h-4 w-full rounded-sm bg-muted group-hover/grid:animate-pulse group-hover/grid:bg-muted-foreground/30" />
+      <div className="h-4 w-1/2 rounded-sm bg-muted group-hover/grid:animate-pulse group-hover/grid:bg-muted-foreground/30" />
     </BentoCard>
   );
 }
@@ -93,7 +93,7 @@ function RadialGradient() {
       gradient="from-lime-300 via-60% via-green-200 to-lime-200"
       className="group/grid sm:col-span-1"
     >
-      <div className="flex w-full flex-row justify-end gap-2 rounded border-yellow-200 bg-yellow-100 p-2">
+      <div className="flex w-full flex-row justify-end gap-2 rounded-md border-yellow-200 bg-yellow-100 p-2 dark:border-yellow-900 dark:bg-yellow-950">
         <HeartPulse
           size={16}
           className="delay-150 duration-75 group-hover/grid:animate-in group-hover/grid:slide-in-from-right-full"
@@ -125,8 +125,8 @@ function ConicGradient() {
 
 export default function Gradient() {
   return (
-    <div className="bg-zinc-950 p-4">
-      <div className="grid w-full min-w-0 grid-cols-1 gap-4 text-black sm:grid-cols-3">
+    <div className="bg-muted p-4">
+      <div className="grid w-full min-w-0 grid-cols-1 gap-4 sm:grid-cols-3">
         <GetGradient />
         <LinearGradient />
         <RadialGradient />

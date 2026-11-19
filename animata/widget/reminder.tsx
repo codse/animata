@@ -31,7 +31,7 @@ export default function Reminder({
   return (
     <div
       className={cn(
-        "flex size-52 flex-col justify-between rounded-3xl border border-border bg-background p-4 shadow-md",
+        "flex size-52 flex-col justify-between rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm",
         className,
       )}
     >
@@ -44,7 +44,7 @@ export default function Reminder({
           <div
             key={bucket.label}
             className={cn(
-              "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-2 py-3",
+              "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-2 py-3",
               bucket.className,
             )}
           >

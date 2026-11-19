@@ -29,16 +29,16 @@ export default function Progress({ progress }: { progress: number }) {
   return (
     <div
       ref={containerRef}
-      className="relative flex h-[12px] w-full min-w-4 flex-wrap gap-[2px] overflow-hidden"
+      className="relative flex h-[12px] w-full min-w-4 flex-wrap gap-0.5 overflow-hidden"
     >
       {Array.from(Array(bars)).map((_, index) => {
         const highlight = shouldUseValue ? index / bars < progress / 100 : 0;
         return (
           <div
-            className={cn("h-full w-[2px] rounded-[1px] transition-all", {
-              "bg-blue-100 duration-75 group-hover/progress:rounded group-hover/progress:bg-zinc-50 group-active/progress:rounded group-active/progress:bg-zinc-50":
+            className={cn("h-full w-[2px] rounded-full transition-all", {
+              "bg-blue-500 duration-75 group-hover/progress:bg-blue-400 group-active/progress:bg-blue-400 dark:bg-blue-400 dark:group-hover/progress:bg-blue-300 dark:group-active/progress:bg-blue-300":
                 highlight,
-              "bg-zinc-900/30 duration-300 group-hover/progress:scale-75 group-hover/progress:bg-zinc-900/15 group-active/progress:scale-75 group-active/progress:bg-zinc-900/15":
+              "bg-muted-foreground/30 duration-300 group-hover/progress:scale-75 group-hover/progress:bg-muted-foreground/15 group-active/progress:scale-75 group-active/progress:bg-muted-foreground/15":
                 !highlight,
             })}
             style={{

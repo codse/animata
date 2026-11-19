@@ -7,7 +7,7 @@
 
   .highlight.active {
     background-color: #ffcc00;
-    color: hsl(var(--foreground));
+    color: #1f1f1f;
   }
 
   .scanned-text {

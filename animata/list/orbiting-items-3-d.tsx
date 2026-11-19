@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 export const CenterIcon = (
   <Icons.logo
-    className="center z-1 h-32 w-32 animate-float rounded-full bg-linear-to-br from-violet-500 via-purple-500 to-indigo-600 p-8 shadow-2xl"
+    className="center z-1 h-32 w-32 animate-float rounded-full bg-linear-to-br from-violet-500 via-purple-500 to-indigo-600 p-8 shadow-lg"
     style={{
       boxShadow: "0 0 40px 15px rgba(139, 92, 246, 0.4), 0 0 80px 30px rgba(99, 102, 241, 0.2)",
     }}
@@ -112,7 +112,7 @@ function OrbitingItem({
 
   return (
     <div
-      className="absolute flex h-20 w-20 items-center justify-center rounded-full border border-white/10 bg-white/5 shadow-2xl shadow-purple-500/20 backdrop-blur-xl transition-transform duration-500 ease-out"
+      className="absolute flex h-20 w-20 items-center justify-center rounded-full border border-white/10 bg-white/5 shadow-lg shadow-purple-500/20 backdrop-blur-xl transition-transform duration-500 ease-out"
       style={{
         left: `${50 + xTilted}%`,
         top: `${50 + yTilted}%`,

@@ -22,7 +22,7 @@ export default function WeatherCard({
   return (
     <div
       className={cn(
-        "flex size-52 flex-col rounded-3xl border border-border bg-linear-to-br from-muted/80 to-muted p-4 font-sans shadow-md",
+        "flex size-52 flex-col rounded-xl border border-border bg-linear-to-br from-muted/80 to-muted p-4 font-sans shadow-sm",
         className,
       )}
     >
@@ -42,7 +42,7 @@ export default function WeatherCard({
           Feels like <span className="tabular-nums">{feelsLike}&deg;</span>
         </p>
       </div>
-      <div className="flex shrink-0 justify-between rounded-xl border border-border/60 bg-background/50 px-2.5 py-2 text-[13px] font-medium tabular-nums leading-none backdrop-blur-sm">
+      <div className="flex shrink-0 justify-between rounded-lg border border-border/60 bg-background/50 px-2.5 py-2 text-[13px] font-medium tabular-nums leading-none backdrop-blur-sm">
         <div className="flex items-center gap-1 text-orange-600 dark:text-orange-300">
           <CircleArrowUp className="size-3.5" strokeWidth={2} aria-hidden />
           {high}&deg;

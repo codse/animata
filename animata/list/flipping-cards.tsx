@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 type FlippingCardsRootProps = ComponentProps<"div">;
 
 function FlippingCardsRoot({ className, ...props }: FlippingCardsRootProps) {
-  return <div className={cn("grid grid-cols-3 gap-5 max-sm:grid-cols-2", className)} {...props} />;
+  return <div className={cn("grid grid-cols-3 gap-4 max-sm:grid-cols-2", className)} {...props} />;
 }
 
 type FlippingCardsItemProps = ComponentProps<typeof FlipCard>;

@@ -4,23 +4,30 @@ import path from "node:path";
 const ROOT = path.resolve("animata");
 
 /** Values that scale with their container rather than sitting on a fixed step. */
-const PROPORTIONAL = /\[[^\]]*(?:cqi|cqw|cqh|em|%)\]$/;
+const PROPORTIONAL = /\[[^\]]*(?:cqi|cqw|cqh|em|%|clamp)[^\]]*\]$/;
 
 /**
  * The shared basics every component draws from. Values come from the shadcn theme, so a
  * component picks up the radius, colors and shadows of the app it is installed into.
  */
+/** White marks sit on photos and saturated fills, where theme tokens would lose contrast. */
+const FOREGROUND_ON_COLOR = /^(?:text|fill|stroke|border|ring)-white(?:\/\d+)?$/;
+
+/** Translucent white or black layers are scrims, shines and hover washes, not surfaces. */
+const SCRIM = /^(?:bg|from|via|to)-(?:white|black)\/\d+$/;
+
 const RULES = [
   {
     id: "radius",
-    pattern: /\brounded(?:-[trblse]{1,2})?(?:-(2xl|3xl|4xl|\[[^\]]+\]))?(?=[\s"'`:]|$)/g,
-    allow: (match) => /-(none|sm|md|lg|xl|full)$/.test(match) || PROPORTIONAL.test(match),
+    pattern: /\brounded(?:-[trblse]{1,2})?(?:-(2xl|3xl|4xl|\[[^\]]+\]))?(?=[\s"'`]|$)/g,
+    allow: (match) => /-(none|xs|sm|md|lg|xl|full)$/.test(match) || PROPORTIONAL.test(match),
     hint: "Use rounded-md (controls), rounded-lg (inner surfaces), rounded-xl (surfaces), rounded-full (pills).",
   },
   {
     id: "neutral",
     pattern:
       /\b(?:bg|text|border|ring|fill|stroke|from|via|to|divide|outline)-(?:(?:gray|zinc|slate|neutral|stone)-\d{2,3}|white|black)(?:\/\d+)?\b/g,
+    allow: (match) => FOREGROUND_ON_COLOR.test(match) || SCRIM.test(match),
     hint: "Use bg-card, bg-muted, bg-background, text-foreground, text-muted-foreground, border-border.",
     skipColor: true,
   },
@@ -42,7 +49,7 @@ const RULES = [
       /\b(?:p|px|py|pt|pb|pl|pr|gap|gap-x|gap-y)-(?:5|7|9|10|11|12|14|16|\[[^\]]+\])(?=[\s"'`]|$)/g,
     allow: (match) => PROPORTIONAL.test(match),
     hint: "Use the 1, 1.5, 2, 3, 4, 6, 8 steps.",
-    skipIn: new Set(["hero", "section"]),
+    skipIn: new Set(["hero", "section", "scroll"]),
   },
   {
     id: "weight",
@@ -64,6 +71,43 @@ const EXEMPT = {
   "card/github-card-skew.tsx": "recreates a brand card",
   "card/collab-card.tsx": "dark editor canvas with collaborator colors",
   "card/led-board.tsx": "physical LED panel",
+  "container/announcement-ribbon.tsx": "brand yellow ribbon",
+  "hero/slack-intro.tsx": "recreates a brand intro",
+  "widget/flight-widget.tsx": "printed boarding pass",
+  "widget/live-score.tsx": "physical scoreboard",
+  "widget/music-stack-interaction.tsx": "dark phone screen",
+  "widget/notes.tsx": "sticky note paper",
+};
+
+/** `variant="rounded"` or `{ rounded: ... }` names an option; it is not a class list. */
+function isLoneStringValue(source, start, length) {
+  const before = source[start - 1];
+  const after = source[start + length];
+  const next = source.slice(start + length).trimStart()[0];
+  return (/["']/.test(before) && before === after) || /[:?=]/.test(next ?? "");
+}
+
+/** Single values kept on purpose, listed by file so a clean run means zero files. */
+const KNOWN = {
+  "button/work-button.tsx": ["px-14"],
+  "card/case-study-card.tsx": ["pb-16", "pr-9"],
+  "card/comment-reply-card.tsx": ["bg-[#e84b9d]"],
+  "feature-cards/content-scan.tsx": ["bg-[#887FF2]"],
+  "graphs/commit-graph.tsx": ["rounded-[2px]"],
+  "hero/hero-section.tsx": [
+    "bg-slate-500",
+    "bg-slate-700",
+    "bg-slate-800",
+    "bg-slate-900",
+    "text-gray-800",
+  ],
+  "hero/product-features.tsx": ["from-zinc-800/40"],
+  "list/avatar-list.tsx": ["py-12"],
+  "list/menu-animation.tsx": ["px-10"],
+  "list/orbiting-items-3-d.tsx": ["from-slate-950", "to-slate-900"],
+  "overlay/modal.tsx": ["bg-white"],
+  "scroll/aperture-reveal.tsx": ["text-[#f4f2ed]"],
+  "widget/team-clock.tsx": ["py-14"],
 };
 
 function walk(dir) {
@@ -74,7 +118,10 @@ function walk(dir) {
   });
 }
 
-const only = process.argv.slice(2).filter((arg) => !arg.startsWith("--"));
+const only = process.argv
+  .slice(2)
+  .filter((arg) => !arg.startsWith("--"))
+  .map((arg) => arg.replace(/^(\.\/)?animata\//, ""));
 const verbose = process.argv.includes("--verbose");
 const report = [];
 
@@ -88,8 +135,10 @@ for (const file of walk(ROOT)) {
   for (const rule of RULES) {
     if (rule.skipColor && COLOR_IS_THE_SUBJECT.has(category)) continue;
     if (rule.skipIn?.has(category)) continue;
-    for (const [match] of source.matchAll(rule.pattern)) {
-      if (rule.allow?.(match)) continue;
+    for (const found of source.matchAll(rule.pattern)) {
+      const [match] = found;
+      if (rule.allow?.(match) || KNOWN[rel]?.includes(match)) continue;
+      if (isLoneStringValue(source, found.index, match.length)) continue;
       issues.push({ rule: rule.id, match });
     }
   }

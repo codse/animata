@@ -50,7 +50,7 @@ export default function ReminderWidget({
   return (
     <div
       className={cn(
-        "flex h-80 w-52 overflow-hidden relative flex-col rounded-3xl border border-border bg-card font-sans shadow-md",
+        "flex h-80 w-52 overflow-hidden relative flex-col rounded-xl border border-border bg-card text-card-foreground font-sans shadow-sm",
         className,
       )}
     >

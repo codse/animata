@@ -34,7 +34,7 @@ function BoldCopy({
     >
       <div
         className={cn(
-          "text-4xl font-black uppercase text-foreground/15 transition-all group-hover/bento:opacity-50 md:text-8xl",
+          "text-4xl font-bold uppercase text-foreground/15 transition-all group-hover/bento:opacity-50 md:text-8xl",
           backgroundTextClassName,
         )}
       >
@@ -42,7 +42,7 @@ function BoldCopy({
       </div>
       <div
         className={cn(
-          "text-md absolute font-black uppercase text-foreground transition-all group-hover/bento:text-4xl md:text-3xl group-hover/bento:md:text-8xl",
+          "text-md absolute font-bold uppercase text-foreground transition-all group-hover/bento:text-4xl md:text-3xl group-hover/bento:md:text-8xl",
           textClassName,
         )}
       >
@@ -54,7 +54,7 @@ function BoldCopy({
 
 function BentoCard({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("relative h-full w-full overflow-hidden rounded-2xl p-4", className)}>
+    <div className={cn("relative h-full w-full overflow-hidden rounded-xl p-4", className)}>
       {children}
     </div>
   );
@@ -65,7 +65,7 @@ function FeatureOne() {
     <BentoCard className="flex flex-col bg-yellow-300">
       <div className="font-bold text-yellow-700">Highly rated</div>
       <div className="mt-auto flex justify-end">
-        <div className="text-4xl font-black text-black/60 md:text-7xl">
+        <div className="text-4xl font-bold text-yellow-950/70 md:text-7xl">
           <Ticker value="4.8" />
         </div>{" "}
         <sup className="text-xl text-yellow-700">★</sup>
@@ -89,7 +89,7 @@ function FeatureTwo() {
 
 function FeatureThree() {
   return (
-    <BentoCard className="flex flex-col bg-orange-300">
+    <BentoCard className="flex flex-col bg-orange-300 text-orange-950">
       <Bot className="size-8 md:size-12" />
       <strong className="mt-1 inline-block text-sm">Integrated AI</strong>
 
@@ -106,7 +106,7 @@ function FeatureThree() {
 function FeatureFour() {
   return (
     <BentoCard className="flex items-center gap-4 bg-lime-300 sm:col-span-2 md:flex-row-reverse">
-      <div className="text-2xl font-black text-lime-800">Generate progress report</div>
+      <div className="text-2xl font-bold text-lime-800">Generate progress report</div>
       <div className="relative max-h-32 shrink-0 overflow-hidden">
         <Report className="w-40 overflow-hidden border-none shadow-none hover:shadow-none" />
       </div>
@@ -116,15 +116,15 @@ function FeatureFour() {
 
 function FeatureFive() {
   return (
-    <BentoCard className="flex flex-col items-center justify-center bg-zinc-300 sm:col-span-2">
-      <BoldCopy text="EDU" className="bg-transparent" textClassName="text-zinc-800" />
+    <BentoCard className="flex flex-col items-center justify-center bg-muted sm:col-span-2">
+      <BoldCopy text="EDU" className="bg-transparent" />
     </BentoCard>
   );
 }
 
 function FeatureSix() {
   return (
-    <BentoCard className="bg-green-200">
+    <BentoCard className="bg-green-200 text-green-950">
       <BarChart
         items={[
           {
@@ -168,8 +168,10 @@ function FeatureEight() {
     <BentoCard className="relative flex flex-col bg-blue-200 sm:col-span-2">
       <WideCard />
       <div className="mt-4">
-        <div className="text-lg font-black text-blue-800">Daily reminders</div>
-        <p className="text-sm">Our daily reminder helps you keep focused on your goals.</p>
+        <div className="text-lg font-semibold text-blue-800">Daily reminders</div>
+        <p className="text-sm text-blue-950">
+          Our daily reminder helps you keep focused on your goals.
+        </p>
       </div>
     </BentoCard>
   );

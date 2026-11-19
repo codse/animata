@@ -29,8 +29,8 @@ export const Primary: Story = {
   },
   render: (args) => {
     return (
-      <div className="rounded bg-zinc-400 p-8">
-        <strong className="font-normal text-gray-50">
+      <div className="rounded-xl border border-border bg-card p-8">
+        <strong className="font-normal text-muted-foreground">
           <strong>{args.progress}%</strong> progress
         </strong>
         {/** The height & width are important */}

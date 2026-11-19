@@ -167,7 +167,7 @@ export default function TeamClock({
           className="mb-4 flex items-center justify-between border-b pb-4 pt-1"
           style={{ borderColor: borderColor }}
         >
-          <h2 className="text-2xl font-bold">Team</h2>
+          <h2 className="text-2xl font-semibold">Team</h2>
           {!isMobile && (
             <ToggleButton onClick={handleToggle} accentColor={accentColor} textColor={textColor} />
           )}
@@ -322,13 +322,13 @@ function Clock({
         ))}
 
         <motion.div
-          className="absolute top-[50%] h-[100px] w-[5px] origin-bottom rounded-2xl"
+          className="absolute top-[50%] h-[100px] w-[5px] origin-bottom rounded-full"
           style={{ transformOrigin: "50% 0%", backgroundColor: textColor }}
           animate={{ rotate: 180 + hourDegrees + angle }}
           transition={{ duration: animationDuration }}
         />
         <motion.div
-          className="absolute top-[50%] h-[120px] w-[4px] origin-bottom rounded-2xl"
+          className="absolute top-[50%] h-[120px] w-[4px] origin-bottom rounded-full"
           style={{
             transformOrigin: "50% 0%",
             backgroundColor: textColor,
@@ -338,7 +338,7 @@ function Clock({
           transition={{ duration: animationDuration }}
         />
         <motion.div
-          className="absolute top-[50%] w-[2px] origin-bottom rounded-2xl bg-accent"
+          className="absolute top-[50%] w-[2px] origin-bottom rounded-full bg-accent"
           style={{ height: `${size * 0.4}px`, transformOrigin: "50% 0%" }}
           animate={{ rotate: 180 + secondDegrees }}
           transition={{ duration: animationDuration }}
@@ -400,7 +400,7 @@ function ListElement(props: ListElementProp) {
 
   return (
     <motion.div
-      className={cn("flex cursor-pointer items-center rounded-lg p-3", "")}
+      className="flex cursor-pointer items-center rounded-lg p-3"
       onMouseEnter={handleEnter}
       onMouseLeave={handleLeave}
       onClick={handleClick}
@@ -478,12 +478,12 @@ function ToggleButton({ onClick, accentColor, textColor, ...props }: ToggleButto
       </span>
       <div className="relative">
         <motion.div
-          className="h-6 w-11 rounded-full bg-gray-200"
+          className="h-6 w-11 rounded-full bg-input"
           animate={{ backgroundColor: isToggled ? accentColor : "#D1D5DB" }}
           transition={{ duration: 0.3 }}
         />
         <motion.div
-          className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow"
+          className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-background shadow-sm"
           animate={{ x: isToggled ? 20 : 0 }}
           transition={{ duration: 0.3 }}
         />

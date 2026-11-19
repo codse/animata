@@ -22,20 +22,20 @@ function CardStack() {
       {backgroundCards.map((card, index) => (
         <div
           key={card}
-          className={cn("mx-auto mb-[1px] h-[6px] rounded", card)}
+          className={cn("mx-auto mb-[1px] h-[6px] rounded-sm", card)}
           style={{
             width: `calc(100% - ${(backgroundCards.length - index) * 16}px)`,
           }}
         />
       ))}
-      <div className="rounded-md bg-pink-500 px-4 py-2">
-        <h3 className="text-md flex justify-between font-bold">
+      <div className="rounded-md bg-pink-500 px-4 py-2 text-white">
+        <h3 className="text-md flex justify-between font-semibold">
           <span>Goal</span>
 
           <SwapText
             initialText={`${goal}km`}
             finalText={`${(goal * progress) / 100}km`}
-            textClassName="text-md text-gray-300"
+            textClassName="text-md text-white/70"
           />
         </h3>
         <Progress progress={progress} />
@@ -53,18 +53,23 @@ export default function Cycling({
 }) {
   return (
     <div
-      className={cn("group/cycling flex h-52 w-52 flex-col rounded-3xl bg-zinc-900 p-4", className)}
+      className={cn(
+        "group/cycling flex h-52 w-52 flex-col rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm",
+        className,
+      )}
     >
       <div className="flex justify-between gap-2">
         <div>
           <div className="rounded-full bg-yellow-400/10 p-2">
-            <BikeIcon size={24} className="text-yellow-400" />
+            <BikeIcon size={24} className="text-yellow-600 dark:text-yellow-400" />
           </div>
         </div>
 
         <div className="flex-1 text-right">
-          <span className="block text-xl font-bold uppercase text-gray-400">{title}</span>
-          <span className="-mt-1 block text-sm text-gray-300">2h 30m</span>
+          <span className="block text-xl font-semibold uppercase text-muted-foreground">
+            {title}
+          </span>
+          <span className="-mt-1 block text-sm text-muted-foreground">2h 30m</span>
         </div>
       </div>
 
@@ -91,10 +96,10 @@ export default function Cycling({
             />
           </g>
         </svg>
-        <p className="mr-2 text-sm text-white">
+        <p className="mr-2 text-sm text-foreground">
           <strong>188</strong> BPM
         </p>
-        <p className="text-sm text-white">
+        <p className="text-sm text-foreground">
           <strong>130</strong> AVG
         </p>
       </div>

@@ -334,7 +334,7 @@ function GooeyTabsTab({
         }
       }}
       className={cn(
-        tabFocusClass(isSelected ? "rounded" : "rounded-sm"),
+        tabFocusClass(isSelected ? "rounded-md" : "rounded-sm"),
         "relative grid h-10 cursor-pointer items-center overflow-visible text-white",
         "transition-[grid-template-columns,gap,padding,margin,border-radius] duration-200 ease-in-out motion-reduce:transition-none",
         gooeyTabGridClass(isSelected, hasIcon, hasVisibleLabel),

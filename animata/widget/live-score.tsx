@@ -56,10 +56,10 @@ const Header = ({ game }: { game: GameInfo }) => (
   <div className="flex items-center justify-between p-4">
     <div className="flex gap-1">
       <div className="h-6 w-6">{game.teamOne.icon}</div>
-      <p className="font-bold">{game.teamOne.name}</p>
+      <p className="font-semibold">{game.teamOne.name}</p>
     </div>
     <div className="flex gap-1">
-      <p className="font-bold">{game.teamTwo.name}</p>
+      <p className="font-semibold">{game.teamTwo.name}</p>
       <div className="h-6 w-6">{game.teamTwo.icon}</div>
     </div>
   </div>
@@ -118,7 +118,7 @@ export default function LiveScore() {
   // #endregion
 
   return (
-    <div className="group/score flex size-52 flex-col rounded-3xl bg-zinc-800 text-white">
+    <div className="group/score flex size-52 flex-col rounded-xl bg-zinc-800 text-white">
       <Header game={game} />
       <div className="flex w-full flex-1 items-center justify-center gap-2 px-4">
         <div className="flex">
@@ -131,7 +131,7 @@ export default function LiveScore() {
         </div>
       </div>
 
-      <div className="relative h-14 overflow-hidden rounded-b-3xl bg-zinc-950 text-white">
+      <div className="relative h-14 overflow-hidden rounded-b-xl bg-zinc-950 text-white">
         <div className="flex h-14 items-center justify-around overflow-hidden p-4 font-medium transition-transform group-hover/score:-translate-y-full">
           <div className="flex items-center gap-1 tabular-nums">
             <Triangle fill="white" size={6} />

@@ -110,7 +110,7 @@ export default function FundWidget({
     <div className={cn("relative flex size-52 items-center justify-center", containerClassName)}>
       <AnimatePresence initial={false}>
         <div className="flex h-72 w-64 origin-center scale-[0.72] flex-col items-center">
-          <div className="z-20 flex h-64 w-72 overflow-clip rounded-[35px] bg-white px-6 pt-6 shadow-[0px_0px_10px_1px_#bec2bf]">
+          <div className="z-20 flex h-64 w-72 overflow-clip rounded-xl border border-border bg-card px-6 pt-6 text-card-foreground shadow-sm">
             <motion.div
               key={activeDiv}
               custom={direction}
@@ -129,7 +129,7 @@ export default function FundWidget({
                 transform: `rotateY(${rotateYValue}deg)`,
               }}
             >
-              <div className="h-56 w-56 bg-white">
+              <div className="h-56 w-56 bg-card">
                 <h1 className="mb-3 text-6xl font-bold">{funds[activeDiv].value}</h1>
                 {funds[activeDiv].change < 0 ? (
                   <h2 className="text-2xl font-bold text-red-500">
@@ -140,7 +140,7 @@ export default function FundWidget({
                     {funds[activeDiv].change}% &#8593;
                   </h2>
                 )}
-                <h1 className="mb-2 mt-14 text-4xl font-bold text-gray-500">
+                <h1 className="mb-2 mt-14 text-4xl font-bold text-muted-foreground">
                   {funds[activeDiv].label}
                 </h1>
               </div>
@@ -150,8 +150,10 @@ export default function FundWidget({
                 return (
                   <motion.span
                     key={index}
-                    className="my-1 h-2 w-2 rounded-full bg-black"
-                    style={{ backgroundColor: index === activeDiv ? "black" : "gray" }}
+                    className={cn(
+                      "my-1 h-2 w-2 rounded-full",
+                      index === activeDiv ? "bg-foreground" : "bg-muted-foreground",
+                    )}
                     initial={{ height: 8 }}
                     animate={{ height: index === activeDiv ? 30 : 8 }}
                     onClick={() => skipToDiv(index)}
@@ -160,7 +162,7 @@ export default function FundWidget({
               })}
             </div>
           </div>
-          <div className="z-10 -mt-8 h-10 w-[270px] rounded-b-[35px] bg-white shadow-[0px_0px_5px_1px_#bec2bf]"></div>
+          <div className="z-10 -mt-8 h-10 w-[270px] rounded-b-xl border border-border bg-card shadow-sm"></div>
         </div>
       </AnimatePresence>
     </div>

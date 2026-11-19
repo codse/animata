@@ -46,7 +46,7 @@ const itemListDefault: Item[] = [
   },
   {
     id: "Item-005",
-    icon: <Icon className="text-white">A</Icon>,
+    icon: <Icon className="text-foreground">A</Icon>,
     name: "Apple",
     type: "Devices",
     amount: 14.87,
@@ -79,7 +79,7 @@ const TransitionList = ({ itemList }: { itemList?: Item[] }) => {
             animate={{ height: "3rem", scale: 1 }}
             exit={{ height: 0, scale: 0, margin: 0 }}
             transition={{ duration: 0.5 }}
-            className="m-2 flex h-12 items-center rounded-lg border border-gray-400 bg-primary/5 text-secondary-foreground"
+            className="m-2 flex h-12 items-center rounded-lg border border-border bg-primary/5 text-secondary-foreground"
           >
             <div className="ml-4 w-8">{item.icon}</div>
             <div className="flex flex-1 justify-between px-4">

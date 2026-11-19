@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 function BentoCard({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("relative h-full w-full overflow-hidden rounded-2xl p-4", className)}>
+    <div className={cn("relative h-full w-full overflow-hidden rounded-xl p-4", className)}>
       {children}
     </div>
   );
@@ -27,7 +27,7 @@ export default function Five() {
         <div className="flex flex-col">Another Section</div>
       </BentoCard>
 
-      <BentoCard className="bg-zinc-300 sm:col-start-2">
+      <BentoCard className="bg-muted sm:col-start-2">
         <div className="flex flex-col">Add Widget</div>
       </BentoCard>
     </div>

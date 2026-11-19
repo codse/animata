@@ -33,7 +33,7 @@ export default function AnimatedBorderTrail({
   return (
     <div
       {...props}
-      className={cn("relative h-fit w-fit overflow-hidden rounded-2xl bg-gray-200 p-px", className)}
+      className={cn("relative h-fit w-fit overflow-hidden rounded-xl bg-border p-px", className)}
     >
       <div
         className="absolute inset-0 h-full w-full"
@@ -44,7 +44,7 @@ export default function AnimatedBorderTrail({
       />
       <div
         className={cn(
-          "relative h-full w-full overflow-hidden rounded-[15px] bg-white",
+          "relative h-full w-full overflow-hidden rounded-xl bg-card text-card-foreground",
           contentClassName,
         )}
       >
