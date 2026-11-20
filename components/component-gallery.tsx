@@ -37,21 +37,47 @@ function matchItems(
   );
 }
 
-/** Three hand-drawn tildes either side of the end-of-gallery note. */
-function Tildes() {
+/**
+ * A pen flourish: a dot, a wave rolling toward the note, one loop, and a tail. The end of the
+ * gallery has one on each side, mirrored, and they draw themselves in when the note scrolls in.
+ */
+function Flourish() {
   return (
-    <span className="collection-tildes" aria-hidden="true">
-      {[0, 1, 2].map((index) => (
-        <svg key={index} width="16" height="8" viewBox="0 0 16 8" fill="none">
-          <path
-            d="M1.5 5.5C3.5 2 5.5 2 8 4s4.5 2 6.5-1.5"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-        </svg>
-      ))}
-    </span>
+    <svg className="collection-flourish" width="96" height="16" viewBox="0 0 96 16" fill="none">
+      <circle cx="3" cy="8" r="1.5" fill="currentColor" />
+      <path
+        d="M7 8C12 3.5 17 3.5 22 8S32 12.5 37 8 47 3.5 52 8C56 11.5 62 12.5 68 10.5 74 8.5 75 3.5 71.5 3 68 2.5 66.5 7 69 10 72 13.5 82 10 93 8"
+        pathLength={1}
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Marks the end of the gallery once its last tile has loaded. */
+function GalleryEnd() {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setDrawn(true);
+      observer.disconnect();
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <p ref={ref} className="collection-end" data-drawn={drawn ? "" : undefined}>
+      <Flourish />
+      <span>You’ve reached the end</span>
+      <Flourish />
+    </p>
   );
 }
 
@@ -414,13 +440,7 @@ export function ComponentGallery({
       <div className="collection-results">
         <GalleryGrid items={visible} pending={isPending} showCategory={!section} />
         {hasMore && <div ref={moreRef} className="collection-more" aria-hidden="true" />}
-        {!hasMore && filtered.length > 0 && (
-          <p className="collection-end">
-            <Tildes />
-            <span>You’ve reached the end of the page</span>
-            <Tildes />
-          </p>
-        )}
+        {!hasMore && filtered.length > 0 && <GalleryEnd />}
       </div>
     </main>
   );

@@ -798,7 +798,8 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
     transition: none;
   }
 }
-/* The end of the gallery: a quiet note between two runs of tildes that bob in a slow wave. */
+/* The end of the gallery: a quiet note between two pen flourishes, mirrored, that draw
+   themselves in toward the note when it scrolls into view. */
 .collection-end {
   display: flex;
   align-items: center;
@@ -812,33 +813,54 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   text-transform: uppercase;
   color: hsl(var(--muted-foreground));
 }
-.collection-tildes {
-  display: flex;
-  gap: 4px;
-  color: hsl(var(--muted-foreground) / 0.6);
+.collection-flourish {
+  flex-shrink: 0;
+  color: hsl(var(--muted-foreground) / 0.7);
 }
-@keyframes collection-tilde-bob {
-  50% {
-    transform: translateY(-2px);
-  }
+.collection-flourish:last-child {
+  transform: scaleX(-1);
 }
-.collection-tildes svg {
-  animation: collection-tilde-bob 2.4s ease-in-out infinite;
+.collection-flourish path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
 }
-.collection-tildes svg:nth-child(2) {
-  animation-delay: -0.8s;
+.collection-flourish circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
 }
-.collection-tildes svg:nth-child(3) {
-  animation-delay: -1.6s;
+.collection-end span {
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 400ms ease-out 500ms;
+}
+.collection-end[data-drawn] .collection-flourish path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1100ms cubic-bezier(0.65, 0, 0.35, 1) 160ms;
+}
+.collection-end[data-drawn] .collection-flourish circle {
+  transform: none;
+  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.collection-end[data-drawn] span {
+  opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
-  .collection-tildes svg {
-    animation: none;
+  .collection-flourish path,
+  .collection-end[data-drawn] .collection-flourish path {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+  .collection-flourish circle,
+  .collection-end span {
+    transform: none;
+    opacity: 1;
+    transition: none;
   }
 }
-@media (max-width: 480px) {
-  .collection-tildes svg:first-child {
-    display: none;
+@media (max-width: 600px) {
+  .collection-flourish {
+    width: 56px;
   }
 }
 /* Scroll sentinel: reaching it loads the next page of tiles. */
