@@ -57,8 +57,32 @@ function Flourish() {
   );
 }
 
+/** Each gallery view gets its own sign-off, picked from its title so it stays put on reload. */
+const END_LINES = [
+  "You’ve reached the end",
+  "This is the end",
+  "Want more? Make one",
+  "That’s the whole folder",
+  "Roll credits",
+  "Nothing left to scroll",
+  "End of the line",
+  "Fin",
+  "You scrolled it all",
+  "No more where those came from",
+  "The rest is up to you",
+  "Scroll back up, it’s fine",
+  "Out of tiles, not ideas",
+  "That’s a wrap",
+];
+
+function endLine(title: string) {
+  let hash = 0;
+  for (const char of title) hash = (hash * 31 + char.charCodeAt(0)) | 0;
+  return END_LINES[Math.abs(hash) % END_LINES.length];
+}
+
 /** Marks the end of the gallery once its last tile has loaded. */
-function GalleryEnd() {
+function GalleryEnd({ title }: { title: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
   const [drawn, setDrawn] = useState(false);
   useEffect(() => {
@@ -75,7 +99,7 @@ function GalleryEnd() {
   return (
     <p ref={ref} className="collection-end" data-drawn={drawn ? "" : undefined}>
       <Flourish />
-      <span>You’ve reached the end</span>
+      <span>{endLine(title)}</span>
       <Flourish />
     </p>
   );
@@ -440,7 +464,7 @@ export function ComponentGallery({
       <div className="collection-results">
         <GalleryGrid items={visible} pending={isPending} showCategory={!section} />
         {hasMore && <div ref={moreRef} className="collection-more" aria-hidden="true" />}
-        {!hasMore && filtered.length > 0 && <GalleryEnd />}
+        {!hasMore && filtered.length > 0 && <GalleryEnd title={title} />}
       </div>
     </main>
   );
