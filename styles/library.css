@@ -374,7 +374,7 @@ html[data-browse-query] .collection {
   /* Pull the row out by the tab padding so labels line up with the title above. It stops
      short of the search and sort tools, and fades only at an edge with more chips past it. */
   margin: 0 0 0 -10px;
-  padding: 0 0 var(--space-xl);
+  padding: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
