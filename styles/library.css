@@ -313,17 +313,6 @@ html[data-browse-query] .collection {
   line-height: 44px;
   letter-spacing: -0.03em;
 }
-/* The count reads as a footnote to the title: mono, small, on its cap line. */
-.collection-count {
-  margin-top: 5px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 16px;
-  letter-spacing: 0;
-  font-variant-numeric: tabular-nums;
-  color: hsl(var(--muted-foreground));
-}
 /* One line on desktop, so switching categories never moves the bar or the grid. Every category
    line fits in 720px; a narrower window ends it with an ellipsis instead of wrapping. */
 .collection-header p {
@@ -336,6 +325,52 @@ html[data-browse-query] .collection {
   font-size: 15px;
   line-height: 22px;
   color: hsl(var(--muted-foreground));
+}
+/* The bar's left side while the sidebar is on screen: how many components the grid shows, led
+   by the selection's name once the bar sticks and the title has scrolled away. */
+.collection-summary {
+  display: none;
+  flex: 1;
+  min-width: 0;
+  align-items: baseline;
+  white-space: nowrap;
+}
+.collection-summary-title {
+  overflow: hidden;
+  max-width: 0;
+  margin-right: 0;
+  opacity: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: var(--app-ui-medium, 500);
+  color: hsl(var(--foreground));
+  transition:
+    max-width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin-right 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease-out;
+}
+.collection-filter-bars[data-stuck] .collection-summary-title {
+  max-width: 320px;
+  margin-right: 12px;
+  opacity: 1;
+}
+.collection-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+}
+/* Desktop with the sidebar open: the sidebar lists the categories, so the bar shows the summary
+   instead of repeating them as tabs. Collapsed, or on phones, the tabs come back. */
+@media (min-width: 768px) {
+  html:not([data-sidebar="collapsed"]) .collection-summary {
+    display: flex;
+  }
+  html:not([data-sidebar="collapsed"]) .collection-filter-stack,
+  html:not([data-sidebar="collapsed"]) .collection-tools::before {
+    display: none;
+  }
 }
 /* A quiet field in the bar's tools: no fill until it is hovered, focused or in use. */
 .collection-search {
@@ -920,7 +955,8 @@ html[data-browse-query] .collection {
   .sidebar-link,
   .collection-categories a,
   .collection-category-all,
-  .collection-search {
+  .collection-search,
+  .collection-summary-title {
     transition: none;
   }
   .collection-item:has(.example-link:active) .example-frame {

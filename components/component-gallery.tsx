@@ -269,6 +269,8 @@ export function ComponentGallery({
     };
   }, []);
 
+  const title = section?.title ?? (discover ? "Explore" : (collection?.title ?? "Components"));
+
   return (
     <main
       id="main-content"
@@ -276,13 +278,18 @@ export function ComponentGallery({
       data-collection={collection ? "category" : "all"}
     >
       <header className="collection-header">
-        <h1>
-          {section?.title ?? (discover ? "Explore" : (collection?.title ?? "Components"))}
-          <span className="collection-count">{count}</span>
-        </h1>
+        <h1>{title}</h1>
         <p>{section ? descriptions[section.slug] : collection?.description}</p>
       </header>
       <div ref={barRef} className="collection-filter-bars">
+        {/* With the sidebar on screen it is the navigation, so the bar only counts and refines.
+            Stuck, it also names the selection, since the title has scrolled away. */}
+        <p className="collection-summary">
+          <span className="collection-summary-title">{title}</span>
+          <span className="collection-count">
+            {count} {count === 1 ? "component" : "components"}
+          </span>
+        </p>
         <div className="collection-filter-stack">
           {!singleCollection && (
             <div className="collection-toolbar">
