@@ -343,88 +343,6 @@ html[data-browse-query] .collection {
     display: none;
   }
 }
-/* Filter and sort share one recipe: a shade field with a hairline ring, 32px tall. */
-.collection-search {
-  position: relative;
-  flex-shrink: 0;
-  width: 224px;
-}
-.collection-search > svg {
-  position: absolute;
-  top: 50%;
-  left: 10px;
-  transform: translateY(-50%);
-  color: hsl(var(--muted-foreground));
-  pointer-events: none;
-}
-.collection-search input {
-  width: 100%;
-  height: 32px;
-  padding: 0 34px 0 32px;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: hsl(var(--shade));
-  color: hsl(var(--foreground));
-  font-size: 13px;
-  line-height: 16px;
-  transition:
-    background-color 130ms,
-    box-shadow 130ms;
-}
-.collection-search input:hover {
-  background: hsl(var(--shade-hover));
-}
-/* Focused, the field rises off its track like a selected pill, with a soft focus halo. */
-.collection-search input:focus {
-  outline: none;
-  background: hsl(var(--raised));
-  box-shadow:
-    var(--elevation-raise),
-    0 0 0 3px hsl(var(--foreground) / 0.1);
-}
-.collection-search kbd {
-  position: absolute;
-  top: 50%;
-  right: 6px;
-  display: grid;
-  place-items: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 4px;
-  transform: translateY(-50%);
-  border-radius: 5px;
-  background: hsl(var(--raised));
-  box-shadow: var(--elevation-raise);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1;
-  color: hsl(var(--muted-foreground));
-  pointer-events: none;
-}
-.collection-search:focus-within kbd {
-  opacity: 0;
-}
-.collection-search input::-webkit-search-cancel-button {
-  display: none;
-}
-.collection-search input::placeholder {
-  color: hsl(var(--muted-foreground));
-}
-.collection-search > button {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: var(--radius-inner);
-  color: hsl(var(--muted-foreground));
-}
-.collection-search > button:hover {
-  background: hsl(var(--shade-strong));
-  color: hsl(var(--foreground));
-}
 .collection-filter-bars {
   display: flex;
   align-items: center;
@@ -884,22 +802,6 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .collection-more {
   height: 1px;
 }
-.collection-empty {
-  padding: 80px 0;
-  font-size: 14px;
-}
-.collection-empty h2 {
-  font-family: var(--font-brand);
-  font-size: 24px;
-}
-.collection-empty p {
-  margin: 12px 0;
-  color: hsl(var(--muted-foreground));
-}
-.collection-empty button {
-  text-decoration: underline;
-  min-height: 44px;
-}
 @container gallery (min-width: 500px) {
   .collection-grid {
     --gallery-columns: 2;
@@ -961,12 +863,10 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
     order: 3;
     flex-basis: 100%;
   }
-  /* On phones the filter is an icon until it is used, then it covers the tabs while typing. */
   .collection-filter-bars {
     position: sticky;
   }
-  .collection-sort-segments.t-tabs,
-  .collection-search kbd {
+  .collection-sort-segments.t-tabs {
     display: none;
   }
   .collection-sort {
@@ -976,57 +876,8 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
     gap: 0;
     margin-right: -8px;
   }
-  .collection-search {
-    width: 44px;
-    margin-right: 0;
-  }
-  .collection-search input,
-  .collection-search input:hover {
-    box-shadow: none;
-  }
-  .collection-search > svg {
-    left: 14px;
-  }
   .collection-tools::before {
     display: none;
-  }
-  .collection-search input {
-    height: 44px;
-    padding: 0;
-    font-size: 16px;
-    color: transparent;
-    background: transparent;
-  }
-  .collection-search input::placeholder {
-    color: transparent;
-  }
-  /* Open, it covers the title row only; the tabs stay usable below it. */
-  .collection-search:is(:focus-within, [data-active]) {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    z-index: 2;
-    width: auto;
-    background: hsl(var(--background));
-  }
-  .collection-search:is(:focus-within, [data-active]) > svg {
-    left: 12px;
-  }
-  .collection-search:is(:focus-within, [data-active]) input {
-    padding: 0 44px 0 38px;
-    color: hsl(var(--foreground));
-    background: hsl(var(--shade));
-  }
-  .collection-search:is(:focus-within, [data-active]) input::placeholder {
-    color: hsl(var(--muted-foreground));
-  }
-  .collection-search > button {
-    top: 8px;
-    right: 6px;
-    width: 32px;
-    height: 32px;
   }
   .collection-tools {
     height: 44px;
@@ -1067,8 +918,7 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   .collection-category,
   .sidebar-link,
   .collection-categories a,
-  .collection-category-all,
-  .collection-search {
+  .collection-category-all {
     transition: none;
   }
   .collection-item:has(.example-link:hover) .example-frame {

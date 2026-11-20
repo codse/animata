@@ -11,11 +11,10 @@ export type GalleryFilters = {
   collection: string;
   section: string;
   sort: string;
-  q: string;
 };
 
-const KEYS = ["collection", "section", "sort", "q"] as const;
-const DEFAULTS: GalleryFilters = { collection: "", section: "", sort: "featured", q: "" };
+const KEYS = ["collection", "section", "sort"] as const;
+const DEFAULTS: GalleryFilters = { collection: "", section: "", sort: "featured" };
 const listeners = new Set<() => void>();
 let snapshot = { search: "", filters: DEFAULTS };
 /** Filters of a browse link whose route has not committed yet. */
@@ -31,7 +30,6 @@ function parse(search: string): GalleryFilters {
     collection: params.get("collection") ?? DEFAULTS.collection,
     section: params.get("section") ?? DEFAULTS.section,
     sort: params.get("sort") ?? DEFAULTS.sort,
-    q: params.get("q") ?? DEFAULTS.q,
   };
 }
 

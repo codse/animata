@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownUp, ArrowUpRight, ChevronDown, Search, X } from "lucide-react";
+import { ArrowDownUp, ArrowUpRight, ChevronDown } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { memo, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 import CarbonAds from "@/components/ads";
@@ -30,16 +30,10 @@ function matchItems(
   items: LibraryComponent[],
   collection: string | undefined,
   section: string | undefined,
-  query = "",
 ) {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return items.filter(
     (item) =>
-      (!collection || item.collection === collection) &&
-      (!section || item.section === section) &&
-      words.every((word) =>
-        `${item.title} ${item.description} ${item.categoryTitle}`.toLowerCase().includes(word),
-      ),
+      (!collection || item.collection === collection) && (!section || item.section === section),
   );
 }
 
@@ -139,19 +133,6 @@ export function ComponentGallery({
   const categoryRef = useSlidingPill(selectedCategory);
   const sectionRef = useSlidingPill(`${collection?.slug ?? ""}:${section?.slug ?? "all"}`);
   const sortRef = useSlidingPill(filters.sort);
-  const filterRef = useRef<HTMLInputElement>(null);
-  // F focuses the filter, unless the reader is already typing somewhere.
-  useEffect(() => {
-    const down = (event: KeyboardEvent) => {
-      if (event.key !== "f" || event.metaKey || event.ctrlKey || event.altKey) return;
-      const target = event.target as HTMLElement;
-      if (target.isContentEditable || target.closest("input, textarea, select")) return;
-      event.preventDefault();
-      filterRef.current?.focus();
-    };
-    document.addEventListener("keydown", down);
-    return () => document.removeEventListener("keydown", down);
-  }, []);
   const base = discover ? "/" : "/components";
   function browseHref(collectionSlug?: string, sectionSlug?: string) {
     const [path, filters] = getCollectionHref(collectionSlug, sectionSlug, base).split("?");
@@ -231,7 +212,7 @@ export function ComponentGallery({
   }, [selectedCategory, section?.slug, immediate]);
 
   const filtered = useMemo(() => {
-    const result = matchItems(items, resultsCollection?.slug, resultsSection?.slug, results.q);
+    const result = matchItems(items, resultsCollection?.slug, resultsSection?.slug);
     if (results.sort === "az") result.sort((a, b) => a.title.localeCompare(b.title));
     if (results.sort === "recent")
       result.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
@@ -239,12 +220,12 @@ export function ComponentGallery({
   }, [items, results, resultsCollection, resultsSection]);
   // The count follows the active filter at once, ahead of the deferred grid.
   const count = useMemo(
-    () => matchItems(items, collection?.slug, section?.slug, filters.q).length,
-    [items, collection, section, filters.q],
+    () => matchItems(items, collection?.slug, section?.slug).length,
+    [items, collection, section],
   );
 
   // The page count belongs to one filter; a new filter starts again from the first page.
-  const filterKey = `${resultsCollection?.slug}:${resultsSection?.slug}:${results.sort}:${results.q}`;
+  const filterKey = `${resultsCollection?.slug}:${resultsSection?.slug}:${results.sort}`;
   const [page, setPage] = useState({ key: filterKey, count: PAGE_SIZE });
   const visibleCount = page.key === filterKey ? page.count : PAGE_SIZE;
   const visible = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
@@ -357,32 +338,6 @@ export function ComponentGallery({
           </AnimatePresence>
         </div>
         <div className="collection-tools">
-          <div className="collection-search" data-active={filters.q ? "" : undefined}>
-            <Search size={15} aria-hidden="true" />
-            <input
-              ref={filterRef}
-              type="search"
-              value={filters.q}
-              placeholder={`Filter ${title.toLowerCase()}`}
-              aria-keyshortcuts="F"
-              aria-label="Filter components by name or description"
-              onChange={(event) => galleryFilterActions.update({ q: event.target.value || null })}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") galleryFilterActions.update({ q: null });
-              }}
-            />
-            {filters.q ? (
-              <button
-                type="button"
-                aria-label="Clear filter"
-                onClick={() => galleryFilterActions.update({ q: null })}
-              >
-                <X size={14} aria-hidden="true" />
-              </button>
-            ) : (
-              <kbd>F</kbd>
-            )}
-          </div>
           {/* biome-ignore lint/a11y/useSemanticElements: a fieldset breaks the inline segmented layout. */}
           <div
             ref={sortRef}
@@ -439,14 +394,6 @@ export function ComponentGallery({
         {count} {count === 1 ? "component" : "components"}
       </span>
       <div className="collection-results">
-        {!filtered.length && !isPending && (
-          <div className="collection-empty">
-            <h2>Nothing matches “{results.q}”</h2>
-            <button type="button" onClick={() => galleryFilterActions.update({ q: null })}>
-              Clear the filter
-            </button>
-          </div>
-        )}
         <GalleryGrid items={visible} pending={isPending} showCategory={!section} />
         {hasMore && <div ref={moreRef} className="collection-more" aria-hidden="true" />}
       </div>
