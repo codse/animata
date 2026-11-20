@@ -2,7 +2,7 @@ import type { CompileOptions } from "@mdx-js/mdx";
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import type React from "react";
-import type { ComponentProps, HTMLAttributes } from "react";
+import { Children, type ComponentProps, type HTMLAttributes, isValidElement } from "react";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypePrettyCode, {
   type LineElement,
@@ -208,6 +208,35 @@ const postProcess = () => (tree: UnistTree) => {
   });
 };
 
+function Step({ className, ...props }: ComponentProps<"h3">) {
+  return (
+    <h3
+      className={cn(
+        "font-heading relative mt-8 scroll-m-20 text-xl font-semibold tracking-tight",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/**
+ * MDX puts a `<Step>` line in a paragraph, together with any text that follows it without a blank
+ * line. A heading cannot sit inside a paragraph, so the step is lifted out in front.
+ */
+function Paragraph({ children, ...props }: ComponentProps<"p">) {
+  const [first, ...rest] = Children.toArray(children);
+  if (!isValidElement(first) || first.type !== Step)
+    return baseComponents.p({ children, ...props });
+  const text = rest.filter((node) => typeof node !== "string" || node.trim());
+  return (
+    <>
+      {first}
+      {text.length ? baseComponents.p({ ...props, children: rest }) : null}
+    </>
+  );
+}
+
 const components = {
   Accordion,
   AccordionContent,
@@ -239,6 +268,7 @@ const components = {
     </div>
   ),
   ...baseComponents,
+  p: Paragraph,
   ChangeLogComponents: ({ children }: { children: React.ReactNode }) => {
     return <div className="grid md:grid-cols-2 gap-2 py-2">{children}</div>;
   },
@@ -327,15 +357,7 @@ const components = {
   PropsTable,
   AspectRatio,
   CodeBlockWrapper: ({ ...props }) => <CodeBlockWrapper className="rounded-md border" {...props} />,
-  Step: ({ className, ...props }: ComponentProps<"h3">) => (
-    <h3
-      className={cn(
-        "font-heading relative mt-8 scroll-m-20 text-xl font-semibold tracking-tight",
-        className,
-      )}
-      {...props}
-    />
-  ),
+  Step,
   Steps: ({ ...props }) => (
     <div
       className="[&>h3]:step steps mb-12 ml-4 border-l border-border pl-8 [counter-reset:step]"
