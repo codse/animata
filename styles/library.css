@@ -724,10 +724,13 @@ html[data-sidebar="collapsed"] .collection-description {
   isolation: isolate;
   transition: background-color 160ms ease-out;
 }
+/* The preview area keeps the same space below as the name row takes above, so the component
+   sits at the card's true center. */
 .collection-stage {
   position: relative;
   flex: 1;
   min-height: 0;
+  margin-bottom: 30px;
 }
 .example-frame {
   position: absolute;
@@ -781,6 +784,7 @@ html[data-sidebar="collapsed"] .collection-description {
 /* The tile's labels: the name in ink, the category as a small mono label, the description in
    muted text. The category only shows while the grid mixes categories. */
 .collection-caption {
+  position: relative;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -797,8 +801,28 @@ html[data-sidebar="collapsed"] .collection-description {
   line-height: 16px;
   color: hsl(var(--foreground));
 }
+/* Hovered, the category gives way to an arrow in the same corner. */
+.collection-caption > svg {
+  position: absolute;
+  top: 15px;
+  right: 14px;
+  color: hsl(var(--foreground));
+  opacity: 0;
+  transform: translate(-3px, 3px);
+  transition:
+    opacity 160ms ease-out,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.collection-item:has(.example-link:hover) .collection-caption > svg {
+  opacity: 1;
+  transform: none;
+}
+.collection-item:has(.example-link:hover) .collection-caption span {
+  opacity: 0;
+}
 .collection-caption span {
   flex-shrink: 0;
+  transition: opacity 120ms ease-out;
   font-family: var(--font-mono);
   font-size: 10px;
   line-height: 16px;
@@ -806,17 +830,15 @@ html[data-sidebar="collapsed"] .collection-description {
   text-transform: uppercase;
   color: hsl(var(--muted-foreground));
 }
-.collection-blurb {
-  overflow: hidden;
-  padding: 0 16px 14px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 12px;
-  line-height: 16px;
-  color: hsl(var(--muted-foreground));
+.example-frame {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.collection-item:has(.example-link:hover) .example-frame {
+  transform: scale(1.02);
 }
 .collection-item:has(.example-link:active) .example-frame {
   transform: scale(0.99);
+  transition-duration: 120ms;
 }
 /* Tiles fade in when they mount; tiles that stay across a filter change do not move or replay. */
 @keyframes collection-item-in {
@@ -1037,8 +1059,12 @@ html[data-sidebar="collapsed"] .collection-description {
   .sidebar-link,
   .collection-categories a,
   .collection-category-all,
-  .collection-search {
+  .collection-search,
+  .collection-caption > svg {
     transition: none;
+  }
+  .collection-item:has(.example-link:hover) .example-frame {
+    transform: none;
   }
   .collection-item:has(.example-link:active) .example-frame {
     transform: none;

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownUp, ChevronDown, Search, X } from "lucide-react";
+import { ArrowDownUp, ArrowUpRight, ChevronDown, Search, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { memo, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 import CarbonAds from "@/components/ads";
@@ -56,7 +56,7 @@ const GalleryTile = memo(function GalleryTile({
 }) {
   return (
     <li className="collection-item">
-      {/* One object: the name and category on top, the preview, then what it does. */}
+      {/* One object: the name and category on top, the preview centered in the card. */}
       <div className="collection-example">
         <div className="collection-caption">
           <h2>
@@ -67,11 +67,11 @@ const GalleryTile = memo(function GalleryTile({
             </LibraryLink>
           </h2>
           {showCategory && <span>{item.categoryTitle}</span>}
+          <ArrowUpRight size={14} aria-hidden="true" />
         </div>
         <div className="collection-stage">
           <LibraryPreview item={item} />
         </div>
-        <p className="collection-blurb">{item.description}</p>
       </div>
     </li>
   );
