@@ -56,12 +56,12 @@ export default function CalendarWidget({
 
   return (
     <motion.div
-      className="mx-auto max-w-sm rounded-xl bg-slate-200 text-slate-900 shadow-lg"
+      className="mx-auto max-w-sm rounded-4xl [corner-shape:squircle] bg-slate-200 text-slate-900 shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)]"
       initial={{ scale: 0.9, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ duration: 0.3 }}
     >
-      <div className="mx-auto max-w-sm rounded-xl px-6 py-2">
+      <div className="mx-auto max-w-sm rounded-2xl [corner-shape:squircle] px-6 py-2">
         <h2 className="mb-4 text-2xl font-semibold">{`${monthArray[month]} ${year}`}</h2>
         <div
           ref={scrollRef}
@@ -111,7 +111,7 @@ export default function CalendarWidget({
         </div>
       </div>
 
-      <div className="w-full rounded-xl bg-[#fefefe] px-6 shadow-lg">
+      <div className="w-full rounded-2xl [corner-shape:squircle] bg-[#fefefe] px-6 shadow-lg">
         <AnimatePresence mode="wait">
           {showEvents && (
             <motion.div

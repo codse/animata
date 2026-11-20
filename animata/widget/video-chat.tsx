@@ -143,7 +143,7 @@ export default function VideoChat() {
       layout
       transition={{ duration: 0.5 }}
       className={cn(
-        "mx-auto select-none rounded-xl bg-gray-700 text-white shadow-[0_0_0_1px_rgb(255_255_255/0.06),inset_0_1px_0_rgb(255_255_255/0.06),0_16px_32px_-12px_rgb(0_0_0/0.35)]",
+        "mx-auto select-none rounded-4xl [corner-shape:squircle] bg-gray-700 text-white shadow-[0_0_0_1px_rgb(255_255_255/0.06),inset_0_1px_0_rgb(255_255_255/0.06),0_16px_32px_-12px_rgb(0_0_0/0.35)]",
         width,
       )}
     >

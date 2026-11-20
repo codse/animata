@@ -57,7 +57,7 @@ export default function MusicStackInteraction({ albums }: albumsProps) {
   };
 
   return (
-    <div className="relative mx-auto h-[33rem] w-80 rounded-xl bg-gray-900 p-2 text-white">
+    <div className="relative mx-auto h-[33rem] w-80 rounded-4xl [corner-shape:squircle] bg-gray-900 p-2 text-white shadow-[0_0_0_1px_rgb(255_255_255/0.06),inset_0_1px_0_rgb(255_255_255/0.06),0_16px_32px_-12px_rgb(0_0_0/0.35)]">
       <motion.div
         className={cn("h-96 w-full", { "mt-24": !isGridView })}
         style={isGridView ? undefined : carouselStyles}

@@ -144,7 +144,7 @@ export default function TeamClock({
   return (
     <motion.div
       className={cn(
-        "relative flex flex-col overflow-hidden rounded-2xl [corner-shape:squircle] border transition-shadow duration-300 hover:shadow-lg md:flex-row",
+        "relative flex flex-col overflow-hidden rounded-4xl [corner-shape:squircle] border md:flex-row shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)]",
         "min-w-26 h-auto w-full md:w-[450px]",
         isMobile ? "team-clock-mobile" : "",
       )}
