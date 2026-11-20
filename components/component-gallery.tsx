@@ -37,6 +37,24 @@ function matchItems(
   );
 }
 
+/** Three hand-drawn tildes either side of the end-of-gallery note. */
+function Tildes() {
+  return (
+    <span className="collection-tildes" aria-hidden="true">
+      {[0, 1, 2].map((index) => (
+        <svg key={index} width="16" height="8" viewBox="0 0 16 8" fill="none">
+          <path
+            d="M1.5 5.5C3.5 2 5.5 2 8 4s4.5 2 6.5-1.5"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
 /**
  * One tile. Memoized on the item, so changing filters only mounts tiles that enter the
  * results and unmounts those that leave; tiles that stay keep their running preview.
@@ -396,6 +414,13 @@ export function ComponentGallery({
       <div className="collection-results">
         <GalleryGrid items={visible} pending={isPending} showCategory={!section} />
         {hasMore && <div ref={moreRef} className="collection-more" aria-hidden="true" />}
+        {!hasMore && filtered.length > 0 && (
+          <p className="collection-end">
+            <Tildes />
+            <span>You’ve reached the end of the page</span>
+            <Tildes />
+          </p>
+        )}
       </div>
     </main>
   );

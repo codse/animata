@@ -798,6 +798,49 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
     transition: none;
   }
 }
+/* The end of the gallery: a quiet note between two runs of tildes that bob in a slow wave. */
+.collection-end {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 0 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+.collection-tildes {
+  display: flex;
+  gap: 4px;
+  color: hsl(var(--muted-foreground) / 0.6);
+}
+@keyframes collection-tilde-bob {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+.collection-tildes svg {
+  animation: collection-tilde-bob 2.4s ease-in-out infinite;
+}
+.collection-tildes svg:nth-child(2) {
+  animation-delay: -0.8s;
+}
+.collection-tildes svg:nth-child(3) {
+  animation-delay: -1.6s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .collection-tildes svg {
+    animation: none;
+  }
+}
+@media (max-width: 480px) {
+  .collection-tildes svg:first-child {
+    display: none;
+  }
+}
 /* Scroll sentinel: reaching it loads the next page of tiles. */
 .collection-more {
   height: 1px;
