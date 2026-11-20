@@ -1,13 +1,13 @@
 .component-stage {
+  /* The props panel floats inside; the stage is its bounds and its size container. */
+  position: relative;
+  container: stage / inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   overflow: clip;
   border: 1px solid hsl(var(--border));
   border-radius: var(--radius-container, 12px);
   background: hsl(var(--background));
-}
-.component-stage[data-panel="open"] {
-  grid-template-columns: minmax(0, 1fr) 300px;
 }
 .stage-area {
   display: flex;
@@ -148,22 +148,68 @@
   transition-delay: 0s !important;
   transition-duration: 0.01ms !important;
 }
+/* The props panel floats over the preview, top right under the controls, only as tall as its
+   controls. It scrolls only when it would outgrow the stage. */
 .stage-panel {
+  position: absolute;
+  top: 64px;
+  right: 16px;
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  height: clamp(500px, 68svh, 720px);
-  border-left: 1px solid hsl(var(--border));
+  width: 280px;
+  max-height: calc(100% - 80px);
+  overflow: clip;
+  border-radius: 14px;
+  background: hsl(var(--background));
+  box-shadow:
+    0 0 0 1px hsl(var(--border)),
+    0 2px 4px -1px rgb(0 0 0 / 0.04),
+    0 12px 32px -8px rgb(0 0 0 / 0.16);
+}
+:root.dark .stage-panel {
+  box-shadow:
+    0 0 0 1px hsl(var(--border)),
+    inset 0 1px 0 rgb(255 255 255 / 0.04),
+    0 12px 32px -8px rgb(0 0 0 / 0.6);
+}
+.stage-panel-handle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 0 12px 0 6px;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.stage-panel-handle[data-dragging] {
+  cursor: grabbing;
+}
+.stage-panel-grip {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 28px;
+  border-radius: 6px;
+  color: hsl(var(--muted-foreground));
+  cursor: inherit;
+}
+.stage-panel-grip:hover {
+  color: hsl(var(--foreground));
+}
+.stage-panel-grip:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: -2px;
 }
 .stage-panel h2 {
-  flex: none;
-  padding: 16px 16px 8px;
   font-size: var(--app-ui-label-size, 13px);
   font-weight: var(--app-ui-medium, 500);
   line-height: var(--app-ui-label-line, 16px);
 }
 .stage-panel-body {
-  flex: 1;
+  flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
@@ -214,15 +260,28 @@
   line-height: 18px;
   resize: vertical;
 }
-@media (max-width: 860px) {
-  .component-stage[data-panel="open"] {
-    grid-template-columns: minmax(0, 1fr);
-  }
+/* A narrow stage has no room to float over: the panel stacks under the preview and stays put. */
+@container stage (max-width: 640px) {
   .stage-panel {
-    height: auto;
+    position: static;
+    width: auto;
     max-height: 420px;
-    border-left: 0;
+    translate: none !important;
+    border-radius: 0;
+    box-shadow: none;
     border-top: 1px solid hsl(var(--border));
+  }
+  :root.dark .stage-panel {
+    box-shadow: none;
+  }
+  .stage-panel-handle {
+    cursor: default;
+  }
+  .stage-panel-grip {
+    display: none;
+  }
+  .stage-panel-handle h2 {
+    padding-left: 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

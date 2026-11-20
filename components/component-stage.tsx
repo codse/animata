@@ -4,10 +4,10 @@ import {
   ArrowCounterClockwise,
   Check,
   Copy,
-  CornersOut,
   DeviceMobile,
+  DotsSixVertical,
   Monitor,
-  SidebarSimple,
+  SlidersHorizontal,
 } from "@phosphor-icons/react";
 import { MotionConfig } from "motion/react";
 import {
@@ -90,6 +90,129 @@ function useFitScale(
   return scale;
 }
 
+type Offset = { x: number; y: number };
+const STAGE_INSET = 16;
+const KEY_STEP = 16;
+// Where the reader left the props panel. Module scope, so it stays put while they page through
+// components; a reload starts it back in the corner.
+let lastOffset: Offset = { x: 0, y: 0 };
+
+/**
+ * Lets the floating props panel be dragged by its handle, kept inside the stage. The offset is a
+ * translate from the panel's corner anchor, so with no offset it sits where CSS puts it.
+ */
+function useDraggablePanel(
+  stage: React.RefObject<HTMLElement | null>,
+  panel: React.RefObject<HTMLElement | null>,
+) {
+  const [offset, setOffset] = useState<Offset>(lastOffset);
+  const current = useRef(offset);
+  current.current = offset;
+
+  /** Floating only: below the narrow-stage breakpoint the panel stacks and does not move. */
+  const floating = useCallback(
+    () => Boolean(panel.current && getComputedStyle(panel.current).position === "absolute"),
+    [panel],
+  );
+
+  const clamp = useCallback(
+    (next: Offset): Offset => {
+      const stageBox = stage.current?.getBoundingClientRect();
+      const panelBox = panel.current?.getBoundingClientRect();
+      if (!stageBox || !panelBox) return next;
+      // The panel's rect without the offset applied.
+      const left = panelBox.left - current.current.x;
+      const top = panelBox.top - current.current.y;
+      const clampAxis = (value: number, min: number, max: number) =>
+        Math.round(Math.min(Math.max(value, min), Math.max(min, max)));
+      return {
+        x: clampAxis(
+          next.x,
+          stageBox.left + STAGE_INSET - left,
+          stageBox.right - STAGE_INSET - (left + panelBox.width),
+        ),
+        y: clampAxis(
+          next.y,
+          stageBox.top + STAGE_INSET - top,
+          stageBox.bottom - STAGE_INSET - (top + panelBox.height),
+        ),
+      };
+    },
+    [stage, panel],
+  );
+
+  const place = useCallback(
+    (next: Offset) => {
+      const clamped = clamp(next);
+      lastOffset = clamped;
+      setOffset(clamped);
+    },
+    [clamp],
+  );
+
+  // A smaller stage or a taller panel pulls it back inside.
+  useEffect(() => {
+    const element = stage.current;
+    if (!element) return;
+    const observer = new ResizeObserver(() => {
+      if (floating()) place(current.current);
+    });
+    observer.observe(element);
+    if (panel.current) observer.observe(panel.current);
+    return () => observer.disconnect();
+  }, [stage, panel, floating, place]);
+
+  const dragProps = {
+    onPointerDown(event: React.PointerEvent<HTMLElement>) {
+      if (event.button !== 0 || !floating()) return;
+      const start = { x: event.clientX, y: event.clientY, offset: current.current };
+      const handle = event.currentTarget;
+      handle.setPointerCapture(event.pointerId);
+      handle.dataset.dragging = "";
+      const move = (moveEvent: PointerEvent) =>
+        place({
+          x: start.offset.x + moveEvent.clientX - start.x,
+          y: start.offset.y + moveEvent.clientY - start.y,
+        });
+      const end = () => {
+        delete handle.dataset.dragging;
+        handle.removeEventListener("pointermove", move);
+        handle.removeEventListener("pointerup", end);
+        handle.removeEventListener("pointercancel", end);
+      };
+      handle.addEventListener("pointermove", move);
+      handle.addEventListener("pointerup", end);
+      handle.addEventListener("pointercancel", end);
+    },
+    onDoubleClick() {
+      place({ x: 0, y: 0 });
+    },
+  };
+  const keyProps = {
+    onKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+      if (!floating()) return;
+      const step = event.shiftKey ? KEY_STEP * 4 : KEY_STEP;
+      const moves: Record<string, Offset> = {
+        ArrowLeft: { x: -step, y: 0 },
+        ArrowRight: { x: step, y: 0 },
+        ArrowUp: { x: 0, y: -step },
+        ArrowDown: { x: 0, y: step },
+      };
+      if (event.key === "Home") {
+        event.preventDefault();
+        place({ x: 0, y: 0 });
+        return;
+      }
+      const delta = moves[event.key];
+      if (!delta) return;
+      event.preventDefault();
+      place({ x: current.current.x + delta.x, y: current.current.y + delta.y });
+    },
+  };
+
+  return { offset, dragProps, keyProps };
+}
+
 function CopyCodeButton({
   getCode,
   onFail,
@@ -143,20 +266,24 @@ export function ComponentStage({
   const [slow, setSlow] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [view, setView] = useState<"desktop" | "phone">("desktop");
-  const [fullStage, setFullStage] = useState(false);
+  const [panelHidden, setPanelHidden] = useState(false);
   const [unCopied, setUnCopied] = useState<string>();
   const canvas = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const scale = useFitScale(canvas, size, view === "desktop");
+  const stage = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const { offset, dragProps, keyProps } = useDraggablePanel(stage, panelRef);
   useSlowPlayback(viewport, slow);
 
   const replay = useCallback(() => setRevision((value) => value + 1), []);
   const copyCode = getCode ?? (() => details?.source);
-  const showPanel = Boolean(panel) && !fullStage;
+  const showPanel = Boolean(panel) && !panelHidden;
   const percent = Math.round(scale * 100);
 
   return (
     <section
+      ref={stage}
       className="component-stage"
       data-panel={showPanel ? "open" : "closed"}
       aria-label={`${details?.title ?? "Component"} preview`}
@@ -209,15 +336,11 @@ export function ComponentStage({
             <button
               type="button"
               className="stage-icon"
-              aria-label={fullStage ? "Show props" : "Full stage"}
-              aria-pressed={fullStage}
-              onClick={() => setFullStage((value) => !value)}
+              aria-label="Props"
+              aria-pressed={showPanel}
+              onClick={() => setPanelHidden((value) => !value)}
             >
-              {fullStage ? (
-                <SidebarSimple size={16} aria-hidden />
-              ) : (
-                <CornersOut size={16} aria-hidden />
-              )}
+              <SlidersHorizontal size={16} aria-hidden />
             </button>
           )}
           {!showPanel && <CopyCodeButton getCode={copyCode} onFail={setUnCopied} />}
@@ -249,8 +372,26 @@ export function ComponentStage({
         </div>
       </div>
       {showPanel && (
-        <aside className="stage-panel" aria-label="Props">
-          <h2>Props</h2>
+        // Floats over the preview at the height its controls need; drag it by the header.
+        <aside
+          ref={panelRef}
+          className="stage-panel"
+          aria-label="Props"
+          style={{ translate: `${offset.x}px ${offset.y}px` }}
+        >
+          {/* The whole header is the pointer drag area; the grip button is its keyboard equivalent. */}
+          <header className="stage-panel-handle" {...dragProps}>
+            <button
+              type="button"
+              className="stage-panel-grip"
+              aria-label="Move props panel"
+              aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Home"
+              {...keyProps}
+            >
+              <DotsSixVertical size={14} aria-hidden />
+            </button>
+            <h2>Props</h2>
+          </header>
           <div className="stage-panel-body">{panel}</div>
           <footer>
             <CopyCodeButton getCode={copyCode} onFail={setUnCopied} className="stage-copy-wide" />
