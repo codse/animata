@@ -32,8 +32,8 @@
   --radius-control: 10px;
   --radius-inner: 8px;
   --gutter: 24px;
-  /* The shared top row (wordmark, page titles, breadcrumbs) sits at y 12 to 44. */
-  --top-row: 12px;
+  /* The shared top row (wordmark, page titles, breadcrumbs) sits at y 8 to 40. */
+  --top-row: 8px;
   --foreground: 40 8% 12%;
   --muted-foreground: 40 5% 41%;
   --muted: var(--shade);

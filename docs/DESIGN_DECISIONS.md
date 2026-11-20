@@ -70,8 +70,8 @@ When sources disagree, trust them in this order:
 - Pressed controls use an ink outline with a subtle wash.
 - **Back and Next live in a footer that stays on screen.** They are fixed-width (200px, 140px on phones), so the layout never moves with a neighbor's name, and they walk the categories in sidebar order without dead ends. ← and → page when no field has focus. Next uses the strong shade, not ink.
 - The scrubber between them is a pointer shortcut only: one hairline per component in the category, growing from a shared baseline by pixel distance to the pointer, each on its own spring. It is hidden on touch and from screen readers, since the sidebar lists every component.
-- **A component page is bar, content, pager.** The breadcrumb bar (56px, with GitHub on the right) and the pager live in the layout, outside the route frame. They stay mounted while pages change, so only the content fades and the pager's current line moves to the new page.
-- The shared top row (wordmark, page titles, breadcrumbs) sits at y 12 to 44, set by `--top-row`.
+- **A component page is bar, content, pager.** The breadcrumb bar (48px, with GitHub on the right) and the pager live in the layout, outside the route frame. They stay mounted while pages change, so only the content fades and the pager's current line moves to the new page.
+- The shared top row (wordmark, page titles, breadcrumbs) sits at y 8 to 40, set by `--top-row`. Bars around it are 8, 32, 8: 48px tall.
 - There is no site footer. Site links (Getting started, Changelog, Tools & resources, Contribute, GitHub) live in the sidebar, so pages end with their content or the pager.
 
 ## Word list
