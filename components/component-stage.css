@@ -271,3 +271,14 @@
     transition: none;
   }
 }
+
+/* Tooltips under the stage's icon buttons: a small ink label, no arrow. */
+.stage-tip {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: var(--app-ui-medium, 500);
+}

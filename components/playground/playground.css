@@ -22,6 +22,14 @@
   --dial-text-secondary: hsl(var(--muted-foreground));
   font-family: inherit;
 }
+/* Light mode: DialKit's own field fill is a 4% black wash that disappears on the white panel.
+   Fields use the site's shade steps instead, so each control reads as a field. */
+:root:not(.dark) .playground-dials .dialkit-root {
+  --dial-surface: hsl(var(--shade));
+  --dial-surface-hover: hsl(var(--shade-hover));
+  --dial-surface-active: hsl(var(--shade-strong));
+  --dial-surface-subtle: hsl(var(--shade) / 0.6);
+}
 .playground-dials .dialkit-folder-title {
   font-size: var(--app-ui-label-size, 13px);
   line-height: var(--app-ui-label-line, 16px);
