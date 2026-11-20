@@ -280,9 +280,7 @@ export function ComponentGallery({
           {section?.title ?? (discover ? "Explore" : (collection?.title ?? "Components"))}
           <span className="collection-count">{count}</span>
         </h1>
-        {(section ? descriptions[section.slug] : collection?.description) && (
-          <p>{section ? descriptions[section.slug] : collection?.description}</p>
-        )}
+        <p>{section ? descriptions[section.slug] : collection?.description}</p>
       </header>
       <div ref={barRef} className="collection-filter-bars">
         <div className="collection-filter-stack">

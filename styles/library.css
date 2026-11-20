@@ -324,13 +324,18 @@ html[data-browse-query] .collection {
   font-variant-numeric: tabular-nums;
   color: hsl(var(--muted-foreground));
 }
+/* One line on desktop, so switching categories never moves the bar or the grid. Every category
+   line fits in 720px; a narrower window ends it with an ellipsis instead of wrapping. */
 .collection-header p {
-  max-width: 64ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  height: 22px;
+  max-width: 720px;
   margin-top: 10px;
   font-size: 15px;
   line-height: 22px;
   color: hsl(var(--muted-foreground));
-  text-wrap: balance;
 }
 /* A quiet field in the bar's tools: no fill until it is hovered, focused or in use. */
 .collection-search {
@@ -816,7 +821,13 @@ html[data-browse-query] .collection {
   .collection-count {
     margin-top: 4px;
   }
+  /* Phones: every category line runs to two lines here, so reserve two. */
   .collection-header p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    height: 40px;
     margin-top: 6px;
     font-size: 14px;
     line-height: 20px;
