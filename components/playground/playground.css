@@ -20,6 +20,10 @@
   --dial-text-primary: hsl(var(--foreground));
   --dial-text-label: hsl(var(--muted-foreground));
   --dial-text-secondary: hsl(var(--muted-foreground));
+  /* Hover and focus colors come from the site's tokens too. DialKit's own theme attribute can
+     lag a theme switch, which left a hovered slider value white on a light field. */
+  --dial-text-focus: hsl(var(--foreground));
+  --dial-border-hover: hsl(var(--foreground) / 0.16);
   font-family: inherit;
 }
 /* Light mode: DialKit's own field fill is a 4% black wash that disappears on the white panel.
