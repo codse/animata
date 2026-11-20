@@ -5,9 +5,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   overflow: clip;
-  border: 1px solid hsl(var(--border));
-  border-radius: var(--radius-container, 12px);
-  background: hsl(var(--background));
+  /* A surface, not a box: the stage is the preview shade with squircle corners, like the
+     gallery cards, and no outline. */
+  border-radius: 16px;
+  /* biome-ignore lint/correctness/noUnknownProperty: corner-shape is new; browsers without it keep the round corner. */
+  corner-shape: squircle;
+  background: var(--preview-surface);
 }
 .stage-area {
   display: flex;
@@ -58,10 +61,12 @@
 .stage-toggle:hover {
   background: hsl(var(--shade-hover));
 }
+/* Pressed reads as raised off the stage, the same as the selected view and sort pills. */
 .stage-toggle[aria-pressed="true"],
 .stage-icon[aria-pressed="true"] {
-  background: hsl(var(--shade-strong));
-  box-shadow: inset 0 0 0 1.5px hsl(var(--foreground));
+  background: hsl(var(--raised));
+  box-shadow: var(--elevation-raise);
+  color: hsl(var(--foreground));
 }
 .stage-scale {
   padding-inline: 4px;
@@ -84,7 +89,7 @@
 }
 .stage-view button[aria-pressed="true"] {
   background: hsl(var(--raised, var(--background)));
-  box-shadow: inset 0 0 0 1px hsl(var(--border));
+  box-shadow: var(--elevation-raise);
   color: hsl(var(--foreground));
 }
 .stage-copy {
@@ -160,18 +165,12 @@
   width: 280px;
   max-height: calc(100% - 80px);
   overflow: clip;
-  border-radius: 14px;
-  background: hsl(var(--background));
-  box-shadow:
-    0 0 0 1px hsl(var(--border)),
-    0 2px 4px -1px rgb(0 0 0 / 0.04),
-    0 12px 32px -8px rgb(0 0 0 / 0.16);
-}
-:root.dark .stage-panel {
-  box-shadow:
-    0 0 0 1px hsl(var(--border)),
-    inset 0 1px 0 rgb(255 255 255 / 0.04),
-    0 12px 32px -8px rgb(0 0 0 / 0.6);
+  /* The one thing above the stage: a raised surface with soft depth and no outline. */
+  border-radius: 16px;
+  /* biome-ignore lint/correctness/noUnknownProperty: corner-shape is new; browsers without it keep the round corner. */
+  corner-shape: squircle;
+  background: hsl(var(--raised));
+  box-shadow: var(--elevation-float);
 }
 .stage-panel-handle {
   display: flex;
@@ -219,8 +218,7 @@
   flex: none;
   align-items: center;
   gap: 8px;
-  padding: 16px;
-  border-top: 1px solid hsl(var(--border));
+  padding: 8px 16px 16px;
 }
 .stage-reset {
   height: 32px;
@@ -268,10 +266,6 @@
     max-height: 420px;
     translate: none !important;
     border-radius: 0;
-    box-shadow: none;
-    border-top: 1px solid hsl(var(--border));
-  }
-  :root.dark .stage-panel {
     box-shadow: none;
   }
   .stage-panel-handle {
