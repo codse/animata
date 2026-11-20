@@ -804,9 +804,12 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   line-height: 16px;
   color: hsl(var(--foreground));
 }
-/* The category only shows while the grid mixes categories. */
-.collection-tab span {
-  flex-shrink: 0;
+/* The category sits in the body's bottom-left corner, only while the grid mixes categories. */
+.collection-category {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  pointer-events: none;
   font-family: var(--font-mono);
   font-size: 10px;
   line-height: 16px;

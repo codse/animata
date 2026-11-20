@@ -57,7 +57,7 @@ const GalleryTile = memo(function GalleryTile({
   return (
     <li className="collection-item">
       {/* One object shaped like a folder: the name on its tab, an arrow in the notch beside it,
-          the preview in the body. */}
+          the preview in the body, and the category along its bottom edge. */}
       <div className="collection-example">
         <div className="collection-caption">
           <div className="collection-tab">
@@ -68,7 +68,6 @@ const GalleryTile = memo(function GalleryTile({
                 {item.title}
               </LibraryLink>
             </h2>
-            {showCategory && <span>{item.categoryTitle}</span>}
           </div>
           <span className="collection-go" aria-hidden="true">
             <ArrowUpRight size={14} />
@@ -76,6 +75,7 @@ const GalleryTile = memo(function GalleryTile({
         </div>
         <div className="collection-stage">
           <LibraryPreview item={item} />
+          {showCategory && <span className="collection-category">{item.categoryTitle}</span>}
         </div>
       </div>
     </li>
