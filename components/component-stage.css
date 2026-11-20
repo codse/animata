@@ -155,96 +155,23 @@
   top: 64px;
   right: 16px;
   z-index: 2;
-  isolation: isolate;
   display: flex;
   flex-direction: column;
   width: 280px;
   max-height: calc(100% - 80px);
   overflow: clip;
-  border-radius: 16px;
-  /* Glass: the preview's color shows through, softened. */
-  background: hsl(var(--background) / 0.7);
-  backdrop-filter: blur(24px) saturate(1.8);
+  border-radius: 14px;
+  background: hsl(var(--background));
   box-shadow:
-    0 0 0 1px hsl(var(--foreground) / 0.08),
-    inset 0 1px 0 rgb(255 255 255 / 0.8),
-    inset 0 -1px 0 rgb(0 0 0 / 0.03),
-    0 2px 4px -1px rgb(0 0 0 / 0.06),
-    0 18px 40px -14px rgb(0 0 0 / 0.24);
-  transition:
-    translate 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    scale 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 240ms ease-out;
-  animation: stage-panel-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-/* A sheen along the top edge, and a soft light that follows the pointer. Both sit behind the
-   controls. */
-.stage-panel::before,
-.stage-panel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-}
-.stage-panel::before {
-  background: linear-gradient(to bottom, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 56px);
-}
-.stage-panel::after {
-  background: radial-gradient(
-    220px circle at var(--light-x, 50%) var(--light-y, 0px),
-    rgb(255 255 255 / 0.6),
-    rgb(255 255 255 / 0) 70%
-  );
-  opacity: 0;
-  transition: opacity 300ms ease-out;
-}
-.stage-panel:hover::after {
-  opacity: 1;
-}
-/* Picked up: it lifts toward the reader and its shadow deepens; it follows the pointer exactly. */
-.stage-panel[data-dragging] {
-  scale: 1.02;
-  transition:
-    scale 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 240ms ease-out;
-  box-shadow:
-    0 0 0 1px hsl(var(--foreground) / 0.1),
-    inset 0 1px 0 rgb(255 255 255 / 0.8),
-    0 4px 8px -2px rgb(0 0 0 / 0.08),
-    0 32px 64px -16px rgb(0 0 0 / 0.32);
+    0 0 0 1px hsl(var(--border)),
+    0 2px 4px -1px rgb(0 0 0 / 0.04),
+    0 12px 32px -8px rgb(0 0 0 / 0.16);
 }
 :root.dark .stage-panel {
-  background: hsl(var(--background) / 0.6);
   box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.09),
-    inset 0 1px 0 rgb(255 255 255 / 0.12),
-    0 2px 4px -1px rgb(0 0 0 / 0.3),
-    0 18px 40px -14px rgb(0 0 0 / 0.7);
-}
-:root.dark .stage-panel::before {
-  background: linear-gradient(to bottom, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0) 56px);
-}
-:root.dark .stage-panel::after {
-  background: radial-gradient(
-    220px circle at var(--light-x, 50%) var(--light-y, 0px),
-    rgb(255 255 255 / 0.09),
-    rgb(255 255 255 / 0) 70%
-  );
-}
-:root.dark .stage-panel[data-dragging] {
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.12),
-    inset 0 1px 0 rgb(255 255 255 / 0.14),
-    0 32px 64px -16px rgb(0 0 0 / 0.8);
-}
-@keyframes stage-panel-in {
-  from {
-    opacity: 0;
-    scale: 0.96;
-    filter: blur(4px);
-  }
+    0 0 0 1px hsl(var(--border)),
+    inset 0 1px 0 rgb(255 255 255 / 0.04),
+    0 12px 32px -8px rgb(0 0 0 / 0.6);
 }
 .stage-panel-handle {
   display: flex;
@@ -341,19 +268,11 @@
     max-height: 420px;
     translate: none !important;
     border-radius: 0;
-    background: hsl(var(--background));
-    backdrop-filter: none;
     box-shadow: none;
-    animation: none;
     border-top: 1px solid hsl(var(--border));
   }
   :root.dark .stage-panel {
-    background: hsl(var(--background));
     box-shadow: none;
-  }
-  .stage-panel::before,
-  .stage-panel::after {
-    display: none;
   }
   .stage-panel-handle {
     cursor: default;
@@ -366,15 +285,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .stage-panel {
-    animation: none;
-  }
-  .stage-panel[data-dragging] {
-    scale: none;
-  }
   .stage-icon,
-  .stage-panel,
-  .stage-panel::after,
   .stage-toggle,
   .stage-view button,
   .stage-copy {

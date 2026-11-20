@@ -169,7 +169,6 @@ function useDraggablePanel(
       const handle = event.currentTarget;
       handle.setPointerCapture(event.pointerId);
       handle.dataset.dragging = "";
-      panel.current?.setAttribute("data-dragging", "");
       const move = (moveEvent: PointerEvent) =>
         place({
           x: start.offset.x + moveEvent.clientX - start.x,
@@ -177,7 +176,6 @@ function useDraggablePanel(
         });
       const end = () => {
         delete handle.dataset.dragging;
-        panel.current?.removeAttribute("data-dragging");
         handle.removeEventListener("pointermove", move);
         handle.removeEventListener("pointerup", end);
         handle.removeEventListener("pointercancel", end);
@@ -380,12 +378,6 @@ export function ComponentStage({
           className="stage-panel"
           aria-label="Props"
           style={{ translate: `${offset.x}px ${offset.y}px` }}
-          onPointerMove={(event) => {
-            // The light follows the pointer across the glass.
-            const box = event.currentTarget.getBoundingClientRect();
-            event.currentTarget.style.setProperty("--light-x", `${event.clientX - box.left}px`);
-            event.currentTarget.style.setProperty("--light-y", `${event.clientY - box.top}px`);
-          }}
         >
           {/* The whole header is the pointer drag area; the grip button is its keyboard equivalent. */}
           <header className="stage-panel-handle" {...dragProps}>
