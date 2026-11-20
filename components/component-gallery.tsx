@@ -20,6 +20,12 @@ import { getCollectionHref, type LibraryCollection } from "@/lib/component-taxon
 
 const PAGE_SIZE = 24;
 
+const SORTS = [
+  { value: "featured", label: "Featured" },
+  { value: "recent", label: "Newest" },
+  { value: "az", label: "A–Z" },
+] as const;
+
 function matchItems(
   items: LibraryComponent[],
   collection: string | undefined,
@@ -127,6 +133,20 @@ export function ComponentGallery({
   const selectedCategory = collection?.slug;
   const categoryRef = useSlidingPill(selectedCategory);
   const sectionRef = useSlidingPill(`${collection?.slug ?? ""}:${section?.slug ?? "all"}`);
+  const sortRef = useSlidingPill(filters.sort);
+  const filterRef = useRef<HTMLInputElement>(null);
+  // F focuses the filter, unless the reader is already typing somewhere.
+  useEffect(() => {
+    const down = (event: KeyboardEvent) => {
+      if (event.key !== "f" || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement;
+      if (target.isContentEditable || target.closest("input, textarea, select")) return;
+      event.preventDefault();
+      filterRef.current?.focus();
+    };
+    document.addEventListener("keydown", down);
+    return () => document.removeEventListener("keydown", down);
+  }, []);
   const base = discover ? "/" : "/components";
   function browseHref(collectionSlug?: string, sectionSlug?: string) {
     const [path, filters] = getCollectionHref(collectionSlug, sectionSlug, base).split("?");
@@ -359,16 +379,18 @@ export function ComponentGallery({
           <div className="collection-search" data-active={filters.q ? "" : undefined}>
             <Search size={15} aria-hidden="true" />
             <input
+              ref={filterRef}
               type="search"
               value={filters.q}
-              placeholder="Filter"
+              placeholder={`Filter ${title.toLowerCase()}`}
+              aria-keyshortcuts="F"
               aria-label="Filter components by name or description"
               onChange={(event) => galleryFilterActions.update({ q: event.target.value || null })}
               onKeyDown={(event) => {
                 if (event.key === "Escape") galleryFilterActions.update({ q: null });
               }}
             />
-            {filters.q && (
+            {filters.q ? (
               <button
                 type="button"
                 aria-label="Clear filter"
@@ -376,8 +398,35 @@ export function ComponentGallery({
               >
                 <X size={14} aria-hidden="true" />
               </button>
+            ) : (
+              <kbd>F</kbd>
             )}
           </div>
+          {/* biome-ignore lint/a11y/useSemanticElements: a fieldset breaks the inline segmented layout. */}
+          <div
+            ref={sortRef}
+            className="collection-sort-segments t-tabs"
+            role="group"
+            aria-label="Sort components"
+          >
+            <span className="t-tabs-pill" aria-hidden="true" />
+            {SORTS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                className="t-tab"
+                aria-pressed={sort === option.value}
+                onClick={() =>
+                  galleryFilterActions.update({
+                    sort: option.value === "featured" ? null : option.value,
+                  })
+                }
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          {/* Phones keep the compact native picker. */}
           <div className="collection-sort">
             <label className="sr-only" htmlFor={`${sortId}-sort`}>
               Sort components
@@ -392,9 +441,11 @@ export function ComponentGallery({
                 })
               }
             >
-              <option value="featured">Featured</option>
-              <option value="recent">Newest</option>
-              <option value="az">A–Z</option>
+              {SORTS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
             </select>
             <ChevronDown size={13} aria-hidden="true" />
           </div>
