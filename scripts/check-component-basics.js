@@ -77,6 +77,10 @@ const COLOR_IS_THE_SUBJECT = new Set(["background", "text", "preloader"]);
 
 /** Components that recreate a known look on purpose. Reason shown in the report. */
 const EXEMPT = {
+  "bento-grid/eight.tsx": "colorful bento tiles by design",
+  "bento-grid/gradient.tsx": "dark stage that shows off the gradients",
+  "graphs/bar-chart.tsx": "keeps its original bar spacing",
+  "graphs/ring-chart.tsx": "dark activity-ring tile by design",
   "button/algolia-blue-button.tsx": "recreates a brand button",
   "button/algolia-white-button.tsx": "recreates a brand button",
   "button/duolingo.tsx": "recreates a brand button",

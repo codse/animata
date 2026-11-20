@@ -40,6 +40,8 @@ export default function BarChart({ items, className, height: providedHeight }: B
 
   useEffect(() => {
     const timeout = setTimeout(() => {
+      // This is a hack to force the animation to run for the first time.
+      // We can use framer-motion to achieve this but just keeping it simple for now.
       setShouldUseValue(true);
     }, 250);
     return () => clearTimeout(timeout);
@@ -49,7 +51,7 @@ export default function BarChart({ items, className, height: providedHeight }: B
     <div
       ref={containerRef}
       className={cn(
-        "relative box-border flex min-h-4 w-full flex-wrap items-end gap-0.5 overflow-hidden",
+        "relative box-border flex min-h-4 w-full flex-wrap items-end gap-[2px] overflow-hidden",
         className,
       )}
       style={{ height }}
