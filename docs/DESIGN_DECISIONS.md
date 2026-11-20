@@ -77,6 +77,7 @@ When sources disagree, trust them in this order:
 - **A tile is one object.** A square shade surface, 16px squircle corners, no edge. The name sits top-left inside it, the category as a small uppercase mono label top-right (only while the grid mixes categories). Nothing else: no description in the card. The preview area keeps as much space below as the name row takes above, so the component sits at the card's center. Hover steps the surface up one shade, lifts the preview 2%, and swaps the category for an arrow.
 - Each tile measures what its preview actually draws and scales that to the shared 84% fill, centered. Canvas sizes in `lib/component-preview-layout.ts` are only a starting guess. Components still never grow past their real size.
 - The desktop sidebar collapses to a 56px rail (toggle, search, theme) with the panel button or ⌘\. The choice is remembered and restored before first paint, so the page never jumps.
+- **Content runs edge to edge.** Every page area spans the full width beside the sidebar with the shared `--gutter` (24px, 16px on phones) as its only padding. No wrapper caps and centers the content. Long prose keeps a 760px measure, aligned left, with the docs outline on the right edge.
 - There is no site footer. Site links (Getting started, Changelog, Tools & resources, Contribute, GitHub) live in the sidebar, so pages end with their content or the pager.
 
 ## Word list

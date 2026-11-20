@@ -293,8 +293,6 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
 .collection {
   padding: 0 var(--gutter) var(--space-2xl);
   container: gallery / inline-size;
-  max-width: 1900px;
-  margin-inline: auto;
 }
 html[data-browse-query] .collection {
   visibility: hidden;
@@ -1113,9 +1111,8 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .workbench-panels {
   display: grid;
   gap: 24px;
+  /* Full width with the shared gutter; nothing centers inside a narrower box. */
   width: 100%;
-  max-width: 1280px;
-  margin-inline: auto;
   padding: 32px var(--gutter) 48px;
 }
 .workbench-header > p {

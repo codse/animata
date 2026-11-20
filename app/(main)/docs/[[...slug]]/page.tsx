@@ -158,13 +158,13 @@ export default async function DocPage({ params }: DocPageProps) {
       <main
         id="main-content"
         className={cn(
-          "relative mx-auto max-w-[1440px] px-4 pb-6 pt-3 sm:px-7 lg:grid lg:grid-cols-[minmax(0,1fr)_180px] lg:gap-8 lg:pb-8",
+          "relative px-[var(--gutter)] pb-6 pt-3 lg:grid lg:grid-cols-[minmax(0,760px)_180px] lg:justify-between lg:gap-8 lg:pb-8",
           {
-            "lg:grid-cols-[1fr]": !hasToc,
+            "lg:grid-cols-[minmax(0,760px)]": !hasToc,
           },
         )}
       >
-        <div className="docs-content mx-auto w-full min-w-0">
+        <div className="docs-content w-full min-w-0">
           <div className="mb-4 flex h-8 items-center space-x-1 text-sm text-muted-foreground">
             <div className="overflow-hidden text-ellipsis whitespace-nowrap">Docs</div>
             <ChevronRightIcon className="h-4 w-4" />
