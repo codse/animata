@@ -299,18 +299,28 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
 html[data-browse-query] .collection {
   visibility: hidden;
 }
-.collection-heading {
+.collection-title {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
-  min-height: 32px;
-  margin-bottom: var(--space-md);
-}
-.collection-heading h1 {
+  height: 32px;
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 500;
   line-height: 28px;
   letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+/* The same short rule that sets sort apart, between the title and the chips. */
+.collection-title::after {
+  content: "";
+  width: 1px;
+  height: 16px;
+  margin-left: var(--space-lg);
+  background: hsl(var(--border));
+}
+.collection-title + .collection-filter-stack .collection-subsections.t-tabs {
+  margin-left: 0;
 }
 /* The count rides on the selected chip, so it always describes what the grid shows. */
 .chip-count {
@@ -722,9 +732,13 @@ html[data-browse-query] .collection {
   .collection {
     padding: 8px 16px 24px;
   }
-  .collection-heading {
-    min-height: 44px;
-    margin-bottom: var(--space-xs);
+  .collection-title {
+    height: 44px;
+    font-size: 18px;
+    line-height: 24px;
+  }
+  .collection-title::after {
+    margin-left: var(--space-md);
   }
   .collection-tools {
     height: 44px;

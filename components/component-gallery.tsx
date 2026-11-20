@@ -257,13 +257,13 @@ export function ComponentGallery({
       className="collection"
       data-collection={collection ? "category" : "all"}
     >
-      <header className="collection-heading">
-        <h1>{section?.title ?? collection?.title ?? (discover ? "Explore" : "Components")}</h1>
-      </header>
-      <div className="[&:not(:has(#carbonads))]:hidden">
-        <CarbonAds />
-      </div>
       <div ref={barRef} className="collection-filter-bars">
+        {/* The title leads the filter row: one bar, the way a component page leads with its
+            breadcrumb. A category page is titled by its category; browsing, the chips show it. */}
+        <h1 className="collection-title">
+          {(collectionPage && (section?.title ?? collection?.title)) ||
+            (discover ? "Explore" : "Components")}
+        </h1>
         <div className="collection-filter-stack">
           {!singleCollection && (
             <div className="collection-toolbar">
@@ -321,7 +321,7 @@ export function ComponentGallery({
                     scroll={false}
                     aria-current={!section ? "page" : undefined}
                   >
-                    All {collection.title.toLowerCase()}
+                    All
                     {!section && <span className="chip-count">{count}</span>}
                   </Link>
                   {collection.sections.map((item) => (
@@ -363,6 +363,9 @@ export function ComponentGallery({
             <ChevronDown size={13} aria-hidden="true" />
           </div>
         </div>
+      </div>
+      <div className="[&:not(:has(#carbonads))]:hidden">
+        <CarbonAds />
       </div>
       <span role="status" className="sr-only">
         {count} {count === 1 ? "component" : "components"}
