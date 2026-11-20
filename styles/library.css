@@ -299,85 +299,41 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
 html[data-browse-query] .collection {
   visibility: hidden;
 }
-/* The header names what the grid shows and how many; the bar below navigates and filters it. */
-.collection-header {
-  padding: 32px 0 20px;
-}
-.collection-header h1 {
+/* The title, its count and the tools share one 48px row, centered on the wordmark's row. */
+.collection-title {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-family: var(--font-display);
-  font-size: 40px;
-  font-weight: 500;
-  line-height: 44px;
-  letter-spacing: -0.03em;
-}
-/* One line on desktop, so switching categories never moves the bar or the grid. Every category
-   line fits in 720px; a narrower window ends it with an ellipsis instead of wrapping. */
-.collection-header p {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  height: 22px;
-  max-width: 720px;
-  margin-top: 10px;
-  font-size: 15px;
-  line-height: 22px;
-  color: hsl(var(--muted-foreground));
-}
-/* The bar's left side while the sidebar is on screen: how many components the grid shows, led
-   by the selection's name once the bar sticks and the title has scrolled away. */
-.collection-summary {
-  display: none;
-  flex: 1;
-  min-width: 0;
+  flex-shrink: 0;
   align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 32px;
+  letter-spacing: -0.015em;
   white-space: nowrap;
-}
-.collection-summary-title {
-  overflow: hidden;
-  max-width: 0;
-  margin-right: 0;
-  opacity: 0;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: var(--app-ui-medium, 500);
-  color: hsl(var(--foreground));
-  transition:
-    max-width 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    margin-right 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 160ms ease-out;
-}
-.collection-filter-bars[data-stuck] .collection-summary-title {
-  max-width: 320px;
-  margin-right: 12px;
-  opacity: 1;
 }
 .collection-count {
+  font-family: var(--font-sans);
   font-size: 13px;
-  line-height: 20px;
-  color: hsl(var(--muted-foreground));
-}
-.collection-count b {
-  font-weight: var(--app-ui-medium, 500);
-  font-variant-numeric: tabular-nums;
-  color: hsl(var(--foreground));
-}
-/* Stuck, the title says what is counted: "Widgets 30". */
-.collection-filter-bars[data-stuck] .collection-count-noun {
-  display: none;
-}
-.collection-filter-bars[data-stuck] .collection-count b {
   font-weight: 400;
+  line-height: 20px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
   color: hsl(var(--muted-foreground));
 }
-/* Desktop with the sidebar open: the sidebar lists the categories, so the bar shows the summary
-   instead of repeating them as tabs. Collapsed, or on phones, the tabs come back. */
+/* One line under the row, then the grid. It scrolls away; the row stays. */
+.collection-description {
+  overflow: hidden;
+  max-width: 720px;
+  margin-bottom: var(--space-lg);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: hsl(var(--muted-foreground));
+}
+/* With the sidebar on screen it lists the categories, so the row does not repeat them as tabs. */
 @media (min-width: 768px) {
-  html:not([data-sidebar="collapsed"]) .collection-summary {
-    display: flex;
-  }
   html:not([data-sidebar="collapsed"]) .collection-filter-stack,
   html:not([data-sidebar="collapsed"]) .collection-tools::before {
     display: none;
@@ -459,7 +415,8 @@ html[data-browse-query] .collection {
   flex-shrink: 0;
   align-items: center;
   height: 32px;
-  /* Bleed by the control inset so the last glyph meets the grid edge, as the tabs do on the left. */
+  margin-left: auto;
+  /* Bleed by the control inset so the last glyph meets the grid edge. */
   margin-right: -8px;
 }
 .collection-filter-stack:has(> .collection-toolbar) + .collection-tools {
@@ -529,9 +486,21 @@ html[data-browse-query] .collection {
   top: 0;
   z-index: var(--layer-toolbar);
   height: 48px;
-  margin-bottom: var(--space-xl);
   background: hsl(var(--background));
+}
+/* A hairline once content scrolls under the row, or wherever tabs sit on it: with the sidebar
+   collapsed, and on phones. */
+.collection-filter-bars[data-stuck],
+html[data-sidebar="collapsed"] .collection-filter-bars {
   box-shadow: inset 0 -1px 0 hsl(var(--border));
+}
+html[data-sidebar="collapsed"] .collection-description {
+  margin-top: var(--space-md);
+}
+@media (max-width: 767px) {
+  .collection-filter-bars {
+    box-shadow: inset 0 -1px 0 hsl(var(--border));
+  }
 }
 .collection-toolbar {
   display: flex;
@@ -543,8 +512,7 @@ html[data-browse-query] .collection {
 .collection-subsections.t-tabs {
   display: flex;
   gap: 0;
-  /* Pull the row out by the tab padding so the first label lines up with the title. */
-  margin: 0 0 0 -10px;
+  margin: 0;
   padding: 0;
   height: 48px;
   overflow-x: auto;
@@ -857,39 +825,43 @@ html[data-browse-query] .collection {
   .collection {
     padding: 8px 16px 24px;
   }
-  .collection-header {
-    padding: 16px 0 12px;
+  /* Phones: the title and tools on one row, the tabs on the next, then two lines of
+     description, which every category fills at this width. */
+  .collection-filter-bars {
+    flex-wrap: wrap;
+    height: auto;
+    column-gap: var(--space-sm);
   }
-  .collection-header h1 {
-    font-size: 30px;
-    line-height: 36px;
+  .collection-title {
+    flex: 1;
+    min-height: 48px;
+    align-items: center;
   }
-  .collection-count {
-    margin-top: 4px;
+  .collection-filter-stack {
+    order: 3;
+    flex-basis: 100%;
   }
-  /* Phones: every category line runs to two lines here, so reserve two. */
-  .collection-header p {
+  .collection-description {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-    white-space: normal;
     height: 40px;
-    margin-top: 6px;
-    font-size: 14px;
-    line-height: 20px;
+    margin-top: var(--space-md);
+    white-space: normal;
   }
   /* On phones the filter is an icon until it is used, then it covers the tabs while typing. */
   .collection-filter-bars {
     position: sticky;
   }
   .collection-search {
-    position: static;
     width: 44px;
     margin-right: 0;
   }
   .collection-search > svg {
-    left: auto;
-    margin-left: 14px;
+    left: 14px;
+  }
+  .collection-tools::before {
+    display: none;
   }
   .collection-search input {
     height: 44px;
@@ -901,9 +873,11 @@ html[data-browse-query] .collection {
   .collection-search input::placeholder {
     color: transparent;
   }
+  /* Open, it covers the title row only; the tabs stay usable below it. */
   .collection-search:is(:focus-within, [data-active]) {
     position: absolute;
-    inset: 0;
+    inset: 0 0 auto;
+    height: 48px;
     display: flex;
     align-items: center;
     z-index: 2;
@@ -912,7 +886,6 @@ html[data-browse-query] .collection {
   }
   .collection-search:is(:focus-within, [data-active]) > svg {
     left: 12px;
-    margin-left: 0;
   }
   .collection-search:is(:focus-within, [data-active]) input {
     padding: 0 44px 0 38px;
@@ -966,8 +939,7 @@ html[data-browse-query] .collection {
   .sidebar-link,
   .collection-categories a,
   .collection-category-all,
-  .collection-search,
-  .collection-summary-title {
+  .collection-search {
     transition: none;
   }
   .collection-item:has(.example-link:active) .example-frame {

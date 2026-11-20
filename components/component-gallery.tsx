@@ -277,22 +277,13 @@ export function ComponentGallery({
       className="collection"
       data-collection={collection ? "category" : "all"}
     >
-      <header className="collection-header">
-        <h1>{title}</h1>
-        <p>{section ? descriptions[section.slug] : collection?.description}</p>
-      </header>
+      {/* One row: the title and its count, the category tabs when the sidebar is not on screen,
+          then filter and sort. Only this row sticks; the description scrolls away under it. */}
       <div ref={barRef} className="collection-filter-bars">
-        {/* With the sidebar on screen it is the navigation, so the bar only counts and refines.
-            Stuck, it also names the selection, since the title has scrolled away. */}
-        <p className="collection-summary">
-          <span className="collection-summary-title">{title}</span>
-          <span className="collection-count">
-            <b>{count}</b>
-            <span className="collection-count-noun">
-              {count === 1 ? " component" : " components"}
-            </span>
-          </span>
-        </p>
+        <h1 className="collection-title">
+          {title}
+          <span className="collection-count">{count}</span>
+        </h1>
         <div className="collection-filter-stack">
           {!singleCollection && (
             <div className="collection-toolbar">
@@ -409,6 +400,9 @@ export function ComponentGallery({
           </div>
         </div>
       </div>
+      <p className="collection-description">
+        {section ? descriptions[section.slug] : collection?.description}
+      </p>
       <div className="[&:not(:has(#carbonads))]:hidden">
         <CarbonAds />
       </div>
