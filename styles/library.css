@@ -299,42 +299,96 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
 html[data-browse-query] .collection {
   visibility: hidden;
 }
-.collection-title {
+/* The header names what the grid shows, how many, and what they are for. The filter field sits
+   on the same top row as the title. */
+.collection-header {
   display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  height: 32px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-xl);
+  margin-bottom: var(--space-lg);
+}
+.collection-header-text {
+  min-width: 0;
+}
+.collection-header h1 {
   font-family: var(--font-display);
   font-size: 22px;
   font-weight: 500;
-  line-height: 28px;
+  line-height: 32px;
   letter-spacing: -0.012em;
-  white-space: nowrap;
 }
-/* The same short rule that sets sort apart, between the title and the chips. */
-.collection-title::after {
-  content: "";
-  width: 1px;
-  height: 16px;
-  margin-left: var(--space-lg);
-  background: hsl(var(--border));
+.collection-header p {
+  max-width: 64ch;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 20px;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
 }
-.collection-title + .collection-filter-stack .collection-subsections.t-tabs {
-  margin-left: 0;
-}
-/* The count rides on the selected chip, so it always describes what the grid shows. */
-.chip-count {
-  margin-left: 6px;
+.collection-count {
   font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 16px;
-  font-weight: 400;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+.collection-count:not(:last-child)::after {
+  content: "·";
+  margin: 0 8px;
+  font-family: var(--font-sans);
   color: hsl(var(--muted-foreground));
 }
-.collection-category-all[aria-current] .chip-count,
-.collection-categories a[aria-current] .chip-count {
-  color: hsl(var(--background) / 0.7);
+.collection-search {
+  position: relative;
+  flex-shrink: 0;
+  width: 260px;
+}
+.collection-search > svg {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  color: hsl(var(--muted-foreground));
+  pointer-events: none;
+}
+.collection-search input {
+  width: 100%;
+  height: 32px;
+  padding: 0 32px 0 34px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: hsl(var(--shade));
+  color: hsl(var(--foreground));
+  font-size: 13px;
+  line-height: 16px;
+  transition: background-color 130ms;
+}
+.collection-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.collection-search input::placeholder {
+  color: hsl(var(--muted-foreground));
+}
+.collection-search input:hover {
+  background: hsl(var(--shade-hover));
+}
+.collection-search input:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: -2px;
+}
+.collection-search > button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-inner);
+  color: hsl(var(--muted-foreground));
+}
+.collection-search > button:hover {
+  background: hsl(var(--shade-strong));
+  color: hsl(var(--foreground));
 }
 
 /* Chips scroll on the left; search and sort hold the end of the same sticky row. */
@@ -468,7 +522,8 @@ html[data-browse-query] .collection {
   white-space: nowrap;
 }
 .collection-subsections .t-tab[aria-current] {
-  color: hsl(var(--foreground));
+  color: hsl(var(--background));
+  transition: color 160ms ease-out;
 }
 .collection-subsections .t-tab:focus-visible {
   outline: 2px solid currentColor;
@@ -478,7 +533,10 @@ html[data-browse-query] .collection {
   top: 0;
   height: 32px;
   border-radius: var(--radius-control);
-  background: hsl(var(--shade-strong));
+  background: hsl(var(--foreground));
+}
+.collection-subsections .t-tab:not([aria-current]):hover {
+  color: hsl(var(--foreground));
 }
 @media (max-width: 767px) {
   .workbench-collection-crumb {
@@ -622,12 +680,24 @@ html[data-browse-query] .collection {
 .collection-item:has(.example-link:hover) .collection-example {
   border-color: hsl(var(--foreground) / 0.25);
 }
+/* Name and category on the first line, what it does on the second. The category only shows
+   while the grid mixes categories. */
 .collection-caption {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  padding: var(--space-sm) 0 0;
+  column-gap: var(--space-sm);
+  padding: 10px 2px 0;
+}
+.collection-caption p {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  color: hsl(var(--muted-foreground));
 }
 .collection-caption h2 {
   min-width: 0;
@@ -738,13 +808,25 @@ html[data-browse-query] .collection {
   .collection {
     padding: 8px 16px 24px;
   }
-  .collection-title {
-    height: 44px;
-    font-size: 18px;
-    line-height: 24px;
+  .collection-header {
+    flex-direction: column;
+    gap: var(--space-md);
   }
-  .collection-title::after {
-    margin-left: var(--space-md);
+  .collection-search {
+    width: 100%;
+  }
+  .collection-search input {
+    height: 44px;
+    font-size: 16px;
+  }
+  .collection-search > svg {
+    top: 14px;
+  }
+  .collection-search > button {
+    top: 6px;
+    right: 6px;
+    width: 32px;
+    height: 32px;
   }
   .collection-tools {
     height: 44px;

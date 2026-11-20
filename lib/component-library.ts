@@ -1,6 +1,6 @@
 import { getComponentCategories } from "@/lib/component-categories";
 import { getComponentPlacement } from "@/lib/component-taxonomy";
-import { getPublishedCategoryDocs } from "@/lib/published-docs";
+import { getPublishedCategoryDocs, getPublishedDoc } from "@/lib/published-docs";
 
 export type LibraryComponent = {
   title: string;
@@ -59,4 +59,14 @@ export function getComponentLibrary(): LibraryComponent[] {
         a.title.localeCompare(b.title)
       );
     });
+}
+
+/** One line per category for the gallery header, from each category page's description. */
+export function getCategoryDescriptions(): Record<string, string> {
+  return Object.fromEntries(
+    getComponentCategories().flatMap((category) => {
+      const description = getPublishedDoc(category.slug)?.description;
+      return description ? [[category.slug, description]] : [];
+    }),
+  );
 }

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { ComponentGallery } from "@/components/component-gallery";
-import { getComponentLibrary } from "@/lib/component-library";
+import { getCategoryDescriptions, getComponentLibrary } from "@/lib/component-library";
 import { getLibraryCollections } from "@/lib/component-taxonomy";
 import { createPageMetadata } from "@/lib/metadata";
 
@@ -16,7 +16,11 @@ export default function ComponentsPage() {
   const items = getComponentLibrary();
   return (
     <Suspense>
-      <ComponentGallery items={items} collections={getLibraryCollections(items)} />
+      <ComponentGallery
+        items={items}
+        collections={getLibraryCollections(items)}
+        descriptions={getCategoryDescriptions()}
+      />
     </Suspense>
   );
 }

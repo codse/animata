@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownUp, ChevronDown } from "lucide-react";
+import { ArrowDownUp, ChevronDown, Search, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { memo, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 import CarbonAds from "@/components/ads";
@@ -24,10 +24,16 @@ function matchItems(
   items: LibraryComponent[],
   collection: string | undefined,
   section: string | undefined,
+  query = "",
 ) {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return items.filter(
     (item) =>
-      (!collection || item.collection === collection) && (!section || item.section === section),
+      (!collection || item.collection === collection) &&
+      (!section || item.section === section) &&
+      words.every((word) =>
+        `${item.title} ${item.description} ${item.categoryTitle}`.toLowerCase().includes(word),
+      ),
   );
 }
 
@@ -35,7 +41,13 @@ function matchItems(
  * One tile. Memoized on the item, so changing filters only mounts tiles that enter the
  * results and unmounts those that leave; tiles that stay keep their running preview.
  */
-const GalleryTile = memo(function GalleryTile({ item }: { item: LibraryComponent }) {
+const GalleryTile = memo(function GalleryTile({
+  item,
+  showCategory,
+}: {
+  item: LibraryComponent;
+  showCategory: boolean;
+}) {
   return (
     <li className="collection-item">
       <div className="collection-example">
@@ -49,7 +61,8 @@ const GalleryTile = memo(function GalleryTile({ item }: { item: LibraryComponent
             {item.title}
           </LibraryLink>
         </h2>
-        <span>{item.categoryTitle}</span>
+        {showCategory && <span>{item.categoryTitle}</span>}
+        <p>{item.description}</p>
       </div>
     </li>
   );
@@ -58,14 +71,16 @@ const GalleryTile = memo(function GalleryTile({ item }: { item: LibraryComponent
 const GalleryGrid = memo(function GalleryGrid({
   items,
   pending,
+  showCategory,
 }: {
   items: LibraryComponent[];
   pending: boolean;
+  showCategory: boolean;
 }) {
   return (
     <ul className="collection-grid" data-pending={pending || undefined}>
       {items.map((item) => (
-        <GalleryTile key={item.href} item={item} />
+        <GalleryTile key={item.href} item={item} showCategory={showCategory} />
       ))}
     </ul>
   );
@@ -76,11 +91,14 @@ export function ComponentGallery({
   collections,
   discover = false,
   collectionPage,
+  descriptions = {},
 }: {
   items: LibraryComponent[];
   collections: LibraryCollection[];
   discover?: boolean;
   collectionPage?: { collection: string; section?: string };
+  /** One line per category slug, shown under the title. */
+  descriptions?: Record<string, string>;
 }) {
   const sortId = useId();
   const reducedMotion = useReducedMotion();
@@ -188,7 +206,7 @@ export function ComponentGallery({
   }, [selectedCategory, section?.slug, immediate]);
 
   const filtered = useMemo(() => {
-    const result = matchItems(items, resultsCollection?.slug, resultsSection?.slug);
+    const result = matchItems(items, resultsCollection?.slug, resultsSection?.slug, results.q);
     if (results.sort === "az") result.sort((a, b) => a.title.localeCompare(b.title));
     if (results.sort === "recent")
       result.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
@@ -196,12 +214,12 @@ export function ComponentGallery({
   }, [items, results, resultsCollection, resultsSection]);
   // The count follows the active filter at once, ahead of the deferred grid.
   const count = useMemo(
-    () => matchItems(items, collection?.slug, section?.slug).length,
-    [items, collection, section],
+    () => matchItems(items, collection?.slug, section?.slug, filters.q).length,
+    [items, collection, section, filters.q],
   );
 
   // The page count belongs to one filter; a new filter starts again from the first page.
-  const filterKey = `${resultsCollection?.slug}:${resultsSection?.slug}:${results.sort}`;
+  const filterKey = `${resultsCollection?.slug}:${resultsSection?.slug}:${results.sort}:${results.q}`;
   const [page, setPage] = useState({ key: filterKey, count: PAGE_SIZE });
   const visibleCount = page.key === filterKey ? page.count : PAGE_SIZE;
   const visible = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
@@ -257,13 +275,40 @@ export function ComponentGallery({
       className="collection"
       data-collection={collection ? "category" : "all"}
     >
+      {/* The header names what the grid shows and how much of it; the bar below only filters. */}
+      <header className="collection-header">
+        <div className="collection-header-text">
+          <h1>{section?.title ?? (discover ? "Explore" : (collection?.title ?? "Components"))}</h1>
+          <p>
+            <span className="collection-count">
+              {count} {count === 1 ? "component" : "components"}
+            </span>
+            {(section ? descriptions[section.slug] : collection?.description) && (
+              <span>{section ? descriptions[section.slug] : collection?.description}</span>
+            )}
+          </p>
+        </div>
+        <div className="collection-search">
+          <Search size={16} aria-hidden="true" />
+          <input
+            type="search"
+            value={filters.q}
+            placeholder={section ? `Filter ${section.title.toLowerCase()}` : "Filter components"}
+            aria-label="Filter components by name or description"
+            onChange={(event) => galleryFilterActions.update({ q: event.target.value || null })}
+          />
+          {filters.q && (
+            <button
+              type="button"
+              aria-label="Clear filter"
+              onClick={() => galleryFilterActions.update({ q: null })}
+            >
+              <X size={14} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </header>
       <div ref={barRef} className="collection-filter-bars">
-        {/* The title leads the filter row: one bar, the way a component page leads with its
-            breadcrumb. A category page is titled by its category; browsing, the chips show it. */}
-        <h1 className="collection-title">
-          {(collectionPage && (section?.title ?? collection?.title)) ||
-            (discover ? "Explore" : "Components")}
-        </h1>
         <div className="collection-filter-stack">
           {!singleCollection && (
             <div className="collection-toolbar">
@@ -274,7 +319,6 @@ export function ComponentGallery({
                 aria-current={!collection ? "page" : undefined}
               >
                 All
-                {!collection && <span className="chip-count">{count}</span>}
               </Link>
               <nav
                 ref={categoryRef}
@@ -291,9 +335,6 @@ export function ComponentGallery({
                     aria-current={selectedCategory === category.slug ? "page" : undefined}
                   >
                     {category.title}
-                    {selectedCategory === category.slug && !section && (
-                      <span className="chip-count">{count}</span>
-                    )}
                   </Link>
                 ))}
               </nav>
@@ -322,7 +363,6 @@ export function ComponentGallery({
                     aria-current={!section ? "page" : undefined}
                   >
                     All
-                    {!section && <span className="chip-count">{count}</span>}
                   </Link>
                   {collection.sections.map((item) => (
                     <Link
@@ -333,7 +373,6 @@ export function ComponentGallery({
                       aria-current={section?.slug === item.slug ? "page" : undefined}
                     >
                       {item.title}
-                      {section?.slug === item.slug && <span className="chip-count">{count}</span>}
                     </Link>
                   ))}
                 </nav>
@@ -371,7 +410,15 @@ export function ComponentGallery({
         {count} {count === 1 ? "component" : "components"}
       </span>
       <div className="collection-results">
-        <GalleryGrid items={visible} pending={isPending} />
+        {!filtered.length && !isPending && (
+          <div className="collection-empty">
+            <h2>Nothing matches “{results.q}”</h2>
+            <button type="button" onClick={() => galleryFilterActions.update({ q: null })}>
+              Clear the filter
+            </button>
+          </div>
+        )}
+        <GalleryGrid items={visible} pending={isPending} showCategory={!section} />
         {hasMore && <div ref={moreRef} className="collection-more" aria-hidden="true" />}
       </div>
     </main>
