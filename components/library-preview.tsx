@@ -8,6 +8,83 @@ import { getPreviewFraming, type PreviewFraming } from "@/lib/component-preview-
 
 const PREVIEW_FILL = 0.84;
 
+type Box = { x: number; y: number; width: number; height: number };
+
+const PAINTED_TAGS = new Set(["svg", "img", "canvas", "video", "input", "button", "textarea"]);
+
+/** Whether an element draws something of its own, rather than only laying out its children. */
+function paints(element: Element) {
+  if (PAINTED_TAGS.has(element.localName)) return true;
+  const style = getComputedStyle(element);
+  return (
+    !/rgba\([^)]*,\s*0\)|transparent/.test(style.backgroundColor) ||
+    style.backgroundImage !== "none" ||
+    style.boxShadow !== "none" ||
+    Number.parseFloat(style.borderTopWidth) + Number.parseFloat(style.borderLeftWidth) > 0
+  );
+}
+
+/**
+ * The box a story actually draws in, in canvas pixels. Canvas sizes are a guess at a story's
+ * footprint; measuring the painted content lets every tile frame its component the same way.
+ */
+function measureContent(canvas: HTMLElement): Box | null {
+  const base = canvas.getBoundingClientRect();
+  const scale = base.width / canvas.offsetWidth;
+  if (!scale) return null;
+  let left = Infinity;
+  let top = Infinity;
+  let right = -Infinity;
+  let bottom = -Infinity;
+  const add = (rect: DOMRect) => {
+    if (rect.width < 1 || rect.height < 1) return;
+    left = Math.min(left, rect.left);
+    top = Math.min(top, rect.top);
+    right = Math.max(right, rect.right);
+    bottom = Math.max(bottom, rect.bottom);
+  };
+  const walker = document.createTreeWalker(canvas, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (
+    let node = walker.nextNode(), seen = 0;
+    node && seen < 800;
+    node = walker.nextNode(), seen++
+  ) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (!node.textContent?.trim()) continue;
+      range.selectNodeContents(node);
+      add(range.getBoundingClientRect());
+    } else if (paints(node as Element)) {
+      add((node as Element).getBoundingClientRect());
+    }
+  }
+  if (right <= left || bottom <= top) return null;
+  // Clip to the canvas: stories are framed to it, and anything past it is bleed.
+  const x0 = Math.max(left, base.left);
+  const y0 = Math.max(top, base.top);
+  const x1 = Math.min(right, base.right);
+  const y1 = Math.min(bottom, base.bottom);
+  if (x1 <= x0 || y1 <= y0) return null;
+  return {
+    x: (x0 - base.left) / scale,
+    y: (y0 - base.top) / scale,
+    width: (x1 - x0) / scale,
+    height: (y1 - y0) / scale,
+  };
+}
+
+function union(a: Box | null, b: Box | null): Box | null {
+  if (!a || !b) return a ?? b;
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  return {
+    x,
+    y,
+    width: Math.max(a.x + a.width, b.x + b.width) - x,
+    height: Math.max(a.y + a.height, b.y + b.height) - y,
+  };
+}
+
 class PreviewBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
@@ -37,7 +114,10 @@ export const LibraryPreview = memo(function LibraryPreview({
   // Galleries reposition the same examples. Once loaded, retain their state while
   // they move through the viewport; removed tiles still unmount normally.
   const inView = useInView(ref, { margin: "400px", once: preserveState });
-  const [scale, setScale] = useState(0.7);
+  const [frame, setFrame] = useState<[number, number] | null>(null);
+  // Undefined until measured; null when nothing could be measured, which keeps the canvas size.
+  const [content, setContent] = useState<Box | null>();
+  const canvasRef = useRef<HTMLDivElement>(null);
   const {
     size: [width, height],
     offsetY = 0,
@@ -52,19 +132,47 @@ export const LibraryPreview = memo(function LibraryPreview({
     const node = ref.current;
     if (!node) return;
     const observer = new ResizeObserver(([entry]) => {
-      // Every tile shares one inner margin and never enlarges a component past its real size.
-      const fit = edgeToEdge ? 1 : PREVIEW_FILL;
-      setScale(
-        Math.min(
-          (entry.contentRect.width * fit) / width,
-          (entry.contentRect.height * fit) / height,
-          maxScale,
-        ),
-      );
+      setFrame([entry.contentRect.width, entry.contentRect.height]);
     });
     observer.observe(node);
     return () => observer.disconnect();
-  }, [width, height, edgeToEdge, maxScale]);
+  }, []);
+  // Measure what the story draws once it has rendered, then again after its entrance has had
+  // time to play, keeping the larger box so a growing component never outgrows its tile.
+  useEffect(() => {
+    if (!inView || edgeToEdge) return;
+    let box: Box | null = null;
+    let tries = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    const settle = () => {
+      const canvas = canvasRef.current;
+      if (canvas) box = union(box, measureContent(canvas));
+      setContent(box);
+    };
+    const first = () => {
+      const canvas = canvasRef.current;
+      box = canvas && measureContent(canvas);
+      // Stories load lazily; wait for something to draw before framing it.
+      if (!box && ++tries < 30) {
+        timer = setTimeout(first, 80);
+        return;
+      }
+      setContent(box);
+      timer = setTimeout(settle, 1200);
+    };
+    timer = setTimeout(first, 60);
+    return () => clearTimeout(timer);
+  }, [inView, edgeToEdge]);
+
+  // Every tile shares one inner margin and never enlarges a component past its real size.
+  const fit = edgeToEdge ? 1 : PREVIEW_FILL;
+  const box = content ?? { x: 0, y: 0, width, height };
+  const scale = frame
+    ? Math.min((frame[0] * fit) / box.width, (frame[1] * fit) / box.height, maxScale)
+    : 0.7;
+  // Move the measured content's center to the tile's center.
+  const shiftX = content ? (width / 2 - (box.x + box.width / 2)) * scale : 0;
+  const shiftY = content ? (height / 2 - (box.y + box.height / 2)) * scale : offsetY * scale;
 
   return (
     <section
@@ -80,12 +188,13 @@ export const LibraryPreview = memo(function LibraryPreview({
     >
       {inView && (
         <div
+          ref={canvasRef}
           className="example-canvas"
+          data-framed={content !== undefined || edgeToEdge ? "" : undefined}
           style={{
             width,
             height,
-            marginTop: offsetY * scale,
-            transform: `translate(-50%, -50%) scale(${scale})`,
+            transform: `translate(-50%, -50%) translate(${shiftX}px, ${shiftY}px) scale(${scale})`,
           }}
         >
           <PreviewBoundary key={item.story}>
