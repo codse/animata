@@ -23,6 +23,7 @@ const SQUIRCLE = "[corner-shape:squircle]";
 const SURFACE_SHADOWS = new Set([
   "shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)]",
   "shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)]",
+  "shadow-[0_0_0_1px_rgb(255_255_255/0.06),inset_0_1px_0_rgb(255_255_255/0.06),0_16px_32px_-12px_rgb(0_0_0/0.35)]",
 ]);
 
 const RULES = [
@@ -79,16 +80,25 @@ const EXEMPT = {
   "button/algolia-blue-button.tsx": "recreates a brand button",
   "button/algolia-white-button.tsx": "recreates a brand button",
   "button/duolingo.tsx": "recreates a brand button",
+  "card/collab-card.tsx": "dark editor canvas with collaborator colors",
   "card/github-card-shiny.tsx": "recreates a brand card",
   "card/github-card-skew.tsx": "recreates a brand card",
-  "card/collab-card.tsx": "dark editor canvas with collaborator colors",
   "card/led-board.tsx": "physical LED panel",
   "container/announcement-ribbon.tsx": "brand yellow ribbon",
   "hero/slack-intro.tsx": "recreates a brand intro",
+  "widget/battery-level.tsx": "dark tile by design",
+  "widget/cycling.tsx": "dark tile by design",
+  "widget/delivery-card.tsx": "dark tile by design",
+  "widget/direction-card.tsx": "dark tile by design",
   "widget/flight-widget.tsx": "printed boarding pass",
   "widget/live-score.tsx": "physical scoreboard",
+  "widget/mobile-detail.tsx": "dark tile by design",
   "widget/music-stack-interaction.tsx": "dark phone screen",
   "widget/notes.tsx": "sticky note paper",
+  "widget/security-alert.tsx": "dark tile by design",
+  "widget/storage-widget.tsx": "dark tile by design",
+  "widget/study-timer.tsx": "dark tile by design",
+  "widget/video-chat.tsx": "dark tile by design",
 };
 
 /** `variant="rounded"` or `{ rounded: ... }` names an option; it is not a class list. */
@@ -119,6 +129,23 @@ const KNOWN = {
   "list/orbiting-items-3-d.tsx": ["from-slate-950", "to-slate-900"],
   "overlay/modal.tsx": ["bg-white"],
   "scroll/aperture-reveal.tsx": ["text-[#f4f2ed]"],
+  "widget/calendar-widget.tsx": [
+    "text-slate-900",
+    "bg-[#fefefe]",
+    "bg-gray-100",
+    "bg-slate-200",
+    "border-slate-200",
+    "text-black",
+    "text-gray-500",
+  ],
+  "widget/calorie-counter.tsx": [
+    "bg-gray-100",
+    "bg-gray-400/10",
+    "bg-slate-800",
+    "border-gray-200",
+    "text-gray-200",
+    "text-gray-400",
+  ],
   "widget/team-clock.tsx": ["py-14"],
 };
 

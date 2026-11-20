@@ -84,40 +84,40 @@ function DirectionCard({
 
   const currentDirection = directionValues[currentIndex];
 
-  const renderIcon = (IconComponent: ElementType, size = 52, color = "text-muted-foreground") => (
-    <IconComponent size={size} className={cn("text-foreground", color)} />
+  const renderIcon = (IconComponent: ElementType, size = 52, color = "text-gray-300") => (
+    <IconComponent size={size} className={cn("text-white", color)} />
   );
   return (
     <div
       className={cn(
-        "flex size-52 items-stretch justify-between gap-3 rounded-4xl [corner-shape:squircle] bg-card p-4 font-sans text-card-foreground shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)] dark:bg-foreground/[0.06]",
+        "flex size-52 items-stretch justify-between gap-3 rounded-4xl [corner-shape:squircle] bg-black p-4 font-sans shadow-[0_0_0_1px_rgb(255_255_255/0.06),inset_0_1px_0_rgb(255_255_255/0.06),0_16px_32px_-12px_rgb(0_0_0/0.35)]",
         className,
       )}
     >
       <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-3">
-        <p className="text-[34px] font-semibold leading-none tabular-nums tracking-tight text-foreground">
+        <p className="text-[34px] font-semibold leading-none tabular-nums tracking-tight text-white">
           {currentDirection.distance}
-          <span className="text-[15px] font-medium text-muted-foreground">m</span>
+          <span className="text-[15px] font-medium text-white/50">m</span>
         </p>
-        <div className="animate-pulse">{renderIcon(currentIconType, 52, "text-foreground")}</div>
-        <p className="line-clamp-2 w-full text-center text-[13px] leading-snug text-muted-foreground">
+        <div className="animate-pulse">{renderIcon(currentIconType, 52, "text-white")}</div>
+        <p className="line-clamp-2 w-full text-center text-[13px] leading-snug text-gray-400">
           {currentDirection.to}
         </p>
       </div>
       <div className="flex h-full shrink-0 flex-row-reverse justify-between gap-2">
         <div className="relative flex flex-col justify-evenly">
           <div
-            style={{ boxShadow: "inset 0px -30px 20px 0px var(--color-card)" }}
+            style={{ boxShadow: "inset 0px -30px 20px 0px black" }}
             className="absolute inset-0"
           />
           {renderIcon(prevIconType, 32)}
-          {renderIcon(currentIconType, 32, "text-green-600 dark:text-green-300")}
+          {renderIcon(currentIconType, 32, "text-green-300")}
           {renderIcon(nextIconType, 32)}
         </div>
-        <div className="flex h-full w-1.5 items-end rounded-full bg-muted">
+        <div className="flex h-full w-1.5 items-end rounded-full bg-gray-400">
           <div
             style={{ height: `${progress}%` }}
-            className="w-1.5 rounded-full bg-green-500 shadow-glow2 dark:bg-green-300"
+            className="w-1.5 rounded-full bg-green-300 shadow-glow2"
           />
         </div>
       </div>

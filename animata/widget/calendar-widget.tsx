@@ -56,7 +56,7 @@ export default function CalendarWidget({
 
   return (
     <motion.div
-      className="mx-auto max-w-sm rounded-xl bg-muted text-foreground shadow-lg"
+      className="mx-auto max-w-sm rounded-xl bg-slate-200 text-slate-900 shadow-lg"
       initial={{ scale: 0.9, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ duration: 0.3 }}
@@ -86,7 +86,7 @@ export default function CalendarWidget({
                 {selectedDate === date ? (
                   <motion.span
                     layoutId="highlighted-date"
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-card text-card-foreground shadow-sm"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-black shadow-lg"
                     transition={{
                       type: "spring",
                       stiffness: 300,
@@ -111,7 +111,7 @@ export default function CalendarWidget({
         </div>
       </div>
 
-      <div className="w-full rounded-xl bg-card px-6 text-card-foreground shadow-sm">
+      <div className="w-full rounded-xl bg-[#fefefe] px-6 shadow-lg">
         <AnimatePresence mode="wait">
           {showEvents && (
             <motion.div
@@ -126,18 +126,18 @@ export default function CalendarWidget({
                 filteredEvents.map((event: EventType, index: number) => (
                   <motion.div
                     key={index}
-                    className="mb-2 border-b-2 border-border"
+                    className="mb-2 border-b-2 border-slate-200"
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: index * 0.1 }}
                   >
                     <h4 className="font-medium">{event.title}</h4>
-                    <p className="text-sm text-muted-foreground">{event.time}</p>
+                    <p className="text-sm text-gray-500">{event.time}</p>
                   </motion.div>
                 ))
               ) : (
                 <motion.div
-                  className="flex flex-col items-center text-muted-foreground"
+                  className="flex flex-col items-center text-gray-500"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                 >

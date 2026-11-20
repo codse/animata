@@ -47,7 +47,7 @@ export default function StudyTimer({
   return (
     <div
       className={cn(
-        "flex size-52 flex-col rounded-4xl [corner-shape:squircle] bg-card p-4 font-sans text-card-foreground shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)] dark:bg-foreground/[0.06]",
+        "flex size-52 flex-col rounded-4xl [corner-shape:squircle] bg-zinc-900 p-4 font-sans text-white shadow-[0_0_0_1px_rgb(255_255_255/0.06),inset_0_1px_0_rgb(255_255_255/0.06),0_16px_32px_-12px_rgb(0_0_0/0.35)]",
         className,
       )}
     >
@@ -63,8 +63,8 @@ export default function StudyTimer({
           <GraduationCap className="relative z-10 size-[18px]" strokeWidth={2} aria-hidden />
         </button>
         <div className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2 py-1">
-          <XCircle className="size-3 fill-amber-950 text-amber-400" aria-hidden />
-          <span className="text-[13px] font-medium tabular-nums leading-none text-amber-950">
+          <XCircle className="size-3 fill-zinc-900 text-amber-400" aria-hidden />
+          <span className="text-[13px] font-medium tabular-nums leading-none text-zinc-900">
             {sessionCount}
           </span>
         </div>
@@ -81,7 +81,7 @@ export default function StudyTimer({
             >
               <span className="tabular-nums">{segment.value}m</span>
               {index !== segments.length - 1 ? (
-                <span className="size-1 rounded-full bg-muted-foreground/50" aria-hidden />
+                <span className="size-1 rounded-full bg-zinc-600" aria-hidden />
               ) : null}
             </span>
           ))}

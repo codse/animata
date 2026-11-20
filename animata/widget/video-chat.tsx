@@ -92,7 +92,7 @@ function ControlIconState({ iconState, toggleIconState }: ControlIconStateProps)
       <SquareDiv onClick={() => toggleIconState("Mic")}>
         <Mic size={18}>{iconState.Mic && <Slash />}</Mic>
       </SquareDiv>
-      <SquareDiv bgColor="bg-muted text-foreground" onClick={() => toggleIconState("Screen")}>
+      <SquareDiv bgColor="bg-slate-400" onClick={() => toggleIconState("Screen")}>
         <Monitor size={18}>{iconState.Screen && <Slash />}</Monitor>
       </SquareDiv>
       <SquareDiv onClick={() => toggleIconState("Video")}>
@@ -143,7 +143,7 @@ export default function VideoChat() {
       layout
       transition={{ duration: 0.5 }}
       className={cn(
-        "mx-auto select-none rounded-xl border border-border bg-card text-card-foreground",
+        "mx-auto select-none rounded-xl bg-gray-700 text-white shadow-[0_0_0_1px_rgb(255_255_255/0.06),inset_0_1px_0_rgb(255_255_255/0.06),0_16px_32px_-12px_rgb(0_0_0/0.35)]",
         width,
       )}
     >

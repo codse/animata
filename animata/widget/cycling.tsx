@@ -28,16 +28,20 @@ function CardStack() {
           }}
         />
       ))}
-      <div className="rounded-2xl [corner-shape:squircle] bg-pink-500 px-3 py-2 text-white">
+      <div className="rounded-2xl [corner-shape:squircle] bg-pink-500 px-3 py-2">
         <div className="mb-2 flex items-center justify-between text-[15px] font-semibold leading-none">
           <span>Goal</span>
           <SwapText
             initialText={`${goal}km`}
             finalText={`${(goal * progress) / 100}km`}
-            textClassName="text-[15px] font-semibold leading-none tabular-nums text-white/70"
+            textClassName="text-[15px] font-semibold leading-none tabular-nums text-gray-300"
           />
         </div>
-        <Progress progress={progress} />
+        <Progress
+          progress={progress}
+          filledClassName="bg-blue-100 dark:bg-blue-100"
+          emptyClassName="bg-zinc-900/30"
+        />
       </div>
     </div>
   );
@@ -53,21 +57,21 @@ export default function Cycling({
   return (
     <div
       className={cn(
-        "group/cycling flex size-52 flex-col rounded-4xl [corner-shape:squircle] bg-card p-4 font-sans text-card-foreground shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)] dark:bg-foreground/[0.06]",
+        "group/cycling flex size-52 flex-col rounded-4xl [corner-shape:squircle] bg-zinc-900 p-4 font-sans shadow-[0_0_0_1px_rgb(255_255_255/0.06),inset_0_1px_0_rgb(255_255_255/0.06),0_16px_32px_-12px_rgb(0_0_0/0.35)]",
         className,
       )}
     >
       <div className="flex shrink-0 items-center justify-between">
-        <p className="text-[15px] font-semibold leading-none text-foreground">{title}</p>
-        <BikeIcon className="size-[15px] text-muted-foreground" strokeWidth={2} aria-hidden />
+        <p className="text-[15px] font-semibold leading-none text-gray-400">{title}</p>
+        <BikeIcon className="size-[15px] text-yellow-400" strokeWidth={2} aria-hidden />
       </div>
-      <p className="mt-3 text-[22px] font-normal leading-none tabular-nums tracking-tight text-foreground">
+      <p className="mt-3 text-[22px] font-normal leading-none tabular-nums tracking-tight text-gray-300">
         2h 30m
       </p>
 
       <CardStack />
 
-      <div className="mt-3 flex items-center gap-2 text-[13px] leading-none text-muted-foreground">
+      <div className="mt-3 flex items-center gap-2 text-[13px] leading-none text-white">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 47.5 47.5"
@@ -89,10 +93,10 @@ export default function Cycling({
           </g>
         </svg>
         <p className="mr-2">
-          <span className="font-semibold tabular-nums text-foreground">188</span> BPM
+          <span className="font-semibold tabular-nums">188</span> BPM
         </p>
         <p>
-          <span className="font-semibold tabular-nums text-foreground">130</span> AVG
+          <span className="font-semibold tabular-nums">130</span> AVG
         </p>
       </div>
     </div>
