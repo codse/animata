@@ -78,6 +78,7 @@ When sources disagree, trust them in this order:
 - Each tile measures what its preview actually draws and scales that to the shared 84% fill, centered. Canvas sizes in `lib/component-preview-layout.ts` are only a starting guess. Components still never grow past their real size.
 - The desktop sidebar collapses to a 56px rail (toggle, search, theme) with the panel button or ⌘\. The choice is remembered and restored before first paint, so the page never jumps.
 - **Content runs edge to edge.** Every page area spans the full width beside the sidebar with the shared `--gutter` (24px, 16px on phones) as its only padding. No wrapper caps and centers the content. Long prose keeps a 760px measure, aligned left, with the docs outline on the right edge.
+- **Page content is container responsive.** The page area (`.library-route`) is a size container named `page`, and everything inside it lays out by that width with `@…/page:` variants or `@container page` rules, never the viewport. The sidebar changes the space by 184px, so viewport breakpoints would be wrong half the time. Chrome that belongs to the window (sidebar, phone header, gutter, pager) keeps viewport media queries. The docs outline appears once the page area reaches 1024px.
 - There is no site footer. Site links (Getting started, Changelog, Tools & resources, Contribute, GitHub) live in the sidebar, so pages end with their content or the pager.
 
 ## Word list

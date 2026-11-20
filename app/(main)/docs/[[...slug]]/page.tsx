@@ -158,13 +158,13 @@ export default async function DocPage({ params }: DocPageProps) {
       <main
         id="main-content"
         className={cn(
-          "relative px-[var(--gutter)] pb-6 pt-3 lg:grid lg:grid-cols-[minmax(0,760px)_180px] lg:justify-between lg:gap-8 lg:pb-8",
+          "relative px-[var(--gutter)] pb-6 pt-3 @5xl/page:grid @5xl/page:grid-cols-[minmax(0,760px)_180px] @5xl/page:justify-between @5xl/page:gap-8 @5xl/page:pb-8",
           {
-            "lg:grid-cols-[minmax(0,760px)]": !hasToc,
+            "@5xl/page:grid-cols-[minmax(0,760px)]": !hasToc,
           },
         )}
       >
-        <div className="docs-content w-full min-w-0">
+        <div className="docs-content w-full min-w-0 max-w-[760px]">
           <div className="mb-4 flex h-8 items-center space-x-1 text-sm text-muted-foreground">
             <div className="overflow-hidden text-ellipsis whitespace-nowrap">Docs</div>
             <ChevronRightIcon className="h-4 w-4" />
@@ -236,7 +236,7 @@ export default async function DocPage({ params }: DocPageProps) {
           <DocsPager doc={doc} />
         </div>
         {hasToc && (
-          <div className="hidden text-sm lg:block">
+          <div className="hidden text-sm @5xl/page:block">
             <div className="sticky top-[6.25rem] -mt-10 pt-4">
               <ScrollArea className="pb-10">
                 <div className="sticky top-[6.25rem] -mt-10 h-[calc(100vh-6.25rem)] py-12">

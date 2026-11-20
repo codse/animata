@@ -1238,8 +1238,15 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   .workbench-breadcrumb {
     padding-inline: 16px;
   }
+}
+/* The component page tightens by the width it is given, not the window. */
+@container page (max-width: 600px) {
   .workbench-panels {
-    padding: 24px 16px 40px;
+    padding: 24px var(--gutter) 40px;
+  }
+  .component-detail-title {
+    font-size: 32px;
+    line-height: 36px;
   }
 }
 
@@ -1522,9 +1529,5 @@ html {
 @media (max-width: 767px) {
   .library-shell {
     --gutter: 16px;
-  }
-  .component-detail-title {
-    font-size: 32px;
-    line-height: 36px;
   }
 }

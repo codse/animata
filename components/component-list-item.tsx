@@ -25,7 +25,7 @@ const extractName = (nameLike?: string) => {
 function Name({ name, href }: { name: string; href?: string }) {
   return (
     <div className="w-full p-2 text-muted-foreground text-xs flex justify-between">
-      <span className=" transition-all md:opacity-0 md:translate-y-full capitalize md:group-hover/component:opacity-100 md:group-hover/component:translate-y-0">
+      <span className=" transition-all @2xl/page:opacity-0 @2xl/page:translate-y-full capitalize @2xl/page:group-hover/component:opacity-100 @2xl/page:group-hover/component:translate-y-0">
         {name}
       </span>
       {href ? (

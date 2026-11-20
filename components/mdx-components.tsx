@@ -249,7 +249,9 @@ const components = {
   TextAnimatorListDemo,
   PreviewContainer,
   PreviewGrid: ({ children }: { children: React.ReactNode }) => (
-    <div className="not-prose my-8 grid w-full grid-cols-1 gap-4 md:grid-cols-2">{children}</div>
+    <div className="not-prose my-8 grid w-full grid-cols-1 gap-4 @2xl/page:grid-cols-2">
+      {children}
+    </div>
   ),
   PreviewGridItem: ({
     title,
@@ -260,7 +262,7 @@ const components = {
     fullWidth?: boolean;
     children: React.ReactNode;
   }) => (
-    <div className={cn("flex min-w-0 flex-col gap-2", fullWidth && "md:col-span-2")}>
+    <div className={cn("flex min-w-0 flex-col gap-2", fullWidth && "@2xl/page:col-span-2")}>
       {title ? <p className="text-sm font-medium text-muted-foreground">{title}</p> : null}
       <div className="preview-light dark:preview-dark w-full overflow-x-auto rounded-lg border bg-muted/30">
         {children}
@@ -270,7 +272,7 @@ const components = {
   ...baseComponents,
   p: Paragraph,
   ChangeLogComponents: ({ children }: { children: React.ReactNode }) => {
-    return <div className="grid md:grid-cols-2 gap-2 py-2">{children}</div>;
+    return <div className="grid @2xl/page:grid-cols-2 gap-2 py-2">{children}</div>;
   },
   ChangeLogEntry: ({ href, children }: { children: React.ReactNode; href: string }) => {
     return (
@@ -401,7 +403,7 @@ const components = {
   LinkedCard: ({ className, ...props }: ComponentProps<typeof Link>) => (
     <Link
       className={cn(
-        "flex w-full flex-col items-center rounded-xl border bg-card p-6 text-card-foreground shadow transition-colors hover:bg-muted/50 sm:p-10",
+        "flex w-full flex-col items-center rounded-xl border bg-card p-6 text-card-foreground shadow transition-colors hover:bg-muted/50 @lg/page:p-10",
         className,
       )}
       {...props}
@@ -415,7 +417,7 @@ const components = {
       <div className="@container">
         <div
           className={cn(
-            "relative grid max-w-full border border-muted bg-muted gap-0.5 overflow-hidden sm:grid-cols-2 lg:grid-cols-3",
+            "relative grid max-w-full border border-muted bg-muted gap-0.5 overflow-hidden @lg/page:grid-cols-2 @3xl/page:grid-cols-3",
             className,
           )}
         >

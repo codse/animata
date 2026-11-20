@@ -176,7 +176,9 @@ function RouteFrame({ children }: { children: ReactNode }) {
     delete document.documentElement.dataset.libraryLeaving;
   }, []);
   return (
-    <div className="library-route min-w-0 flex-1" data-enter={enter || undefined}>
+    // The page area is a size container named "page": content lays out by its own width, which
+    // changes with the sidebar, not by the viewport.
+    <div className="library-route @container/page min-w-0 flex-1" data-enter={enter || undefined}>
       {children}
     </div>
   );
