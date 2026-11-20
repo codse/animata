@@ -49,7 +49,7 @@ function Flourish() {
         d="M7 8C12 3.5 17 3.5 22 8S32 12.5 37 8 47 3.5 52 8C56 11.5 62 12.5 68 10.5 74 8.5 75 3.5 71.5 3 68 2.5 66.5 7 69 10 72 13.5 82 10 93 8"
         pathLength={1}
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="1.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

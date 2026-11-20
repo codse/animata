@@ -813,8 +813,11 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   text-transform: uppercase;
   color: hsl(var(--muted-foreground));
 }
+/* Drawn at 96 by 16 and shown at 60 wide, so the line is a hairline beside the 11px text. */
 .collection-flourish {
   flex-shrink: 0;
+  width: 60px;
+  height: auto;
   color: hsl(var(--muted-foreground) / 0.7);
 }
 .collection-flourish:last-child {
@@ -860,7 +863,7 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 }
 @media (max-width: 600px) {
   .collection-flourish {
-    width: 56px;
+    width: 44px;
   }
 }
 /* Scroll sentinel: reaching it loads the next page of tiles. */
