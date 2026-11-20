@@ -1,3 +1,4 @@
+import componentDates from "@/config/component-dates.json";
 import { getComponentCategories } from "@/lib/component-categories";
 import { getComponentPlacement } from "@/lib/component-taxonomy";
 import { getPublishedCategoryDocs } from "@/lib/published-docs";
@@ -12,6 +13,7 @@ export type LibraryComponent = {
   collection: string;
   section: string;
   story: string;
+  /** The day the component was added, for the Newest sort. */
   date: string;
   featured: boolean;
 };
@@ -30,9 +32,33 @@ export function getDocStory(body: string, slug: string) {
   );
 }
 
+const byNewest = (a: LibraryComponent, b: LibraryComponent) =>
+  b.date.localeCompare(a.date) || a.title.localeCompare(b.title);
+
+/**
+ * The Featured order: the hand-picked components first, then one component from each category
+ * in turn, newest first, so the first screens show the range of the library rather than one
+ * category or the start of the alphabet.
+ */
+function featuredSort(items: LibraryComponent[]) {
+  const picked = featuredOrder.flatMap((href) => items.filter((item) => item.href === href));
+  const rest = items
+    .filter((item) => !featuredOrder.includes(item.href))
+    .sort((a, b) => Number(b.featured) - Number(a.featured) || byNewest(a, b));
+  const sections = new Map<string, LibraryComponent[]>();
+  for (const item of rest)
+    sections.set(item.section, [...(sections.get(item.section) ?? []), item]);
+  const queues = [...sections.values()];
+  const mixed: LibraryComponent[] = [];
+  for (let round = 0; mixed.length < rest.length; round++) {
+    for (const queue of queues) if (queue[round]) mixed.push(queue[round]);
+  }
+  return [...picked, ...mixed];
+}
+
 export function getComponentLibrary(): LibraryComponent[] {
-  return getComponentCategories()
-    .flatMap((category) =>
+  return featuredSort(
+    getComponentCategories().flatMap((category) =>
       getPublishedCategoryDocs(category.slug).map((doc) => {
         const placement = getComponentPlacement(doc);
         return {
@@ -45,18 +71,12 @@ export function getComponentLibrary(): LibraryComponent[] {
           collection: placement.collection.slug,
           section: placement.section.slug,
           story: getDocStory(doc.body, doc.slug),
-          date: doc.date ?? doc.dateModified,
+          // Missing from the map means it was added after the last sync: newest of all.
+          date:
+            (componentDates as Record<string, string>)[doc.slug] ?? doc.dateModified.slice(0, 10),
           featured: featuredOrder.includes(doc.slug) || doc.featured,
         };
       }),
-    )
-    .sort((a, b) => {
-      const aIndex = featuredOrder.indexOf(a.href);
-      const bIndex = featuredOrder.indexOf(b.href);
-      return (
-        (aIndex < 0 ? Infinity : aIndex) - (bIndex < 0 ? Infinity : bIndex) ||
-        Number(b.featured) - Number(a.featured) ||
-        a.title.localeCompare(b.title)
-      );
-    });
+    ),
+  );
 }

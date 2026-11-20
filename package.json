@@ -23,7 +23,8 @@
     "animata:new": "node ./scripts/create-new.js",
     "registry:build": "node ./scripts/build-registry.js && node ./scripts/build-docs-markdown.js && node ./scripts/build-llms-txt.js",
     "shadcn:add": "npx shadcn@latest add",
-    "prepare": "husky"
+    "prepare": "husky",
+    "sync:component-dates": "node ./scripts/sync-component-dates.mjs"
   },
   "dependencies": {
     "@emotion/is-prop-valid": "^1.2.2",
