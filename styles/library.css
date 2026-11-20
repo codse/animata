@@ -354,6 +354,9 @@ html[data-browse-query] .collection {
   position: sticky;
   top: var(--top-row);
   z-index: var(--layer-toolbar);
+  /* The same space under the chips as above them, so the stuck bar is balanced (12, 32, 12)
+     and the grid keeps that gap before scrolling. */
+  padding-bottom: var(--top-row);
   background: hsl(var(--background));
 }
 .collection-filter-bars[data-stuck] {
