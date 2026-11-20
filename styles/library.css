@@ -32,6 +32,7 @@
   --radius-control: 10px;
   --radius-inner: 8px;
   --gutter: 24px;
+  --sidebar-width: 240px;
   /* The shared top row (wordmark, page titles, breadcrumbs) sits at y 8 to 40. */
   --top-row: 8px;
   --foreground: 40 8% 12%;
@@ -64,7 +65,8 @@
 .library-sidebar {
   position: fixed;
   inset: 0 auto 0 0;
-  width: 240px;
+  width: var(--sidebar-width);
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   padding: var(--top-row) 12px 12px;
@@ -77,7 +79,62 @@
   align-items: center;
   height: 32px;
   margin-bottom: 16px;
-  padding: 0 8px;
+  padding: 0 0 0 8px;
+}
+.sidebar-toggle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  border-radius: var(--radius-inner);
+  color: hsl(var(--muted-foreground));
+  transition:
+    background-color 130ms,
+    color 130ms;
+}
+.sidebar-toggle:hover {
+  background: hsl(var(--shade-hover));
+  color: hsl(var(--foreground));
+}
+.sidebar-toggle:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: -2px;
+}
+/* Collapsed, the desktop sidebar is a rail: the toggle, search and the theme switch. Its links
+   stay out of the tab order until it opens again. */
+html[data-sidebar="collapsed"] .library-shell:not(.library-sidebar-mobile) {
+  --sidebar-width: 56px;
+}
+html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
+  :is(
+      .library-wordmark,
+      .library-sidebar-nav,
+      .sidebar-colophon > a,
+      .sidebar-search kbd,
+      .sidebar-search span
+    ) {
+    display: none;
+  }
+  .library-sidebar-brand {
+    padding: 0;
+  }
+  .sidebar-toggle {
+    margin-left: 0;
+  }
+  .sidebar-search > button {
+    width: 32px;
+    padding: 0;
+  }
+  .library-sidebar-bottom {
+    margin-top: auto;
+  }
+  .sidebar-colophon > button {
+    margin-left: 0;
+    width: 32px;
+    height: 32px;
+  }
 }
 .library-wordmark {
   display: inline-flex;
@@ -1178,7 +1235,7 @@ html {
 @media (min-width: 768px) {
   /* Content sits flush beside the sidebar: one surface, one hairline between them. */
   .library-main {
-    margin-left: 240px;
+    margin-left: var(--sidebar-width);
     min-height: 100svh;
     border-left: 1px solid hsl(var(--border));
   }

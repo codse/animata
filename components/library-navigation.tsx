@@ -9,6 +9,7 @@ import {
   Grid2X2,
   Handshake,
   Menu,
+  PanelLeft,
   Search,
   Sparkles,
   Wrench,
@@ -24,6 +25,7 @@ import { ModeToggle } from "@/components/mode-toggle";
 import { useMounted } from "@/hooks/use-mounted";
 import { brandLabelClassName } from "@/lib/brand-label";
 import { type LibraryCollection, legacyCategoryViews } from "@/lib/component-taxonomy";
+import { toggleSidebar, useSidebarCollapsed } from "@/lib/sidebar-state";
 import { cn } from "@/lib/utils";
 
 const mobileQuery = "(max-width: 767px)";
@@ -61,6 +63,17 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
   const isMobile = useSyncExternalStore(subscribeToViewport, getMobileSnapshot, getServerSnapshot);
   const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
+  const collapsed = useSidebarCollapsed();
+  useEffect(() => {
+    const down = (event: KeyboardEvent) => {
+      if (event.key === "\\" && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        toggleSidebar();
+      }
+    };
+    document.addEventListener("keydown", down);
+    return () => document.removeEventListener("keydown", down);
+  }, []);
   const previousPath = useRef(`${pathname}:${activeCollection}:${activeSection}`);
   const navigationRef = useRef<HTMLElement>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: Remeasure the active link after route or filter selection changes.
@@ -95,10 +108,22 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
         >
           animata<span className="brand-period">.</span>
         </Link>
-        {isMobile && (
+        {isMobile ? (
           <Dialog.Close className="sidebar-dismiss" aria-label="Close navigation">
             <X size={20} />
           </Dialog.Close>
+        ) : (
+          <button
+            type="button"
+            className="sidebar-toggle"
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-expanded={!collapsed}
+            aria-controls="library-navigation"
+            title={`${collapsed ? "Expand" : "Collapse"} sidebar (⌘\\)`}
+            onClick={toggleSidebar}
+          >
+            <PanelLeft size={16} aria-hidden="true" />
+          </button>
         )}
       </div>
       <div className="sidebar-search">

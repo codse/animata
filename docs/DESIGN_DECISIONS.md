@@ -72,6 +72,8 @@ When sources disagree, trust them in this order:
 - The scrubber between them is a pointer shortcut only: one hairline per component in the category, growing from a shared baseline by pixel distance to the pointer, each on its own spring. It is hidden on touch and from screen readers, since the sidebar lists every component.
 - **A component page is bar, content, pager.** The breadcrumb bar (48px, with GitHub on the right) and the pager live in the layout, outside the route frame. They stay mounted while pages change, so only the content fades and the pager's current line moves to the new page.
 - The shared top row (wordmark, page titles, breadcrumbs) sits at y 8 to 40, set by `--top-row`. Bars around it are 8, 32, 8: 48px tall.
+- The gallery leads with one bar too: the title, a short rule, the category chips, then sort. Browsing, the title stays "Components" and the selected chip carries the count. A category page is titled by its category.
+- The desktop sidebar collapses to a 56px rail (toggle, search, theme) with the panel button or ⌘\. The choice is remembered and restored before first paint, so the page never jumps.
 - There is no site footer. Site links (Getting started, Changelog, Tools & resources, Contribute, GitHub) live in the sidebar, so pages end with their content or the pager.
 
 ## Word list

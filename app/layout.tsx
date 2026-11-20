@@ -112,11 +112,12 @@ export default function RootLayout({ children }: RootLayoutProps) {
             crossOrigin="anonymous"
           />
         ))}
-        {/* Filtered gallery URLs prerender unfiltered; hide the grid until it hydrates with the URL's filters. */}
+        {/* Before first paint: hide a filtered gallery until it hydrates with the URL's filters, and
+            restore a collapsed sidebar. */}
         <script
           // biome-ignore lint/security/noDangerouslySetInnerHtml: static, first-party bootstrap.
           dangerouslySetInnerHTML={{
-            __html: `if(/^\\/(components\\/?)?$/.test(location.pathname)&&/[?&](collection|section|q|sort)=/.test(location.search))document.documentElement.dataset.browseQuery=""`,
+            __html: `if(/^\\/(components\\/?)?$/.test(location.pathname)&&/[?&](collection|section|q|sort)=/.test(location.search))document.documentElement.dataset.browseQuery="";try{if(localStorage.getItem("animata:sidebar")==="collapsed")document.documentElement.dataset.sidebar="collapsed"}catch(e){}`,
           }}
         />
       </head>
