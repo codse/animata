@@ -355,10 +355,21 @@ html[data-browse-query] .collection {
   opacity: 1;
 }
 .collection-count {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 20px;
+  color: hsl(var(--muted-foreground));
+}
+.collection-count b {
+  font-weight: var(--app-ui-medium, 500);
   font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+/* Stuck, the title says what is counted: "Widgets 30". */
+.collection-filter-bars[data-stuck] .collection-count-noun {
+  display: none;
+}
+.collection-filter-bars[data-stuck] .collection-count b {
+  font-weight: 400;
   color: hsl(var(--muted-foreground));
 }
 /* Desktop with the sidebar open: the sidebar lists the categories, so the bar shows the summary

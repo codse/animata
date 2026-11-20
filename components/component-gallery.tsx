@@ -287,7 +287,10 @@ export function ComponentGallery({
         <p className="collection-summary">
           <span className="collection-summary-title">{title}</span>
           <span className="collection-count">
-            {count} {count === 1 ? "component" : "components"}
+            <b>{count}</b>
+            <span className="collection-count-noun">
+              {count === 1 ? " component" : " components"}
+            </span>
           </span>
         </p>
         <div className="collection-filter-stack">
@@ -398,8 +401,8 @@ export function ComponentGallery({
                 })
               }
             >
-              <option value="featured">Selected</option>
-              <option value="recent">Latest</option>
+              <option value="featured">Featured</option>
+              <option value="recent">Newest</option>
               <option value="az">A–Z</option>
             </select>
             <ChevronDown size={13} aria-hidden="true" />
