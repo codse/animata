@@ -823,34 +823,27 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   text-transform: uppercase;
   color: hsl(var(--muted-foreground));
 }
-/* A round arrow in the notch: shaded at rest, ink when the tile is hovered. */
+/* A round arrow in the notch, in the tile's shade. Hovered, the arrow turns to point right. */
 .collection-go {
   order: 2;
   display: grid;
   flex-shrink: 0;
-  margin-left: auto;
+  margin: 3px 0 0 auto;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
   background: var(--folder);
   color: hsl(var(--foreground));
-  transition:
-    background-color 160ms ease-out,
-    color 160ms ease-out;
 }
 .collection-go svg {
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.collection-item:has(.example-link:hover) .collection-go {
-  background: hsl(var(--foreground));
-  color: hsl(var(--background));
+  transition: transform 320ms cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 .collection-item:has(.example-link:hover, .example-link:focus-visible) .collection-category {
   opacity: 1;
   transform: none;
 }
-.collection-item:has(.example-link:hover) .collection-go svg {
+.collection-item:has(.example-link:hover, .example-link:focus-visible) .collection-go svg {
   transform: rotate(45deg);
 }
 .example-frame {
@@ -1070,7 +1063,6 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 @media (prefers-reduced-motion: reduce) {
   .example-frame,
   .collection-example,
-  .collection-go,
   .collection-go svg,
   .collection-category,
   .sidebar-link,

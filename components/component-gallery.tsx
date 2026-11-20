@@ -70,7 +70,7 @@ const GalleryTile = memo(function GalleryTile({
             </h2>
           </div>
           <span className="collection-go" aria-hidden="true">
-            <ArrowUpRight size={14} />
+            <ArrowUpRight size={12} />
           </span>
         </div>
         <div className="collection-stage">
