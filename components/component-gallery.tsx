@@ -275,38 +275,14 @@ export function ComponentGallery({
       className="collection"
       data-collection={collection ? "category" : "all"}
     >
-      {/* The header names what the grid shows and how much of it; the bar below only filters. */}
       <header className="collection-header">
-        <div className="collection-header-text">
-          <h1>{section?.title ?? (discover ? "Explore" : (collection?.title ?? "Components"))}</h1>
-          <p>
-            <span className="collection-count">
-              {count} {count === 1 ? "component" : "components"}
-            </span>
-            {(section ? descriptions[section.slug] : collection?.description) && (
-              <span>{section ? descriptions[section.slug] : collection?.description}</span>
-            )}
-          </p>
-        </div>
-        <div className="collection-search">
-          <Search size={16} aria-hidden="true" />
-          <input
-            type="search"
-            value={filters.q}
-            placeholder={section ? `Filter ${section.title.toLowerCase()}` : "Filter components"}
-            aria-label="Filter components by name or description"
-            onChange={(event) => galleryFilterActions.update({ q: event.target.value || null })}
-          />
-          {filters.q && (
-            <button
-              type="button"
-              aria-label="Clear filter"
-              onClick={() => galleryFilterActions.update({ q: null })}
-            >
-              <X size={14} aria-hidden="true" />
-            </button>
-          )}
-        </div>
+        <h1>
+          {section?.title ?? (discover ? "Explore" : (collection?.title ?? "Components"))}
+          <span className="collection-count">{count}</span>
+        </h1>
+        {(section ? descriptions[section.slug] : collection?.description) && (
+          <p>{section ? descriptions[section.slug] : collection?.description}</p>
+        )}
       </header>
       <div ref={barRef} className="collection-filter-bars">
         <div className="collection-filter-stack">
@@ -381,6 +357,28 @@ export function ComponentGallery({
           </AnimatePresence>
         </div>
         <div className="collection-tools">
+          <div className="collection-search" data-active={filters.q ? "" : undefined}>
+            <Search size={15} aria-hidden="true" />
+            <input
+              type="search"
+              value={filters.q}
+              placeholder="Filter"
+              aria-label="Filter components by name or description"
+              onChange={(event) => galleryFilterActions.update({ q: event.target.value || null })}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") galleryFilterActions.update({ q: null });
+              }}
+            />
+            {filters.q && (
+              <button
+                type="button"
+                aria-label="Clear filter"
+                onClick={() => galleryFilterActions.update({ q: null })}
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            )}
+          </div>
           <div className="collection-sort">
             <label className="sr-only" htmlFor={`${sortId}-sort`}>
               Sort components

@@ -291,7 +291,7 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
   display: none;
 }
 .collection {
-  padding: var(--top-row) var(--gutter) var(--space-2xl);
+  padding: 0 var(--gutter) var(--space-2xl);
   container: gallery / inline-size;
   max-width: 1900px;
   margin-inline: auto;
@@ -299,67 +299,69 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
 html[data-browse-query] .collection {
   visibility: hidden;
 }
-/* The header names what the grid shows, how many, and what they are for. The filter field sits
-   on the same top row as the title. */
+/* The header names what the grid shows and how many; the bar below navigates and filters it. */
 .collection-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-xl);
-  margin-bottom: var(--space-lg);
-}
-.collection-header-text {
-  min-width: 0;
+  padding: 32px 0 20px;
 }
 .collection-header h1 {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 40px;
   font-weight: 500;
-  line-height: 32px;
-  letter-spacing: -0.012em;
+  line-height: 44px;
+  letter-spacing: -0.03em;
+}
+/* The count reads as a footnote to the title: mono, small, on its cap line. */
+.collection-count {
+  margin-top: 5px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
 }
 .collection-header p {
   max-width: 64ch;
-  margin-top: 2px;
-  font-size: 13px;
-  line-height: 20px;
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 22px;
   color: hsl(var(--muted-foreground));
-  text-wrap: pretty;
+  text-wrap: balance;
 }
-.collection-count {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: hsl(var(--foreground));
-}
-.collection-count:not(:last-child)::after {
-  content: "·";
-  margin: 0 8px;
-  font-family: var(--font-sans);
-  color: hsl(var(--muted-foreground));
-}
+/* A quiet field in the bar's tools: no fill until it is hovered, focused or in use. */
 .collection-search {
   position: relative;
   flex-shrink: 0;
-  width: 260px;
+  width: 96px;
+  margin-right: var(--space-xs);
+  transition: width 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.collection-search:is(:focus-within, [data-active]) {
+  width: 200px;
 }
 .collection-search > svg {
   position: absolute;
-  top: 8px;
+  top: 50%;
   left: 10px;
+  transform: translateY(-50%);
   color: hsl(var(--muted-foreground));
   pointer-events: none;
 }
 .collection-search input {
   width: 100%;
   height: 32px;
-  padding: 0 32px 0 34px;
+  padding: 0 30px 0 32px;
   border: 0;
   border-radius: var(--radius-control);
-  background: hsl(var(--shade));
+  background: transparent;
   color: hsl(var(--foreground));
   font-size: 13px;
   line-height: 16px;
+  font-weight: var(--app-ui-medium, 500);
   transition: background-color 130ms;
 }
 .collection-search input::-webkit-search-cancel-button {
@@ -368,8 +370,10 @@ html[data-browse-query] .collection {
 .collection-search input::placeholder {
   color: hsl(var(--muted-foreground));
 }
-.collection-search input:hover {
-  background: hsl(var(--shade-hover));
+.collection-search input:hover,
+.collection-search input:focus,
+.collection-search[data-active] input {
+  background: hsl(var(--shade));
 }
 .collection-search input:focus-visible {
   outline: 2px solid hsl(var(--foreground));
@@ -390,12 +394,10 @@ html[data-browse-query] .collection {
   background: hsl(var(--shade-strong));
   color: hsl(var(--foreground));
 }
-
-/* Chips scroll on the left; search and sort hold the end of the same sticky row. */
 .collection-filter-bars {
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-sm);
+  align-items: center;
+  gap: var(--space-lg);
 }
 .collection-filter-stack {
   flex: 1;
@@ -406,7 +408,7 @@ html[data-browse-query] .collection {
   flex-shrink: 0;
   align-items: center;
   height: 32px;
-  /* Bleed by the control inset so the last glyph meets the grid edge, as the chips do on the left. */
+  /* Bleed by the control inset so the last glyph meets the grid edge, as the tabs do on the left. */
   margin-right: -8px;
 }
 .collection-filter-stack:has(> .collection-toolbar) + .collection-tools {
@@ -469,21 +471,16 @@ html[data-browse-query] .collection {
 .collection-results {
   position: relative;
 }
-/* Stuck, the chip row sits on the shared top row beside the wordmark. The shadow paints the
-   canvas over the gap above it without moving layout, and a hairline marks the edge. */
+/* Category tabs sit on a hairline that runs the width of the grid. Stuck, the bar is the same
+   48px at the top of the page, so nothing moves when it sticks. */
 .collection-filter-bars {
   position: sticky;
-  top: var(--top-row);
+  top: 0;
   z-index: var(--layer-toolbar);
-  /* The same space under the chips as above them, so the stuck bar is balanced (12, 32, 12)
-     and the grid keeps that gap before scrolling. */
-  padding-bottom: var(--top-row);
+  height: 48px;
+  margin-bottom: var(--space-xl);
   background: hsl(var(--background));
-}
-.collection-filter-bars[data-stuck] {
-  box-shadow:
-    0 calc(var(--top-row) * -1) 0 hsl(var(--background)),
-    0 1px 0 hsl(var(--border));
+  box-shadow: inset 0 -1px 0 hsl(var(--border));
 }
 .collection-toolbar {
   display: flex;
@@ -494,11 +491,11 @@ html[data-browse-query] .collection {
 }
 .collection-subsections.t-tabs {
   display: flex;
-  gap: 2px;
-  /* Pull the row out by the tab padding so labels line up with the title above. It stops
-     short of the search and sort tools, and fades only at an edge with more chips past it. */
+  gap: 0;
+  /* Pull the row out by the tab padding so the first label lines up with the title. */
   margin: 0 0 0 -10px;
   padding: 0;
+  height: 48px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -512,31 +509,32 @@ html[data-browse-query] .collection {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  height: 32px;
+  height: 48px;
   padding: 0 10px;
-  border-radius: var(--radius-control);
-  font-size: var(--app-ui-label-size, 13px);
-  line-height: var(--app-ui-label-line, 16px);
+  border-radius: 0;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: var(--app-ui-medium, 500);
   color: hsl(var(--muted-foreground));
   white-space: nowrap;
 }
-.collection-subsections .t-tab[aria-current] {
-  color: hsl(var(--background));
-  transition: color 160ms ease-out;
+.collection-subsections .t-tab[aria-current],
+.collection-subsections .t-tab:hover {
+  color: hsl(var(--foreground));
 }
 .collection-subsections .t-tab:focus-visible {
   outline: 2px solid currentColor;
-  outline-offset: -2px;
-}
-.collection-subsections .t-tabs-pill {
-  top: 0;
-  height: 32px;
+  outline-offset: -6px;
   border-radius: var(--radius-control);
-  background: hsl(var(--foreground));
 }
-.collection-subsections .t-tab:not([aria-current]):hover {
-  color: hsl(var(--foreground));
+/* The selected tab's underline: the sliding pill, cut down to a 2px rule under the label. */
+.collection-subsections .t-tabs-pill {
+  top: auto;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: hsl(var(--foreground));
+  clip-path: inset(0 10px);
 }
 @media (max-width: 767px) {
   .workbench-collection-crumb {
@@ -809,21 +807,66 @@ html[data-browse-query] .collection {
     padding: 8px 16px 24px;
   }
   .collection-header {
-    flex-direction: column;
-    gap: var(--space-md);
+    padding: 16px 0 12px;
+  }
+  .collection-header h1 {
+    font-size: 30px;
+    line-height: 36px;
+  }
+  .collection-count {
+    margin-top: 4px;
+  }
+  .collection-header p {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  /* On phones the filter is an icon until it is used, then it covers the tabs while typing. */
+  .collection-filter-bars {
+    position: sticky;
   }
   .collection-search {
-    width: 100%;
+    position: static;
+    width: 44px;
+    margin-right: 0;
+  }
+  .collection-search > svg {
+    left: auto;
+    margin-left: 14px;
   }
   .collection-search input {
     height: 44px;
+    padding: 0;
     font-size: 16px;
+    color: transparent;
+    background: transparent;
   }
-  .collection-search > svg {
-    top: 14px;
+  .collection-search input::placeholder {
+    color: transparent;
+  }
+  .collection-search:is(:focus-within, [data-active]) {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    z-index: 2;
+    width: auto;
+    background: hsl(var(--background));
+  }
+  .collection-search:is(:focus-within, [data-active]) > svg {
+    left: 12px;
+    margin-left: 0;
+  }
+  .collection-search:is(:focus-within, [data-active]) input {
+    padding: 0 44px 0 38px;
+    color: hsl(var(--foreground));
+    background: hsl(var(--shade));
+  }
+  .collection-search:is(:focus-within, [data-active]) input::placeholder {
+    color: hsl(var(--muted-foreground));
   }
   .collection-search > button {
-    top: 6px;
+    top: 8px;
     right: 6px;
     width: 32px;
     height: 32px;
@@ -837,9 +880,6 @@ html[data-browse-query] .collection {
   /* Below the 56px phone bar, which already gives the stuck row its top edge. */
   .collection-filter-bars {
     top: 56px;
-  }
-  .collection-filter-bars[data-stuck] {
-    box-shadow: 0 1px 0 hsl(var(--border));
   }
   /* Sort is icon-only on phones so the chips keep the row; the native picker shows the options. */
   .collection-sort select {
@@ -868,7 +908,8 @@ html[data-browse-query] .collection {
   .collection-caption,
   .sidebar-link,
   .collection-categories a,
-  .collection-category-all {
+  .collection-category-all,
+  .collection-search {
     transition: none;
   }
   .collection-item:has(.example-link:active) .example-frame {

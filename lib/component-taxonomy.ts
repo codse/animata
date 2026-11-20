@@ -2,7 +2,8 @@
 export const componentCollection = {
   slug: "components",
   title: "Components",
-  description: "Animated React components, grouped by what they are.",
+  description:
+    "Animated React and Tailwind components. Open one to tune it live, then copy the code.",
 } as const;
 
 export const categoryLabels: Record<string, string> = {
