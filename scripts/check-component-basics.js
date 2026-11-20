@@ -77,6 +77,7 @@ const COLOR_IS_THE_SUBJECT = new Set(["background", "text", "preloader"]);
 
 /** Components that recreate a known look on purpose. Reason shown in the report. */
 const EXEMPT = {
+  "hero/product-features.tsx": "ceramic shop hero with its own type",
   "bento-grid/eight.tsx": "colorful bento tiles by design",
   "bento-grid/gradient.tsx": "dark stage that shows off the gradients",
   "graphs/bar-chart.tsx": "keeps its original bar spacing",
@@ -127,7 +128,6 @@ const KNOWN = {
     "bg-slate-900",
     "text-gray-800",
   ],
-  "hero/product-features.tsx": ["from-zinc-800/40"],
   "list/avatar-list.tsx": ["py-12"],
   "list/menu-animation.tsx": ["px-10"],
   "list/orbiting-items-3-d.tsx": ["from-slate-950", "to-slate-900"],
