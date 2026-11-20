@@ -804,12 +804,18 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   line-height: 16px;
   color: hsl(var(--foreground));
 }
-/* The category sits in the body's bottom-left corner, only while the grid mixes categories. */
+/* The category sits in the body's bottom-left corner, only while the grid mixes categories,
+   and only shows while the tile is hovered or focused. */
 .collection-category {
   position: absolute;
   bottom: 12px;
   left: 14px;
   pointer-events: none;
+  opacity: 0;
+  transform: translateY(2px);
+  transition:
+    opacity 160ms ease-out,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   font-family: var(--font-mono);
   font-size: 10px;
   line-height: 16px;
@@ -839,6 +845,10 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .collection-item:has(.example-link:hover) .collection-go {
   background: hsl(var(--foreground));
   color: hsl(var(--background));
+}
+.collection-item:has(.example-link:hover, .example-link:focus-visible) .collection-category {
+  opacity: 1;
+  transform: none;
 }
 .collection-item:has(.example-link:hover) .collection-go svg {
   transform: rotate(45deg);
@@ -1062,6 +1072,7 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   .collection-example,
   .collection-go,
   .collection-go svg,
+  .collection-category,
   .sidebar-link,
   .collection-categories a,
   .collection-category-all,
