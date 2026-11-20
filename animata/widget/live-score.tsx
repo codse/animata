@@ -74,20 +74,12 @@ const Diamond = ({ style }: { style: string }) => (
 );
 
 export default function LiveScore({ className }: { className?: string }) {
+  // A fixed first frame, so the server and the browser render the same score. The match starts
+  // moving once the widget mounts.
   const [game, updateGame] = useState<GameInfo>({
-    teamOne: {
-      score: Math.floor(Math.random() * maxScore),
-      win: Math.floor(Math.random() * 3),
-      name: "NPL",
-      icon: "🇳🇵",
-    },
-    teamTwo: {
-      score: Math.floor(Math.random() * maxScore),
-      win: Math.floor(Math.random() * 3),
-      name: "USA",
-      icon: "🇺🇸",
-    },
-    lap: Math.floor(Math.random() * 3) + 1,
+    teamOne: { score: 7, win: 1, name: "NPL", icon: "🇳🇵" },
+    teamTwo: { score: 5, win: 0, name: "USA", icon: "🇺🇸" },
+    lap: 1,
   });
 
   useEffect(() => {
