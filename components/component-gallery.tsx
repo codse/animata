@@ -133,6 +133,32 @@ export function ComponentGallery({
     };
   }, []);
 
+  // Chip rows fade only at an edge with more chips behind it, so a scrolled row never looks cut.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the subsection row mounts with its collection.
+  useEffect(() => {
+    const navs = [categoryRef.current, sectionRef.current].flatMap((nav) => (nav ? [nav] : []));
+    const cleanups = navs.map((nav) => {
+      const update = () => {
+        nav.toggleAttribute("data-fade-start", nav.scrollLeft > 1);
+        nav.toggleAttribute(
+          "data-fade-end",
+          nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1,
+        );
+      };
+      update();
+      nav.addEventListener("scroll", update, { passive: true });
+      const observer = new ResizeObserver(update);
+      observer.observe(nav);
+      return () => {
+        nav.removeEventListener("scroll", update);
+        observer.disconnect();
+      };
+    });
+    return () => {
+      for (const cleanup of cleanups) cleanup();
+    };
+  }, [collection?.slug]);
+
   // biome-ignore lint/correctness/useExhaustiveDependencies: useSlidingPill returns a stable ref; selection triggers recentering.
   useEffect(() => {
     const observers = [categoryRef.current, sectionRef.current].flatMap((nav) => {

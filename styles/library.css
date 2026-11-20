@@ -372,9 +372,8 @@ html[data-browse-query] .collection {
   display: flex;
   gap: 2px;
   /* Pull the row out by the tab padding so labels line up with the title above. It stops
-     short of the search and sort tools and fades out under its last 24px. */
+     short of the search and sort tools, and fades only at an edge with more chips past it. */
   margin: 0 0 0 -10px;
-  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
   padding: 0 0 var(--space-xl);
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -427,14 +426,23 @@ html[data-browse-query] .collection {
   overscroll-behavior-x: contain;
   scrollbar-width: none;
   scroll-padding-inline: 8px;
+  padding-inline: var(--space-md);
+}
+/* Set by the gallery while chips are hidden past that edge. */
+:is(.collection-categories, .collection-subsections) {
   mask-image: linear-gradient(
     to right,
     transparent,
-    #000 12px,
-    #000 calc(100% - 12px),
+    #000 var(--fade-start, 0px),
+    #000 calc(100% - var(--fade-end, 0px)),
     transparent
   );
-  padding-inline: var(--space-md);
+}
+:is(.collection-categories, .collection-subsections)[data-fade-start] {
+  --fade-start: 32px;
+}
+:is(.collection-categories, .collection-subsections)[data-fade-end] {
+  --fade-end: 32px;
 }
 .collection-categories::-webkit-scrollbar {
   display: none;
