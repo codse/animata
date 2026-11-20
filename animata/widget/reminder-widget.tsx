@@ -62,7 +62,9 @@ export default function ReminderWidget({
         </div>
       </div>
 
-      <ul className="mt-3 grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-x-4 overflow-y-auto">
+      {/* Rows keep a 44px tap area; the last row's spare height reaches into the bottom padding,
+          so the gap under the last checkbox matches the tile's padding. */}
+      <ul className="-mb-3 mt-1 grid min-h-0 flex-1 auto-rows-min grid-cols-2 content-between gap-x-4 overflow-y-auto">
         {rows.map((item) => (
           <li key={item.id}>
             <button
@@ -70,14 +72,14 @@ export default function ReminderWidget({
               role="checkbox"
               aria-checked={item.done ?? false}
               onClick={() => toggle(item.id)}
-              className="touch-manipulation flex min-h-11 w-full items-center gap-3 text-left"
+              className="group/check flex w-full min-h-11 touch-manipulation items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50"
             >
               <span
                 className={cn(
-                  "flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
+                  "flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition-[background-color,border-color,transform] duration-150 group-active/check:scale-90",
                   item.done
-                    ? "border-sky-500 bg-sky-500"
-                    : "border-muted-foreground/40 bg-transparent",
+                    ? "border-sky-500 bg-sky-500 group-hover/check:border-sky-600 group-hover/check:bg-sky-600"
+                    : "border-muted-foreground/40 bg-transparent group-hover/check:border-sky-500 group-hover/check:bg-sky-500/10",
                 )}
                 aria-hidden
               >
@@ -95,8 +97,10 @@ export default function ReminderWidget({
               </span>
               <span
                 className={cn(
-                  "min-w-0 flex-1 truncate text-[15px] leading-snug capitalize",
-                  item.done ? "text-muted-foreground line-through" : "font-medium text-foreground",
+                  "min-w-0 flex-1 truncate text-[15px] leading-snug capitalize transition-colors",
+                  item.done
+                    ? "text-muted-foreground line-through group-hover/check:text-foreground/70"
+                    : "font-medium text-foreground",
                 )}
               >
                 {item.label}
