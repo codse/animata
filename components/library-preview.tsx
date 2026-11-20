@@ -36,12 +36,52 @@ function measureContent(canvas: HTMLElement): Box | null {
   let top = Infinity;
   let right = -Infinity;
   let bottom = -Infinity;
-  const add = (rect: DOMRect) => {
-    if (rect.width < 1 || rect.height < 1) return;
-    left = Math.min(left, rect.left);
-    top = Math.min(top, rect.top);
-    right = Math.max(right, rect.right);
-    bottom = Math.max(bottom, rect.bottom);
+  // Content past the canvas's sides still counts, so a story wider than its canvas guess is
+  // scaled to fit. Above and below, the canvas still clips: there a story's extra height is
+  // scroll length or an exit sliding away. What a story hides itself, such as a marquee track
+  // or a ticker's window, is cut away by clipping to each ancestor that hides its overflow.
+  const clips = new Map<Element, DOMRect | null>();
+  const clipOf = (element: Element) => {
+    if (!clips.has(element)) {
+      const style = getComputedStyle(element);
+      const hides = style.overflowX !== "visible" || style.overflowY !== "visible";
+      clips.set(element, hides ? element.getBoundingClientRect() : null);
+    }
+    return clips.get(element);
+  };
+  const add = (rect: DOMRect, from: Element | null) => {
+    let x0 = rect.left;
+    let y0 = Math.max(rect.top, base.top);
+    let x1 = rect.right;
+    let y1 = Math.min(rect.bottom, base.bottom);
+    for (let el = from; el && el !== canvas; el = el.parentElement) {
+      const clip = clipOf(el);
+      if (!clip) continue;
+      x0 = Math.max(x0, clip.left);
+      y0 = Math.max(y0, clip.top);
+      x1 = Math.min(x1, clip.right);
+      y1 = Math.min(y1, clip.bottom);
+    }
+    if (x1 - x0 < 1 || y1 - y0 < 1) return;
+    left = Math.min(left, x0);
+    top = Math.min(top, y0);
+    right = Math.max(right, x1);
+    bottom = Math.max(bottom, y1);
+  };
+  // The canvas itself stays transparent until it is framed, so the check stops below it.
+  const hiddenCache = new Map<Element, boolean>();
+  const hidden = (element: Element): boolean => {
+    if (element === canvas) return false;
+    let result = hiddenCache.get(element);
+    if (result === undefined) {
+      const style = getComputedStyle(element);
+      result =
+        style.opacity === "0" ||
+        style.visibility === "hidden" ||
+        (element.parentElement ? hidden(element.parentElement) : false);
+      hiddenCache.set(element, result);
+    }
+    return result;
   };
   const walker = document.createTreeWalker(canvas, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
   const range = document.createRange();
@@ -53,23 +93,20 @@ function measureContent(canvas: HTMLElement): Box | null {
     if (node.nodeType === Node.TEXT_NODE) {
       if (!node.textContent?.trim()) continue;
       range.selectNodeContents(node);
-      add(range.getBoundingClientRect());
-    } else if (paints(node as Element)) {
-      add((node as Element).getBoundingClientRect());
+      add(range.getBoundingClientRect(), node.parentElement);
+    } else if (paints(node as Element) && !hidden(node as Element)) {
+      // Hidden shapes, such as a hover arrow waiting off to one side, are not what the tile
+      // shows. Hidden text still counts: it is usually mid-entrance and about to appear.
+      // An element is clipped by its ancestors, not by its own overflow.
+      add((node as Element).getBoundingClientRect(), (node as Element).parentElement);
     }
   }
   if (right <= left || bottom <= top) return null;
-  // Clip to the canvas: stories are framed to it, and anything past it is bleed.
-  const x0 = Math.max(left, base.left);
-  const y0 = Math.max(top, base.top);
-  const x1 = Math.min(right, base.right);
-  const y1 = Math.min(bottom, base.bottom);
-  if (x1 <= x0 || y1 <= y0) return null;
   return {
-    x: (x0 - base.left) / scale,
-    y: (y0 - base.top) / scale,
-    width: (x1 - x0) / scale,
-    height: (y1 - y0) / scale,
+    x: (left - base.left) / scale,
+    y: (top - base.top) / scale,
+    width: (right - left) / scale,
+    height: (bottom - top) / scale,
   };
 }
 
@@ -137,17 +174,19 @@ export const LibraryPreview = memo(function LibraryPreview({
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-  // Measure what the story draws once it has rendered, then again after its entrance has had
-  // time to play, keeping the larger box so a growing component never outgrows its tile.
+  // Measure what the story draws once it has rendered, then a few more times while its
+  // entrance plays, keeping the union so a growing component never outgrows its tile.
   useEffect(() => {
     if (!inView || edgeToEdge) return;
     let box: Box | null = null;
     let tries = 0;
+    let samples = 0;
     let timer: ReturnType<typeof setTimeout>;
     const settle = () => {
       const canvas = canvasRef.current;
       if (canvas) box = union(box, measureContent(canvas));
       setContent(box);
+      if (++samples < 3) timer = setTimeout(settle, 900);
     };
     const first = () => {
       const canvas = canvasRef.current;

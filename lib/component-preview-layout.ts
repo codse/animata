@@ -21,7 +21,7 @@ const framing: Record<string, PreviewFraming> = {
   "/docs/scroll/aperture-reveal": { size: [1040, 640], edgeToEdge: true },
   "/docs/list/avatar-list": { size: [384, 176] },
   "/docs/list/flipping-cards": { size: [648, 536] },
-  "/docs/list/menu-animation": { size: [400, 320] },
+  "/docs/list/menu-animation": { size: [440, 440] },
   "/docs/list/orbiting-items": { size: [384, 384] },
   "/docs/list/orbiting-items-3-d": { size: [736, 512] },
   "/docs/list/reveal-image": { size: [448, 480] },
