@@ -18,7 +18,7 @@ import { badgeVariants } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { siteConfig } from "@/config/site";
 import { getComponentCategories } from "@/lib/component-categories";
-import { getCategoryDescriptions, getComponentLibrary } from "@/lib/component-library";
+import { getComponentLibrary } from "@/lib/component-library";
 import { getPreviewSize, getStageSupport } from "@/lib/component-preview-layout";
 import { getLibraryCollections, legacyCategoryViews } from "@/lib/component-taxonomy";
 import { buildDocMetadata } from "@/lib/metadata";
@@ -92,7 +92,6 @@ export default async function DocPage({ params }: DocPageProps) {
           items={getComponentLibrary()}
           collections={getLibraryCollections(getComponentLibrary())}
           collectionPage={legacyCategoryViews[category.slug]}
-          descriptions={getCategoryDescriptions()}
         />
       </Suspense>
     );

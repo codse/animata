@@ -330,17 +330,6 @@ html[data-browse-query] .collection {
   font-variant-numeric: tabular-nums;
   color: hsl(var(--muted-foreground));
 }
-/* One line under the row, then the grid. It scrolls away; the row stays. */
-.collection-description {
-  overflow: hidden;
-  max-width: 720px;
-  margin-bottom: var(--space-lg);
-  font-size: 14px;
-  line-height: 20px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: hsl(var(--muted-foreground));
-}
 /* With the sidebar on screen it lists the categories, so the row does not repeat them as tabs. */
 @media (min-width: 768px) {
   html:not([data-sidebar="collapsed"]) .collection-filter-stack,
@@ -553,24 +542,19 @@ html[data-browse-query] .collection {
   top: 0;
   z-index: var(--layer-toolbar);
   height: 48px;
+  /* The grid starts 8px under the row, stuck or not; the row is plain canvas, no edge. */
+  margin-bottom: var(--space-sm);
   background: hsl(var(--background));
 }
-/* A hairline once content scrolls under the row, or wherever tabs sit on it: with the sidebar
-   collapsed, and on phones. */
-.collection-filter-bars[data-stuck],
+/* Tabs sit on a hairline, their baseline rather than a scroll effect, so the grid keeps a
+   little more room under it: with the sidebar collapsed, and on phones. */
 html[data-sidebar="collapsed"] .collection-filter-bars {
+  margin-bottom: var(--space-lg);
   box-shadow: inset 0 -1px 0 hsl(var(--border));
-}
-/* Stuck, the row frosts the grid scrolling under it. */
-.collection-filter-bars[data-stuck] {
-  background: hsl(var(--background) / 0.82);
-  backdrop-filter: blur(16px) saturate(1.4);
-}
-html[data-sidebar="collapsed"] .collection-description {
-  margin-top: var(--space-md);
 }
 @media (max-width: 767px) {
   .collection-filter-bars {
+    margin-bottom: var(--space-lg);
     box-shadow: inset 0 -1px 0 hsl(var(--border));
   }
 }
@@ -930,8 +914,7 @@ html[data-sidebar="collapsed"] .collection-description {
   .collection {
     padding: 8px 16px 24px;
   }
-  /* Phones: the title and tools on one row, the tabs on the next, then two lines of
-     description, which every category fills at this width. */
+  /* Phones: the title and tools on one row, the tabs on the next. */
   .collection-filter-bars {
     flex-wrap: wrap;
     height: auto;
@@ -945,14 +928,6 @@ html[data-sidebar="collapsed"] .collection-description {
   .collection-filter-stack {
     order: 3;
     flex-basis: 100%;
-  }
-  .collection-description {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    height: 40px;
-    margin-top: var(--space-md);
-    white-space: normal;
   }
   /* On phones the filter is an icon until it is used, then it covers the tabs while typing. */
   .collection-filter-bars {

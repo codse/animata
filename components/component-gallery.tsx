@@ -100,14 +100,11 @@ export function ComponentGallery({
   collections,
   discover = false,
   collectionPage,
-  descriptions = {},
 }: {
   items: LibraryComponent[];
   collections: LibraryCollection[];
   discover?: boolean;
   collectionPage?: { collection: string; section?: string };
-  /** One line per category slug, shown under the title. */
-  descriptions?: Record<string, string>;
 }) {
   const sortId = useId();
   const reducedMotion = useReducedMotion();
@@ -268,30 +265,6 @@ export function ComponentGallery({
     return () => observer.disconnect();
   }, [hasMore, visibleCount, filterKey]);
 
-  // Mark the filter row while it is stuck, so it can draw its top fill and bottom edge.
-  const barRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const bar = barRef.current;
-    if (!bar) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const stuck = bar.getBoundingClientRect().top <= parseFloat(getComputedStyle(bar).top) + 0.5;
-      bar.toggleAttribute("data-stuck", stuck && window.scrollY > 0);
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-    };
-  }, []);
-
   const title = section?.title ?? (discover ? "Explore" : (collection?.title ?? "Components"));
 
   return (
@@ -301,8 +274,8 @@ export function ComponentGallery({
       data-collection={collection ? "category" : "all"}
     >
       {/* One row: the title and its count, the category tabs when the sidebar is not on screen,
-          then filter and sort. Only this row sticks; the description scrolls away under it. */}
-      <div ref={barRef} className="collection-filter-bars">
+          then filter and sort. It sticks, and the grid starts right under it. */}
+      <div className="collection-filter-bars">
         <h1 className="collection-title">
           {title}
           <span className="collection-count">{count}</span>
@@ -454,9 +427,6 @@ export function ComponentGallery({
           </div>
         </div>
       </div>
-      <p className="collection-description">
-        {section ? descriptions[section.slug] : collection?.description}
-      </p>
       <div className="[&:not(:has(#carbonads))]:hidden">
         <CarbonAds />
       </div>
