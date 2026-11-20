@@ -238,10 +238,17 @@ function CopyCodeButton({
     timer.current = setTimeout(() => setState("idle"), 2500);
   }
   return (
-    <button type="button" className={cn("stage-copy", className)} onClick={copy}>
+    <button
+      type="button"
+      className={cn("stage-icon", className)}
+      onClick={copy}
+      aria-label="Copy code"
+      title="Copy code"
+      data-copied={state === "copied" || undefined}
+    >
       {state === "copied" ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
-      <span role="status">
-        {state === "copied" ? "Copied" : state === "error" ? "Copy failed" : "Copy code"}
+      <span role="status" className="sr-only">
+        {state === "copied" ? "Copied" : state === "error" ? "Copy failed" : ""}
       </span>
     </button>
   );
@@ -289,62 +296,67 @@ export function ComponentStage({
       aria-label={`${details?.title ?? "Component"} preview`}
     >
       <div className="stage-area">
+        {/* Left: what you see (replay, width, playback). Right: what you do (copy, tweak). Neither
+            group moves when the props panel opens or closes. */}
         <div className="stage-controls">
-          <button type="button" className="stage-icon" onClick={replay} aria-label="Replay">
-            <ArrowCounterClockwise size={16} aria-hidden />
-          </button>
-          {details?.slow && (
-            <button
-              type="button"
-              className="stage-toggle"
-              aria-pressed={slow}
-              onClick={() => setSlow((value) => !value)}
-            >
-              Slow
+          <div className="stage-controls-group">
+            <button type="button" className="stage-icon" onClick={replay} aria-label="Replay">
+              <ArrowCounterClockwise size={16} aria-hidden />
             </button>
-          )}
-          {details?.reduceMotion && (
-            <button
-              type="button"
-              className="stage-toggle"
-              aria-pressed={reduceMotion}
-              onClick={() => setReduceMotion((value) => !value)}
-            >
-              Reduce motion
-            </button>
-          )}
-          {view === "desktop" && percent < 100 && <span className="stage-scale">{percent}%</span>}
-          <div className="stage-view" role="group" aria-label="Preview width">
-            <button
-              type="button"
-              aria-label="Desktop"
-              aria-pressed={view === "desktop"}
-              onClick={() => setView("desktop")}
-            >
-              <Monitor size={16} aria-hidden />
-            </button>
-            <button
-              type="button"
-              aria-label="Phone"
-              aria-pressed={view === "phone"}
-              onClick={() => setView("phone")}
-            >
-              <DeviceMobile size={16} aria-hidden />
-            </button>
+            <div className="stage-view" role="group" aria-label="Preview width">
+              <button
+                type="button"
+                aria-label="Desktop"
+                aria-pressed={view === "desktop"}
+                onClick={() => setView("desktop")}
+              >
+                <Monitor size={16} aria-hidden />
+              </button>
+              <button
+                type="button"
+                aria-label="Phone"
+                aria-pressed={view === "phone"}
+                onClick={() => setView("phone")}
+              >
+                <DeviceMobile size={16} aria-hidden />
+              </button>
+            </div>
+            {details?.slow && (
+              <button
+                type="button"
+                className="stage-toggle"
+                aria-pressed={slow}
+                onClick={() => setSlow((value) => !value)}
+              >
+                Slow
+              </button>
+            )}
+            {details?.reduceMotion && (
+              <button
+                type="button"
+                className="stage-toggle"
+                aria-pressed={reduceMotion}
+                onClick={() => setReduceMotion((value) => !value)}
+              >
+                Reduce motion
+              </button>
+            )}
+            {view === "desktop" && percent < 100 && <span className="stage-scale">{percent}%</span>}
           </div>
-          {panel && (
-            <button
-              type="button"
-              className="stage-icon"
-              aria-label="Props"
-              aria-pressed={showPanel}
-              onClick={() => setPanelHidden((value) => !value)}
-            >
-              <SlidersHorizontal size={16} aria-hidden />
-            </button>
-          )}
-          {/* Always here, open panel or not, so the main action never moves under the pointer. */}
-          <CopyCodeButton getCode={copyCode} onFail={setUnCopied} />
+          <div className="stage-controls-group">
+            <CopyCodeButton getCode={copyCode} onFail={setUnCopied} />
+            {panel && (
+              <button
+                type="button"
+                className="stage-icon"
+                aria-label="Props"
+                aria-pressed={showPanel}
+                onClick={() => setPanelHidden((value) => !value)}
+              >
+                <SlidersHorizontal size={16} aria-hidden />
+              </button>
+            )}
+          </div>
         </div>
         <div className="stage-canvas" ref={canvas} data-view={view}>
           <div

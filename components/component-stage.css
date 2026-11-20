@@ -24,7 +24,7 @@
   display: flex;
   flex-wrap: wrap;
   flex: none;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
   gap: 8px;
   min-height: 64px;
@@ -35,8 +35,7 @@
 }
 .stage-icon,
 .stage-toggle,
-.stage-view button,
-.stage-copy {
+.stage-view button {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -92,17 +91,10 @@
   box-shadow: var(--elevation-raise);
   color: hsl(var(--foreground));
 }
-.stage-copy {
-  gap: 6px;
-  padding-inline: 12px;
-  font-size: var(--app-ui-label-size, 13px);
-  line-height: var(--app-ui-label-line, 16px);
-  font-weight: var(--app-ui-medium, 500);
-  background: hsl(var(--foreground));
-  color: hsl(var(--background));
-}
-.stage-copy:hover {
-  background: hsl(var(--foreground) / 0.88);
+.stage-controls-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 /* Focus is a 2px ink ring with a 2px gap; yellow stays a highlight color. */
 .component-stage button:focus-visible {
@@ -275,8 +267,7 @@
 @media (prefers-reduced-motion: reduce) {
   .stage-icon,
   .stage-toggle,
-  .stage-view button,
-  .stage-copy {
+  .stage-view button {
     transition: none;
   }
 }
