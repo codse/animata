@@ -56,19 +56,22 @@ const GalleryTile = memo(function GalleryTile({
 }) {
   return (
     <li className="collection-item">
+      {/* One object: the name and category on top, the preview, then what it does. */}
       <div className="collection-example">
-        <LibraryPreview item={item} />
-      </div>
-      <div className="collection-caption">
-        <h2>
-          {/* A stretched link covers the tile without wrapping previews that contain links. */}
-          {/* Prefetching every tile as it scrolls past would fetch the whole catalog. */}
-          <LibraryLink href={item.href} className="example-link" prefetch={false}>
-            {item.title}
-          </LibraryLink>
-        </h2>
-        {showCategory && <span>{item.categoryTitle}</span>}
-        <p>{item.description}</p>
+        <div className="collection-caption">
+          <h2>
+            {/* A stretched link covers the tile without wrapping previews that contain links. */}
+            {/* Prefetching every tile as it scrolls past would fetch the whole catalog. */}
+            <LibraryLink href={item.href} className="example-link" prefetch={false}>
+              {item.title}
+            </LibraryLink>
+          </h2>
+          {showCategory && <span>{item.categoryTitle}</span>}
+        </div>
+        <div className="collection-stage">
+          <LibraryPreview item={item} />
+        </div>
+        <p className="collection-blurb">{item.description}</p>
       </div>
     </li>
   );

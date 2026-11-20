@@ -699,8 +699,7 @@ html[data-sidebar="collapsed"] .collection-description {
 .collection-grid {
   display: grid;
   grid-template-columns: repeat(var(--gallery-columns, 1), minmax(0, 1fr));
-  column-gap: var(--space-lg);
-  row-gap: var(--space-xl);
+  gap: var(--space-lg);
   list-style: none;
   padding: 0;
   overflow-x: clip;
@@ -710,16 +709,25 @@ html[data-sidebar="collapsed"] .collection-description {
   position: relative;
   min-width: 0;
 }
-/* Every tile has the same shape, surface and edge; components are scaled into it. */
+/* A tile is one surface, a step darker than the canvas, with no edge: the name and category
+   along the top, the preview in the middle, what it does along the bottom. */
 .collection-example {
   position: relative;
-  aspect-ratio: 4 / 3;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 1;
   overflow: hidden;
-  background: var(--preview-surface);
-  border: 1px solid hsl(var(--border) / 0.7);
-  border-radius: var(--preview-radius);
+  background: hsl(var(--shade));
+  border-radius: 16px;
+  /* biome-ignore lint/correctness/noUnknownProperty: corner-shape is new; browsers without it keep the round corner. */
+  corner-shape: squircle;
   isolation: isolate;
-  transition: border-color 140ms ease-out;
+  transition: background-color 160ms ease-out;
+}
+.collection-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
 }
 .example-frame {
   position: absolute;
@@ -757,7 +765,8 @@ html[data-sidebar="collapsed"] .collection-description {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: var(--preview-radius);
+  z-index: 1;
+  border-radius: 16px;
 }
 .example-link:focus-visible {
   outline: none;
@@ -767,26 +776,16 @@ html[data-sidebar="collapsed"] .collection-description {
   outline-offset: 2px;
 }
 .collection-item:has(.example-link:hover) .collection-example {
-  border-color: hsl(var(--foreground) / 0.25);
+  background: hsl(var(--shade-hover));
 }
-/* Name and category on the first line, what it does on the second. The category only shows
-   while the grid mixes categories. */
+/* The tile's labels: the name in ink, the category as a small mono label, the description in
+   muted text. The category only shows while the grid mixes categories. */
 .collection-caption {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
   align-items: baseline;
-  column-gap: var(--space-sm);
-  padding: 10px 2px 0;
-}
-.collection-caption p {
-  grid-column: 1 / -1;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  margin-top: 2px;
-  font-size: 12px;
-  line-height: 16px;
-  color: hsl(var(--muted-foreground));
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: 14px 16px 0;
 }
 .collection-caption h2 {
   min-width: 0;
@@ -800,6 +799,18 @@ html[data-sidebar="collapsed"] .collection-description {
 }
 .collection-caption span {
   flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+.collection-blurb {
+  overflow: hidden;
+  padding: 0 16px 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: 12px;
   line-height: 16px;
   color: hsl(var(--muted-foreground));
