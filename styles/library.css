@@ -1508,6 +1508,13 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 html {
   scrollbar-gutter: stable;
 }
+/* The smooth-scroll library clips the root while it is stopped, and it stops under every scroll
+   lock (menus, dialogs). A clipped root turns the locked <body> into its own scroll box, which
+   drops the sticky bars out of the viewport. The lock already stops scrolling, so keep the root
+   visible. */
+html.lenis.lenis-stopped:not(.lenis-autoToggle) {
+  overflow: visible;
+}
 @media (min-width: 768px) {
   /* Content sits flush beside the sidebar: one surface, one hairline between them. */
   .library-main {
