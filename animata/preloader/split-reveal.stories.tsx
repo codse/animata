@@ -22,7 +22,8 @@ const meta = {
     holdMs: { control: { type: "number", min: 0, max: 1200, step: 20 } },
     backgroundColor: { control: "color" },
     foregroundColor: { control: "color" },
-    lockScroll: { control: "boolean" },
+    // A preview plays inside a frame; locking scroll would freeze the page around it.
+    lockScroll: { control: false },
   },
 } satisfies Meta<typeof SplitReveal>;
 
@@ -50,6 +51,6 @@ export const Primary: Story = {
     foregroundColor: "#000",
     revealDuration: 0.85,
     holdMs: 240,
-    lockScroll: true,
+    lockScroll: false,
   },
 };
