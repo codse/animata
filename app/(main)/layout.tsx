@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import "@/styles/library-transitions.css";
 import "@/styles/library.css";
@@ -39,14 +38,6 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
             <ComponentTopBar />
             <LibraryRoute>{children}</LibraryRoute>
             <ComponentPagerBar />
-            <footer className="library-footer mx-4 mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-border py-6 text-xs text-muted-foreground sm:mx-6">
-              <p>Animata · Open source</p>
-              <div className="flex gap-5">
-                <Link href="/docs">Documentation</Link>
-                <Link href="/docs/contributing">Contribute</Link>
-                <Link href="/resources">Resources</Link>
-              </div>
-            </footer>
           </div>
         </ComponentChromeProvider>
       </div>

@@ -72,6 +72,7 @@ When sources disagree, trust them in this order:
 - The scrubber between them is a pointer shortcut only: one hairline per component in the category, growing from a shared baseline by pixel distance to the pointer, each on its own spring. It is hidden on touch and from screen readers, since the sidebar lists every component.
 - **A component page is bar, content, pager.** The breadcrumb bar (56px, with GitHub on the right) and the pager live in the layout, outside the route frame. They stay mounted while pages change, so only the content fades and the pager's current line moves to the new page.
 - The shared top row (wordmark, page titles, breadcrumbs) sits at y 12 to 44, set by `--top-row`.
+- There is no site footer. Site links (Getting started, Changelog, Tools & resources, Contribute, GitHub) live in the sidebar, so pages end with their content or the pager.
 
 ## Word list
 
