@@ -59,7 +59,7 @@ When sources disagree, trust them in this order:
 - Controls sit in a reserved strip at the top of the stage, so they never cover a preview. Do not float controls over the canvas.
 - There is no control bar and no dropdowns. Every option is one click.
 - **The Props panel floats over the stage.** It is not a column: the preview keeps the whole stage width, and the panel sits top right under the controls, only as tall as its controls (it scrolls only past the stage height). Drag it by its header; it stays 16px inside the stage, keeps its place while paging between components, and resets with a double click. The grip button moves it with the arrow keys (Shift for bigger steps) and Home returns it. In a stage under 640px it stacks under the preview instead. The Props button in the control strip shows and hides it. It disappears when a component has no editable props.
-- **Copy code is the primary action.** It sits in the panel footer, and moves into the control strip when the panel is hidden or absent.
+- **Copy code is the primary action, and it never moves.** It stays at the end of the control strip whether the Props panel is open, closed or absent, so it is always under the same spot. The panel has no footer; Reset sits in its header once a prop changes.
 - **Reset appears only after a prop changes.**
 - The scale shows only when a component has to shrink to fit.
 - Previews replay after a change finishes, not on every step of a drag. Playgrounds with running state, such as an upload queue, keep that state and do not replay.

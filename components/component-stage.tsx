@@ -343,7 +343,8 @@ export function ComponentStage({
               <SlidersHorizontal size={16} aria-hidden />
             </button>
           )}
-          {!showPanel && <CopyCodeButton getCode={copyCode} onFail={setUnCopied} />}
+          {/* Always here, open panel or not, so the main action never moves under the pointer. */}
+          <CopyCodeButton getCode={copyCode} onFail={setUnCopied} />
         </div>
         <div className="stage-canvas" ref={canvas} data-view={view}>
           <div
@@ -391,12 +392,9 @@ export function ComponentStage({
               <DotsSixVertical size={14} aria-hidden />
             </button>
             <h2>Props</h2>
+            {footerAction && <div className="stage-panel-action">{footerAction}</div>}
           </header>
           <div className="stage-panel-body">{panel}</div>
-          <footer>
-            <CopyCodeButton getCode={copyCode} onFail={setUnCopied} className="stage-copy-wide" />
-            {footerAction}
-          </footer>
         </aside>
       )}
       {unCopied !== undefined && (

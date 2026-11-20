@@ -104,9 +104,6 @@
 .stage-copy:hover {
   background: hsl(var(--foreground) / 0.88);
 }
-.stage-copy-wide {
-  flex: 1;
-}
 /* Focus is a 2px ink ring with a 2px gap; yellow stays a highlight color. */
 .component-stage button:focus-visible {
   outline: 2px solid hsl(var(--foreground));
@@ -212,13 +209,10 @@
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
+  padding-bottom: 8px;
 }
-.stage-panel footer {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px 16px;
+.stage-panel-action {
+  margin-left: auto;
 }
 .stage-reset {
   height: 32px;
