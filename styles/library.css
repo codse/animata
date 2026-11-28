@@ -646,6 +646,12 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   /* Previews stay mounted once seen; skip rendering them while off-screen. */
   content-visibility: auto;
 }
+/* A filled preview stops short of the tile's edges: an even 12px inset with its own corners, so
+   it reads as a window in the folder instead of a print bled off the page. */
+.example-frame[data-fill] {
+  inset: 12px;
+  border-radius: 8px;
+}
 .example-canvas {
   position: absolute;
   top: 50%;
