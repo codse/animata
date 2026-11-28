@@ -7,6 +7,8 @@ import type { LibraryComponent } from "@/lib/component-library";
 import { getPreviewFraming, type PreviewFraming } from "@/lib/component-preview-layout";
 
 const PREVIEW_FILL = 0.84;
+const FOCUSABLE =
+  "a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]";
 
 type Box = { x: number; y: number; width: number; height: number };
 
@@ -139,12 +141,10 @@ class PreviewBoundary extends Component<{ children: ReactNode }, { failed: boole
 export const LibraryPreview = memo(function LibraryPreview({
   item,
   preserveState = false,
-  interactive = false,
   framing,
 }: {
   item: LibraryComponent;
   preserveState?: boolean;
-  interactive?: boolean;
   framing?: PreviewFraming;
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -163,9 +163,21 @@ export const LibraryPreview = memo(function LibraryPreview({
     fill,
     maxScale = 1,
   } = framing ?? getPreviewFraming(item);
+  // Previews answer the pointer, so a tile can be played with in place. They stay out of the tab
+  // order and the accessibility tree: the tile's name is its one way in, and a grid of live
+  // demos would otherwise put every button and field inside them in the tab order.
   useEffect(() => {
-    if (interactive) ref.current?.focus({ preventScroll: true });
-  }, [interactive]);
+    const canvas = canvasRef.current;
+    if (!inView || !canvas) return;
+    const quiet = () => {
+      for (const element of canvas.querySelectorAll<HTMLElement>(FOCUSABLE))
+        if (element.tabIndex !== -1) element.tabIndex = -1;
+    };
+    quiet();
+    const observer = new MutationObserver(quiet);
+    observer.observe(canvas, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [inView]);
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
@@ -222,17 +234,19 @@ export const LibraryPreview = memo(function LibraryPreview({
       ref={ref}
       className="example-frame"
       data-edge-to-edge={edgeToEdge || undefined}
+      data-fill={fill || undefined}
       data-preview={item.story}
       style={surface ? { background: surface } : undefined}
-      inert={!interactive}
-      aria-hidden={!interactive || undefined}
-      aria-label={interactive ? `${item.title} interactive preview` : undefined}
-      tabIndex={interactive ? 0 : undefined}
+      aria-hidden="true"
     >
       {inView && (
         <div
           ref={canvasRef}
           className="example-canvas"
+          // Demo links point at placeholder pages; a click in the gallery should not leave it.
+          onClickCapture={(event) => {
+            if ((event.target as Element).closest("a[href]")) event.preventDefault();
+          }}
           data-framed={content !== undefined || edgeToEdge ? "" : undefined}
           style={{
             width,

@@ -654,7 +654,6 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   align-items: center;
   justify-content: center;
   transform-origin: center;
-  pointer-events: none;
   /* Shown once the preview has measured its content and framed it. */
   opacity: 0;
   transition: opacity 160ms ease-out;
