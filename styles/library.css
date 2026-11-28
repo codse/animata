@@ -1029,6 +1029,7 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   gap: 16px;
   height: calc(var(--top-row) * 2 + 32px);
   padding: 0 var(--gutter);
+  border-bottom: 1px solid hsl(var(--border));
   background: hsl(var(--background));
   font-size: var(--app-ui-label-size, 13px);
   line-height: var(--app-ui-label-line, 16px);
