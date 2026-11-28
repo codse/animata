@@ -27,6 +27,9 @@ Rebuilt the site around a persistent sidebar and a component gallery, and rebuil
 - Reworked the gallery header into one row: the title and component count beside sort. Gallery tiles are now folder-shaped cards with the name on a tab, a round arrow beside it, and the preview below, and every preview is framed to fill its tile the same way.
 - Made the sidebar collapsible to a slim rail with ⌘\. It remembers the choice.
 - Added a pager to the bottom of every component page. Back and Next stay on screen while the page scrolls and name the component they lead to, and the arrow keys page too. Between them, one line per component in the category grows as the pointer passes; hover shows its name and a click jumps there.
+- Capped the preview row at 1120px and moved the props controls into their own column beside the preview, so they never cover the component. On narrow screens they sit under it.
+- Renamed the component page's main tab to Guide.
+- Code samples now show their file path and the file's own syntax colors. A component's files share one window with a tab per file, and long files open folded. Code windows and props tables have square corners, and section headings no longer carry an underline.
 - Added Copy for AI to every component page. It copies the page as Markdown, with the description, install command, props, and full source, ready to paste into an AI coding tool. The `.md` link opens the same Markdown.
 - Added a free MCP server at `https://animata.design/api/mcp`. AI coding tools can search components, read a component's full page and source, and get its install command. No account or key.
 - Added [Use with AI](/docs/ai), with MCP setup for Claude Code, Cursor, VS Code, Codex, and Windsurf, plus Copy for AI and llms.txt. The sidebar links to it under Resources.
