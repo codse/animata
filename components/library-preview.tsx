@@ -160,6 +160,7 @@ export const LibraryPreview = memo(function LibraryPreview({
     offsetY = 0,
     surface,
     edgeToEdge,
+    fill,
     maxScale = 1,
   } = framing ?? getPreviewFraming(item);
   useEffect(() => {
@@ -203,12 +204,15 @@ export const LibraryPreview = memo(function LibraryPreview({
     return () => clearTimeout(timer);
   }, [inView, edgeToEdge]);
 
-  // Every tile shares one inner margin and never enlarges a component past its real size.
+  // Surfaces cover the whole tile body. Everything else shares one inner margin and is never
+  // enlarged past its real size.
   const fit = edgeToEdge ? 1 : PREVIEW_FILL;
   const box = content ?? { x: 0, y: 0, width, height };
-  const scale = frame
-    ? Math.min((frame[0] * fit) / box.width, (frame[1] * fit) / box.height, maxScale)
-    : 0.7;
+  const scale = !frame
+    ? 0.7
+    : fill
+      ? Math.max(frame[0] / box.width, frame[1] / box.height)
+      : Math.min((frame[0] * fit) / box.width, (frame[1] * fit) / box.height, maxScale);
   // Move the measured content's center to the tile's center.
   const shiftX = content ? (width / 2 - (box.x + box.width / 2)) * scale : 0;
   const shiftY = content ? (height / 2 - (box.y + box.height / 2)) * scale : offsetY * scale;

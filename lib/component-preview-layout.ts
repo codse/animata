@@ -12,6 +12,11 @@ export type PreviewFraming = {
   surface?: string;
   /** Fills the tile with no inner margin, for self-contained cards. */
   edgeToEdge?: boolean;
+  /**
+   * Scales the measured content to cover the whole tile body, cropping what overflows. For
+   * surfaces such as backgrounds, so each fills the same window.
+   */
+  fill?: boolean;
   /** Upper bound on scale; defaults to 1 so small components keep their real size. */
   maxScale?: number;
 };
@@ -28,6 +33,8 @@ const framing: Record<string, PreviewFraming> = {
   "/docs/list/transaction-list": { size: [348, 400] },
   "/docs/text/bold-copy": { size: [220, 150] },
   "/docs/background/boids-ecosystem": { size: [540, 384] },
+  // A card with a gradient fill, not a page surface: covering the tile would blow up its text.
+  "/docs/background/moving-gradient": { size: [480, 360], fill: false },
   "/docs/card/card-stack": { size: [350, 496] },
   "/docs/card/case-study-card": { size: [320, 424] },
   "/docs/image/tilted-cover": { size: [224, 280] },
@@ -71,8 +78,16 @@ export function getStageSupport(item: LibraryComponent) {
   return stageSupport[item.href] ?? { slow: false, reduceMotion: false };
 }
 
+/**
+ * Categories whose components are whole surfaces; their tiles fill edge to edge. Heroes and
+ * bento grids are layouts, and cropping them cuts off their content, so they fit whole instead.
+ */
+const surfaceCategories = new Set(["background"]);
+
 export function getPreviewFraming(item: LibraryComponent): PreviewFraming {
-  return framing[item.href] ?? { size: categorySizes[item.category] ?? [440, 380] };
+  const base = framing[item.href] ?? { size: categorySizes[item.category] ?? [440, 380] };
+  const surface = surfaceCategories.has(item.category) && !base.edgeToEdge;
+  return surface && base.fill === undefined ? { ...base, fill: true } : base;
 }
 
 export function getPreviewSize(item: LibraryComponent): [number, number] {
