@@ -1,23 +1,30 @@
 .component-stage {
-  /* The props panel floats inside; the stage is its bounds and its size container. */
-  position: relative;
-  container: stage / inline-size;
+  /* The preview and, when the component has one, its props column. Capped, so a wide screen
+     doesn't stretch the preview into a stripe the component sits lost in. */
+  --stage-height: clamp(500px, 68svh, 720px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  max-width: 1120px;
+}
+.stage-area {
+  /* A surface, not a box: the preview shade with squircle corners, like the gallery cards. */
+  container: stage / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: var(--stage-height);
   overflow: clip;
-  /* A surface, not a box: the stage is the preview shade with squircle corners, like the
-     gallery cards, and no outline. */
   border-radius: 16px;
   /* biome-ignore lint/correctness/noUnknownProperty: corner-shape is new; browsers without it keep the round corner. */
   corner-shape: squircle;
   background: var(--preview-surface);
 }
-.stage-area {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  height: clamp(500px, 68svh, 720px);
-  background: var(--preview-surface);
+/* With room for both, the props sit in their own column beside the preview, never over it. */
+@container page (min-width: 900px) {
+  .component-stage[data-panel="open"] {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
 }
 /* A reserved strip, so controls can never cover the preview. */
 .stage-controls {
@@ -142,54 +149,26 @@
   transition-delay: 0s !important;
   transition-duration: 0.01ms !important;
 }
-/* The props panel floats over the preview, top right under the controls, only as tall as its
-   controls. It scrolls only when it would outgrow the stage. */
+/* The props column: the same shade surface as the preview, only as tall as its controls, and
+   scrolling inside when it would outgrow the preview's height. */
 .stage-panel {
-  position: absolute;
-  top: 64px;
-  right: 16px;
-  z-index: 2;
   display: flex;
   flex-direction: column;
-  width: 280px;
-  max-height: calc(100% - 80px);
+  align-self: start;
+  min-width: 0;
+  max-height: var(--stage-height);
   overflow: clip;
-  /* The one thing above the stage: a raised surface with soft depth and no outline. */
   border-radius: 16px;
   /* biome-ignore lint/correctness/noUnknownProperty: corner-shape is new; browsers without it keep the round corner. */
   corner-shape: squircle;
-  background: hsl(var(--raised));
-  box-shadow: var(--elevation-float);
+  background: var(--preview-surface);
 }
-.stage-panel-handle {
+.stage-panel-header {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 2px;
-  height: 40px;
-  padding: 0 12px 0 6px;
-  cursor: grab;
-  user-select: none;
-  touch-action: none;
-}
-.stage-panel-handle[data-dragging] {
-  cursor: grabbing;
-}
-.stage-panel-grip {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 28px;
-  border-radius: 6px;
-  color: hsl(var(--muted-foreground));
-  cursor: inherit;
-}
-.stage-panel-grip:hover {
-  color: hsl(var(--foreground));
-}
-.stage-panel-grip:focus-visible {
-  outline: 2px solid hsl(var(--foreground));
-  outline-offset: -2px;
+  height: 48px;
+  padding: 0 12px 0 16px;
 }
 .stage-panel h2 {
   font-size: var(--app-ui-label-size, 13px);
@@ -243,26 +222,6 @@
   font-size: 12px;
   line-height: 18px;
   resize: vertical;
-}
-/* A narrow stage has no room to float over: the panel stacks under the preview and stays put. */
-@container stage (max-width: 640px) {
-  .stage-panel {
-    position: static;
-    width: auto;
-    max-height: 420px;
-    translate: none !important;
-    border-radius: 0;
-    box-shadow: none;
-  }
-  .stage-panel-handle {
-    cursor: default;
-  }
-  .stage-panel-grip {
-    display: none;
-  }
-  .stage-panel-handle h2 {
-    padding-left: 10px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .stage-icon,
