@@ -1061,9 +1061,11 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   height: 16px;
 }
 .workbench-panels {
+  /* One column: the title, the preview and the docs share one width, from the gutter. */
+  --workbench-width: 800px;
   display: grid;
+  grid-template-columns: minmax(0, var(--workbench-width));
   gap: 24px;
-  /* Full width with the shared gutter; nothing centers inside a narrower box. */
   width: 100%;
   padding: 32px var(--gutter) 48px;
 }
@@ -1076,7 +1078,6 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 }
 .workbench-information {
   width: 100%;
-  max-width: 760px;
   min-width: 0;
 }
 /* The detail tabs lead; Copy for AI holds the end of the same row. */

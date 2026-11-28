@@ -1,11 +1,9 @@
 .component-stage {
-  /* The preview and, when the component has one, its props column. Capped, so a wide screen
-     doesn't stretch the preview into a stripe the component sits lost in. */
   --stage-height: clamp(500px, 68svh, 720px);
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-  max-width: 1120px;
 }
 .stage-area {
   /* A surface, not a box: the preview shade with squircle corners, like the gallery cards. */
@@ -20,10 +18,15 @@
   corner-shape: squircle;
   background: var(--preview-surface);
 }
-/* With room for both, the props sit in their own column beside the preview, never over it. */
-@container page (min-width: 900px) {
-  .component-stage[data-panel="open"] {
-    grid-template-columns: minmax(0, 1fr) 280px;
+/* With room beside the column, the props sit outside it on the right, out of the flow, so the
+   title, preview and docs keep one width with or without them. Without room, they stack under
+   the preview. 1152 = two 24px gutters + the 800px column + a 24px gap + the 280px props. */
+@container page (min-width: 1152px) {
+  .stage-panel {
+    position: absolute;
+    top: 0;
+    left: calc(100% + 24px);
+    width: 280px;
   }
 }
 /* A reserved strip, so controls can never cover the preview. */
@@ -149,8 +152,8 @@
   transition-delay: 0s !important;
   transition-duration: 0.01ms !important;
 }
-/* The props column: the same shade surface as the preview, only as tall as its controls, and
-   scrolling inside when it would outgrow the preview's height. */
+/* The props: the same shade surface as the preview, only as tall as their controls, and
+   scrolling inside when they would outgrow the preview's height. */
 .stage-panel {
   display: flex;
   flex-direction: column;
