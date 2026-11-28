@@ -29,6 +29,22 @@
     width: 280px;
   }
 }
+/* Stacked under the preview, the props are as wide as the column: their controls flow into a
+   grid instead of one long list, and nested groups keep a full row. */
+@container page (max-width: 1139.98px) {
+  .stage-panel .dialkit-folder-root > .dialkit-folder-content > .dialkit-folder-inner {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 6px;
+  }
+  .stage-panel
+    .dialkit-folder-root
+    > .dialkit-folder-content
+    > .dialkit-folder-inner
+    > .dialkit-folder {
+    grid-column: 1 / -1;
+  }
+}
 /* A reserved strip, so controls can never cover the preview. */
 .stage-controls {
   display: flex;
