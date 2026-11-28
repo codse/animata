@@ -46,7 +46,7 @@ export const Reverse: Story = {
     direction: "right",
     image: {
       alt: "Work desk",
-      src: "https://plus.unsplash.com/premium_vector-1709299689737-3bddaa02fa7e?bg=FFFFFF&q=80&w=3600&auto=format&fit=crop&ixlib=rb-4.0.3",
+      src: "https://plus.unsplash.com/premium_vector-1709299689737-3bddaa02fa7e?bg=FFFFFF&q=80&w=600&auto=format&fit=crop&ixlib=rb-4.0.3",
     },
     children: (
       <div className="p-3">
@@ -103,7 +103,7 @@ export const Multiple: Story = {
           direction="right"
           image={{
             alt: "Work desk",
-            src: "https://plus.unsplash.com/premium_vector-1709299689737-3bddaa02fa7e?bg=FFFFFF&q=80&w=3600&auto=format&fit=crop&ixlib=rb-4.0.3",
+            src: "https://plus.unsplash.com/premium_vector-1709299689737-3bddaa02fa7e?bg=FFFFFF&q=80&w=600&auto=format&fit=crop&ixlib=rb-4.0.3",
           }}
         >
           <div className="p-3">
