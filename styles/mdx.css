@@ -226,6 +226,77 @@ button.code-tab:hover {
 .code-tabs .code-window-bar .code-tab {
   display: none;
 }
+/* Props tables share the code window frame: a shade header in mono, rows on the code panel. */
+.props-window {
+  margin-top: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--code-faint) transparent;
+}
+.props-window table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.props-window thead tr {
+  border-bottom: 1px solid var(--code-edge);
+  background: var(--code-tray);
+}
+.props-window thead th {
+  height: 36px;
+  padding: 0 14px;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--code-muted);
+}
+.props-window tbody tr + tr {
+  border-top: 1px solid var(--code-edge);
+}
+.props-window tbody :is(th, td) {
+  padding: 12px 14px;
+  text-align: left;
+  vertical-align: top;
+}
+.props-window :is([data-cell="prop"], [data-cell="type"], [data-cell="default"]) {
+  width: 1%;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 22px;
+  font-weight: 400;
+}
+.props-window [data-cell="prop"] {
+  color: var(--code-foreground);
+}
+.props-window [data-cell="type"] {
+  color: var(--code-token-keyword);
+}
+.props-window [data-cell="default"] {
+  color: var(--code-token-string);
+}
+.props-window [data-cell="default"] > span,
+.props-window [data-required] {
+  color: var(--code-muted);
+}
+.props-window [data-cell="description"] {
+  min-width: 12rem;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--code-muted);
+}
+.props-window [data-cell="description"] code {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--code-foreground);
+}
 .code-window .code-window-copy {
   position: static;
   width: 24px;

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-import { inlineCodeClassName } from "@/lib/inline-code";
 import { cn } from "@/lib/utils";
 
 function CodeCell({ children }: { children: ReactNode }) {
@@ -8,7 +7,7 @@ function CodeCell({ children }: { children: ReactNode }) {
     return <span className="text-muted-foreground">—</span>;
   }
 
-  return <code className={cn(inlineCodeClassName, "font-normal")}>{children}</code>;
+  return <code>{children}</code>;
 }
 
 export interface PropsTableRowProps {
@@ -33,28 +32,21 @@ export function PropsTableRow({
   className,
 }: PropsTableRowProps) {
   return (
-    <tr className={cn("border-b border-border last:border-0", className)}>
-      <th
-        scope="row"
-        className="w-[1%] whitespace-nowrap px-4 py-3 text-left align-top font-medium text-foreground"
-      >
+    <tr className={className}>
+      <th scope="row" data-cell="prop">
         <CodeCell>{prop}</CodeCell>
       </th>
-      <td className="w-[1%] whitespace-nowrap px-4 py-3 align-top text-muted-foreground">
+      <td data-cell="type">
         <CodeCell>{type}</CodeCell>
       </td>
-      <td className="w-[1%] whitespace-nowrap px-4 py-3 align-top">
+      <td data-cell="default">
         {required ? (
-          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Required
-          </span>
+          <span data-required="">Required</span>
         ) : (
           <CodeCell>{defaultValue ?? "—"}</CodeCell>
         )}
       </td>
-      <td className="min-w-[12rem] px-4 py-3 align-top text-[0.9375rem] leading-relaxed text-muted-foreground">
-        {children}
-      </td>
+      <td data-cell="description">{children}</td>
     </tr>
   );
 }
@@ -74,35 +66,15 @@ export function PropsTable({ children, title, className }: PropsTableProps) {
           {title}
         </figcaption>
       ) : null}
-      <div className="overflow-x-auto rounded-lg border border-border bg-card/40">
-        <table className="w-full min-w-[36rem] border-collapse text-sm">
+      <div className="code-window props-window">
+        <table>
           <caption className="sr-only">{title ? `${title} props` : "Component props"}</caption>
           <thead>
-            <tr className="border-b border-border bg-muted/40">
-              <th
-                scope="col"
-                className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-              >
-                Prop
-              </th>
-              <th
-                scope="col"
-                className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-              >
-                Type
-              </th>
-              <th
-                scope="col"
-                className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-              >
-                Default
-              </th>
-              <th
-                scope="col"
-                className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-              >
-                Description
-              </th>
+            <tr>
+              <th scope="col">Prop</th>
+              <th scope="col">Type</th>
+              <th scope="col">Default</th>
+              <th scope="col">Description</th>
             </tr>
           </thead>
           <tbody>{children}</tbody>
