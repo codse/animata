@@ -352,7 +352,21 @@ export default function TrailingImage({
     };
   }, []);
 
-  useMousePosition(containerRef, edgeToEdge ? undefined : runUpdate);
+  // The hook reports screen pixels from the container's corner. Inside a scaled-down container
+  // (a preview frame, a zoomed stage), the trail is placed in the container's own pixels, so
+  // divide by its scale to keep each image under the cursor.
+  const runLocalUpdate = useCallback(
+    (point: { x: number; y: number }) => {
+      const element = containerRef.current;
+      const scale = element?.offsetWidth
+        ? element.getBoundingClientRect().width / element.offsetWidth
+        : 1;
+      runUpdate(scale && scale !== 1 ? { x: point.x / scale, y: point.y / scale } : point);
+    },
+    [runUpdate],
+  );
+
+  useMousePosition(containerRef, edgeToEdge ? undefined : runLocalUpdate);
 
   useEffect(() => {
     if (!edgeToEdge) {
