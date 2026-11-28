@@ -119,8 +119,8 @@
 }
 
 /*
- * Page changes fade through. Only the page content fades out (100ms, matching EXIT_MS in
- * library-transitions.tsx), the route swaps on a blank frame, then the next page fades in.
+ * Page changes fade through. The route starts on the click; the page content fades out over
+ * 100ms while the next page loads, and the next page fades in when it commits.
  * Opacity only: nothing moves, so the scroll reset is never seen.
  * The first load stays still.
  */

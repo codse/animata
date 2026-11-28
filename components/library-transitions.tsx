@@ -1,7 +1,7 @@
 "use client";
 
 import NextLink from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   type ComponentProps,
   type ReactNode,
@@ -13,17 +13,14 @@ import {
 import { galleryFilterActions } from "@/components/gallery-filters";
 
 /**
- * Pointer navigation fades through: the current page content fades out while the next route
- * loads, the scroll reset happens unseen, and the next page fades in. Keyboard navigation stays
+ * Pointer navigation fades through: the click starts the route at once, the current page content
+ * fades out while it loads, and the next page fades in, so the scroll reset is never seen. Keyboard navigation stays
  * instant.
  */
 let leavingTimer: ReturnType<typeof setTimeout> | undefined;
 const BROWSE_PATH = /^\/(components\/?)?$/;
-/** Matches the exit in library-transitions.css. */
-const EXIT_MS = 100;
 
 export function LibraryLink({ onNavigate, href, ...props }: ComponentProps<typeof NextLink>) {
-  const router = useRouter();
   return (
     <NextLink
       {...props}
@@ -45,20 +42,12 @@ export function LibraryLink({ onNavigate, href, ...props }: ComponentProps<typeo
           window.matchMedia("(prefers-reduced-motion: reduce)").matches
         )
           return;
-        // Swap pages on a blank frame: start the route once the current page has faded out.
-        // Fetch the next page now, so the request overlaps the fade instead of following it.
-        event.preventDefault();
-        router.prefetch(href);
+        // The route starts on the click. The current page fades out while the next one loads,
+        // so the fade never holds back the navigation it covers.
         root.dataset.libraryLeaving = "";
         clearTimeout(leavingTimer);
-        leavingTimer = setTimeout(() => {
-          // A different page always opens at the top; scroll={false} is for filters on one page.
-          const options = { scroll: true };
-          if (props.replace) router.replace(href, options);
-          else router.push(href, options);
-          // A navigation that never commits must not leave the page hidden.
-          leavingTimer = setTimeout(() => delete root.dataset.libraryLeaving, 2000);
-        }, EXIT_MS);
+        // A navigation that never commits must not leave the page hidden.
+        leavingTimer = setTimeout(() => delete root.dataset.libraryLeaving, 2000);
       }}
     />
   );
