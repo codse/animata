@@ -20,12 +20,12 @@
 }
 /* With room beside the column, the props sit outside it on the right, out of the flow, so the
    title, preview and docs keep one width with or without them. Without room, they stack under
-   the preview. 1152 = two 24px gutters + the 800px column + a 24px gap + the 280px props. */
-@container page (min-width: 1152px) {
+   the preview. 1140 = two 24px gutters + the 800px column + a 12px gap + the 280px props. */
+@container page (min-width: 1140px) {
   .stage-panel {
     position: absolute;
     top: 0;
-    left: calc(100% + 24px);
+    left: calc(100% + 12px);
     width: 280px;
   }
 }
