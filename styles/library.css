@@ -645,7 +645,6 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   overflow: hidden;
   /* Previews stay mounted once seen; skip rendering them while off-screen. */
   content-visibility: auto;
-  transition: transform 140ms ease-out;
 }
 .example-canvas {
   position: absolute;
@@ -671,23 +670,17 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .example-link {
   color: inherit;
 }
-.example-link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-}
 .example-link:focus-visible {
   outline: none;
 }
-.collection-item:has(.example-link:focus-visible) .collection-stage {
+.collection-item:has(.example-link:focus-visible) .collection-tab {
   outline: 2px solid hsl(var(--foreground));
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
-.collection-item:has(.example-link:hover) .collection-example {
+/* The name and the arrow are the tile's links; hovering either lights the whole folder. */
+.collection-item:has(.example-link:hover, .collection-go:hover) .collection-example {
   --folder: hsl(var(--shade-hover));
 }
-/* Nothing in the row is positioned, so the stretched link covers the whole tile. */
 .collection-caption {
   display: flex;
   align-items: flex-start;
@@ -757,22 +750,15 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .collection-go svg {
   transition: transform 320ms cubic-bezier(0.34, 1.4, 0.64, 1);
 }
-.collection-item:has(.example-link:hover, .example-link:focus-visible) .collection-category {
+.collection-item:has(.example-link:hover, .collection-go:hover, .example-link:focus-visible)
+  .collection-category {
   opacity: 1;
   transform: none;
 }
-.collection-item:has(.example-link:hover, .example-link:focus-visible) .collection-go svg {
+.collection-item:has(.example-link:hover, .collection-go:hover, .example-link:focus-visible)
+  .collection-go
+  svg {
   transform: rotate(45deg);
-}
-.example-frame {
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.collection-item:has(.example-link:hover) .example-frame {
-  transform: scale(1.02);
-}
-.collection-item:has(.example-link:active) .example-frame {
-  transform: scale(0.99);
-  transition-duration: 120ms;
 }
 /* Tiles fade in when they mount; tiles that stay across a filter change do not move or replay. */
 @keyframes collection-item-in {
@@ -988,12 +974,6 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   .collection-categories a,
   .collection-category-all {
     transition: none;
-  }
-  .collection-item:has(.example-link:hover) .example-frame {
-    transform: none;
-  }
-  .collection-item:has(.example-link:active) .example-frame {
-    transform: none;
   }
 }
 @media (prefers-contrast: more) {

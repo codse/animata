@@ -124,16 +124,23 @@ const GalleryTile = memo(function GalleryTile({
         <div className="collection-caption">
           <div className="collection-tab">
             <h2>
-              {/* A stretched link covers the tile without wrapping previews that contain links. */}
+              {/* Only the name and the arrow open the page; the preview is there to look at. */}
               {/* Prefetching every tile as it scrolls past would fetch the whole catalog. */}
               <LibraryLink href={item.href} className="example-link" prefetch={false}>
                 {item.title}
               </LibraryLink>
             </h2>
           </div>
-          <span className="collection-go" aria-hidden="true">
+          {/* The same destination as the name, so it stays out of the tab order and the tree. */}
+          <LibraryLink
+            href={item.href}
+            className="collection-go"
+            prefetch={false}
+            tabIndex={-1}
+            aria-hidden="true"
+          >
             <ArrowUpRight size={12} />
-          </span>
+          </LibraryLink>
         </div>
         <div className="collection-stage">
           <LibraryPreview item={item} />
