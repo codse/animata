@@ -113,7 +113,7 @@ export default function NewsletterSection({
         className="border-t border-border bg-[hsl(var(--surface-alt))] py-16 sm:py-20"
       >
         <div className="mx-auto max-w-lg px-6 text-center">
-          <h2 className="font-(family-name:--font-display) text-[clamp(22px,4vw,32px)] font-semibold tracking-tight text-foreground">
+          <h2 className="text-balance font-(family-name:--font-display) text-[clamp(22px,4vw,32px)] font-semibold leading-[1.15] tracking-tight text-foreground">
             New components when they ship.
           </h2>
           <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
