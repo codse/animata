@@ -223,19 +223,6 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
   line-height: 16px;
   font-weight: var(--app-ui-medium, 500);
 }
-.sidebar-section-label > a {
-  display: block;
-  color: inherit;
-}
-.sidebar-section-label > a[aria-current],
-.sidebar-section-label > a:hover {
-  color: hsl(var(--foreground));
-}
-.sidebar-section-label > a:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-  border-radius: 4px;
-}
 .sidebar-link {
   display: flex;
   align-items: center;

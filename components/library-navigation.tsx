@@ -160,17 +160,8 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
         </div>
         {collections.map((group) => (
           <div key={group.slug} className="sidebar-primary">
-            <h2 className="sidebar-section-label">
-              <Link
-                href={group.href}
-                scroll={false}
-                aria-current={
-                  activeCollection === group.slug && !activeSection ? "page" : undefined
-                }
-              >
-                {group.title}
-              </Link>
-            </h2>
+            {/* A plain label: Browse > Components already opens the whole gallery. */}
+            <h2 className="sidebar-section-label">{group.title}</h2>
             {group.sections.map((category) => (
               <Link
                 key={category.slug}
