@@ -1,9 +1,25 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
+import { Children, type KeyboardEvent, type ReactNode, useId, useRef, useState } from "react";
 
 /** Files longer than this open folded, so a page of steps does not become a wall of source. */
 const FOLD_AFTER = 24;
+
+function split(path: string) {
+  const slash = path.lastIndexOf("/");
+  return { dir: path.slice(0, slash + 1), name: path.slice(slash + 1) };
+}
+
+function FileName({ path, showDir }: { path: string; showDir: boolean }) {
+  const { dir, name } = split(path);
+  return (
+    <>
+      <span className="code-tab-dot" data-ext={name.split(".").pop()} aria-hidden />
+      {showDir && dir && <span className="code-window-dir">{dir}</span>}
+      <span className="code-window-file">{name}</span>
+    </>
+  );
+}
 
 export function CodeWindow({
   label,
@@ -20,7 +36,7 @@ export function CodeWindow({
 }) {
   const foldable = lines > FOLD_AFTER;
   const [open, setOpen] = useState(false);
-  const slash = label.lastIndexOf("/");
+  const file = label.includes("/");
 
   return (
     <div
@@ -29,16 +45,13 @@ export function CodeWindow({
       data-folded={foldable && !open ? "" : undefined}
     >
       <div className="code-window-bar">
-        <span className="code-window-label" title={slash > 0 ? label : undefined}>
-          {slash > 0 ? (
-            <>
-              <span className="code-window-dir">{label.slice(0, slash + 1)}</span>
-              <span className="code-window-file">{label.slice(slash + 1)}</span>
-            </>
-          ) : (
-            label
-          )}
-        </span>
+        {file ? (
+          <span className="code-tab" data-active="" title={label}>
+            <FileName path={label} showDir />
+          </span>
+        ) : (
+          <span className="code-window-label">{label}</span>
+        )}
         {copy}
       </div>
       {children}
@@ -52,6 +65,63 @@ export function CodeWindow({
           {open ? "Show less" : `Show all ${lines} lines`}
         </button>
       )}
+    </div>
+  );
+}
+
+/** Files that belong together, one tab each, in a single window. */
+export function CodeTabs({ files, children }: { files: string; children: ReactNode }) {
+  const paths = JSON.parse(files) as string[];
+  const panels = Children.toArray(children);
+  const [active, setActive] = useState(0);
+  const id = useId();
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const next = (active + step + paths.length) % paths.length;
+    setActive(next);
+    tabs.current[next]?.focus();
+  };
+
+  return (
+    <div className="code-tabs">
+      <div className="code-tabbar" role="tablist" aria-label="Files" onKeyDown={onKeyDown}>
+        {paths.map((path, index) => (
+          <button
+            key={path}
+            ref={(node) => {
+              tabs.current[index] = node;
+            }}
+            type="button"
+            role="tab"
+            id={`${id}-tab-${index}`}
+            aria-selected={index === active}
+            aria-controls={`${id}-panel-${index}`}
+            tabIndex={index === active ? 0 : -1}
+            className="code-tab"
+            data-active={index === active ? "" : undefined}
+            title={path}
+            onClick={() => setActive(index)}
+          >
+            <FileName path={path} showDir={false} />
+          </button>
+        ))}
+        <span className="code-tabs-path">{split(paths[active] ?? "").dir}</span>
+      </div>
+      {panels.map((panel, index) => (
+        <div
+          key={paths[index] ?? index}
+          role="tabpanel"
+          id={`${id}-panel-${index}`}
+          aria-labelledby={`${id}-tab-${index}`}
+          hidden={index !== active}
+        >
+          {panel}
+        </div>
+      ))}
     </div>
   );
 }

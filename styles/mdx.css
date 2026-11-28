@@ -22,12 +22,12 @@ pre[data-theme="dark"] {
 }
 
 /*
- * Code window. One bordered box: a shade bar naming the file, then the code on a warm white
+ * Code window. One sharp-cornered box: a shade bar naming the file, then the code on a warm white
  * panel in light and a warm near-black panel in dark. Syntax colors come from the site palette;
  * yellow marks highlighted lines only.
  */
-.code-window {
-  --code-radius: 12px;
+:is(.code-window, .code-tabs) {
+  --code-radius: 0;
   --code-tray: hsl(var(--shade, 42 16% 94.6%));
   --code-tray-edge: hsl(var(--border, 40 10% 86.6%));
   --code-surface: hsl(0 0% 100%);
@@ -57,7 +57,7 @@ pre[data-theme="dark"] {
   background: var(--code-surface);
   color: var(--code-foreground);
 }
-.dark .code-window {
+.dark :is(.code-window, .code-tabs) {
   --code-surface: hsl(40 6% 7%);
   --code-edge: hsl(40 5% 15%);
   --code-line: hsl(40 5% 11%);
@@ -106,11 +106,131 @@ pre[data-theme="dark"] {
 .code-window-file {
   color: var(--code-foreground);
 }
+/*
+ * File tabs, as in an editor: each file is a tab cut into the shade bar, and the open one takes
+ * the code panel's color so it reads as the page it opens. A dot names the file type.
+ */
+.code-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 36px;
+  margin-bottom: -1px;
+  padding: 0 14px;
+  border-right: 1px solid var(--code-edge);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--code-muted);
+  transition: color 120ms;
+}
+.code-tab .code-window-file {
+  color: inherit;
+}
+button.code-tab:hover {
+  color: var(--code-foreground);
+}
+.code-tab:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: -2px;
+}
+.code-tab[data-active] {
+  border-bottom: 1px solid var(--code-surface);
+  background: var(--code-surface);
+  color: var(--code-foreground);
+  box-shadow: inset 0 1.5px 0 hsl(48 100% 50%);
+}
+.code-tab:first-child {
+  margin-left: -14px;
+}
+.code-tab-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: var(--code-faint);
+}
+.code-tab-dot:is([data-ext="tsx"], [data-ext="jsx"]) {
+  background: hsl(196 70% 48%);
+}
+.code-tab-dot:is([data-ext="ts"], [data-ext="js"]) {
+  background: hsl(222 60% 52%);
+}
+.code-tab-dot[data-ext="css"] {
+  background: hsl(276 45% 58%);
+}
+.code-tab-dot[data-ext="json"] {
+  background: hsl(44 90% 50%);
+}
+
+.code-tabs {
+  position: relative;
+  margin-top: 16px;
+  overflow: hidden;
+  border: 1px solid var(--code-tray-edge);
+  border-radius: var(--code-radius);
+}
+.code-tabbar {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding-right: 40px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--code-edge);
+  background: var(--code-tray);
+}
+.code-tabbar .code-tab {
+  flex: none;
+}
+.code-tabbar .code-tab:first-child {
+  margin-left: 0;
+}
+.code-tabs-path {
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--code-muted);
+}
+/* Inside tabs, each file drops its own frame and bar; only its copy button stays, top right. */
+.code-tabs [data-rehype-pretty-code-figure] {
+  position: static;
+}
+.code-tabs .code-window {
+  position: static;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+.code-tabs .code-window-bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 35px;
+  padding: 0 6px;
+  border: 0;
+  background: var(--code-tray);
+}
+@media (max-width: 480px) {
+  .code-tabs-path {
+    display: none;
+  }
+}
+.code-tabs .code-window-bar .code-tab {
+  display: none;
+}
 .code-window .code-window-copy {
   position: static;
   width: 24px;
   height: 24px;
-  border-radius: 6px;
+  border-radius: 0;
   background: transparent;
   color: var(--code-muted);
   box-shadow: none;
@@ -231,7 +351,7 @@ pre[data-theme="dark"] {
   box-shadow: inset 2px 0 0 hsl(48 100% 50%);
 }
 .code-window-body .word--highlighted {
-  border-radius: 4px;
+  border-radius: 0;
   padding: 1px 2px;
   background: var(--code-selection);
 }

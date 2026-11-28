@@ -20,7 +20,7 @@ import { Callout } from "@/components/callout";
 import { CategoryIndex } from "@/components/category-index";
 import { CategoryIndexGrid, CategoryIndexLink } from "@/components/category-index-grid";
 import { CodeBlockWrapper } from "@/components/code-block-wrapper";
-import { CodeWindow } from "@/components/code-window";
+import { CodeTabs, CodeWindow } from "@/components/code-window";
 import { ComponentExample } from "@/components/component-example";
 import ComponentListItem from "@/components/component-list-item";
 import { ComponentPreview, SingleComponentPreview } from "@/components/component-preview";
@@ -226,6 +226,59 @@ const postProcess = () => (tree: UnistTree) => {
   });
 };
 
+/** The file a rendered code block was imported from, if any. */
+function fileLabel(node: UnistNode | undefined) {
+  if (node?.type !== "element" || node.tagName !== "figure") return undefined;
+  const pre = node.children?.find((child) => child.tagName === "pre");
+  const label = pre?.properties?.__label__;
+  return typeof label === "string" && label.includes("/") ? label : undefined;
+}
+
+/**
+ * Files imported back to back, such as a component and its stylesheet, share one window with a
+ * tab per file instead of stacking as separate windows.
+ */
+const groupFileWindows = () => (tree: UnistTree) => {
+  visit(tree, (parent: UnistNode) => {
+    const children = parent.children;
+    if (!children || parent.tagName === "codetabs") return;
+    const next: UnistNode[] = [];
+    let run: UnistNode[] = [];
+    let gap: UnistNode[] = [];
+    const flush = () => {
+      if (run.length > 1) {
+        // The component opens first; its stylesheet and helpers follow.
+        const rank = (node: UnistNode) => (/\.(tsx|jsx)$/.test(fileLabel(node) ?? "") ? 0 : 1);
+        run.sort((a, b) => rank(a) - rank(b));
+        next.push({
+          type: "element",
+          tagName: "codetabs",
+          properties: { files: JSON.stringify(run.map(fileLabel)) },
+          children: run,
+        });
+      } else {
+        next.push(...run);
+      }
+      next.push(...gap);
+      run = [];
+      gap = [];
+    };
+    for (const child of children) {
+      if (fileLabel(child)) {
+        gap = [];
+        run.push(child);
+      } else if (run.length && child.type === "text" && !child.value?.trim()) {
+        gap.push(child);
+      } else {
+        flush();
+        next.push(child);
+      }
+    }
+    flush();
+    parent.children = next;
+  });
+};
+
 function Step({ className, ...props }: ComponentProps<"h3">) {
   return (
     <h3
@@ -381,6 +434,7 @@ const components = {
   AspectRatio,
   CodeBlockWrapper: ({ ...props }) => <CodeBlockWrapper className="rounded-md border" {...props} />,
   Step,
+  codetabs: CodeTabs,
   Steps: ({ ...props }) => (
     <div
       className="[&>h3]:step steps mb-12 ml-4 border-l border-border pl-8 [counter-reset:step]"
@@ -528,6 +582,7 @@ const mdxOptions: Omit<CompileOptions, "outputFormat" | "providerImportSource"> 
       },
     ],
     postProcess,
+    groupFileWindows,
   ],
 };
 
