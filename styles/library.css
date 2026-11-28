@@ -1093,18 +1093,78 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
     background-color 150ms ease,
     color 150ms ease;
 }
-.copy-for-ai a {
-  gap: 2px;
-  font-family: var(--font-mono);
-  font-size: 11px;
+/* A split button: the page copy, then a chevron that opens the rest. */
+.copy-for-ai .copy-for-ai-more {
+  width: 28px;
+  padding: 0;
+  justify-content: center;
 }
-.copy-for-ai :is(button, a):hover {
+.copy-for-ai :is(button, a):hover,
+.copy-for-ai .copy-for-ai-more[data-state="open"] {
   color: hsl(var(--foreground));
   background: hsl(var(--shade-hover));
 }
 .copy-for-ai :is(button, a):focus-visible {
   outline: 2px solid hsl(var(--foreground));
   outline-offset: 2px;
+}
+.copy-menu {
+  z-index: var(--layer-scrim);
+  min-width: 232px;
+  padding: 4px;
+  border-radius: var(--radius-control);
+  background: hsl(var(--raised));
+  box-shadow: var(--elevation-float);
+  color: hsl(var(--foreground));
+  font-size: var(--app-ui-label-size, 13px);
+  line-height: var(--app-ui-label-line, 16px);
+  font-weight: var(--app-ui-medium, 500);
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+  animation: copy-menu-in 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes copy-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+.copy-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-inner);
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+}
+.copy-menu-item svg {
+  flex: none;
+  color: hsl(var(--muted-foreground));
+}
+.copy-menu-item[data-highlighted] {
+  background: hsl(var(--shade-hover));
+}
+.copy-menu-item[data-highlighted] svg {
+  color: hsl(var(--foreground));
+}
+.copy-menu-icon {
+  flex: none;
+  width: 14px;
+}
+.copy-menu .copy-menu-trail {
+  margin-left: auto;
+}
+.copy-menu-separator {
+  height: 1px;
+  margin: 4px -4px;
+  background: hsl(var(--border));
+}
+@media (prefers-reduced-motion: reduce) {
+  .copy-menu {
+    animation: none;
+  }
 }
 .workbench-tabs.t-tabs {
   --tabs-bar-bg: hsl(var(--shade));

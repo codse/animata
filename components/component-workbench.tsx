@@ -92,7 +92,12 @@ export function ComponentWorkbench({
                   </Tabs.Trigger>
                 )}
               </Tabs.List>
-              <CopyForAI markdownHref={markdownHref} />
+              <CopyForAI
+                markdownHref={markdownHref}
+                title={title}
+                sourceId={sourceId}
+                sourceCode={sourceCode}
+              />
             </div>
             <motion.div
               ref={panelRef}
