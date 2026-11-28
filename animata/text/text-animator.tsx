@@ -326,7 +326,8 @@ function cleanupLoop(c: LoopController) {
 
 function registerAnimation(c: LoopController, a: Animation): Animation {
   c.animations.add(a);
-  void a.finished.finally(() => c.animations.delete(a));
+  // A cancelled animation rejects `finished`; that is an expected end, not an error.
+  void a.finished.catch(() => undefined).finally(() => c.animations.delete(a));
   return a;
 }
 
