@@ -20,6 +20,7 @@ import { Callout } from "@/components/callout";
 import { CategoryIndex } from "@/components/category-index";
 import { CategoryIndexGrid, CategoryIndexLink } from "@/components/category-index-grid";
 import { CodeBlockWrapper } from "@/components/code-block-wrapper";
+import { CodeWindow } from "@/components/code-window";
 import { ComponentExample } from "@/components/component-example";
 import ComponentListItem from "@/components/component-list-item";
 import { ComponentPreview, SingleComponentPreview } from "@/components/component-preview";
@@ -70,6 +71,23 @@ const codeTheme = createCssVariablesTheme({
 }) as unknown as PrettyCodeOptions["theme"];
 
 const SHELL_LANGUAGES = new Set(["bash", "sh", "shell", "zsh"]);
+
+type MdastCode = { type: "code"; lang?: string | null; meta?: string | null };
+
+/**
+ * A block that imports a file (`file=<rootDir>/animata/text/roll-text.css`) is named after that
+ * file and highlighted by its extension, whatever language the fence was written with.
+ */
+const remarkFileWindow = () => (tree: UnistTree) => {
+  visit(tree, "code", (node: MdastCode) => {
+    const file = node.meta?.match(/(?:^|\s)file=(\S+)/)?.[1];
+    if (!file || /label="/.test(node.meta ?? "")) return;
+    const path = file.replace(/^<rootDir>\//, "").replace(/#.*$/, "");
+    const extension = path.split(".").pop();
+    if (extension && /^(tsx|ts|jsx|js|css|json|mdx)$/.test(extension)) node.lang = extension;
+    node.meta = `${node.meta} label="${path}"`;
+  });
+};
 
 /** Label shown in a code window's bar. */
 function codeWindowLabel(language?: string) {
@@ -315,10 +333,12 @@ const components = {
     const language = (props as { "data-language"?: string })["data-language"];
     const npm = __npmCommand__ && __yarnCommand__ && __pnpmCommand__ && __bunCommand__;
     return (
-      <div className="code-window" data-language={language}>
-        <div className="code-window-bar">
-          <span className="code-window-label">{__label__ ?? codeWindowLabel(language)}</span>
-          {npm ? (
+      <CodeWindow
+        label={__label__ ?? codeWindowLabel(language)}
+        language={language}
+        lines={__rawString__ ? __rawString__.trimEnd().split("\n").length : 0}
+        copy={
+          npm ? (
             <CopyNpmCommandButton
               commands={{ __npmCommand__, __yarnCommand__, __pnpmCommand__, __bunCommand__ }}
               className="code-window-copy"
@@ -335,10 +355,11 @@ const components = {
               event={__event__}
               className="code-window-copy"
             />
-          ) : null}
-        </div>
+          ) : null
+        }
+      >
         <pre className={cn("code-window-body", inlineCodePreResetClasses, className)} {...props} />
-      </div>
+      </CodeWindow>
     );
   },
   code: ({ className, ...props }: HTMLAttributes<HTMLElement>) => {
@@ -471,7 +492,7 @@ function resolveImports(imports: Array<{ name: string; subpath: string }>) {
 const mdxOptions: Omit<CompileOptions, "outputFormat" | "providerImportSource"> & {
   useDynamicImport?: boolean;
 } = {
-  remarkPlugins: [remarkGfm, codeImport],
+  remarkPlugins: [remarkGfm, codeImport, remarkFileWindow],
   rehypePlugins: [
     setupCodeSnippet,
     rehypeSlug,

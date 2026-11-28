@@ -22,13 +22,11 @@ pre[data-theme="dark"] {
 }
 
 /*
- * Code window. A shade tray holds a label bar and a raised code panel, with concentric
- * corners (tray radius = panel radius + inset). It follows the page: a warm white panel in
- * light, a warm near-black panel in dark. Syntax colors come from the site palette; yellow
- * marks highlighted lines only.
+ * Code window. One bordered box: a shade bar naming the file, then the code on a warm white
+ * panel in light and a warm near-black panel in dark. Syntax colors come from the site palette;
+ * yellow marks highlighted lines only.
  */
 .code-window {
-  --code-inset: 4px;
   --code-radius: 12px;
   --code-tray: hsl(var(--shade, 42 16% 94.6%));
   --code-tray-edge: hsl(var(--border, 40 10% 86.6%));
@@ -53,10 +51,10 @@ pre[data-theme="dark"] {
   --code-token-link: hsl(222 60% 44%);
   position: relative;
   margin-top: 16px;
-  padding: 0 var(--code-inset) var(--code-inset);
+  overflow: hidden;
   border: 1px solid var(--code-tray-edge);
   border-radius: var(--code-radius);
-  background: var(--code-tray);
+  background: var(--code-surface);
   color: var(--code-foreground);
 }
 .dark .code-window {
@@ -85,15 +83,28 @@ pre[data-theme="dark"] {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  height: 32px;
-  padding: 0 0 0 8px;
+  height: 36px;
+  padding: 0 6px 0 14px;
+  border-bottom: 1px solid var(--code-edge);
+  background: var(--code-tray);
 }
 .code-window-label {
+  min-width: 0;
+  overflow: hidden;
   font-family: var(--font-mono);
   font-size: 11px;
   line-height: 16px;
   letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: var(--code-muted);
+}
+/* A file path reads by its name; the folder recedes. */
+.code-window-dir {
+  color: var(--code-muted);
+}
+.code-window-file {
+  color: var(--code-foreground);
 }
 .code-window .code-window-copy {
   position: static;
@@ -117,12 +128,9 @@ pre[data-theme="dark"] {
   height: 13px;
 }
 .code-window-body {
-  max-height: 650px;
   margin: 0;
   padding: 12px 0;
   overflow: auto;
-  border: 1px solid var(--code-edge);
-  border-radius: calc(var(--code-radius) - var(--code-inset));
   background: var(--code-surface);
   scrollbar-width: thin;
   scrollbar-color: var(--code-faint) transparent;
@@ -176,6 +184,40 @@ pre[data-theme="dark"] {
   margin-right: 8px;
   color: var(--code-faint);
   user-select: none;
+}
+/* A long file opens folded to its first lines, fading into a button that shows the rest. */
+.code-window[data-folded] .code-window-body {
+  max-height: 412px;
+  overflow-y: hidden;
+}
+.code-window-fold {
+  display: block;
+  width: 100%;
+  height: 36px;
+  border-top: 1px solid var(--code-edge);
+  background: var(--code-tray);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--code-muted);
+  transition:
+    color 120ms,
+    background-color 120ms;
+}
+.code-window[data-folded] .code-window-fold {
+  position: absolute;
+  inset: auto 0 0;
+  height: 96px;
+  padding-top: 52px;
+  border-top: 0;
+  background: linear-gradient(to bottom, transparent, var(--code-surface) 60%);
+}
+.code-window-fold:hover {
+  color: var(--code-foreground);
+}
+.code-window-fold:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: -2px;
 }
 .code-window-dim {
   color: var(--code-muted);

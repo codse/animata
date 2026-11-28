@@ -50,7 +50,8 @@ When sources disagree, trust them in this order:
 - **Previews match the page mode.** Light page, light preview. Dark page, dark preview. Never invert a preview for contrast. Separate it with a surface step and a hairline instead.
 - Preview cards carry no chrome: no progress lines, timecodes, or labels on the image. The name and category sit below the card.
 - A preview shows the component at its best moment, mid-motion where that reads well.
-- Code windows follow the page mode too. A shade tray holds the label bar and a raised code panel, with concentric corners: the tray radius equals the panel radius plus the 4px inset.
+- Code windows follow the page mode too. Each is one bordered box with a single 12px radius: a shade bar on top, then the code panel. No tray around a nested panel.
+- A block that imports a file is named by its path, with the folder dimmed and the file name in full color, and is highlighted by the file's extension. Files over 24 lines open folded and fade into a "Show all N lines" button.
 
 ## Component page stage
 
