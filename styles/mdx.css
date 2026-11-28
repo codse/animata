@@ -99,10 +99,6 @@ pre[data-theme="dark"] {
   text-overflow: ellipsis;
   color: var(--code-muted);
 }
-/* A file path reads by its name; the folder recedes. */
-.code-window-dir {
-  color: var(--code-muted);
-}
 .code-window-file {
   color: var(--code-foreground);
 }
@@ -187,18 +183,6 @@ button.code-tab:hover {
 .code-tabbar .code-tab:first-child {
   margin-left: 0;
 }
-.code-tabs-path {
-  flex: 1;
-  min-width: 0;
-  padding: 0 12px;
-  overflow: hidden;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--code-muted);
-}
 /* Inside tabs, each file drops its own frame and bar; only its copy button stays, top right. */
 .code-tabs [data-rehype-pretty-code-figure] {
   position: static;
@@ -217,11 +201,6 @@ button.code-tab:hover {
   padding: 0 6px;
   border: 0;
   background: var(--code-tray);
-}
-@media (max-width: 480px) {
-  .code-tabs-path {
-    display: none;
-  }
 }
 .code-tabs .code-window-bar .code-tab {
   display: none;

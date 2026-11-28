@@ -10,12 +10,12 @@ function split(path: string) {
   return { dir: path.slice(0, slash + 1), name: path.slice(slash + 1) };
 }
 
-function FileName({ path, showDir }: { path: string; showDir: boolean }) {
-  const { dir, name } = split(path);
+/** A tab names its file only; the full path is the tab's tooltip. */
+function FileName({ path }: { path: string }) {
+  const { name } = split(path);
   return (
     <>
       <span className="code-tab-dot" data-ext={name.split(".").pop()} aria-hidden />
-      {showDir && dir && <span className="code-window-dir">{dir}</span>}
       <span className="code-window-file">{name}</span>
     </>
   );
@@ -47,7 +47,7 @@ export function CodeWindow({
       <div className="code-window-bar">
         {file ? (
           <span className="code-tab" data-active="" title={label}>
-            <FileName path={label} showDir />
+            <FileName path={label} />
           </span>
         ) : (
           <span className="code-window-label">{label}</span>
@@ -106,10 +106,9 @@ export function CodeTabs({ files, children }: { files: string; children: ReactNo
             title={path}
             onClick={() => setActive(index)}
           >
-            <FileName path={path} showDir={false} />
+            <FileName path={path} />
           </button>
         ))}
-        <span className="code-tabs-path">{split(paths[active] ?? "").dir}</span>
       </div>
       {panels.map((panel, index) => (
         <div
