@@ -112,8 +112,7 @@ export default async function DocPage({ params }: DocPageProps) {
     }
     const guide = doc.body
       .replace(/<ComponentPreview\b[^>]*\/>/, "")
-      .replace(/<PreviewContainer>\s*<Modal\s*\/>\s*<\/PreviewContainer>/, "")
-      .replace(/^## Installation\s*$/m, "");
+      .replace(/<PreviewContainer>\s*<Modal\s*\/>\s*<\/PreviewContainer>/, "");
     const filename = `${doc.slugAsParams.split("/").pop()}.tsx`;
     return (
       <>

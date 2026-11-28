@@ -84,7 +84,7 @@ export function ComponentWorkbench({
               <Tabs.List ref={tabsRef} aria-label="Detail panel" className="workbench-tabs t-tabs">
                 <span className="t-tabs-pill" aria-hidden="true" />
                 <Tabs.Trigger value="guide" className="t-tab">
-                  Installation
+                  Guide
                 </Tabs.Trigger>
                 {source && (
                   <Tabs.Trigger value="source" className="t-tab">
