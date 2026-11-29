@@ -21,7 +21,16 @@ let index: Promise<SearchNav> | undefined;
 
 /** Fetches the search index once; the menu calls it on hover so it is ready when opened. */
 export function loadSearchNav() {
-  index ??= fetch("/search-nav.json").then((response) => response.json() as Promise<SearchNav>);
+  index ??= fetch("/search-nav.json")
+    .then((response) => {
+      if (!response.ok) throw new Error(`search-nav.json: ${response.status}`);
+      return response.json() as Promise<SearchNav>;
+    })
+    .catch((error: unknown) => {
+      // A failed load is not cached, so the next open tries again.
+      index = undefined;
+      throw error;
+    });
   return index;
 }
 
@@ -37,7 +46,9 @@ export default function CommandPalette({
   const [nav, setNav] = React.useState<SearchNav>();
   React.useEffect(() => {
     let live = true;
-    void loadSearchNav().then((loaded) => live && setNav(loaded));
+    loadSearchNav()
+      .then((loaded) => live && setNav(loaded))
+      .catch(() => {});
     return () => {
       live = false;
     };
