@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { DEMO_GROUPS, findItem, itemHref } from "@/app/demo/demos";
-import { DemoFrame } from "@/components/demo-frame";
 
 export const dynamicParams = false;
 
@@ -27,14 +26,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+/** The frame lives in the demos layout, so moving between demos never reloads it. */
 export default async function LibraryDemoPage({ params }: PageProps) {
   const { group, item } = await params;
-  const found = findItem(group, item);
-  if (!found) notFound();
-  return (
-    <DemoFrame
-      src={`${itemHref(found.group, found.item)}?embed=1`}
-      title={`${found.group.label} demo: ${found.item.label}`}
-    />
-  );
+  if (!findItem(group, item)) notFound();
+  return null;
 }

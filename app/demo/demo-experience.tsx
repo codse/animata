@@ -187,7 +187,11 @@ export function DemoExperience({ groupSlug, itemSlug }: DemoExperienceProps) {
 
   useThemeColor(themeColor);
 
-  const hrefFor = useCallback((group: DemoGroup, item: DemoItem) => itemHref(group, item), []);
+  const hrefFor = useCallback(
+    (group: DemoGroup, item: DemoItem) =>
+      isEmbedded ? `${itemHref(group, item)}?embed=1` : itemHref(group, item),
+    [isEmbedded],
+  );
 
   const refreshDemo = useCallback(() => {
     setRefreshKey((current) => current + 1);
@@ -197,18 +201,23 @@ export function DemoExperience({ groupSlug, itemSlug }: DemoExperienceProps) {
     window.open(fullscreenHref, "_blank", "noopener,noreferrer");
   }, [fullscreenHref]);
 
-  const navigate = useCallback(
-    (href: string) => {
-      if (isEmbedded && window.parent !== window) {
-        window.parent.postMessage({ type: "demo-navigate", href }, window.location.origin);
-        return;
-      }
-      navigateWithTransition(router, href);
-    },
-    [isEmbedded, router],
-  );
+  const goHome = useCallback(() => {
+    if (isEmbedded && window.parent !== window) {
+      window.parent.postMessage({ type: "demo-navigate", href: "/" }, window.location.origin);
+      return;
+    }
+    navigateWithTransition(router, "/");
+  }, [isEmbedded, router]);
 
-  const goHome = useCallback(() => navigate("/"), [navigate]);
+  // In the frame, tell the page which demo is showing, so its URL and sidebar follow prev, next,
+  // the picker, and the browser's back button.
+  useEffect(() => {
+    if (!isEmbedded || window.parent === window) return;
+    window.parent.postMessage(
+      { type: "demo-location", href: itemHref(activeGroup, activeItem) },
+      window.location.origin,
+    );
+  }, [isEmbedded, activeGroup, activeItem]);
 
   const navigateToItem = useCallback(
     (target: DemoItemWithGroup) => {
@@ -216,10 +225,10 @@ export function DemoExperience({ groupSlug, itemSlug }: DemoExperienceProps) {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
       const href = hrefFor(target.group, target);
       if (target.group.slug !== activeGroup.slug || target.slug !== activeItem.slug) {
-        navigate(href);
+        navigateWithTransition(router, href);
       }
     },
-    [activeGroup.slug, activeItem.slug, hrefFor, navigate],
+    [activeGroup.slug, activeItem.slug, hrefFor, router],
   );
 
   const cycleDemo = useCallback(
