@@ -119,11 +119,28 @@ function isLoneStringValue(source, start, length) {
   if (!(/["']/.test(before) && before === after)) return false;
   const lead = source.slice(0, start - 1).trimEnd();
   if (/\b(className|class)\s*=\s*\{?$/.test(lead)) return false;
+  if (CLASS_HELPERS.has(enclosingCall(lead))) return false;
   if (/(&&|\|\||\?)$/.test(lead)) return false;
   // The else branch of a ternary: a `?` earlier in the same expression, then `"…" :`. A quoted
   // object key such as `{ "label": "font-bold" }` has no `?`, so its value stays an option.
   if (/\?[^;{}?]*["'`)\]]\s*:$/.test(lead)) return false;
   return true;
+}
+
+const CLASS_HELPERS = new Set(["cn", "clsx", "classNames", "twMerge"]);
+
+/** The name of the call whose argument list the text ends inside, such as `cn` for `cn("a", `. */
+function enclosingCall(lead) {
+  let depth = 0;
+  for (let i = lead.length - 1; i >= 0; i--) {
+    const char = lead[i];
+    if (char === ")") depth++;
+    else if (char === "(") {
+      if (depth === 0) return lead.slice(0, i).match(/([\w$]+)\s*$/)?.[1];
+      depth--;
+    } else if (depth === 0 && /[;{}]/.test(char)) return undefined;
+  }
+  return undefined;
 }
 
 /** Single values kept on purpose, listed by file so a clean run means zero files. */
