@@ -5,10 +5,7 @@ import DitherImage from "@/animata/image/dither-image";
 const meta = {
   title: "Image/Dither Image",
   component: DitherImage,
-  parameters: {
-    layout: "centered",
-    variants: { arg: "matrix", labels: { 2: "2×2", 4: "4×4", 8: "8×8" } },
-  },
+  parameters: { layout: "centered" },
   tags: ["autodocs"],
   argTypes: {
     matrix: { control: "inline-radio", options: [2, 4, 8] },

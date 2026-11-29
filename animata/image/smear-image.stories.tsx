@@ -5,7 +5,7 @@ import SmearImage from "@/animata/image/smear-image";
 const meta = {
   title: "Image/Smear Image",
   component: SmearImage,
-  parameters: { layout: "centered", variants: { arg: "preset" } },
+  parameters: { layout: "centered" },
   tags: ["autodocs"],
   argTypes: {
     preset: { control: "inline-radio", options: ["storm", "drift", "ghost"] },

@@ -135,52 +135,6 @@
   margin: 0 24px 24px;
   overflow: hidden;
 }
-/* Variants sit under the preview, centered, apart from the tools above: they change the
-   component, the tools change how it is shown. Same segmented shape as the width toggle. */
-.stage-canvas:has(+ .stage-variants-row) {
-  margin-bottom: 8px;
-}
-.stage-variants-row {
-  display: flex;
-  flex: none;
-  justify-content: center;
-  padding: 0 16px 16px;
-  min-width: 0;
-}
-.stage-variants {
-  display: inline-flex;
-  gap: 2px;
-  max-width: 100%;
-  padding: 2px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  border-radius: var(--radius-control, 10px);
-  background: hsl(var(--shade-strong));
-  font-size: var(--app-ui-label-size, 13px);
-  line-height: var(--app-ui-label-line, 16px);
-  font-weight: var(--app-ui-medium, 500);
-}
-.stage-variants button {
-  flex: none;
-  height: 28px;
-  padding-inline: 12px;
-  border-radius: var(--radius-inner, 8px);
-  background: transparent;
-  color: hsl(var(--muted-foreground));
-  white-space: nowrap;
-  transition:
-    background-color 160ms ease-out,
-    box-shadow 160ms ease-out,
-    color 160ms ease-out;
-}
-.stage-variants button:hover {
-  color: hsl(var(--foreground));
-}
-.stage-variants button[aria-pressed="true"] {
-  background: hsl(var(--raised, var(--background)));
-  box-shadow: var(--elevation-raise);
-  color: hsl(var(--foreground));
-}
 .stage-canvas[data-view="phone"] {
   place-items: stretch center;
 }

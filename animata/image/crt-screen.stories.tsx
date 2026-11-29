@@ -5,13 +5,7 @@ import CrtScreen from "@/animata/image/crt-screen";
 const meta = {
   title: "Image/CRT Screen",
   component: CrtScreen,
-  parameters: {
-    layout: "centered",
-    variants: {
-      arg: "mask",
-      labels: { aperture: "Aperture grille", slot: "Slot mask", dot: "Dot mask" },
-    },
-  },
+  parameters: { layout: "centered" },
   tags: ["autodocs"],
   argTypes: {
     mask: { control: "inline-radio", options: ["aperture", "slot", "dot"] },

@@ -151,15 +151,12 @@ export function ComponentStage({
   preview,
   panel,
   footerAction,
-  variants,
   getCode,
   replayKey = 0,
 }: {
   preview: ReactNode;
   panel?: ReactNode;
   footerAction?: ReactNode;
-  /** One-click variants of the component, under the preview. */
-  variants?: ReactNode;
   getCode?: () => string | undefined;
   replayKey?: number;
 }) {
@@ -289,7 +286,6 @@ export function ComponentStage({
             </div>
           </div>
         </div>
-        {variants && <div className="stage-variants-row">{variants}</div>}
       </div>
       {showPanel && (
         // Beside the preview on a wide page, under it on a narrow one; never over the component.

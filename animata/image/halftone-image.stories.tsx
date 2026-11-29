@@ -5,7 +5,7 @@ import HalftoneImage from "@/animata/image/halftone-image";
 const meta = {
   title: "Image/Halftone Image",
   component: HalftoneImage,
-  parameters: { layout: "centered", variants: { arg: "pattern" } },
+  parameters: { layout: "centered" },
   tags: ["autodocs"],
   argTypes: {
     pattern: { control: "inline-radio", options: ["dots", "lines", "waves", "cross"] },
