@@ -5,6 +5,14 @@
  *     up for hover and selected, --border draws its edge. One warm hue for every step.
  * 10  ink for actions, active labels and focus; the brand yellow for highlights only.
  */
+/* Stacking order on the root, so portaled layers (the drawer scrim) resolve it too. */
+:root {
+  --layer-toolbar: 30;
+  --layer-mobile-header: 35;
+  --layer-sidebar: 40;
+  --layer-scrim: 44;
+  --layer-drawer: 45;
+}
 .library-shell {
   /* One preview surface for gallery tiles and the stage: a softer step of the shade, because
      tiles fill most of the canvas and the full shade would outweigh it. */
@@ -16,11 +24,6 @@
   --space-lg: 16px;
   --space-xl: 24px;
   --space-2xl: 32px;
-  --layer-toolbar: 30;
-  --layer-mobile-header: 35;
-  --layer-sidebar: 40;
-  --layer-scrim: 44;
-  --layer-drawer: 45;
   --background: 45 25% 98.6%;
   --shade: 42 16% 94.6%;
   --shade-hover: 41 13% 92.2%;
