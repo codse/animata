@@ -2,6 +2,7 @@
 
 import {
   type ImgHTMLAttributes,
+  type Ref,
   type SyntheticEvent,
   useEffect,
   useRef,
@@ -20,7 +21,7 @@ export interface ShaderSurfaceProps
   /**
    * GLSL ES 3.0 body. The prelude declares `uImage`, `uRes` (device px),
    * `uImageRes`, `uDpr`, `uTime` (seconds), `uMotion` (1 while the clock runs,
-   * 0 for a still frame), `uInk` and `uPaper` (premultiplied RGBA from the
+   * 0 for a still frame), `uIntro` (see `intro`), `uInk` and `uPaper` (premultiplied RGBA from the
    * element's `color` and `background-color`), `outColor`, `luma()`, `imageUv()`
    * (object-fit: cover) and `inkAmount()`, which keeps photo tones whether the
    * ink is darker or lighter than the paper.
@@ -30,6 +31,11 @@ export interface ShaderSurfaceProps
    */
   fragment: string;
   uniforms?: ShaderUniforms;
+  /**
+   * Seconds over which `uIntro` runs from 0 to 1 after the first draw, then the
+   * frame holds. Under reduced motion `uIntro` starts at 1.
+   */
+  intro?: number;
   /** Sample a still image or a muted looping video. */
   media?: ShaderMedia;
   imgClassName?: string;
@@ -56,6 +62,7 @@ uniform vec2 uImageRes;
 uniform float uDpr;
 uniform float uTime;
 uniform float uMotion;
+uniform float uIntro;
 uniform vec4 uInk;
 uniform vec4 uPaper;
 out vec4 outColor;
@@ -114,8 +121,10 @@ function watchFrame(tick: () => void) {
   };
 }
 
-function pump(now: number) {
-  clock = now / 1000;
+function pump() {
+  // performance.now() rather than the frame timestamp, which can trail input
+  // events handled in the same frame.
+  clock = performance.now() / 1000;
   for (const tick of ticks) tick();
   frame = ticks.size ? requestAnimationFrame(pump) : 0;
 }
@@ -327,6 +336,16 @@ function LoadingPulse({ active }: { active: boolean }) {
   );
 }
 
+function EffectCanvas({ ref, shown }: { ref: Ref<HTMLCanvasElement>; shown: boolean }) {
+  return (
+    <canvas
+      ref={ref}
+      aria-hidden
+      className={cn("pointer-events-none absolute inset-0 size-full", FADE, !shown && "opacity-0")}
+    />
+  );
+}
+
 /**
  * Draws an image or video through a fragment shader. The media element stays in
  * the layout, carries the text alternative, and is what people see without WebGL2.
@@ -335,6 +354,7 @@ export default function ShaderSurface({
   src,
   fragment,
   uniforms = NO_UNIFORMS,
+  intro = 0,
   media = "image",
   className,
   imgClassName,
@@ -378,6 +398,8 @@ export default function ShaderSurface({
     let dpr = 1;
     let ink = [0, 0, 0, 1];
     let paper = [1, 1, 1, 1];
+    let introStart = -1;
+    let introDone = !(intro > 0);
     let stopFrame: (() => void) | null = null;
 
     const show = (next: Status) => {
@@ -429,7 +451,11 @@ export default function ShaderSurface({
         r.canvas.width = Math.max(r.canvas.width, width);
         r.canvas.height = Math.max(r.canvas.height, height);
       }
-      const moving = timed && !prefersReducedMotion();
+      const still = prefersReducedMotion();
+      const moving = timed && !still;
+      const now = performance.now();
+      if (introStart < 0) introStart = now;
+      const progress = introDone || still ? 1 : Math.min(1, (now - introStart) / (intro * 1000));
       const [imageWidth, imageHeight] = mediaSize(el);
       gl.viewport(0, 0, width, height);
       // biome-ignore lint/correctness/useHookAtTopLevel: WebGL API, not a React hook
@@ -442,6 +468,7 @@ export default function ShaderSurface({
       gl.uniform1f(locate(r, program, "uDpr"), dpr);
       gl.uniform1f(locate(r, program, "uTime"), moving ? clock : 0);
       gl.uniform1f(locate(r, program, "uMotion"), moving ? 1 : 0);
+      gl.uniform1f(locate(r, program, "uIntro"), progress);
       gl.uniform4fv(locate(r, program, "uInk"), ink);
       gl.uniform4fv(locate(r, program, "uPaper"), paper);
       for (const [name, value] of Object.entries(uniformsRef.current)) {
@@ -452,6 +479,10 @@ export default function ShaderSurface({
       output.drawImage(r.canvas, 0, r.canvas.height - height, width, height, 0, 0, width, height);
       dirty = false;
       show("ready");
+      if (progress === 1 && !introDone) {
+        introDone = true;
+        syncPlayback();
+      }
     };
 
     const syncPlayback = () => {
@@ -460,7 +491,7 @@ export default function ShaderSurface({
         if (visible && !still) void video.play().catch(() => {});
         else video.pause();
       }
-      const loop = (timed || video) && visible && decoded && !blocked && !still;
+      const loop = (timed || video || !introDone) && visible && decoded && !blocked && !still;
       if (loop && !stopFrame) {
         stopFrame = watchFrame(() => {
           if (video) stale = true;
@@ -474,7 +505,7 @@ export default function ShaderSurface({
 
     const request = () => {
       dirty = true;
-      if (decoded && visible) draw();
+      if (decoded && visible && !stopFrame) draw();
       syncPlayback();
     };
     requestRef.current = request;
@@ -555,7 +586,7 @@ export default function ShaderSurface({
       release();
       setStatus("loading");
     };
-  }, [fragment, isVideo]);
+  }, [fragment, isVideo, intro]);
 
   useEffect(() => {
     // Changing crossOrigin alone does not restart a video's load.
@@ -615,15 +646,7 @@ export default function ShaderSurface({
         />
       )}
       <LoadingPulse active={status === "loading"} />
-      <canvas
-        ref={canvasRef}
-        aria-hidden
-        className={cn(
-          "pointer-events-none absolute inset-0 size-full",
-          FADE,
-          status !== "ready" && "opacity-0",
-        )}
-      />
+      <EffectCanvas ref={canvasRef} shown={status === "ready"} />
     </div>
   );
 }

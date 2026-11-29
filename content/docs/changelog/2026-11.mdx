@@ -1,14 +1,26 @@
 ---
 title: November 2026
-description: Halftone Image, Dither Image, CRT Screen, and VHS Tape. Print screens, a cathode-ray tube, and worn tape playback, drawn live by a WebGL2 shader.
+description: Halftone Image, Dither Image, CRT Screen, VHS Tape, Glass Image, Shattered Glass, and Glass Bubble. Print screens, a cathode-ray tube, worn tape playback, and refracting glass, drawn live by a WebGL2 shader.
 date: 2026-11-01
 ---
 
-Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/image/dither-image), two print effects for any photo, [CRT Screen](/docs/image/crt-screen), a cathode-ray tube for a photo or video, and [VHS Tape](/docs/image/vhs-tape), which plays a photo or video back as worn tape. A WebGL2 shader draws them live. The print effects follow the element's text and background colors. The tube stays dark in either theme. While an image loads, each effect shows a soft pulse in its own colors and fades in once drawn, so the plain image no longer flashes first.
+Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/image/dither-image), two print effects for any photo, [CRT Screen](/docs/image/crt-screen), a cathode-ray tube for a photo or video, [VHS Tape](/docs/image/vhs-tape), which plays a photo or video back as worn tape, and three glass effects that refract a picture: [Glass Image](/docs/image/glass-image) with tiled, reeded, or slatted glass, [Shattered Glass](/docs/image/shattered-glass), and [Glass Bubble](/docs/image/glass-bubble), a bubble that trails the mouse and ripples when clicked. A WebGL2 shader draws them live. The print effects follow the element's text and background colors. The tube stays dark in either theme. While an image loads, each effect shows a soft pulse in its own colors and fades in once drawn, so the plain image no longer flashes first.
 
 ## New components
 
 <ChangeLogComponents>
+  <ChangeLogEntry href="/docs/image/glass-bubble">
+    <h3>Glass Bubble</h3>
+    <p>A living glass bubble over any image. It magnifies the picture and flips it near the rim like a thick lens, and its rim fringes with color. It trails the mouse and stretches along its direction of travel, and a click sends waves through the glass. Size, thickness, wobble, dispersion, and position props shape it, and the outline holds still when reduced motion is on.</p>
+  </ChangeLogEntry>
+  <ChangeLogEntry href="/docs/image/shattered-glass">
+    <h3>Shattered Glass</h3>
+    <p>Any image behind broken glass, with shards and cracks running out from an impact point. Each shard refracts its own view of the picture, the cracks spread out over about 600 ms on first view, or appear at once when reduced motion is on, and a click can move the impact. The shader surface gained an intro option for one-off motion like this, which stops drawing once it finishes.</p>
+  </ChangeLogEntry>
+  <ChangeLogEntry href="/docs/image/glass-image">
+    <h3>Glass Image</h3>
+    <p>Any image seen through patterned glass: square pyramid tiles, vertical reeds, or horizontal slats with a bright edge. Light bends through each surface with Snell's law, red, green, and blue split slightly at steep edges, the glass softens the picture a little, and grazing edges reflect more. Size, strength, dispersion, angle, and tint props shape the glass, and refraction never samples outside the picture.</p>
+  </ChangeLogEntry>
   <ChangeLogEntry href="/docs/image/vhs-tape">
     <h3>VHS Tape</h3>
     <p>Any image or video played back as worn tape: soft luma, color that smears to the right of the picture, per-line jitter, a tracking band drifting up the frame, head-switching noise along the bottom, rare white dropouts, and fine grain. A single wear prop ages the whole tape, with bleed and tracking props for finer control. Grain averages to zero and the shifts do not change brightness, so a flat grey holds its brightness, and reduced motion draws one fixed frame. It shares the Halftone Image shader surface.</p>
