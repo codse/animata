@@ -94,6 +94,8 @@ vec2 imageUv(vec2 frag) {
 
 interface Program {
   program: WebGLProgram;
+  /** Linking in the background; the program cannot draw until the driver finishes. */
+  pending: boolean;
   locations: Map<string, WebGLUniformLocation | null>;
   /** Uniforms keep their last value, so ones a draw leaves out go back to zero. */
   zeros: Map<string, number | number[]>;
@@ -108,6 +110,8 @@ interface Renderer {
   gl: WebGL2RenderingContext;
   canvas: HTMLCanvasElement;
   programs: Map<string, Program | null>;
+  /** KHR_parallel_shader_compile, when the browser has it. */
+  parallel: { COMPLETION_STATUS_KHR: number } | null;
 }
 
 type MediaElement = HTMLImageElement | HTMLVideoElement;
@@ -161,12 +165,14 @@ function compile(gl: WebGL2RenderingContext, type: number, source: string) {
   if (!shader) return null;
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
-  if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
-  console.error(gl.getShaderInfoLog(shader));
-  gl.deleteShader(shader);
-  return null;
+  return shader;
 }
 
+/**
+ * Starts compiling and linking. Asking for the result right away would make the page wait for the
+ * driver, which takes long enough on first visit to freeze a page of effects, so the status is
+ * read later in `settle`.
+ */
 function link(gl: WebGL2RenderingContext, fragment: string): Program | null {
   const vs = compile(gl, gl.VERTEX_SHADER, VERTEX);
   const fs = compile(gl, gl.FRAGMENT_SHADER, PRELUDE + fragment);
@@ -177,10 +183,21 @@ function link(gl: WebGL2RenderingContext, fragment: string): Program | null {
   gl.linkProgram(program);
   gl.deleteShader(vs);
   gl.deleteShader(fs);
-  if (gl.getProgramParameter(program, gl.LINK_STATUS))
-    return { program, locations: new Map(), zeros: new Map() };
-  console.error(gl.getProgramInfoLog(program));
-  gl.deleteProgram(program);
+  return { program, pending: true, locations: new Map(), zeros: new Map() };
+}
+
+/** Whether a program has finished linking, and whether it linked. */
+function settle(r: Renderer, fragment: string, p: Program): Program | null {
+  if (!p.pending) return p;
+  const { gl, parallel } = r;
+  if (parallel && !gl.getProgramParameter(p.program, parallel.COMPLETION_STATUS_KHR)) return p;
+  if (gl.getProgramParameter(p.program, gl.LINK_STATUS)) {
+    p.pending = false;
+    return p;
+  }
+  console.error(gl.getProgramInfoLog(p.program));
+  gl.deleteProgram(p.program);
+  r.programs.set(fragment, null);
   return null;
 }
 
@@ -188,7 +205,9 @@ function getRenderer() {
   if (renderer !== undefined) return renderer;
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl2", { antialias: false, premultipliedAlpha: true });
-  renderer = gl ? { gl, canvas, programs: new Map() } : null;
+  renderer = gl
+    ? { gl, canvas, programs: new Map(), parallel: gl.getExtension("KHR_parallel_shader_compile") }
+    : null;
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     renderer = undefined;
@@ -201,7 +220,8 @@ function getRenderer() {
 
 function getProgram(r: Renderer, fragment: string) {
   if (!r.programs.has(fragment)) r.programs.set(fragment, link(r.gl, fragment));
-  return r.programs.get(fragment) ?? null;
+  const program = r.programs.get(fragment);
+  return program ? settle(r, fragment, program) : null;
 }
 
 function locate(r: Renderer, p: Program, name: string) {
@@ -512,6 +532,11 @@ export default function ShaderSurface({
       const r = getRenderer();
       const program = r && getProgram(r, fragment);
       if (!r || !program) return showPlain();
+      if (program.pending) {
+        // Still compiling: try again next frame unless a running loop will.
+        if (!stopFrame) requestAnimationFrame(() => !cancelled && request());
+        return;
+      }
       if (owner !== r) {
         release();
         owner = r;
@@ -622,7 +647,10 @@ export default function ShaderSurface({
       syncPlayback();
     };
 
-    if (!getRenderer()) show("plain");
+    const r = getRenderer();
+    if (!r) show("plain");
+    // Start compiling now, so the program is ready by the time the image has loaded.
+    else getProgram(r, fragment);
     readColors();
     resize();
     el.addEventListener(video ? "loadeddata" : "load", onLoad);

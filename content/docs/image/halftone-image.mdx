@@ -110,6 +110,7 @@ Edges are antialiased with `fwidth`, so the screen stays crisp at any size. The 
 
 ## Changelog
 
+- **2026-11-29** — Fixed a stall while the effect starts. The shader now compiles in the background, and the effect draws once it is ready.
 - **2026-11-29** — Updated the example to a twisted vase, whose gradients show the screen's full tonal range. The dot, line, wave, and cross-hatch screens switch with one click under the preview.
 - **2026-11-29** — Fixed a flash of the plain image before the effect. The frame now shows a soft pulse while the image loads, and the effect fades in once drawn.
 - **2026-11-29** — Added. Dot, line, wave, and cross-hatch screens drawn by a WebGL2 shader, with size, angle, and contrast props, ink and paper from the element's text and background colors, and the original image as the fallback.

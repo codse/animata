@@ -69,6 +69,7 @@ Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/imag
 - Set the component page in one column: the title, preview, and guide share one width. The props controls sit beside that column instead of over the preview, and under the preview on narrow screens.
 - Renamed the component page's main tab to Guide.
 - Fixed component pages freezing for several seconds after they open, most of all on canvas-based components such as the image effects. The props panel no longer captures a page snapshot when it mounts, and no longer shows Save version.
+- Image effects drawn by a shader now compile it in the background, so a page full of them no longer stalls while they start.
 - Components with named looks now show them as one-click buttons under the preview, such as the screens of [Halftone Image](/docs/image/halftone-image), the matrices of [Dither Image](/docs/image/dither-image), the presets of [Smear Image](/docs/image/smear-image), the glass of [Glass Image](/docs/image/glass-image), and the phosphor masks of [CRT Screen](/docs/image/crt-screen). The buttons and the props panel stay in step.
 - Code samples now show their file name and the file's own syntax colors. A component's files share one window with a tab per file, and long files open folded. Code windows and props tables have square corners, and section headings no longer carry an underline.
 - Image demos now load photos sized to how they are shown, so the image and list galleries download about a fifth of what they did.
