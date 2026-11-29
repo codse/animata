@@ -66,8 +66,13 @@ export function ComponentWorkbench({
             <StoryRenderer
               name={story}
               showOtherStories={false}
-              layout={({ preview, editor, footerAction }) => (
-                <ComponentStage preview={preview} panel={editor} footerAction={footerAction} />
+              layout={({ preview, editor, footerAction, variants }) => (
+                <ComponentStage
+                  preview={preview}
+                  panel={editor}
+                  footerAction={footerAction}
+                  variants={variants}
+                />
               )}
             />
           )}

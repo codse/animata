@@ -95,6 +95,7 @@ export default function StoryDials({
   argTypes,
   keys,
   resetSignal,
+  apiRef,
   onChange,
   onCommit,
 }: {
@@ -105,6 +106,8 @@ export default function StoryDials({
   keys: string[];
   /** Increment to restore the story defaults. */
   resetSignal: number;
+  /** Lets the stage set a value from outside the panel, such as a variant button. */
+  apiRef?: React.RefObject<{ setValue: (key: string, value: string) => void } | null>;
   onChange: (values: Record<string, unknown>) => void;
   onCommit: () => void;
 }) {
@@ -124,6 +127,14 @@ export default function StoryDials({
   useEffect(() => {
     latestChange.current(JSON.parse(serialized) as Record<string, unknown>);
   }, [serialized]);
+
+  useEffect(() => {
+    if (!apiRef) return;
+    apiRef.current = { setValue: (key, value) => controller.setValue(key, value) };
+    return () => {
+      apiRef.current = null;
+    };
+  }, [apiRef, controller]);
 
   const resets = useRef(resetSignal);
   useEffect(() => {

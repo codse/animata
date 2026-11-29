@@ -72,6 +72,39 @@ const StoryDials = dynamic(() => import("@/components/playground/story-dials"), 
 const HIDDEN_PROPS = new Set(["children", "className", "style", "key", "ref"]);
 
 // Storybook internal exports to skip when collecting other stories
+type DialsApi = { setValue: (key: string, value: string) => void };
+
+function StageVariants({
+  name,
+  options,
+  value,
+  onSelect,
+}: {
+  name: string;
+  options: { value: string; label: string }[];
+  value: string;
+  onSelect: (value: string) => void;
+}) {
+  return (
+    <div
+      className="stage-variants"
+      role="group"
+      aria-label={name.charAt(0).toUpperCase() + name.slice(1)}
+    >
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-pressed={option.value === value}
+          onClick={() => option.value !== value && onSelect(option.value)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 const INTERNAL_EXPORTS = new Set(["default", "__namedExportsOrder"]);
 
 type ArgType = {
@@ -234,6 +267,29 @@ interface StoryData {
   initialArgs: Record<string, unknown>;
   argTypes: Record<string, ArgType>;
   otherStories: OtherStory[];
+  variants?: Variants;
+}
+
+/** One prop whose options the stage offers as one-click buttons, with optional labels. */
+export type StoryVariants = { arg: string; labels?: Record<string, string> };
+type Variants = { arg: string; options: { value: string; label: string }[] };
+
+function readVariants(
+  spec: StoryVariants | undefined,
+  argTypes: Record<string, ArgType>,
+): Variants | undefined {
+  const options = spec && argTypes[spec.arg]?.options;
+  if (!spec || !options?.length) return undefined;
+  return {
+    arg: spec.arg,
+    options: options.map((option) => {
+      const value = String(option);
+      return {
+        value,
+        label: spec.labels?.[value] ?? value.charAt(0).toUpperCase() + value.slice(1),
+      };
+    }),
+  };
 }
 
 type StoryViewState = {
@@ -287,6 +343,7 @@ type StoryMeta = {
   component?: React.ComponentType<Record<string, unknown>>;
   args?: Record<string, unknown>;
   argTypes?: Record<string, ArgType>;
+  parameters?: { variants?: StoryVariants };
 };
 
 function loadStoryModule(
@@ -336,6 +393,7 @@ function loadStoryModule(
     initialArgs: mergedArgs,
     argTypes,
     otherStories,
+    variants: readVariants(meta?.parameters?.variants, argTypes),
   };
 }
 
@@ -352,6 +410,7 @@ export function StoryRenderer({
     preview: React.ReactNode;
     editor?: React.ReactNode;
     footerAction?: React.ReactNode;
+    variants?: React.ReactNode;
   }) => React.ReactNode;
 }) {
   const includeOtherStories = shouldShowOtherStories(showOtherStories);
@@ -415,6 +474,7 @@ export function StoryRenderer({
     [name],
   );
   const handleCommit = React.useCallback(() => setRevision((value) => value + 1), []);
+  const dials = React.useRef<DialsApi | null>(null);
 
   if (error) {
     if (layout)
@@ -460,6 +520,14 @@ export function StoryRenderer({
     );
     const baseline = dialBaseline?.story === name ? dialBaseline.values : storyData.initialArgs;
     const changed = keys.some((key) => args[key] !== baseline[key]);
+    const { variants } = storyData;
+    // DialKit selects hold strings, so a variant is set as one too and the panel stays in step.
+    const selectVariant = (value: string) => {
+      if (!variants) return;
+      dials.current?.setValue(variants.arg, value);
+      dispatchStory({ type: "setArgs", values: { [variants.arg]: value } });
+      handleCommit();
+    };
     return layout({
       preview: (
         <div key={revision} className="stage-story">
@@ -474,6 +542,7 @@ export function StoryRenderer({
           argTypes={storyData.argTypes}
           keys={keys}
           resetSignal={resetSignal}
+          apiRef={dials}
           onChange={handleDials}
           onCommit={handleCommit}
         />
@@ -490,6 +559,14 @@ export function StoryRenderer({
         >
           Reset
         </button>
+      ) : undefined,
+      variants: variants ? (
+        <StageVariants
+          name={variants.arg}
+          options={variants.options}
+          value={String(args[variants.arg])}
+          onSelect={selectVariant}
+        />
       ) : undefined,
     });
   }
