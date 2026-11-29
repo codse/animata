@@ -18,8 +18,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const src =
-  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&h=1125&q=85";
+const src = "https://assets.lummi.ai/assets/QmRZaiQGpda6yoYTKBQTC8bsiJ3Xki3u6VT1g3FsBqBpjn?w=1000";
 
 export const Primary: Story = {
   args: {
