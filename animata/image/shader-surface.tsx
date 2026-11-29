@@ -1,26 +1,44 @@
 "use client";
 
-import { type ImgHTMLAttributes, useEffect, useRef, useState } from "react";
+import {
+  type ImgHTMLAttributes,
+  type SyntheticEvent,
+  useEffect,
+  useRef,
+  useState,
+  type VideoHTMLAttributes,
+} from "react";
 
 import { cn } from "@/lib/utils";
 
 export type ShaderUniforms = Record<string, number | readonly number[]>;
+export type ShaderMedia = "image" | "video";
 
 export interface ShaderSurfaceProps
-  extends Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "crossOrigin"> {
+  extends Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "crossOrigin" | "onError"> {
   src: string;
   /**
-   * GLSL ES 3.0 body. The prelude declares `uImage`, `uRes` (device px), `uDpr`,
-   * `uInk` and `uPaper` (premultiplied RGBA from the element's `color` and
-   * `background-color`), `outColor`, `luma()`, `imageUv()` (object-fit: cover) and
-   * `inkAmount()`, which keeps photo tones whether the ink is darker or lighter than the paper.
+   * GLSL ES 3.0 body. The prelude declares `uImage`, `uRes` (device px),
+   * `uImageRes`, `uDpr`, `uTime` (seconds), `uMotion` (1 while the clock runs,
+   * 0 for a still frame), `uInk` and `uPaper` (premultiplied RGBA from the
+   * element's `color` and `background-color`), `outColor`, `luma()`, `imageUv()`
+   * (object-fit: cover) and `inkAmount()`, which keeps photo tones whether the
+   * ink is darker or lighter than the paper.
+   *
+   * A body that reads `uTime` redraws from one shared clock, and a body that
+   * calls `textureLod` gets a mip chain.
    */
   fragment: string;
   uniforms?: ShaderUniforms;
+  /** Sample a still image or a muted looping video. */
+  media?: ShaderMedia;
   imgClassName?: string;
+  onError?: (event: SyntheticEvent<HTMLImageElement | HTMLVideoElement>) => void;
 }
 
 const NO_UNIFORMS: ShaderUniforms = {};
+const USES_TIME = /\buTime\b/;
+const USES_LOD = /\btextureLod\s*\(/;
 const MAX_DPR = 2;
 const MAX_PIXELS = 2048 * 2048;
 
@@ -36,6 +54,8 @@ uniform sampler2D uImage;
 uniform vec2 uRes;
 uniform vec2 uImageRes;
 uniform float uDpr;
+uniform float uTime;
+uniform float uMotion;
 uniform vec4 uInk;
 uniform vec4 uPaper;
 out vec4 outColor;
@@ -72,8 +92,49 @@ interface Renderer {
   programs: Map<string, Program | null>;
 }
 
+type MediaElement = HTMLImageElement | HTMLVideoElement;
+type Status = "loading" | "ready" | "plain";
+
 let renderer: Renderer | null | undefined;
 const surfaces = new Set<() => void>();
+
+let clock = 0;
+let frame = 0;
+const ticks = new Set<() => void>();
+
+function watchFrame(tick: () => void) {
+  ticks.add(tick);
+  if (!frame) frame = requestAnimationFrame(pump);
+  return () => {
+    ticks.delete(tick);
+    if (!ticks.size && frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+  };
+}
+
+function pump(now: number) {
+  clock = now / 1000;
+  for (const tick of ticks) tick();
+  frame = ticks.size ? requestAnimationFrame(pump) : 0;
+}
+
+let reduceMotion = false;
+let motionQuery: MediaQueryList | undefined;
+const motionWatchers = new Set<() => void>();
+
+function prefersReducedMotion() {
+  if (!motionQuery) {
+    motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reduceMotion = motionQuery.matches;
+    motionQuery.addEventListener("change", () => {
+      reduceMotion = motionQuery?.matches ?? false;
+      for (const watch of motionWatchers) watch();
+    });
+  }
+  return reduceMotion;
+}
 
 function compile(gl: WebGL2RenderingContext, type: number, source: string) {
   const shader = gl.createShader(type);
@@ -139,17 +200,53 @@ function setUniform(
   else gl.uniform4fv(location, value);
 }
 
-function fitTexture(gl: WebGL2RenderingContext, img: HTMLImageElement) {
+function mediaSize(el: MediaElement) {
+  if (el instanceof HTMLVideoElement) return [el.videoWidth, el.videoHeight] as const;
+  return [el.naturalWidth, el.naturalHeight] as const;
+}
+
+function fitTexture(gl: WebGL2RenderingContext, el: MediaElement) {
+  const [width, height] = mediaSize(el);
+  if (!width || !height) return null;
   const limit = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
-  const scale = Math.min(1, limit / Math.max(img.naturalWidth, img.naturalHeight));
-  if (scale === 1) return img;
+  const scale = Math.min(1, limit / Math.max(width, height));
+  if (scale === 1) return el;
   const canvas = document.createElement("canvas");
-  canvas.width = Math.floor(img.naturalWidth * scale);
-  canvas.height = Math.floor(img.naturalHeight * scale);
+  canvas.width = Math.max(1, Math.floor(width * scale));
+  canvas.height = Math.max(1, Math.floor(height * scale));
   const context = canvas.getContext("2d");
   if (!context) return null;
-  context.drawImage(img, 0, 0, canvas.width, canvas.height);
+  context.drawImage(el, 0, 0, canvas.width, canvas.height);
   return canvas;
+}
+
+function uploadTexture(
+  gl: WebGL2RenderingContext,
+  texture: WebGLTexture,
+  el: MediaElement,
+  mipmap: boolean,
+) {
+  gl.getError();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  const source = fitTexture(gl, el);
+  if (!source) return false;
+  try {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+  } catch {
+    return false;
+  }
+  if (gl.getError() !== gl.NO_ERROR) return false;
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(
+    gl.TEXTURE_2D,
+    gl.TEXTURE_MIN_FILTER,
+    mipmap ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR,
+  );
+  if (mipmap) gl.generateMipmap(gl.TEXTURE_2D);
+  return gl.getError() === gl.NO_ERROR;
 }
 
 let probe: CanvasRenderingContext2D | null = null;
@@ -217,14 +314,28 @@ function watch(
   };
 }
 
+const FADE = "transition-opacity duration-500 motion-reduce:transition-none";
+
+function LoadingPulse({ active }: { active: boolean }) {
+  return (
+    <div
+      aria-hidden
+      className={cn("pointer-events-none absolute inset-0", FADE, !active && "opacity-0")}
+    >
+      <div className="size-full bg-current/10 motion-safe:animate-pulse" />
+    </div>
+  );
+}
+
 /**
- * Draws an image through a fragment shader. The `<img>` stays in the layout,
- * carries the alt text, and is what people see without WebGL2.
+ * Draws an image or video through a fragment shader. The media element stays in
+ * the layout, carries the text alternative, and is what people see without WebGL2.
  */
 export default function ShaderSurface({
   src,
   fragment,
   uniforms = NO_UNIFORMS,
+  media = "image",
   className,
   imgClassName,
   alt = "",
@@ -235,30 +346,45 @@ export default function ShaderSurface({
 }: ShaderSurfaceProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const uniformsRef = useRef(uniforms);
   const requestRef = useRef<() => void>(() => {});
-  const [ready, setReady] = useState(false);
+  const [status, setStatus] = useState<Status>("loading");
   const [plainSrc, setPlainSrc] = useState<string | null>(null);
   const cors = plainSrc !== src;
   const uniformsKey = JSON.stringify(uniforms);
+  const isVideo = media === "video";
 
   useEffect(() => {
     const root = rootRef.current;
-    const img = imgRef.current;
+    const el: MediaElement | null = isVideo ? videoRef.current : imgRef.current;
     const canvas = canvasRef.current;
     const output = canvas?.getContext("2d");
-    if (!root || !img || !canvas || !output) return;
+    if (!root || !el || !canvas || !output) return;
 
+    const video = el instanceof HTMLVideoElement ? el : null;
+    const image = el instanceof HTMLImageElement ? el : null;
+    const timed = USES_TIME.test(fragment);
+    const mipmap = USES_LOD.test(fragment);
     let owner: Renderer | null = null;
     let texture: WebGLTexture | null = null;
     let decoded = false;
     let blocked = false;
     let visible = false;
     let dirty = true;
+    let stale = true;
+    let shown: Status = "loading";
     let dpr = 1;
     let ink = [0, 0, 0, 1];
     let paper = [1, 1, 1, 1];
+    let stopFrame: (() => void) | null = null;
+
+    const show = (next: Status) => {
+      if (shown === next) return;
+      shown = next;
+      setStatus(next);
+    };
 
     const readColors = () => {
       const style = getComputedStyle(root);
@@ -270,47 +396,41 @@ export default function ShaderSurface({
       if (owner && texture) owner.gl.deleteTexture(texture);
       owner = null;
       texture = null;
+      stale = true;
     };
 
     const draw = () => {
-      if (blocked) return;
+      if (blocked || (video && video.readyState < 2)) return;
       const r = getRenderer();
       const program = r && getProgram(r, fragment);
       if (!r || !program) {
-        setReady(false);
+        show("plain");
         return;
       }
-      const { gl } = r;
       if (owner !== r) {
         release();
         owner = r;
-        texture = gl.createTexture();
-        gl.bindTexture(gl.TEXTURE_2D, texture);
-        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-        const source = fitTexture(gl, img);
-        try {
-          if (source) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-        } catch {
-          blocked = true;
-        }
-        if (!source) blocked = true;
-        if (blocked || gl.getError() !== gl.NO_ERROR) {
+      }
+      if (stale) {
+        texture ??= r.gl.createTexture();
+        if (!texture || !uploadTexture(r.gl, texture, el, mipmap)) {
           blocked = true;
           release();
-          setReady(false);
+          show("plain");
+          syncPlayback();
           return;
         }
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        stale = false;
       }
 
+      const { gl } = r;
       const { width, height } = canvas;
       if (r.canvas.width < width || r.canvas.height < height) {
         r.canvas.width = Math.max(r.canvas.width, width);
         r.canvas.height = Math.max(r.canvas.height, height);
       }
+      const moving = timed && !prefersReducedMotion();
+      const [imageWidth, imageHeight] = mediaSize(el);
       gl.viewport(0, 0, width, height);
       // biome-ignore lint/correctness/useHookAtTopLevel: WebGL API, not a React hook
       gl.useProgram(program.program);
@@ -318,8 +438,10 @@ export default function ShaderSurface({
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.uniform1i(locate(r, program, "uImage"), 0);
       gl.uniform2f(locate(r, program, "uRes"), width, height);
-      gl.uniform2f(locate(r, program, "uImageRes"), img.naturalWidth, img.naturalHeight);
+      gl.uniform2f(locate(r, program, "uImageRes"), imageWidth, imageHeight);
       gl.uniform1f(locate(r, program, "uDpr"), dpr);
+      gl.uniform1f(locate(r, program, "uTime"), moving ? clock : 0);
+      gl.uniform1f(locate(r, program, "uMotion"), moving ? 1 : 0);
       gl.uniform4fv(locate(r, program, "uInk"), ink);
       gl.uniform4fv(locate(r, program, "uPaper"), paper);
       for (const [name, value] of Object.entries(uniformsRef.current)) {
@@ -329,12 +451,31 @@ export default function ShaderSurface({
       output.clearRect(0, 0, width, height);
       output.drawImage(r.canvas, 0, r.canvas.height - height, width, height, 0, 0, width, height);
       dirty = false;
-      setReady(true);
+      show("ready");
+    };
+
+    const syncPlayback = () => {
+      const still = prefersReducedMotion();
+      if (video) {
+        if (visible && !still) void video.play().catch(() => {});
+        else video.pause();
+      }
+      const loop = (timed || video) && visible && decoded && !blocked && !still;
+      if (loop && !stopFrame) {
+        stopFrame = watchFrame(() => {
+          if (video) stale = true;
+          draw();
+        });
+      } else if (!loop && stopFrame) {
+        stopFrame();
+        stopFrame = null;
+      }
     };
 
     const request = () => {
       dirty = true;
       if (decoded && visible) draw();
+      syncPlayback();
     };
     requestRef.current = request;
 
@@ -353,6 +494,7 @@ export default function ShaderSurface({
     const onVisible = (next: boolean) => {
       visible = next;
       if (visible && dirty) request();
+      else syncPlayback();
     };
 
     const onTheme = () => {
@@ -365,69 +507,122 @@ export default function ShaderSurface({
       decoded = false;
       blocked = false;
       release();
-      img
-        .decode()
-        .catch(() => {})
-        .then(() => {
-          if (cancelled || !img.naturalWidth) return;
-          decoded = true;
-          request();
-        });
+      const finish = () => {
+        if (cancelled || !mediaSize(el)[0]) return;
+        decoded = true;
+        request();
+      };
+      if (image) {
+        image
+          .decode()
+          .catch(() => {})
+          .then(finish);
+      } else finish();
     };
 
     const onFail = () => {
       decoded = false;
       dirty = true;
       release();
-      setReady(false);
+      // A CORS failure reloads the media without crossOrigin, so keep loading.
+      if (!el.crossOrigin) show("plain");
+      syncPlayback();
     };
 
+    if (!getRenderer()) show("plain");
     readColors();
     resize();
-    if (img.complete) onLoad();
-    img.addEventListener("load", onLoad);
-    img.addEventListener("error", onFail);
+    el.addEventListener(video ? "loadeddata" : "load", onLoad);
+    el.addEventListener("error", onFail);
+    // Media that failed before hydration never fires error again, so replay it.
+    if ((image?.complete && !image.naturalWidth) || video?.error)
+      el.dispatchEvent(new Event("error"));
+    else if (image?.complete || (video && video.readyState >= 2)) onLoad();
     surfaces.add(request);
+    motionWatchers.add(request);
     const unwatch = watch(root, resize, onVisible, onTheme);
 
     return () => {
       cancelled = true;
       requestRef.current = () => {};
-      img.removeEventListener("load", onLoad);
-      img.removeEventListener("error", onFail);
+      stopFrame?.();
+      video?.pause();
+      el.removeEventListener(video ? "loadeddata" : "load", onLoad);
+      el.removeEventListener("error", onFail);
       surfaces.delete(request);
+      motionWatchers.delete(request);
       unwatch();
       release();
-      setReady(false);
+      setStatus("loading");
     };
-  }, [fragment]);
+  }, [fragment, isVideo]);
 
   useEffect(() => {
-    uniformsRef.current = JSON.parse(uniformsKey);
+    // Changing crossOrigin alone does not restart a video's load.
+    if (!cors) videoRef.current?.load();
+  }, [cors]);
+
+  useEffect(() => {
+    uniformsRef.current = JSON.parse(uniformsKey) as ShaderUniforms;
     requestRef.current();
   }, [uniformsKey]);
 
+  const mediaClassName = cn(
+    "block size-full object-cover",
+    status !== "plain" && "opacity-0",
+    imgClassName,
+  );
+  const { srcSet, sizes, ...shared } = imgProps;
+  const fallBack = (event: SyntheticEvent<HTMLImageElement | HTMLVideoElement>) => {
+    if (cors) setPlainSrc(src);
+    onError?.(event);
+  };
+
   return (
-    <div ref={rootRef} className={cn("relative overflow-hidden", className)}>
-      {/* biome-ignore lint/performance/noImgElement: the shader samples this element directly */}
-      <img
-        ref={imgRef}
-        src={src}
-        alt={alt}
-        loading={loading}
-        decoding={decoding}
-        className={cn("block size-full object-cover", ready && "opacity-0", imgClassName)}
-        {...imgProps}
-        crossOrigin={cors ? "anonymous" : undefined}
-        onError={(event) => {
-          if (cors) setPlainSrc(src);
-          onError?.(event);
-        }}
-      />
+    <div
+      ref={rootRef}
+      aria-busy={status === "loading" || undefined}
+      className={cn("relative overflow-hidden", className)}
+    >
+      {isVideo ? (
+        <video
+          ref={videoRef}
+          src={src}
+          muted
+          playsInline
+          loop
+          preload="auto"
+          {...(shared as VideoHTMLAttributes<HTMLVideoElement>)}
+          aria-label={alt || undefined}
+          className={mediaClassName}
+          crossOrigin={cors ? "anonymous" : undefined}
+          onError={fallBack}
+        />
+      ) : (
+        // biome-ignore lint/performance/noImgElement: the shader samples this element directly
+        <img
+          ref={imgRef}
+          src={src}
+          alt={alt}
+          loading={loading}
+          decoding={decoding}
+          className={mediaClassName}
+          srcSet={srcSet}
+          sizes={sizes}
+          {...shared}
+          crossOrigin={cors ? "anonymous" : undefined}
+          onError={fallBack}
+        />
+      )}
+      <LoadingPulse active={status === "loading"} />
       <canvas
         ref={canvasRef}
         aria-hidden
-        className={cn("pointer-events-none absolute inset-0 size-full", !ready && "invisible")}
+        className={cn(
+          "pointer-events-none absolute inset-0 size-full",
+          FADE,
+          status !== "ready" && "opacity-0",
+        )}
       />
     </div>
   );

@@ -1,14 +1,18 @@
 ---
 title: November 2026
-description: Halftone Image and Dither Image, two print effects for any photo, drawn live by a WebGL2 shader in your theme's colors.
+description: Halftone Image, Dither Image, and CRT Screen. Print screens and a cathode-ray tube, drawn live by a WebGL2 shader.
 date: 2026-11-01
 ---
 
-Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/image/dither-image), two print effects for any photo. A WebGL2 shader draws them live in the element's text and background colors, so they follow the theme.
+Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/image/dither-image), two print effects for any photo, and [CRT Screen](/docs/image/crt-screen), a cathode-ray tube for a photo or video. A WebGL2 shader draws them live. The print effects follow the element's text and background colors. The tube stays dark in either theme. While an image loads, each effect shows a soft pulse in its own colors and fades in once drawn, so the plain image no longer flashes first.
 
 ## New components
 
 <ChangeLogComponents>
+  <ChangeLogEntry href="/docs/image/crt-screen">
+    <h3>CRT Screen</h3>
+    <p>Any image or video on curved cathode-ray glass, rendered in linear light: an aperture, slot, or dot phosphor mask, scanline beams that widen with brightness, a halo with highlight bloom, and a thin channel fringe. A soft band rolls down the tube and brightness flickers slightly; both hold still when reduced motion is on. The glass stays near-black in light and dark, and a text color gives a single-color phosphor. It shares the Halftone Image shader surface, including one WebGL2 context for every instance on the page.</p>
+  </ChangeLogEntry>
   <ChangeLogEntry href="/docs/image/halftone-image">
     <h3>Halftone Image</h3>
     <p>Any image printed as a dot, line, wave, or cross-hatch screen, with size, angle, and contrast props. Ink and paper come from the element's text and background colors, and photo tones hold whether the ink is darker or lighter than the paper. Every instance on a page shares one WebGL2 context and draws only near the viewport.</p>

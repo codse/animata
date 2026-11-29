@@ -68,6 +68,7 @@ The shader draws only when a uniform value, the size, or the theme changes. Noth
 ### Accessibility and performance
 
 - The original `<img>` stays in the page with its `alt` text and sets the component's size.
+- While the image loads, the frame shows a soft pulse in the element's colors, and the effect fades in once its first frame is drawn. The plain image never flashes first.
 - Without WebGL2, or when the image fails to load, the original `<img>` shows instead.
 - Images from another origin need CORS headers for the effect. Without them, the image loads again without `crossOrigin` and shows unchanged.
 - Every instance on the page shares one WebGL2 context, so a grid of dozens stays within the browser's context limit.
@@ -100,6 +101,7 @@ The shader draws only when a uniform value, the size, or the theme changes. Noth
 
 ## Changelog
 
+- **2026-11-29** — Fixed a flash of the plain image before the effect. The frame now shows a soft pulse while the image loads, and the effect fades in once drawn.
 - **2026-11-29** — Added. One-bit ordered dithering with 2×2, 4×4, and 8×8 Bayer matrices drawn by a WebGL2 shader, with pixel size and contrast props, ink and paper from the element's text and background colors, and the original image as the fallback.
 
 ## Credits
