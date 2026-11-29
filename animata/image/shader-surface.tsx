@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils";
 
 export type ShaderUniforms = Record<string, number | readonly number[]>;
 
-export interface ShaderSurfaceProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> {
+export interface ShaderSurfaceProps
+  extends Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "crossOrigin"> {
   src: string;
   /**
    * GLSL ES 3.0 body. The prelude declares `uImage`, `uRes` (device px), `uDpr`,
@@ -145,7 +146,9 @@ function fitTexture(gl: WebGL2RenderingContext, img: HTMLImageElement) {
   const canvas = document.createElement("canvas");
   canvas.width = Math.floor(img.naturalWidth * scale);
   canvas.height = Math.floor(img.naturalHeight * scale);
-  canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
+  const context = canvas.getContext("2d");
+  if (!context) return null;
+  context.drawImage(img, 0, 0, canvas.width, canvas.height);
   return canvas;
 }
 
@@ -284,11 +287,13 @@ export default function ShaderSurface({
         texture = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        const source = fitTexture(gl, img);
         try {
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fitTexture(gl, img));
+          if (source) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
         } catch {
           blocked = true;
         }
+        if (!source) blocked = true;
         if (blocked || gl.getError() !== gl.NO_ERROR) {
           blocked = true;
           release();
@@ -411,9 +416,9 @@ export default function ShaderSurface({
         alt={alt}
         loading={loading}
         decoding={decoding}
-        crossOrigin={cors ? "anonymous" : undefined}
         className={cn("block size-full object-cover", ready && "opacity-0", imgClassName)}
         {...imgProps}
+        crossOrigin={cors ? "anonymous" : undefined}
         onError={(event) => {
           if (cors) setPlainSrc(src);
           onError?.(event);
