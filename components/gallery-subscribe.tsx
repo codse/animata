@@ -1,0 +1,29 @@
+"use client";
+
+import type { FormEvent } from "react";
+import { FooterSubscribe } from "@/components/footer-subscribe";
+import useNewsletterSubscription from "@/hooks/use-newsletter-subscription";
+
+/** Sign-up at the end of the gallery, for readers who scrolled through every component. */
+export function GallerySubscribe() {
+  const { isLoading, error, success, addSubscriber, setEmail, email } =
+    useNewsletterSubscription("gallery_end");
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    addSubscriber();
+  };
+  return (
+    <section className="collection-subscribe" aria-labelledby="gallery-subscribe-title">
+      <h2 id="gallery-subscribe-title">New components when they ship.</h2>
+      <p>One short email per release.</p>
+      <FooterSubscribe
+        email={email}
+        onEmailChange={setEmail}
+        onSubmit={submit}
+        isLoading={isLoading}
+        success={success}
+        error={error}
+      />
+    </section>
+  );
+}

@@ -9,6 +9,7 @@ import {
   readGalleryFilters,
   useGalleryFilters,
 } from "@/components/gallery-filters";
+import { GallerySubscribe } from "@/components/gallery-subscribe";
 import { LibraryPreview } from "@/components/library-preview";
 import {
   LibraryLink,
@@ -151,6 +152,30 @@ const GalleryTile = memo(function GalleryTile({
   );
 });
 
+/**
+ * The sponsor slot, shaped like a tile. It takes no space until an ad loads, so a view
+ * without one keeps its grid unbroken.
+ */
+function GallerySponsor() {
+  return (
+    <li className="collection-item collection-sponsor">
+      <div className="collection-example">
+        <div className="collection-caption">
+          <div className="collection-tab">
+            <h2>Sponsor</h2>
+          </div>
+        </div>
+        <div className="collection-stage">
+          <CarbonAds />
+        </div>
+      </div>
+    </li>
+  );
+}
+
+// Built once, so the memoized grid and the loaded ad survive filter changes.
+const SPONSOR = <GallerySponsor key="sponsor" />;
+
 const GalleryGrid = memo(function GalleryGrid({
   items,
   pending,
@@ -162,9 +187,11 @@ const GalleryGrid = memo(function GalleryGrid({
 }) {
   return (
     <ul className="collection-grid" data-pending={pending || undefined}>
-      {items.map((item) => (
-        <GalleryTile key={item.href} item={item} showCategory={showCategory} />
-      ))}
+      {/* The sponsor always takes the second place, whatever the filter or sort. */}
+      {items.flatMap((item, index) => {
+        const tile = <GalleryTile key={item.href} item={item} showCategory={showCategory} />;
+        return index === 0 ? [tile, SPONSOR] : [tile];
+      })}
     </ul>
   );
 });
@@ -462,16 +489,18 @@ export function ComponentGallery({
           </div>
         </div>
       </div>
-      <div className="[&:not(:has(#carbonads))]:hidden">
-        <CarbonAds />
-      </div>
       <span role="status" className="sr-only">
         {count} {count === 1 ? "component" : "components"}
       </span>
       <div className="collection-results">
         <GalleryGrid items={visible} pending={isPending} showCategory={!section} />
         {hasMore && <div ref={moreRef} className="collection-more" aria-hidden="true" />}
-        {!hasMore && filtered.length > 0 && <GalleryEnd title={title} />}
+        {!hasMore && filtered.length > 0 && (
+          <>
+            <GalleryEnd title={title} />
+            <GallerySubscribe />
+          </>
+        )}
       </div>
     </main>
   );

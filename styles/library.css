@@ -776,6 +776,92 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
     transition: none;
   }
 }
+/* The sponsor tile: a folder like the rest, with the ad's image and copy in its body. It stays
+   out of the grid until the ad has loaded, so a blocked or empty slot leaves no hole. */
+.collection-sponsor:not(:has(#carbonads)) {
+  display: none;
+}
+.collection-sponsor .collection-tab h2 {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+.collection-sponsor #carbon-container {
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 12px;
+}
+/* The image takes whatever height the copy leaves, so the copy is never cut off. */
+.collection-sponsor #carbonads,
+.collection-sponsor #carbonads > span,
+.collection-sponsor .carbon-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  min-height: 0;
+}
+.collection-sponsor #carbonads {
+  font-size: 13px;
+  line-height: 18px;
+}
+.collection-sponsor .carbon-wrap {
+  flex: 1;
+}
+.collection-sponsor .carbon-img {
+  flex: 1;
+  min-height: 0;
+}
+.collection-sponsor .carbon-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.collection-sponsor .carbon-text {
+  color: hsl(var(--foreground));
+  text-decoration: none;
+}
+.collection-sponsor .carbon-poweredby {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: hsl(var(--muted-foreground));
+  text-decoration: none;
+}
+.collection-sponsor a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* A sign-up under the end note, for readers who reached the last component. */
+.collection-subscribe {
+  width: 100%;
+  max-width: 360px;
+  margin: 8px auto 0;
+  padding-bottom: 32px;
+  text-align: center;
+}
+.collection-subscribe h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: hsl(var(--foreground));
+  text-wrap: balance;
+}
+.collection-subscribe > p {
+  margin: 4px 0 16px;
+  font-size: 13px;
+  line-height: 18px;
+  color: hsl(var(--muted-foreground));
+}
+
 /* The end of the gallery: a quiet note between two pen flourishes, mirrored, that draw
    themselves in toward the note when it scrolls into view. */
 .collection-end {
