@@ -421,29 +421,25 @@ export default function ShaderSurface({
       stale = true;
     };
 
+    const showPlain = () => {
+      blocked = true;
+      release();
+      show("plain");
+      syncPlayback();
+    };
+
     const draw = () => {
       if (blocked || (video && video.readyState < 2)) return;
       const r = getRenderer();
       const program = r && getProgram(r, fragment);
-      if (!r || !program) {
-        blocked = true;
-        show("plain");
-        syncPlayback();
-        return;
-      }
+      if (!r || !program) return showPlain();
       if (owner !== r) {
         release();
         owner = r;
       }
       if (stale) {
         texture ??= r.gl.createTexture();
-        if (!texture || !uploadTexture(r.gl, texture, el, mipmap)) {
-          blocked = true;
-          release();
-          show("plain");
-          syncPlayback();
-          return;
-        }
+        if (!texture || !uploadTexture(r.gl, texture, el, mipmap)) return showPlain();
         stale = false;
       }
 
