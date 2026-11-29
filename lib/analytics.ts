@@ -15,5 +15,9 @@ export function loadAnalytics(): Promise<PostHog> | undefined {
     });
     return posthog;
   });
+  // A failed load is not cached, so a later event tries again.
+  client.catch(() => {
+    client = undefined;
+  });
   return client;
 }

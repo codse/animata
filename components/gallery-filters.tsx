@@ -49,12 +49,18 @@ function notify() {
   for (const listener of listeners) listener();
 }
 
+/** Back and Forward restore a URL; a browse link that never committed no longer applies. */
+function restore() {
+  primed = null;
+  notify();
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  if (listeners.size === 1) window.addEventListener("popstate", notify);
+  if (listeners.size === 1) window.addEventListener("popstate", restore);
   return () => {
     listeners.delete(listener);
-    if (!listeners.size) window.removeEventListener("popstate", notify);
+    if (!listeners.size) window.removeEventListener("popstate", restore);
   };
 }
 

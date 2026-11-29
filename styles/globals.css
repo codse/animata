@@ -508,7 +508,7 @@
     --secondary: 0 0% 96%;
     --secondary-foreground: 0 0% 11%;
     --muted: 40 10% 95%;
-    --muted-foreground: 0 0% 46.666667%;
+    --muted-foreground: 0 0% 45%;
     --accent: 250 32% 46%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 60%;
@@ -524,7 +524,7 @@
     --surface-dark: 0 0% 7%;
 
     /* Text */
-    --text-secondary: 0 0% 46.666667%;
+    --text-secondary: 0 0% 45%;
 
     /* Ink — shared by docs callouts, category glyphs, etc. */
     --ink: #76756f;

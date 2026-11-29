@@ -12,5 +12,7 @@ export type Event = {
 };
 
 export function trackEvent(event: Event): void {
-  void loadAnalytics()?.then((posthog) => posthog.capture(event.name, event.properties));
+  loadAnalytics()
+    ?.then((posthog) => posthog.capture(event.name, event.properties))
+    .catch(() => {});
 }

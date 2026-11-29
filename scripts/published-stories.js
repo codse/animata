@@ -12,7 +12,7 @@ export function publishedStories(root = process.cwd()) {
         continue;
       }
       if (!file.endsWith(".mdx")) continue;
-      const source = fs.readFileSync(file, "utf8");
+      const source = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
       const frontmatter = source.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
       if (/^published:\s*false\s*$/m.test(frontmatter)) continue;
       if (!source.includes("<ComponentPreview")) continue;
@@ -21,7 +21,8 @@ export function publishedStories(root = process.cwd()) {
       if (!fs.existsSync(path.join(root, "animata", story))) {
         throw new Error(`Published component is missing its story: ${relative}`);
       }
-      stories.add(`../animata/${story}`);
+      // Story ids use forward slashes on every platform; the existence check above stays native.
+      stories.add(`../animata/${story.split(path.sep).join("/")}`);
     }
   }
   visit(path.join(root, "content/docs"));

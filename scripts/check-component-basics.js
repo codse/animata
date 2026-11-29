@@ -106,12 +106,23 @@ const EXEMPT = {
   "widget/video-chat.tsx": "dark tile by design",
 };
 
-/** `variant="rounded"` or `{ rounded: ... }` names an option; it is not a class list. */
+/**
+ * `variant="rounded"` or `{ rounded: ... }` names an option; it is not a class list. A lone
+ * quoted string still counts as classes when it is a `className` value or a conditional's
+ * result, such as `active && "bg-slate-600"` or `open ? "bg-muted" : "bg-card"`.
+ */
 function isLoneStringValue(source, start, length) {
   const before = source[start - 1];
   const after = source[start + length];
   const next = source.slice(start + length).trimStart()[0];
-  return (/["']/.test(before) && before === after) || /[:?=]/.test(next ?? "");
+  if (/[:?=]/.test(next ?? "")) return true;
+  if (!(/["']/.test(before) && before === after)) return false;
+  const lead = source.slice(0, start - 1).trimEnd();
+  if (/\b(className|class)\s*=\s*\{?$/.test(lead)) return false;
+  if (/(&&|\|\||\?)$/.test(lead)) return false;
+  // The else branch of a ternary, after a closing quote or parenthesis.
+  if (/["'`)\]]\s*:$/.test(lead)) return false;
+  return true;
 }
 
 /** Single values kept on purpose, listed by file so a clean run means zero files. */

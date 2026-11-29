@@ -13,7 +13,7 @@ The published MDX catalog generates explicit story, component, and optional play
 
 ## Add a playground
 
-Use `createPlayground` from `components/playground/create-playground`. Define a stable ID, a `DialConfig`, a pure `getProps(values)` mapping, and a render function. Use `satisfies DialConfig` to preserve inference. The factory registers the panel and renders one inline DialRoot next to the canvas. Use `layout: "wide"` for complete sections; their controls follow the full-width specimen. Controls are enabled in production because this is a public component playground.
+Use `createPlayground` from `components/playground/create-playground`. Define a stable ID, a `DialConfig`, a pure `getProps(values)` mapping, and a render function. Use `satisfies DialConfig` to preserve inference. The factory registers the panel and renders one inline DialRoot next to the canvas. Controls are enabled in production because this is a public component playground.
 
 Group controls by purpose: content/state, appearance/material, and motion. Start with the component defaults. Use realistic ranges. Connect every control to a real prop. For controlled components, wire callbacks back through `controller.setValue` or `setValues` so the editor and the component remain in sync. Do not put DialKit hooks in installable source or canonical stories.
 
