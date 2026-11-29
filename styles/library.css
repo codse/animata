@@ -120,6 +120,7 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
   :is(
       .library-wordmark,
       .library-sidebar-nav,
+      .sidebar-resources,
       .sidebar-colophon > a,
       .sidebar-search kbd,
       .sidebar-search span
@@ -262,9 +263,20 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
   outline-offset: -2px;
   border-radius: 6px;
 }
+/* Resources and the colophon stay pinned under the scrolling nav, past a hairline. */
 .library-sidebar-bottom {
-  padding-top: 16px;
+  flex: none;
+  padding-top: 12px;
   margin-top: 12px;
+  border-top: 1px solid hsl(var(--border) / 0.6);
+}
+.sidebar-resources {
+  margin-bottom: 8px;
+}
+.sidebar-link-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .sidebar-colophon {
   display: flex;
