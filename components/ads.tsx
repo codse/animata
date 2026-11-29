@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 /** Carbon serves the live site only; local hosts get a placeholder instead. */
 function isLocalHost() {
@@ -8,14 +8,14 @@ function isLocalHost() {
   return host === "localhost" || host === "127.0.0.1" || host.startsWith("100.");
 }
 
+const noSubscription = () => () => {};
+
 export default function CarbonAds() {
-  const [local, setLocal] = useState(false);
+  // The host never changes, so there is nothing to subscribe to; the server renders no ad.
+  const local = useSyncExternalStore(noSubscription, isLocalHost, () => false);
 
   useEffect(() => {
-    if (isLocalHost()) {
-      setLocal(true);
-      return;
-    }
+    if (isLocalHost()) return;
 
     const script = document.createElement("script");
     script.src =
