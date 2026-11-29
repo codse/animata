@@ -1,14 +1,18 @@
 ---
 title: November 2026
-description: Halftone Image, Dither Image, CRT Screen, and VHS Tape. Print screens, a cathode-ray tube, and worn tape playback, drawn live by a WebGL2 shader.
+description: Halftone Image, Dither Image, CRT Screen, VHS Tape, and Smear Image. Print screens, a cathode-ray tube, worn tape playback, and streaked photos, drawn live by a WebGL2 shader.
 date: 2026-11-01
 ---
 
-Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/image/dither-image), two print effects for any photo, [CRT Screen](/docs/image/crt-screen), a cathode-ray tube for a photo or video, and [VHS Tape](/docs/image/vhs-tape), which plays a photo or video back as worn tape. A WebGL2 shader draws them live. The print effects follow the element's text and background colors. The tube stays dark in either theme. While an image loads, each effect shows a soft pulse in its own colors and fades in once drawn, so the plain image no longer flashes first.
+Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/image/dither-image), two print effects for any photo, [CRT Screen](/docs/image/crt-screen), a cathode-ray tube for a photo or video, [VHS Tape](/docs/image/vhs-tape), which plays a photo or video back as worn tape, and [Smear Image](/docs/image/smear-image), which drags a photo into streaks. A WebGL2 shader draws them live. The print effects follow the element's text and background colors. The tube stays dark in either theme. While an image loads, each effect shows a soft pulse in its own colors and fades in once drawn, so the plain image no longer flashes first.
 
 ## New components
 
 <ChangeLogComponents>
+  <ChangeLogEntry href="/docs/image/smear-image">
+    <h3>Smear Image</h3>
+    <p>Any photo dragged into streaks by a banded directional blur, weighted toward the subject so its silhouette stays readable. Three presets set the look: storm drags down in thin streaks with heavy grain and a cold mid-tone, drift drags sideways in slowly changing bands through a vivid mid-tone, and ghost adds faint echo copies, crushed shadows, and a warm tint. A three-color tone map follows the theme or takes custom colors, brightness holds with black, 50% grey, and white stops, and reduced motion freezes the smear. The shared shader surface now resolves CSS colors as uniforms, including `currentColor` and `var()`.</p>
+  </ChangeLogEntry>
   <ChangeLogEntry href="/docs/image/vhs-tape">
     <h3>VHS Tape</h3>
     <p>Any image or video played back as worn tape: soft luma, color that smears to the right of the picture, per-line jitter, a tracking band drifting up the frame, head-switching noise along the bottom, rare white dropouts, and fine grain. A single wear prop ages the whole tape, with bleed and tracking props for finer control. Grain averages to zero and the shifts do not change brightness, so a flat grey holds its brightness, and reduced motion draws one fixed frame. It shares the Halftone Image shader surface.</p>
