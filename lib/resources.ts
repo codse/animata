@@ -8,12 +8,12 @@ export type Resource = {
 };
 
 export const RESOURCES_INTRO =
-  "Sites we keep pinned while building animata. Other people run them. We're glad they do.";
+  "The galleries and tools we reach for when a layout or an animation isn't working yet. None of them are ours.";
 
 export const RESOURCES_DISCLAIMER =
-  "We don't run these sites and nobody paid us to list them. Some are free, some are paid or freemium — we link them because they're useful, not because we get a cut.";
+  "No one paid to be listed, and we don't earn anything from these links. Some sites are free, some charge.";
 
-export const RESOURCES_CLOSING = "Built one of these? Thank you. Send us others on GitHub.";
+export const RESOURCES_CLOSING = "Know a site that belongs here?";
 
 export const RESOURCES: Resource[] = [
   {
