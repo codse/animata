@@ -5,7 +5,7 @@ import SmearImage from "@/animata/image/smear-image";
 const meta = {
   title: "Image/Smear Image",
   component: SmearImage,
-  parameters: { layout: "centered" },
+  parameters: { layout: "centered", variants: { arg: "preset" } },
   tags: ["autodocs"],
   argTypes: {
     preset: { control: "inline-radio", options: ["storm", "drift", "ghost"] },
@@ -19,12 +19,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const src = "https://assets.lummi.ai/assets/QmRZaiQGpda6yoYTKBQTC8bsiJ3Xki3u6VT1g3FsBqBpjn?w=1000";
+const src =
+  "https://images.unsplash.com/photo-1718792679559-5cfd607bb564?w=1000&q=80&auto=format&fit=crop";
 
 export const Primary: Story = {
   args: {
     src,
-    alt: "Portrait dragged into horizontal streaks",
+    alt: "Bird in flight dragged into horizontal streaks",
     preset: "drift",
     className: "aspect-[4/5] w-[min(420px,85vw)] rounded-lg",
   },
@@ -39,7 +40,7 @@ export const Presets: Story = {
           <SmearImage
             {...args}
             preset={preset}
-            alt={`Portrait with the ${preset} smear`}
+            alt={`Bird in flight with the ${preset} smear`}
             className="aspect-[4/5] w-full rounded-md"
           />
           <figcaption className="font-mono text-xs text-muted-foreground">{preset}</figcaption>
@@ -52,7 +53,7 @@ export const Presets: Story = {
 export const CustomColors: Story = {
   args: {
     src,
-    alt: "Portrait smeared through a navy, coral, and cream tone map",
+    alt: "Bird in flight smeared through a navy, coral, and cream tone map",
     preset: "drift",
     colors: ["#14213d", "#fc7a57", "#fdf0d5"],
     className: "aspect-[4/5] w-[min(420px,85vw)] rounded-lg",

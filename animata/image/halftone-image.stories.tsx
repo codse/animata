@@ -5,7 +5,7 @@ import HalftoneImage from "@/animata/image/halftone-image";
 const meta = {
   title: "Image/Halftone Image",
   component: HalftoneImage,
-  parameters: { layout: "centered" },
+  parameters: { layout: "centered", variants: { arg: "pattern" } },
   tags: ["autodocs"],
   argTypes: {
     pattern: { control: "inline-radio", options: ["dots", "lines", "waves", "cross"] },
@@ -18,12 +18,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const src = "https://assets.lummi.ai/assets/QmRZaiQGpda6yoYTKBQTC8bsiJ3Xki3u6VT1g3FsBqBpjn?w=1000";
+const src = "https://assets.lummi.ai/assets/QmSxHGeLuiXMzUSFM9hhVJToRXVeQCBEtno96zgAXB3uVN?w=1000";
 
 export const Primary: Story = {
   args: {
     src,
-    alt: "Portrait printed as a halftone dot screen",
+    alt: "Twisted vase printed as a halftone dot screen",
     pattern: "dots",
     size: 7,
     contrast: 1.2,
@@ -42,7 +42,7 @@ export const Screens: Story = {
             pattern={pattern}
             size={6}
             contrast={1.2}
-            alt={`Portrait as a ${pattern} halftone`}
+            alt={`Twisted vase as a ${pattern} halftone`}
             className="aspect-[4/5] w-full rounded-md"
           />
           <figcaption className="font-mono text-xs text-muted-foreground">{pattern}</figcaption>
@@ -55,7 +55,7 @@ export const Screens: Story = {
 export const Newsprint: Story = {
   args: {
     src,
-    alt: "Portrait as a blue line screen on cream paper",
+    alt: "Twisted vase as a blue line screen on cream paper",
     pattern: "lines",
     size: 5,
     angle: 15,
