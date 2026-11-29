@@ -1,10 +1,10 @@
 ---
 title: November 2026
-description: Halftone Image, a print effect that turns any photo into a dot, line, wave, or cross-hatch screen.
+description: Halftone Image and Dither Image, two print effects for any photo, drawn live by a WebGL2 shader in your theme's colors.
 date: 2026-11-01
 ---
 
-Added [Halftone Image](/docs/image/halftone-image), which prints any photo as a halftone screen. A WebGL2 shader draws it live in the element's text and background colors, so it follows the theme.
+Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/image/dither-image), two print effects for any photo. A WebGL2 shader draws them live in the element's text and background colors, so they follow the theme.
 
 ## New components
 
@@ -12,5 +12,9 @@ Added [Halftone Image](/docs/image/halftone-image), which prints any photo as a 
   <ChangeLogEntry href="/docs/image/halftone-image">
     <h3>Halftone Image</h3>
     <p>Any image printed as a dot, line, wave, or cross-hatch screen, with size, angle, and contrast props. Ink and paper come from the element's text and background colors, and photo tones hold whether the ink is darker or lighter than the paper. Every instance on a page shares one WebGL2 context and draws only near the viewport.</p>
+  </ChangeLogEntry>
+  <ChangeLogEntry href="/docs/image/dither-image">
+    <h3>Dither Image</h3>
+    <p>Any image as one-bit ordered dithering with a 2×2, 4×4, or 8×8 Bayer matrix, with pixel size and contrast props, in the element's text and background colors. It shares the Halftone Image shader surface.</p>
   </ChangeLogEntry>
 </ChangeLogComponents>

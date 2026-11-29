@@ -1,0 +1,107 @@
+---
+title: Dither Image
+description: Turns any image into one-bit ordered dithering with a 2×2, 4×4, or 8×8 Bayer matrix, drawn live by a WebGL2 shader in your theme's ink and paper colors.
+author: hari
+labels: ["new", "webgl"]
+---
+
+<ComponentPreview name="image-dither-image--primary" />
+
+## Installation
+
+### CLI
+
+<RegistryInstall category="image" name="dither-image" />
+
+The CLI installs `dither-image.tsx` and the shared `shader-surface.tsx` it draws with.
+
+### Manual
+
+<Steps>
+
+<Step>Run the following command</Step>
+
+```bash
+mkdir -p animata/image && touch animata/image/shader-surface.tsx animata/image/dither-image.tsx
+```
+
+<Step>Paste the code</Step>
+
+```jsx file=<rootDir>/animata/image/shader-surface.tsx
+
+```
+
+```jsx file=<rootDir>/animata/image/dither-image.tsx
+
+```
+
+</Steps>
+
+## Usage
+
+```tsx
+import DitherImage from "@/animata/image/dither-image";
+
+<DitherImage src="/portrait.jpg" alt="Portrait" className="aspect-[4/5] w-96" />
+```
+
+Ink is the element's text color and paper is its background color. By default they follow the theme. Set both for a screen look:
+
+```tsx
+<DitherImage
+  src="/portrait.jpg"
+  alt="Portrait"
+  matrix={8}
+  size={4}
+  className="aspect-[4/5] w-96 bg-[#06140c] text-[#7dffb0]"
+/>
+```
+
+## How it works
+
+The image is uploaded once as a texture and cropped like `object-fit: cover`. The shader splits the surface into square pixels of `size` CSS pixels, rounded to whole device pixels so they stay sharp. It reads the brightness at each pixel's center and compares it with that pixel's threshold in a Bayer matrix. Brighter than the threshold gives paper, darker gives ink.
+
+A 2×2 matrix has 4 grey levels and a bold checker pattern. A 4×4 matrix has 16 levels and an 8×8 matrix has 64, with finer cross-hatched textures. The thresholds are computed in the shader from the pixel's coordinates, so there is no lookup texture.
+
+The shader draws only when a uniform value, the size, or the theme changes. Nothing runs between frames.
+
+### Accessibility and performance
+
+- The original `<img>` stays in the page with its `alt` text and sets the component's size.
+- Without WebGL2 the original image shows instead.
+- Images from another origin must send CORS headers. The `<img>` is requested with `crossOrigin="anonymous"`, so an image without them does not load.
+- Every instance on the page shares one WebGL2 context, so a grid of dozens stays within the browser's context limit.
+- An instance draws only when it is within 200px of the viewport, after its image has decoded.
+- The `<img>` loads lazily. For an image above the fold, pass `loading="eager"`.
+- The pixel ratio is capped at 2, and very large elements render at a lower ratio to stay under about 4 megapixels.
+
+## Props
+
+<PropsTable>
+  <PropsTable.Row prop="src" type="string">
+    Image to dither. Same-origin, or served with CORS headers.
+  </PropsTable.Row>
+  <PropsTable.Row prop="alt" type="string">
+    Alt text for the image.
+  </PropsTable.Row>
+  <PropsTable.Row prop="matrix" type="2 | 4 | 8" default="4">
+    Bayer matrix size. Larger matrices give more grey levels and a finer pattern.
+  </PropsTable.Row>
+  <PropsTable.Row prop="size" type="number" default="3">
+    Dither pixel size in CSS pixels.
+  </PropsTable.Row>
+  <PropsTable.Row prop="contrast" type="number" default="1">
+    Tone contrast around mid-grey. Raise it for flat photos.
+  </PropsTable.Row>
+  <PropsTable.Row prop="className" type="string">
+    Classes on the root. Set size and aspect ratio here, `text-*` for ink, and `bg-*` for paper.
+  </PropsTable.Row>
+</PropsTable>
+
+## Changelog
+
+- **2026-11-29** — Added. One-bit ordered dithering with 2×2, 4×4, and 8×8 Bayer matrices drawn by a WebGL2 shader, with pixel size and contrast props, ink and paper from the element's text and background colors, and the original image as the fallback.
+
+## Credits
+
+Built by [hari](https://github.com/hari)
