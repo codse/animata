@@ -117,7 +117,8 @@ void main() {
   float inside = clamp((1.0 - here.y) * gRadius * uDpr, 0.0, 1.0);
   vec3 n = normalize(vec3(-vec2(dx, dy) * 0.5 * gRadius * inside, 1.0));
 
-  vec3 color = glassLight(refracted(n, gRadius * 1.1 * uThickness, 0.0), n);
+  float covered = clamp((1.0 - here.y) * gRadius * uDpr + 0.5, 0.0, 1.0);
+  vec3 color = mix(tap(gl_FragCoord.xy, 0.0), glassLight(refracted(n, gRadius * 1.1 * uThickness, 0.0), n), covered);
   float rim = abs(1.0 - here.y) * gRadius * uDpr;
   color *= 1.0 - (1.0 - smoothstep(0.0, 1.5, rim)) * 0.35;
   outColor = vec4(clamp(color, 0.0, 1.0), 1.0);
@@ -158,6 +159,7 @@ export default function GlassBubble({
   const key = position.join();
   const [glide, setGlide] = useState(() => rest(key, position));
   const [ripples, setRipples] = useState<ReadonlyArray<readonly [number, number, number]>>([]);
+  if (glide.key !== key) setGlide(rest(key, position));
   const shown = glide.key === key ? glide : rest(key, position);
 
   const glideTo = (to: GlassPoint) => {

@@ -426,7 +426,9 @@ export default function ShaderSurface({
       const r = getRenderer();
       const program = r && getProgram(r, fragment);
       if (!r || !program) {
+        blocked = true;
         show("plain");
+        syncPlayback();
         return;
       }
       if (owner !== r) {

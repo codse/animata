@@ -43,9 +43,11 @@ float frostLevel(float css) {
 // Blurred mip levels average whole blocks of texels, so keep their footprint
 // inside the visible crop.
 vec3 tap(vec2 frag, float lod) {
-  vec2 inset = exp2(ceil(lod) + 1.0) / uImageRes;
-  vec2 lo = imageUv(vec2(0.0)) + inset;
-  vec2 hi = max(imageUv(uRes) - inset, lo);
+  vec2 lo = imageUv(vec2(0.0));
+  vec2 hi = imageUv(uRes);
+  vec2 inset = min(exp2(ceil(lod) + 1.0) / uImageRes, (hi - lo) * 0.5);
+  lo += inset;
+  hi = max(hi - inset, lo);
   return textureLod(uImage, clamp(imageUv(frag), lo, hi), lod).rgb;
 }
 
