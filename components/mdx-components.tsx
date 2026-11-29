@@ -15,7 +15,6 @@ import { createCssVariablesTheme } from "shiki";
 import type { NpmCommands, TouchCommands, UnistNode, UnistTree } from "types/unist";
 import { visit } from "unist-util-visit";
 import { VFile } from "vfile";
-import Modal from "@/animata/overlay/modal";
 import { Callout } from "@/components/callout";
 import { CategoryIndex } from "@/components/category-index";
 import { CategoryIndexGrid, CategoryIndexLink } from "@/components/category-index-grid";
@@ -423,7 +422,6 @@ const components = {
     return <code className={cn(inlineCodeClassName, className)} {...props} />;
   },
   Image: ({ alt, ...props }: ComponentProps<"img">) => <img alt={alt} {...props} />,
-  Modal,
   Callout,
   ComponentPreview,
   SingleComponentPreview,

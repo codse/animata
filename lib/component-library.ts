@@ -24,12 +24,9 @@ const featuredOrder = [
   "/docs/text/kinetic-center-build",
 ];
 
-/** Read the same example named in the documentation; the modal predates story embeds. */
-export function getDocStory(body: string, slug: string) {
-  return (
-    body.match(/<ComponentPreview\s+name=["']([^"']+)/)?.[1] ??
-    (slug === "/docs/overlay/modal" ? "overlay-modal--primary" : "")
-  );
+/** Read the same example named in the documentation. */
+export function getDocStory(body: string) {
+  return body.match(/<ComponentPreview\s+name=["']([^"']+)/)?.[1] ?? "";
 }
 
 const byNewest = (a: LibraryComponent, b: LibraryComponent) =>
@@ -70,7 +67,7 @@ export function getComponentLibrary(): LibraryComponent[] {
           group: placement.collection.title,
           collection: placement.collection.slug,
           section: placement.section.slug,
-          story: getDocStory(doc.body, doc.slug),
+          story: getDocStory(doc.body),
           // Missing from the map means it was added after the last sync: newest of all.
           date:
             (componentDates as Record<string, string>)[doc.slug] ?? doc.dateModified.slice(0, 10),
