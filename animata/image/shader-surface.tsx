@@ -649,8 +649,9 @@ export default function ShaderSurface({
 
     const r = getRenderer();
     if (!r) show("plain");
-    // Start compiling now, so the program is ready by the time the image has loaded.
-    else getProgram(r, fragment);
+    // Start compiling now, so the program is ready by the time the image has loaded. Without
+    // background compiling, the first draw compiles it instead, so off-screen surfaces never wait.
+    else if (r.parallel) getProgram(r, fragment);
     readColors();
     resize();
     el.addEventListener(video ? "loadeddata" : "load", onLoad);

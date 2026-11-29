@@ -58,10 +58,10 @@ export default function StorageStatus({
             style={{ width: `${(item.value / total) * 100}%` }}
           />
         ))}
-        <div className="h-full min-w-1 flex-1 rounded-md bg-muted" />
+        {free > 0 && <div className="h-full min-w-1 flex-1 rounded-md bg-muted" />}
       </div>
 
-      <ul className="mt-auto flex flex-col gap-1.5 text-[13px] leading-none">
+      <ul className="mt-auto flex min-h-0 flex-col gap-1.5 overflow-y-auto text-[13px] leading-none">
         {items.map((item) => (
           <li key={item.label} className="flex items-center gap-2">
             <span className={cn("size-2 shrink-0 rounded-full", item.color)} aria-hidden />

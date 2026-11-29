@@ -53,16 +53,22 @@ export default function SurveyCard({ items, width, surveyTitle, className }: Sur
         const clampedProgress = Math.max(0, item.vote);
         const barWidth = isParentHovered ? (clampedProgress / totalVotes) * 100 * (8 / 12) : 30;
         return (
-          <div key={`survey-item-${index}`} className="flex w-full items-center justify-between">
+          <div
+            key={`survey-item-${index}`}
+            className="flex w-full items-center justify-between gap-3"
+          >
             <div
-              className={cn("duration-600 flex h-6 justify-start rounded-full transition-all", {
-                "animate-pulse bg-muted": !isParentHovered,
-                "bg-green-600": isParentHovered && maxVote === item.vote,
-                "bg-muted-foreground/40": isParentHovered && maxVote !== item.vote,
-              })}
+              className={cn(
+                "duration-600 flex h-6 shrink-0 justify-start rounded-full transition-all",
+                {
+                  "animate-pulse bg-muted": !isParentHovered,
+                  "bg-green-600": isParentHovered && maxVote === item.vote,
+                  "bg-muted-foreground/40": isParentHovered && maxVote !== item.vote,
+                },
+              )}
               style={{ width: `${barWidth}%` }}
             />
-            <span className="shrink-0 whitespace-nowrap text-[15px] text-foreground">
+            <span className="min-w-0 text-right text-[15px] leading-tight text-foreground">
               {item.itemName}
             </span>
           </div>

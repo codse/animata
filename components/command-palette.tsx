@@ -44,7 +44,9 @@ export default function CommandPalette({
   const router = useRouter();
   const { setTheme } = useTheme();
   const [nav, setNav] = React.useState<SearchNav>();
+  // Loads on open, so a failed earlier load is retried; a loaded index comes from the cache.
   React.useEffect(() => {
+    if (!open) return;
     let live = true;
     loadSearchNav()
       .then((loaded) => live && setNav(loaded))
@@ -52,7 +54,7 @@ export default function CommandPalette({
     return () => {
       live = false;
     };
-  }, []);
+  }, [open]);
   const runCommand = (command: () => unknown) => {
     setOpen(false);
     command();

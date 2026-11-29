@@ -272,12 +272,16 @@ export default function TrailingImage({
   }, []);
 
   const runUpdate = useCallback(
-    (cursor: { x: number; y: number }, eventTarget: EventTarget | null = null) => {
+    (
+      cursor: { x: number; y: number },
+      eventTarget: EventTarget | null = null,
+      client: { x: number; y: number } = cursor,
+    ) => {
       if (
         hasExcludeZones &&
         isPointerOverExcludeZones(
-          cursor.x,
-          cursor.y,
+          client.x,
+          client.y,
           eventTarget,
           excludeRefsRef.current,
           excludeRectsRef.current,
@@ -358,10 +362,15 @@ export default function TrailingImage({
   const runLocalUpdate = useCallback(
     (point: { x: number; y: number }) => {
       const element = containerRef.current;
-      const scale = element?.offsetWidth
-        ? element.getBoundingClientRect().width / element.offsetWidth
-        : 1;
-      runUpdate(scale && scale !== 1 ? { x: point.x / scale, y: point.y / scale } : point);
+      const rect = element?.getBoundingClientRect();
+      const scale = element?.offsetWidth && rect ? rect.width / element.offsetWidth : 1;
+      // Exclusion zones are measured in viewport pixels, so they get the pointer's own position.
+      const client = rect ? { x: rect.left + point.x, y: rect.top + point.y } : point;
+      runUpdate(
+        scale && scale !== 1 ? { x: point.x / scale, y: point.y / scale } : point,
+        null,
+        client,
+      );
     },
     [runUpdate],
   );

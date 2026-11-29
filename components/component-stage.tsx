@@ -80,7 +80,8 @@ function useFitScale(
     }
     const measure = () => {
       const { clientWidth, clientHeight } = element;
-      setScale(Math.min(1, clientWidth / width, clientHeight / height));
+      // A height of 0 fits by width alone.
+      setScale(Math.min(1, clientWidth / width, height ? clientHeight / height : 1));
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -171,6 +172,8 @@ export function ComponentStage({
   const canvas = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const scale = useFitScale(canvas, size, view === "desktop");
+  // The phone keeps its 390px layout and shrinks to fit a stage narrower than that.
+  const phoneScale = useFitScale(canvas, [PHONE_WIDTH, 0], view === "phone");
   useSlowPlayback(viewport, slow);
 
   const replay = useCallback(() => setRevision((value) => value + 1), []);
@@ -265,7 +268,9 @@ export function ComponentStage({
           <div
             className="stage-fit"
             style={
-              view === "desktop" ? { width: size[0] * scale, height: size[1] * scale } : undefined
+              view === "desktop"
+                ? { width: size[0] * scale, height: size[1] * scale }
+                : { width: PHONE_WIDTH * phoneScale }
             }
           >
             <div
@@ -275,7 +280,11 @@ export function ComponentStage({
               style={
                 view === "desktop"
                   ? { width: size[0], height: size[1], transform: `scale(${scale})` }
-                  : { width: PHONE_WIDTH }
+                  : {
+                      width: PHONE_WIDTH,
+                      height: `calc(100% / ${phoneScale})`,
+                      transform: phoneScale < 1 ? `scale(${phoneScale})` : undefined,
+                    }
               }
             >
               <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
