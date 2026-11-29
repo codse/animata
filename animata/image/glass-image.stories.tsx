@@ -5,7 +5,10 @@ import GlassImage from "@/animata/image/glass-image";
 const meta = {
   title: "Image/Glass Image",
   component: GlassImage,
-  parameters: { layout: "centered" },
+  parameters: {
+    layout: "centered",
+    variants: { arg: "pattern" },
+  },
   tags: ["autodocs"],
   argTypes: {
     pattern: { control: "inline-radio", options: ["tiles", "reeds", "slices"] },
