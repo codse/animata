@@ -1,6 +1,13 @@
 "use client";
 
-import { type ImgHTMLAttributes, type SyntheticEvent, useEffect, useRef, useState } from "react";
+import {
+  type ImgHTMLAttributes,
+  type SyntheticEvent,
+  useEffect,
+  useRef,
+  useState,
+  type VideoHTMLAttributes,
+} from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -525,7 +532,9 @@ export default function ShaderSurface({
     if (!getRenderer()) show("plain");
     readColors();
     resize();
-    if (image?.complete || (video && video.readyState >= 2)) onLoad();
+    // An image that failed before hydration never fires error again, so replay it.
+    if (image?.complete && !image.naturalWidth) image.dispatchEvent(new Event("error"));
+    else if (image?.complete || (video && video.readyState >= 2)) onLoad();
     el.addEventListener(video ? "loadeddata" : "load", onLoad);
     el.addEventListener("error", onFail);
     surfaces.add(request);
@@ -548,6 +557,11 @@ export default function ShaderSurface({
   }, [fragment, isVideo]);
 
   useEffect(() => {
+    // Changing crossOrigin alone does not restart a video's load.
+    if (!cors) videoRef.current?.load();
+  }, [cors]);
+
+  useEffect(() => {
     uniformsRef.current = JSON.parse(uniformsKey) as ShaderUniforms;
     requestRef.current();
   }, [uniformsKey]);
@@ -557,6 +571,7 @@ export default function ShaderSurface({
     status !== "plain" && "opacity-0",
     imgClassName,
   );
+  const { srcSet, sizes, ...shared } = imgProps;
   const fallBack = (event: SyntheticEvent<HTMLImageElement | HTMLVideoElement>) => {
     if (cors) setPlainSrc(src);
     onError?.(event);
@@ -576,6 +591,7 @@ export default function ShaderSurface({
           playsInline
           loop
           preload="auto"
+          {...(shared as VideoHTMLAttributes<HTMLVideoElement>)}
           aria-label={alt || undefined}
           className={mediaClassName}
           crossOrigin={cors ? "anonymous" : undefined}
@@ -590,7 +606,9 @@ export default function ShaderSurface({
           loading={loading}
           decoding={decoding}
           className={mediaClassName}
-          {...imgProps}
+          srcSet={srcSet}
+          sizes={sizes}
+          {...shared}
           crossOrigin={cors ? "anonymous" : undefined}
           onError={fallBack}
         />

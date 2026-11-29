@@ -162,7 +162,7 @@ void main() {
   rgb *= 1.0 - 0.45 * rim;
 
   vec3 glass = glassColor() + toDisplay(halo) * 0.06 * uGlow * (1.0 - smoothstep(0.0, 0.08, sdf));
-  float sheen = 0.04 * smoothstep(0.9, 0.0, length(c - vec2(-0.75, 0.8)));
+  float sheen = 0.04 * (1.0 - smoothstep(0.0, 0.9, length(c - vec2(-0.75, 0.8))));
   outColor = vec4(mix(glass, toDisplay(rgb) + sheen, tube), 1.0);
 }
 `;
