@@ -48,6 +48,7 @@ const NO_UNIFORMS: ShaderUniforms = {};
 const NO_COLORS: ShaderColors = {};
 const USES_TIME = /\buTime\b/;
 const USES_LOD = /\btextureLod\s*\(/;
+const VAR_NAME = /var\(\s*(--[\w-]+)/g;
 const MAX_DPR = 2;
 const MAX_PIXELS = 2048 * 2048;
 
@@ -88,6 +89,8 @@ vec2 imageUv(vec2 frag) {
 interface Program {
   program: WebGLProgram;
   locations: Map<string, WebGLUniformLocation | null>;
+  /** Uniforms keep their last value, so ones a draw leaves out go back to zero. */
+  zeros: Map<string, number | number[]>;
 }
 
 /**
@@ -166,7 +169,8 @@ function link(gl: WebGL2RenderingContext, fragment: string): Program | null {
   gl.linkProgram(program);
   gl.deleteShader(vs);
   gl.deleteShader(fs);
-  if (gl.getProgramParameter(program, gl.LINK_STATUS)) return { program, locations: new Map() };
+  if (gl.getProgramParameter(program, gl.LINK_STATUS))
+    return { program, locations: new Map(), zeros: new Map() };
   console.error(gl.getProgramInfoLog(program));
   gl.deleteProgram(program);
   return null;
@@ -207,6 +211,18 @@ function setUniform(
   else if (value.length === 2) gl.uniform2fv(location, value);
   else if (value.length === 3) gl.uniform3fv(location, value);
   else gl.uniform4fv(location, value);
+}
+
+function uploadUniforms(r: Renderer, p: Program, values: ShaderUniforms) {
+  for (const [name, zero] of p.zeros) {
+    if (!(name in values)) setUniform(r.gl, locate(r, p, name), zero);
+  }
+  for (const [name, value] of Object.entries(values)) {
+    const location = locate(r, p, name);
+    if (!location) continue;
+    if (!p.zeros.has(name)) p.zeros.set(name, typeof value === "number" ? 0 : value.map(() => 0));
+    setUniform(r.gl, location, value);
+  }
 }
 
 function mediaSize(el: MediaElement) {
@@ -275,9 +291,13 @@ function resolveColors(root: HTMLElement, colors: ShaderColors) {
   const values: Record<string, number[]> = {};
   const names = Object.keys(colors);
   if (!names.length) return values;
+  const rootStyle = getComputedStyle(root);
   const swatches = names.map((name) => {
     const swatch = document.createElement("span");
     swatch.style.display = "none";
+    // Registered custom properties may not inherit, so copy the root's values.
+    for (const [, property] of colors[name].matchAll(VAR_NAME))
+      swatch.style.setProperty(property, rootStyle.getPropertyValue(property));
     swatch.style.color = colors[name];
     return swatch;
   });
@@ -492,8 +512,7 @@ export default function ShaderSurface({
         ...uniformsRef.current,
         ...custom,
       };
-      for (const [name, value] of Object.entries(values))
-        setUniform(gl, locate(r, program, name), value);
+      uploadUniforms(r, program, values);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       output.clearRect(0, 0, width, height);
       output.drawImage(r.canvas, 0, r.canvas.height - height, width, height, 0, 0, width, height);

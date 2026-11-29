@@ -71,7 +71,7 @@ The three presets:
 - `drift` drags it sideways in wide bands that slowly change length, through a vivid magenta mid-tone.
 - `ghost` drags it sideways and adds two faint copies further along, at 40% and 20%. It crushes the deepest shadows and adds grain and a warm tint.
 
-After the smear, brightness runs through a tone map with three stops: shadow, mid, and highlight. By default, the darker of the element's text and background colors is the shadow and the lighter is the highlight, so tones hold in light and dark. The preset supplies the mid-tone. With neutral colors, the tone map leaves brightness unchanged, so a flat grey keeps its brightness within half a percent. The one exception is ghost's crush, which only darkens tones below about a quarter of full brightness.
+After the smear, brightness runs through a tone map with three stops: shadow, mid, and highlight. By default, the darker of the element's text and background colors is the shadow and the lighter is the highlight, so tones hold in light and dark. The preset supplies the mid-tone. With black, 50% grey, and white stops, the tone map leaves brightness unchanged, so a flat grey keeps its brightness within half a percent. A colored mid-tone, or one lighter or darker than 50% grey, moves the middle tones toward its own brightness. The one exception is ghost's crush, which only darkens tones below about a quarter of full brightness.
 
 Grain changes 24 times a second and averages to zero. While motion is allowed, the bands change length slowly. Reduced motion freezes the smear and the grain on one frame.
 
@@ -121,7 +121,7 @@ Grain changes 24 times a second and averages to zero. While motion is allowed, t
 
 ## Changelog
 
-- **2026-11-29** — Added. A photo dragged into streaks by a banded directional blur weighted toward the subject, with storm, drift, and ghost presets, film grain, and a three-color tone map that follows the theme or takes custom colors. Brightness holds with neutral colors, and reduced motion freezes the smear.
+- **2026-11-29** — Added. A photo dragged into streaks by a banded directional blur weighted toward the subject, with storm, drift, and ghost presets, film grain, and a three-color tone map that follows the theme or takes custom colors. Brightness holds with black, 50% grey, and white stops, and reduced motion freezes the smear.
 
 ## Credits
 
