@@ -91,7 +91,7 @@ export default function TransactionList({ transactions }: { transactions: Transa
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="mt-1 flex h-9 w-full items-center justify-center gap-2 rounded-md bg-muted px-4 text-[13px] font-medium text-muted-foreground"
+                  className="mt-1 flex h-9 w-full items-center justify-center gap-2 rounded-md bg-muted px-4 text-[13px] font-medium text-foreground"
                   transition={spring}
                 >
                   All Transactions
