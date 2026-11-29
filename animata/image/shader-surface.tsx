@@ -213,7 +213,6 @@ export default function ShaderSurface({
   const imgRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const uniformsRef = useRef(uniforms);
-  uniformsRef.current = uniforms;
   const requestRef = useRef<() => void>(() => {});
   const [ready, setReady] = useState(false);
   const uniformsKey = JSON.stringify(uniforms);
@@ -359,8 +358,8 @@ export default function ShaderSurface({
     };
   }, [fragment]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: redraw only when uniform values change
   useEffect(() => {
+    uniformsRef.current = JSON.parse(uniformsKey);
     requestRef.current();
   }, [uniformsKey]);
 
