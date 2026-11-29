@@ -1,6 +1,6 @@
 "use client";
 
-import { type HTMLAttributes, type PointerEvent, useRef, useState } from "react";
+import { type HTMLAttributes, type PointerEvent, useEffect, useRef, useState } from "react";
 
 import { ShaderCanvas, type ShaderPainter } from "@/animata/image/shader-surface";
 import { cn } from "@/lib/utils";
@@ -35,7 +35,7 @@ uniform float uSince;
 
 const float FOLLOW = ${FOLLOW.toFixed(1)};
 const float TAU = 6.28318530718;
-const int STEPS = 32;
+const int STEPS = 16;
 
 float hash(float n) {
   return fract(sin(n * 12.9898) * 43758.5453);
@@ -131,17 +131,25 @@ export default function LightBurst({
   ...props
 }: LightBurstProps) {
   const textRef = useRef<HTMLSpanElement>(null);
-  const [glide, setGlide] = useState<Glide>({ from: CENTER, to: CENTER, since: -100 });
+  const glideRef = useRef<Glide>({ from: CENTER, to: CENTER, since: -100 });
+  const queued = useRef(0);
+  const [glide, setGlide] = useState<Glide>(glideRef.current);
+
+  useEffect(() => () => cancelAnimationFrame(queued.current), []);
 
   const glideTo = (to: Point) => {
-    setGlide((previous) => {
-      const time = now();
-      const left = Math.exp(-Math.max(0, time - previous.since) * FOLLOW);
-      const from: Point = [
-        previous.to[0] + (previous.from[0] - previous.to[0]) * left,
-        previous.to[1] + (previous.from[1] - previous.to[1]) * left,
-      ];
-      return { from, to, since: time };
+    const previous = glideRef.current;
+    const time = now();
+    const left = Math.exp(-Math.max(0, time - previous.since) * FOLLOW);
+    const from: Point = [
+      previous.to[0] + (previous.from[0] - previous.to[0]) * left,
+      previous.to[1] + (previous.from[1] - previous.to[1]) * left,
+    ];
+    glideRef.current = { from, to, since: time };
+    if (queued.current) return;
+    queued.current = requestAnimationFrame(() => {
+      queued.current = 0;
+      setGlide(glideRef.current);
     });
   };
 
@@ -187,6 +195,7 @@ export default function LightBurst({
       {...props}
       fragment={FRAGMENT}
       intro={0.9}
+      detail={0.5}
       paint={paint}
       paintKey={`${text}\n${className ?? ""}\n${textClassName ?? ""}`}
       uniforms={{

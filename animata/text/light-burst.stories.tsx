@@ -54,41 +54,6 @@ export const Variants: Story = {
   ),
 };
 
-const words = [
-  "Arc",
-  "Bolt",
-  "Nova",
-  "Pulse",
-  "Glow",
-  "Flare",
-  "Dawn",
-  "Ember",
-  "Halo",
-  "Spark",
-  "Bloom",
-  "Vivid",
-];
-
-export const ContactSheet: Story = {
-  args: { text: "Arc" },
-  render: () => (
-    <div className="grid w-[min(960px,94vw)] grid-cols-2 gap-2 sm:grid-cols-4">
-      {words.map((word, i) => (
-        <LightBurst
-          key={word}
-          text={word}
-          pointer={false}
-          className={
-            i % 2
-              ? "h-28 w-full rounded-md bg-zinc-950 text-3xl font-bold text-white"
-              : "h-28 w-full rounded-md bg-orange-50 text-3xl font-bold text-orange-950"
-          }
-        />
-      ))}
-    </div>
-  ),
-};
-
 export const CustomColors: Story = {
   args: {
     text: "Sunrise",

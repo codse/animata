@@ -463,6 +463,8 @@ interface DrawOptions {
   uniforms: ShaderUniforms;
   colors: ShaderColors;
   intro: number;
+  /** Fraction of the device pixel size to draw at, from 0.25 to 1. */
+  detail?: number;
   paint?: ShaderPainter;
   paintKey?: string;
 }
@@ -475,7 +477,7 @@ function useShaderDraw(
   rootRef: RefObject<HTMLDivElement | null>,
   canvasRef: RefObject<HTMLCanvasElement | null>,
   mediaRef: RefObject<HTMLImageElement | HTMLVideoElement | null> | null,
-  { fragment, uniforms, colors, intro, paint, paintKey = "" }: DrawOptions,
+  { fragment, uniforms, colors, intro, detail = 1, paint, paintKey = "" }: DrawOptions,
 ) {
   const uniformsRef = useRef(uniforms);
   const colorsRef = useRef(colors);
@@ -607,7 +609,9 @@ function useShaderDraw(
     const resize = () => {
       const rect = root.getBoundingClientRect();
       const area = Math.max(1, rect.width * rect.height);
-      dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR, Math.sqrt(MAX_PIXELS / area));
+      const definition = Math.min(1, Math.max(0.25, detail));
+      dpr =
+        Math.min(window.devicePixelRatio || 1, MAX_DPR, Math.sqrt(MAX_PIXELS / area)) * definition;
       const width = Math.max(1, Math.round(rect.width * dpr));
       const height = Math.max(1, Math.round(rect.height * dpr));
       if (canvas.width === width && canvas.height === height) return;
@@ -705,7 +709,7 @@ function useShaderDraw(
       release();
       setStatus("loading");
     };
-  }, [fragment, rootRef, canvasRef, mediaRef, intro]);
+  }, [fragment, rootRef, canvasRef, mediaRef, intro, detail]);
 
   useEffect(() => {
     uniformsRef.current = JSON.parse(uniformsKey) as ShaderUniforms;
@@ -826,6 +830,11 @@ export interface ShaderCanvasProps
   uniforms?: ShaderUniforms;
   colors?: ShaderColors;
   intro?: number;
+  /**
+   * Fraction of the device pixel size to draw at, from 0.25 to 1. The canvas
+   * still fills the element, so a soft effect can draw smaller.
+   */
+  detail?: number;
   /** Fills the canvas the shader samples. Runs again on resize, theme change, font load, and `paintKey` change. */
   paint: ShaderPainter;
   /** Change it to repaint the source without touching anything else. */
@@ -843,6 +852,7 @@ export function ShaderCanvas({
   uniforms = NO_UNIFORMS,
   colors = NO_COLORS,
   intro = 0,
+  detail = 1,
   paint,
   paintKey = "",
   className,
@@ -856,6 +866,7 @@ export function ShaderCanvas({
     uniforms,
     colors,
     intro,
+    detail,
     paint,
     paintKey,
   });
