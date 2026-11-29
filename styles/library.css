@@ -838,6 +838,44 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   text-underline-offset: 2px;
 }
 
+/* Stands in for the ad on local hosts, where Carbon never loads, so the slot's place and size
+   can be checked. The live site never renders it. */
+.ad-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 330px;
+  max-width: 100%;
+  height: 160px;
+  border: 1px dashed hsl(var(--muted-foreground) / 0.4);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  color: hsl(var(--muted-foreground));
+  text-align: center;
+}
+.ad-placeholder span {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ad-placeholder small {
+  font-size: 10px;
+}
+.collection-sponsor .ad-placeholder {
+  width: 100%;
+  height: 100%;
+}
+/* The tile's rules for Carbon's own markup would stretch the placeholder's label. */
+.collection-sponsor #carbonads.ad-placeholder {
+  gap: 4px;
+}
+.collection-sponsor #carbonads.ad-placeholder > span {
+  display: block;
+  height: auto;
+}
+
 /* A sign-up under the end note, for readers who reached the last component. */
 .collection-subscribe {
   width: 100%;
