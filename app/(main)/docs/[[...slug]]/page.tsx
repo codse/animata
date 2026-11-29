@@ -155,7 +155,7 @@ export default async function DocPage({ params }: DocPageProps) {
       <main
         id="main-content"
         className={cn(
-          "relative px-[var(--gutter)] pb-6 pt-3 @5xl/page:grid @5xl/page:grid-cols-[minmax(0,760px)_180px] @5xl/page:justify-between @5xl/page:gap-8 @5xl/page:pb-8",
+          "relative px-[var(--gutter)] pb-6 pt-3 @5xl/page:grid @5xl/page:grid-cols-[minmax(0,760px)_180px] @5xl/page:gap-12 @5xl/page:pb-8",
           {
             "@5xl/page:grid-cols-[minmax(0,760px)]": !hasToc,
           },
@@ -167,24 +167,30 @@ export default async function DocPage({ params }: DocPageProps) {
             <ChevronRightIcon className="h-4 w-4" />
             <NavMenu title={doc.title} />
           </div>
-          <div className="space-y-2">
-            <h1 className={cn("scroll-m-20 text-4xl font-bold tracking-tight")}>{doc.title}</h1>
-            {doc.description && (
-              <p className="w-full text-balance text-muted-foreground">{doc.description}</p>
-            )}
-            {doc.labels?.length ? (
-              <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                {doc.labels.map((label) => (
-                  <span
-                    key={label}
-                    className={cn(badgeVariants({ variant: "secondary" }), "gap-1")}
-                  >
-                    {label}
-                  </span>
-                ))}
-              </div>
-            ) : null}
-          </div>
+          {/* The sponsor sits beside the title, so it shows without scrolling. */}
+          <header className="workbench-header">
+            <div className="space-y-2">
+              <h1 className={cn("scroll-m-20 text-4xl font-bold tracking-tight")}>{doc.title}</h1>
+              {doc.description && (
+                <p className="w-full text-balance text-muted-foreground">{doc.description}</p>
+              )}
+              {doc.labels?.length ? (
+                <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                  {doc.labels.map((label) => (
+                    <span
+                      key={label}
+                      className={cn(badgeVariants({ variant: "secondary" }), "gap-1")}
+                    >
+                      {label}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+            <div className="workbench-sponsor">
+              <CarbonAds />
+            </div>
+          </header>
           {doc.links ? (
             <div className="flex items-center space-x-2 pt-4">
               {doc.links?.doc && (
@@ -214,11 +220,6 @@ export default async function DocPage({ params }: DocPageProps) {
           <DocDemoLinks docSlug={doc.slugAsParams} />
           <div className="pb-12">
             <Mdx code={doc.body} filePath={getMdxFilePath(doc)} />
-            {/* The ad slot sits after the content and takes no space until an ad loads. */}
-            <div className="relative w-fit overflow-y-hidden [&:not(:has(#carbonads))]:hidden">
-              <CarbonAds />
-            </div>
-
             <div className="my-3 text-right">
               <Link
                 href={`https://github.com/codse/animata/edit/main/${getMdxFilePath(doc)}`}

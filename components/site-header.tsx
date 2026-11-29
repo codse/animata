@@ -7,7 +7,14 @@ import { ModeToggle } from "@/components/mode-toggle";
 
 export function SiteHeader() {
   const pathname = usePathname();
-  if (pathname === "/" || pathname === "/components" || pathname.startsWith("/docs/")) return null;
+  if (
+    pathname === "/" ||
+    pathname === "/components" ||
+    pathname.startsWith("/docs/") ||
+    pathname.startsWith("/demos") ||
+    pathname === "/resources"
+  )
+    return null;
   return (
     <header className="flex h-(--site-header-height) items-center justify-between gap-3 border-b border-border px-4 sm:px-7">
       <Link

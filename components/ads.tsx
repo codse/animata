@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /** Carbon serves the live site only; local hosts get a placeholder instead. */
 function isLocalHost() {
@@ -10,34 +10,48 @@ function isLocalHost() {
 
 const noSubscription = () => () => {};
 
-export default function CarbonAds() {
+/** How long to wait for an ad before showing the fallback. */
+const AD_TIMEOUT = 4000;
+
+/**
+ * A Carbon ad. With a `fallback`, the slot is never empty: when the script fails to load (blocked
+ * or offline) or no ad arrives in time, the fallback takes its place.
+ */
+export default function CarbonAds({ fallback }: { fallback?: ReactNode } = {}) {
   // The host never changes, so there is nothing to subscribe to; the server renders no ad.
   const local = useSyncExternalStore(noSubscription, isLocalHost, () => false);
+  const container = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+  const hasFallback = fallback !== undefined;
 
   useEffect(() => {
     if (isLocalHost()) return;
+    const node = container.current;
+    if (!node) return;
+
+    const fail = () => {
+      if (!node.querySelector("#carbonads")) setFailed(true);
+    };
+    const timer = hasFallback ? window.setTimeout(fail, AD_TIMEOUT) : 0;
 
     const script = document.createElement("script");
     script.src =
       "//cdn.carbonads.com/carbon.js?serve=CW7ITK77&placement=animatadesign&format=cover";
     script.id = "_carbonads_js";
     script.async = true;
-
-    const container = document.getElementById("carbon-container");
-    if (container && !document.getElementById("_carbonads_js")) {
-      container.appendChild(script);
-    }
+    if (hasFallback) script.addEventListener("error", () => setFailed(true));
+    if (!document.getElementById("_carbonads_js")) node.appendChild(script);
 
     return () => {
-      const existingScript = document.getElementById("_carbonads_js");
-      if (existingScript?.parentNode) {
-        existingScript.parentNode.removeChild(existingScript);
-      }
+      window.clearTimeout(timer);
+      document.getElementById("_carbonads_js")?.remove();
     };
-  }, []);
+  }, [hasFallback]);
+
+  if (failed && fallback) return <>{fallback}</>;
 
   return (
-    <div id="carbon-container" className="min-h-40 mt-2">
+    <div ref={container} id="carbon-container" className="min-h-40 mt-2">
       {/* Slots hide until #carbonads exists, so the placeholder takes its id to show the slot
           locally, where no ad ever loads. */}
       {local && (

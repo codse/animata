@@ -17,6 +17,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { DEMO_GROUPS, libraryDemoHref } from "@/app/demo/demos";
 import { CommandMenu } from "@/components/command-menu";
 import { useGalleryFilters } from "@/components/gallery-filters";
 import { LibraryBrowseLink as Link } from "@/components/library-transitions";
@@ -179,25 +180,46 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
             ))}
           </div>
         ))}
-        <h2 className="sidebar-section-label">Resources</h2>
-        {[
-          { href: "/docs/setup", label: "Getting started", icon: BookOpen },
-          { href: "/docs/changelog", label: "Changelog", icon: FileClock },
-          { href: "/resources", label: "Tools & resources", icon: Wrench },
-          { href: "/docs/contributing", label: "Contribute", icon: Handshake },
-        ].map(({ href, label, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            className="sidebar-link"
-            aria-current={pathname === href ? "page" : undefined}
-          >
-            <Icon aria-hidden="true" />
-            {label}
-          </Link>
-        ))}
+        <div className="sidebar-primary">
+          <h2 className="sidebar-section-label">Demos</h2>
+          {DEMO_GROUPS.flatMap((group) =>
+            group.items.map((item) => {
+              const href = libraryDemoHref(group, item);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className="sidebar-link"
+                  aria-current={pathname === href ? "page" : undefined}
+                >
+                  <span className="sidebar-link-text">{item.label}</span>
+                  <span className="sidebar-count">{group.label}</span>
+                </Link>
+              );
+            }),
+          )}
+        </div>
       </nav>
       <div className="library-sidebar-bottom">
+        <nav aria-label="Resources" className="sidebar-resources">
+          <h2 className="sidebar-section-label">Resources</h2>
+          {[
+            { href: "/docs/setup", label: "Getting started", icon: BookOpen },
+            { href: "/docs/changelog", label: "Changelog", icon: FileClock },
+            { href: "/resources", label: "Tools & resources", icon: Wrench },
+            { href: "/docs/contributing", label: "Contribute", icon: Handshake },
+          ].map(({ href, label, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className="sidebar-link"
+              aria-current={pathname === href ? "page" : undefined}
+            >
+              <Icon aria-hidden="true" />
+              {label}
+            </Link>
+          ))}
+        </nav>
         <div className="sidebar-colophon">
           <a
             className="sidebar-link"

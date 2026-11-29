@@ -143,3 +143,8 @@ export function getItemIndex(groupSlug: string, itemSlug: string) {
 export function itemHref(group: DemoGroup, item: DemoItem) {
   return `/demo/${group.slug}/${item.slug}` as const;
 }
+
+/** The demo inside the library, beside the sidebar. */
+export function libraryDemoHref(group: DemoGroup, item: DemoItem) {
+  return `/demos/${group.slug}/${item.slug}` as const;
+}

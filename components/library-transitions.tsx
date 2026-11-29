@@ -148,7 +148,9 @@ export function useSlidingPill(selection: string | undefined) {
 /** Keyed by path: each page mounts fresh, and only a page reached by a link plays the fade. */
 export function LibraryRoute({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  return <RouteFrame key={pathname}>{children}</RouteFrame>;
+  // Moving between demos keeps one frame, so the demo frame is never torn down and reloaded.
+  const key = pathname.startsWith("/demos/") ? "/demos" : pathname;
+  return <RouteFrame key={key}>{children}</RouteFrame>;
 }
 
 function RouteFrame({ children }: { children: ReactNode }) {

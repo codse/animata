@@ -166,6 +166,8 @@ export function DemoExperience({ groupSlug, itemSlug }: DemoExperienceProps) {
   const searchParams = useSearchParams();
   const isFullscreen =
     searchParams.get("fullscreen") === "1" || searchParams.get("fullscreen") === "true";
+  // Inside the library's demo frame, navigation goes to the page around the frame.
+  const isEmbedded = searchParams.get("embed") === "1";
   const [refreshKey, setRefreshKey] = useState(0);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
 
@@ -185,7 +187,11 @@ export function DemoExperience({ groupSlug, itemSlug }: DemoExperienceProps) {
 
   useThemeColor(themeColor);
 
-  const hrefFor = useCallback((group: DemoGroup, item: DemoItem) => itemHref(group, item), []);
+  const hrefFor = useCallback(
+    (group: DemoGroup, item: DemoItem) =>
+      isEmbedded ? `${itemHref(group, item)}?embed=1` : itemHref(group, item),
+    [isEmbedded],
+  );
 
   const refreshDemo = useCallback(() => {
     setRefreshKey((current) => current + 1);
@@ -196,8 +202,22 @@ export function DemoExperience({ groupSlug, itemSlug }: DemoExperienceProps) {
   }, [fullscreenHref]);
 
   const goHome = useCallback(() => {
+    if (isEmbedded && window.parent !== window) {
+      window.parent.postMessage({ type: "demo-navigate", href: "/" }, window.location.origin);
+      return;
+    }
     navigateWithTransition(router, "/");
-  }, [router]);
+  }, [isEmbedded, router]);
+
+  // In the frame, tell the page which demo is showing, so its URL and sidebar follow prev, next,
+  // the picker, and the browser's back button.
+  useEffect(() => {
+    if (!isEmbedded || window.parent === window) return;
+    window.parent.postMessage(
+      { type: "demo-location", href: itemHref(activeGroup, activeItem) },
+      window.location.origin,
+    );
+  }, [isEmbedded, activeGroup, activeItem]);
 
   const navigateToItem = useCallback(
     (target: DemoItemWithGroup) => {

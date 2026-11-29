@@ -5,6 +5,14 @@
  *     up for hover and selected, --border draws its edge. One warm hue for every step.
  * 10  ink for actions, active labels and focus; the brand yellow for highlights only.
  */
+/* Stacking order on the root, so portaled layers (the drawer scrim) resolve it too. */
+:root {
+  --layer-toolbar: 30;
+  --layer-mobile-header: 35;
+  --layer-sidebar: 40;
+  --layer-scrim: 44;
+  --layer-drawer: 45;
+}
 .library-shell {
   /* One preview surface for gallery tiles and the stage: a softer step of the shade, because
      tiles fill most of the canvas and the full shade would outweigh it. */
@@ -16,11 +24,6 @@
   --space-lg: 16px;
   --space-xl: 24px;
   --space-2xl: 32px;
-  --layer-toolbar: 30;
-  --layer-mobile-header: 35;
-  --layer-sidebar: 40;
-  --layer-scrim: 44;
-  --layer-drawer: 45;
   --background: 45 25% 98.6%;
   --shade: 42 16% 94.6%;
   --shade-hover: 41 13% 92.2%;
@@ -120,6 +123,7 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
   :is(
       .library-wordmark,
       .library-sidebar-nav,
+      .sidebar-resources,
       .sidebar-colophon > a,
       .sidebar-search kbd,
       .sidebar-search span
@@ -262,9 +266,20 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
   outline-offset: -2px;
   border-radius: 6px;
 }
+/* Resources and the colophon stay pinned under the scrolling nav, past a hairline. */
 .library-sidebar-bottom {
-  padding-top: 16px;
+  flex: none;
+  padding-top: 12px;
   margin-top: 12px;
+  border-top: 1px solid hsl(var(--border) / 0.6);
+}
+.sidebar-resources {
+  margin-bottom: 8px;
+}
+.sidebar-link-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .sidebar-colophon {
   display: flex;
@@ -778,8 +793,66 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 }
 /* The sponsor tile: a folder like the rest, with the ad's image and copy in its body. It stays
    out of the grid until the ad has loaded, so a blocked or empty slot leaves no hole. */
-.collection-sponsor:not(:has(#carbonads)) {
+/* The slot always shows: the ad, our own card when no ad loads, or the local placeholder. */
+.collection-sponsor .house-label,
+.collection-sponsor:has(.house-ad) .sponsor-label {
   display: none;
+}
+.collection-sponsor:has(.house-ad) .house-label {
+  display: inline;
+}
+.house-ad {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  height: 100%;
+  padding: 20px;
+}
+.house-ad-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.2;
+  color: hsl(var(--foreground));
+  text-wrap: balance;
+}
+.house-ad-body {
+  max-width: 34ch;
+  font-size: 13px;
+  line-height: 18px;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+.house-ad-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.house-ad-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-control, 10px);
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  font-size: 13px;
+  font-weight: var(--app-ui-medium, 500);
+}
+.house-ad-secondary {
+  font-size: 13px;
+  color: hsl(var(--muted-foreground));
+  text-decoration: underline;
+  text-decoration-color: hsl(var(--foreground) / 0.2);
+  text-underline-offset: 3px;
+}
+.house-ad-primary:focus-visible,
+.house-ad-secondary:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
 }
 .collection-sponsor .collection-tab h2 {
   font-family: var(--font-mono);
@@ -914,11 +987,17 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   corner-shape: squircle;
   background: hsl(var(--shade));
 }
-@container page (min-width: 720px) {
+/* Stacked, the form keeps a comfortable line length instead of stretching across the card. */
+.collection-subscribe-form {
+  max-width: 440px;
+}
+/* Side by side only once the copy can keep its measure: the form sits on the copy's last line. */
+@container page (min-width: 880px) {
   .collection-subscribe {
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
-    gap: 40px;
-    padding: 32px;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    align-items: end;
+    gap: 48px;
+    padding: 32px 40px;
   }
 }
 .collection-subscribe-eyebrow {
@@ -932,8 +1011,8 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 }
 .collection-subscribe h2 {
   font-family: var(--font-display);
-  font-size: 26px;
-  line-height: 32px;
+  font-size: clamp(22px, 1.5vw + 14px, 30px);
+  line-height: 1.2;
   font-weight: 500;
   letter-spacing: -0.01em;
   color: hsl(var(--foreground));
@@ -1489,7 +1568,6 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   height: 100dvh;
   padding-top: max(24px, env(safe-area-inset-top));
   padding-bottom: max(12px, env(safe-area-inset-bottom));
-  border-radius: 0 20px 20px 0;
   box-shadow: 12px 0 50px #00000014;
 }
 .library-sidebar-mobile .library-sidebar-brand {
@@ -1767,5 +1845,18 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
 @media (max-width: 767px) {
   .library-shell {
     --gutter: 16px;
+  }
+}
+
+/* A demo beside the sidebar fills the rest of the window. */
+.demo-frame {
+  display: block;
+  width: 100%;
+  height: 100svh;
+  border: 0;
+}
+@media (max-width: 767px) {
+  .demo-frame {
+    height: calc(100svh - 56px);
   }
 }
