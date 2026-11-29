@@ -131,9 +131,6 @@ export default async function DocPage({ params }: DocPageProps) {
             <>
               <DocDemoLinks docSlug={doc.slugAsParams} />
               <Mdx code={guide} filePath={getMdxFilePath(doc)} />
-              <div className="[&:not(:has(#carbonads))]:hidden">
-                <CarbonAds />
-              </div>
             </>
           }
           source={

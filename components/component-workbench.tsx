@@ -3,6 +3,7 @@
 import * as Tabs from "@radix-ui/react-tabs";
 import { motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import CarbonAds from "@/components/ads";
 import { StoryRenderer } from "@/components/component-preview";
 import { ComponentStage, StageProvider } from "@/components/component-stage";
 import { CopyForAI } from "@/components/copy-for-ai";
@@ -53,9 +54,15 @@ export function ComponentWorkbench({
   return (
     <main id="main-content" className="component-workbench">
       <div className="workbench-panels">
+        {/* The sponsor sits beside the title so it is in view on load, as the ad network requires. */}
         <header className="workbench-header">
-          <h1 className="component-detail-title">{title}</h1>
-          <p>{description}</p>
+          <div className="workbench-heading">
+            <h1 className="component-detail-title">{title}</h1>
+            <p>{description}</p>
+          </div>
+          <div className="workbench-sponsor">
+            <CarbonAds />
+          </div>
         </header>
         <StageProvider
           value={{ title, sourceId, size: previewSize, source: sourceCode, ...stageSupport }}
