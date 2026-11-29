@@ -22,7 +22,7 @@ export interface ShaderSurfaceProps
   /**
    * GLSL ES 3.0 body. The prelude declares `uImage`, `uRes` (device px),
    * `uImageRes`, `uDpr`, `uTime` (seconds), `uMotion` (1 while the clock runs,
-   * 0 for a still frame), `uInk` and `uPaper` (premultiplied RGBA from the
+   * 0 for a still frame), `uIntro` (see `intro`), `uInk` and `uPaper` (premultiplied RGBA from the
    * element's `color` and `background-color`), `outColor`, `luma()`, `imageUv()`
    * (object-fit: cover) and `inkAmount()`, which keeps photo tones whether the
    * ink is darker or lighter than the paper.
@@ -38,6 +38,11 @@ export interface ShaderSurfaceProps
    * transparent. They are read again when the theme changes.
    */
   colors?: ShaderColors;
+  /**
+   * Seconds over which `uIntro` runs from 0 to 1 after the first draw, then the
+   * frame holds. Under reduced motion `uIntro` starts at 1.
+   */
+  intro?: number;
   /** Sample a still image or a muted looping video. */
   media?: ShaderMedia;
   imgClassName?: string;
@@ -66,6 +71,7 @@ uniform vec2 uImageRes;
 uniform float uDpr;
 uniform float uTime;
 uniform float uMotion;
+uniform float uIntro;
 uniform vec4 uInk;
 uniform vec4 uPaper;
 out vec4 outColor;
@@ -126,8 +132,10 @@ function watchFrame(tick: () => void) {
   };
 }
 
-function pump(now: number) {
-  clock = now / 1000;
+function pump() {
+  // performance.now() rather than the frame timestamp, which can trail input
+  // events handled in the same frame.
+  clock = performance.now() / 1000;
   for (const tick of ticks) tick();
   frame = ticks.size ? requestAnimationFrame(pump) : 0;
 }
@@ -225,6 +233,31 @@ function uploadUniforms(r: Renderer, p: Program, values: ShaderUniforms) {
   }
 }
 
+function paint(
+  r: Renderer,
+  program: Program,
+  texture: WebGLTexture | null,
+  output: CanvasRenderingContext2D,
+  values: ShaderUniforms,
+) {
+  const { gl } = r;
+  const { width, height } = output.canvas;
+  if (r.canvas.width < width || r.canvas.height < height) {
+    r.canvas.width = Math.max(r.canvas.width, width);
+    r.canvas.height = Math.max(r.canvas.height, height);
+  }
+  gl.viewport(0, 0, width, height);
+  // biome-ignore lint/correctness/useHookAtTopLevel: WebGL API, not a React hook
+  gl.useProgram(program.program);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.uniform1i(locate(r, program, "uImage"), 0);
+  uploadUniforms(r, program, values);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  output.clearRect(0, 0, width, height);
+  output.drawImage(r.canvas, 0, r.canvas.height - height, width, height, 0, 0, width, height);
+}
+
 function mediaSize(el: MediaElement) {
   if (el instanceof HTMLVideoElement) return [el.videoWidth, el.videoHeight] as const;
   return [el.naturalWidth, el.naturalHeight] as const;
@@ -247,7 +280,7 @@ function fitTexture(gl: WebGL2RenderingContext, el: MediaElement) {
 
 function uploadTexture(
   gl: WebGL2RenderingContext,
-  texture: WebGLTexture,
+  texture: WebGLTexture | null,
   el: MediaElement,
   mipmap: boolean,
 ) {
@@ -396,6 +429,7 @@ export default function ShaderSurface({
   fragment,
   uniforms = NO_UNIFORMS,
   colors = NO_COLORS,
+  intro = 0,
   media = "image",
   className,
   imgClassName,
@@ -441,6 +475,8 @@ export default function ShaderSurface({
     let dpr = 1;
     let ink = [0, 0, 0, 1];
     let paper = [1, 1, 1, 1];
+    let introStart = -1;
+    let introDone = !(intro > 0);
     let custom: Record<string, number[]> = {};
     let stopFrame: (() => void) | null = null;
 
@@ -464,60 +500,51 @@ export default function ShaderSurface({
       stale = true;
     };
 
+    const showPlain = () => {
+      blocked = true;
+      release();
+      show("plain");
+      syncPlayback();
+    };
+
     const draw = () => {
       if (blocked || (video && video.readyState < 2)) return;
       const r = getRenderer();
       const program = r && getProgram(r, fragment);
-      if (!r || !program) {
-        show("plain");
-        return;
-      }
+      if (!r || !program) return showPlain();
       if (owner !== r) {
         release();
         owner = r;
       }
       if (stale) {
         texture ??= r.gl.createTexture();
-        if (!texture || !uploadTexture(r.gl, texture, el, mipmap)) {
-          blocked = true;
-          release();
-          show("plain");
-          syncPlayback();
-          return;
-        }
+        if (!texture || !uploadTexture(r.gl, texture, el, mipmap)) return showPlain();
         stale = false;
       }
 
-      const { gl } = r;
-      const { width, height } = canvas;
-      if (r.canvas.width < width || r.canvas.height < height) {
-        r.canvas.width = Math.max(r.canvas.width, width);
-        r.canvas.height = Math.max(r.canvas.height, height);
-      }
-      const moving = timed && !prefersReducedMotion();
-      gl.viewport(0, 0, width, height);
-      // biome-ignore lint/correctness/useHookAtTopLevel: WebGL API, not a React hook
-      gl.useProgram(program.program);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.uniform1i(locate(r, program, "uImage"), 0);
-      const values = {
-        uRes: [width, height],
+      const still = prefersReducedMotion();
+      const moving = timed && !still;
+      const now = performance.now();
+      if (introStart < 0) introStart = now;
+      const progress = introDone || still ? 1 : Math.min(1, (now - introStart) / (intro * 1000));
+      paint(r, program, texture, output, {
+        uRes: [canvas.width, canvas.height],
         uImageRes: mediaSize(el),
         uDpr: dpr,
         uTime: moving ? clock : 0,
         uMotion: moving ? 1 : 0,
+        uIntro: progress,
         uInk: ink,
         uPaper: paper,
         ...uniformsRef.current,
         ...custom,
-      };
-      uploadUniforms(r, program, values);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      output.clearRect(0, 0, width, height);
-      output.drawImage(r.canvas, 0, r.canvas.height - height, width, height, 0, 0, width, height);
+      });
       dirty = false;
       show("ready");
+      if (progress === 1 && !introDone) {
+        introDone = true;
+        syncPlayback();
+      }
     };
 
     const syncPlayback = () => {
@@ -526,7 +553,7 @@ export default function ShaderSurface({
         if (visible && !still) void video.play().catch(() => {});
         else video.pause();
       }
-      const loop = (timed || video) && visible && decoded && !blocked && !still;
+      const loop = (timed || video || !introDone) && visible && decoded && !blocked && !still;
       if (loop && !stopFrame) {
         stopFrame = watchFrame(() => {
           if (video) stale = true;
@@ -540,8 +567,8 @@ export default function ShaderSurface({
 
     const request = () => {
       dirty = true;
-      if (decoded && visible) draw();
       syncPlayback();
+      if (decoded && visible && !stopFrame) draw();
     };
 
     const resize = () => {
@@ -621,7 +648,7 @@ export default function ShaderSurface({
       release();
       setStatus("loading");
     };
-  }, [fragment, isVideo]);
+  }, [fragment, isVideo, intro]);
 
   useEffect(() => {
     // Changing crossOrigin alone does not restart a video's load.
