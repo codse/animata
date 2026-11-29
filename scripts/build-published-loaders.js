@@ -2,11 +2,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { publishedStories } from "./published-stories.js";
 
+const SAFE_SUBPATH = /^[a-z0-9-]+\/[a-z0-9-]+$/;
+
 /** Explicit imports prevent archived stories and dependencies entering the web bundle. */
 export function buildPublishedLoaders() {
-  const paths = publishedStories().map((story) =>
-    story.replace("../animata/", "").replace(".stories.tsx", ""),
-  );
+  const paths = publishedStories().map((story) => {
+    const subpath = story.replace("../animata/", "").replace(".stories.tsx", "");
+    // Paths become import specifiers in generated code, so only plain category/name pairs pass.
+    if (!SAFE_SUBPATH.test(subpath)) throw new Error(`Unexpected story path: ${story}`);
+    return subpath;
+  });
   const entries = (suffix) =>
     paths
       .map(
