@@ -11,7 +11,6 @@ import {
   Menu,
   PanelLeft,
   Search,
-  Sparkles,
   Wrench,
   X,
 } from "lucide-react";
@@ -183,7 +182,6 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
         <h2 className="sidebar-section-label">Resources</h2>
         {[
           { href: "/docs/setup", label: "Getting started", icon: BookOpen },
-          { href: "/docs/ai", label: "Use with AI", icon: Sparkles },
           { href: "/docs/changelog", label: "Changelog", icon: FileClock },
           { href: "/resources", label: "Tools & resources", icon: Wrench },
           { href: "/docs/contributing", label: "Contribute", icon: Handshake },

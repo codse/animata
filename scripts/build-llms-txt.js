@@ -85,8 +85,6 @@ function buildIndex(byCategory, catalog) {
     "",
     `Install any component with: \`pnpm dlx shadcn@latest add ${SITE_URL}/r/{category}/{component}.json\``,
     "",
-    `MCP server (Streamable HTTP, free, no key): ${SITE_URL}/api/mcp. Setup for Claude Code, Cursor, VS Code, Codex and Windsurf: ${SITE_URL}/docs/ai`,
-    "",
     "## Guides & comparisons",
     "",
     `- [Top Animated React Buttons (2026)](${SITE_URL}/docs/guides/animated-react-buttons)`,
@@ -130,7 +128,7 @@ function categoryTitle(slug) {
   );
 }
 
-/** The index the MCP server searches: every doc that has an installable registry item. */
+/** Every doc that has an installable registry item; sets the counts and category order. */
 function buildCatalog(byCategory) {
   const components = [];
   for (const [category, items] of byCategory) {
@@ -161,9 +159,6 @@ function main() {
 
   fs.writeFileSync(path.join(PUBLIC_DIR, "llms.txt"), `${index}\n`);
   fs.writeFileSync(path.join(PUBLIC_DIR, "llms-full.txt"), `${full}\n`);
-  fs.mkdirSync(path.join(PUBLIC_DIR, "r"), { recursive: true });
-  fs.writeFileSync(path.join(PUBLIC_DIR, "r", "catalog.json"), `${JSON.stringify(catalog)}\n`);
-  console.log(`catalog: wrote ${catalog.components.length} components to public/r/catalog.json`);
 
   const indexKb = (Buffer.byteLength(index) / 1024).toFixed(1);
   const fullKb = (Buffer.byteLength(full) / 1024).toFixed(1);

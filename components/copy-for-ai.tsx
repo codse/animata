@@ -1,36 +1,11 @@
 "use client";
 
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import {
-  ArrowUpRight,
-  Check,
-  ChevronDown,
-  Code2,
-  Copy,
-  FileText,
-  Plug,
-  Terminal,
-} from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Code2, Copy, FileText, Terminal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || siteConfig.url).replace(/\/$/, "");
-/** The MCP server runs only on the live site, so its links never follow the local app URL. */
-const MCP_URL = `${siteConfig.url}/api/mcp`;
-const MCP_LINKS = [
-  {
-    label: "Add MCP to Cursor",
-    href: `cursor://anysphere.cursor-deeplink/mcp/install?name=animata&config=${encodeURIComponent(
-      btoa(JSON.stringify({ url: MCP_URL })),
-    )}`,
-  },
-  {
-    label: "Add MCP to VS Code",
-    href: `vscode:mcp/install?${encodeURIComponent(
-      JSON.stringify({ name: "animata", type: "http", url: MCP_URL }),
-    )}`,
-  },
-];
 
 type CopyState = { status: "idle" } | { status: "copied" | "error"; label: string };
 
@@ -141,15 +116,6 @@ export function CopyForAI({
                 Copy component source
               </Menu.Item>
             )}
-            <Menu.Separator className="copy-menu-separator" />
-            {MCP_LINKS.map((item) => (
-              <Menu.Item key={item.label} className="copy-menu-item" asChild>
-                <a href={item.href}>
-                  <Plug size={14} aria-hidden />
-                  {item.label}
-                </a>
-              </Menu.Item>
-            ))}
             <Menu.Separator className="copy-menu-separator" />
             {handoffs.map((item) => (
               <Menu.Item key={item.label} className="copy-menu-item" asChild>
