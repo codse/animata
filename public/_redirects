@@ -1,0 +1,4 @@
+# Moved components: old docs and registry URLs keep working.
+/docs/text/scroll-reveal /docs/scroll/scroll-reveal 301
+/docs/text/scroll-reveal.md /docs/scroll/scroll-reveal.md 301
+/r/text/scroll-reveal.json /r/scroll/scroll-reveal.json 301

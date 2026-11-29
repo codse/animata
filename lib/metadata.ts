@@ -279,7 +279,7 @@ function buildGuideItemListJsonLd(doc: PublishedDoc, description: string) {
       { name: "Text Flip", url: "/docs/text/text-flip" },
       { name: "Animated Gradient Text", url: "/docs/text/animated-gradient-text" },
       { name: "Split Text", url: "/docs/text/split-text" },
-      { name: "Scroll Reveal", url: "/docs/text/scroll-reveal" },
+      { name: "Scroll Reveal", url: "/docs/scroll/scroll-reveal" },
       { name: "Circular Text", url: "/docs/text/circular-text" },
       { name: "Glitch Text", url: "/docs/text/glitch-text" },
       { name: "Gibberish Text", url: "/docs/text/gibberish-text" },
