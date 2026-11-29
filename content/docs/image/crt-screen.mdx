@@ -82,6 +82,7 @@ While motion is allowed, brightness flickers by about 1.5% and a soft band rolls
 ### Accessibility and performance
 
 - The original `<img>` or `<video>` stays in the page with its text alternative and sets the component's size.
+- While the media loads, the tube shows a soft pulse, and the picture fades in once its first frame is drawn. The plain media never flashes first.
 - Without WebGL2, or when the media fails to load, that element shows instead.
 - Images and video from another origin need CORS headers for the effect. Without them, the media loads again without `crossOrigin` and shows unchanged.
 - Every instance on the page shares one WebGL2 context and one animation clock, so a grid of dozens stays within the browser's context limit.

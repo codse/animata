@@ -86,6 +86,7 @@ interface Renderer {
 }
 
 type MediaElement = HTMLImageElement | HTMLVideoElement;
+type Status = "loading" | "ready" | "plain";
 
 let renderer: Renderer | null | undefined;
 const surfaces = new Set<() => void>();
@@ -212,6 +213,35 @@ function fitTexture(gl: WebGL2RenderingContext, el: MediaElement) {
   return canvas;
 }
 
+function uploadTexture(
+  gl: WebGL2RenderingContext,
+  texture: WebGLTexture,
+  el: MediaElement,
+  mipmap: boolean,
+) {
+  gl.getError();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  const source = fitTexture(gl, el);
+  if (!source) return false;
+  try {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+  } catch {
+    return false;
+  }
+  if (gl.getError() !== gl.NO_ERROR) return false;
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(
+    gl.TEXTURE_2D,
+    gl.TEXTURE_MIN_FILTER,
+    mipmap ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR,
+  );
+  if (mipmap) gl.generateMipmap(gl.TEXTURE_2D);
+  return gl.getError() === gl.NO_ERROR;
+}
+
 let probe: CanvasRenderingContext2D | null = null;
 
 function premultiplied(color: string): [number, number, number, number] {
@@ -277,6 +307,19 @@ function watch(
   };
 }
 
+const FADE = "transition-opacity duration-500 motion-reduce:transition-none";
+
+function LoadingPulse({ active }: { active: boolean }) {
+  return (
+    <div
+      aria-hidden
+      className={cn("pointer-events-none absolute inset-0", FADE, !active && "opacity-0")}
+    >
+      <div className="size-full bg-current/10 motion-safe:animate-pulse" />
+    </div>
+  );
+}
+
 /**
  * Draws an image or video through a fragment shader. The media element stays in
  * the layout, carries the text alternative, and is what people see without WebGL2.
@@ -300,7 +343,7 @@ export default function ShaderSurface({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const uniformsRef = useRef(uniforms);
   const requestRef = useRef<() => void>(() => {});
-  const [ready, setReady] = useState(false);
+  const [status, setStatus] = useState<Status>("loading");
   const [plainSrc, setPlainSrc] = useState<string | null>(null);
   const cors = plainSrc !== src;
   const uniformsKey = JSON.stringify(uniforms);
@@ -324,16 +367,16 @@ export default function ShaderSurface({
     let visible = false;
     let dirty = true;
     let stale = true;
-    let shown = false;
+    let shown: Status = "loading";
     let dpr = 1;
     let ink = [0, 0, 0, 1];
     let paper = [1, 1, 1, 1];
     let stopFrame: (() => void) | null = null;
 
-    const show = (next: boolean) => {
+    const show = (next: Status) => {
       if (shown === next) return;
       shown = next;
-      setReady(next);
+      setStatus(next);
     };
 
     const readColors = () => {
@@ -349,37 +392,12 @@ export default function ShaderSurface({
       stale = true;
     };
 
-    const upload = ({ gl }: Renderer) => {
-      gl.getError();
-      texture ??= gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-      const source = fitTexture(gl, el);
-      if (!source) return false;
-      try {
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-      } catch {
-        return false;
-      }
-      if (gl.getError() !== gl.NO_ERROR) return false;
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(
-        gl.TEXTURE_2D,
-        gl.TEXTURE_MIN_FILTER,
-        mipmap ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR,
-      );
-      if (mipmap) gl.generateMipmap(gl.TEXTURE_2D);
-      return gl.getError() === gl.NO_ERROR;
-    };
-
     const draw = () => {
       if (blocked || (video && video.readyState < 2)) return;
       const r = getRenderer();
       const program = r && getProgram(r, fragment);
       if (!r || !program) {
-        show(false);
+        show("plain");
         return;
       }
       if (owner !== r) {
@@ -387,10 +405,11 @@ export default function ShaderSurface({
         owner = r;
       }
       if (stale) {
-        if (!upload(r)) {
+        texture ??= r.gl.createTexture();
+        if (!texture || !uploadTexture(r.gl, texture, el, mipmap)) {
           blocked = true;
           release();
-          show(false);
+          show("plain");
           syncPlayback();
           return;
         }
@@ -425,7 +444,7 @@ export default function ShaderSurface({
       output.clearRect(0, 0, width, height);
       output.drawImage(r.canvas, 0, r.canvas.height - height, width, height, 0, 0, width, height);
       dirty = false;
-      show(true);
+      show("ready");
     };
 
     const syncPlayback = () => {
@@ -498,10 +517,12 @@ export default function ShaderSurface({
       decoded = false;
       dirty = true;
       release();
-      show(false);
+      // A CORS failure reloads the media without crossOrigin, so keep loading.
+      if (!el.crossOrigin) show("plain");
       syncPlayback();
     };
 
+    if (!getRenderer()) show("plain");
     readColors();
     resize();
     if (image?.complete || (video && video.readyState >= 2)) onLoad();
@@ -522,7 +543,7 @@ export default function ShaderSurface({
       motionWatchers.delete(request);
       unwatch();
       release();
-      setReady(false);
+      setStatus("loading");
     };
   }, [fragment, isVideo]);
 
@@ -531,14 +552,22 @@ export default function ShaderSurface({
     requestRef.current();
   }, [uniformsKey]);
 
-  const mediaClassName = cn("block size-full object-cover", ready && "opacity-0", imgClassName);
+  const mediaClassName = cn(
+    "block size-full object-cover",
+    status !== "plain" && "opacity-0",
+    imgClassName,
+  );
   const fallBack = (event: SyntheticEvent<HTMLImageElement | HTMLVideoElement>) => {
     if (cors) setPlainSrc(src);
     onError?.(event);
   };
 
   return (
-    <div ref={rootRef} className={cn("relative overflow-hidden", className)}>
+    <div
+      ref={rootRef}
+      aria-busy={status === "loading" || undefined}
+      className={cn("relative overflow-hidden", className)}
+    >
       {isVideo ? (
         <video
           ref={videoRef}
@@ -566,10 +595,15 @@ export default function ShaderSurface({
           onError={fallBack}
         />
       )}
+      <LoadingPulse active={status === "loading"} />
       <canvas
         ref={canvasRef}
         aria-hidden
-        className={cn("pointer-events-none absolute inset-0 size-full", !ready && "invisible")}
+        className={cn(
+          "pointer-events-none absolute inset-0 size-full",
+          FADE,
+          status !== "ready" && "opacity-0",
+        )}
       />
     </div>
   );
