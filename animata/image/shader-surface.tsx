@@ -532,11 +532,12 @@ export default function ShaderSurface({
     if (!getRenderer()) show("plain");
     readColors();
     resize();
-    // An image that failed before hydration never fires error again, so replay it.
-    if (image?.complete && !image.naturalWidth) image.dispatchEvent(new Event("error"));
-    else if (image?.complete || (video && video.readyState >= 2)) onLoad();
     el.addEventListener(video ? "loadeddata" : "load", onLoad);
     el.addEventListener("error", onFail);
+    // Media that failed before hydration never fires error again, so replay it.
+    if ((image?.complete && !image.naturalWidth) || video?.error)
+      el.dispatchEvent(new Event("error"));
+    else if (image?.complete || (video && video.readyState >= 2)) onLoad();
     surfaces.add(request);
     motionWatchers.add(request);
     const unwatch = watch(root, resize, onVisible, onTheme);
