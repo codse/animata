@@ -1504,7 +1504,6 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   height: 100dvh;
   padding-top: max(24px, env(safe-area-inset-top));
   padding-bottom: max(12px, env(safe-area-inset-bottom));
-  border-radius: 0 20px 20px 0;
   box-shadow: 12px 0 50px #00000014;
 }
 .library-sidebar-mobile .library-sidebar-brand {
