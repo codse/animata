@@ -1,0 +1,116 @@
+---
+title: Halftone Image
+description: Prints any image as a halftone screen of dots, lines, waves, or cross-hatching, drawn live by a WebGL2 shader in your theme's ink and paper colors.
+author: hari
+labels: ["new", "webgl"]
+---
+
+<ComponentPreview name="image-halftone-image--primary" />
+
+## Installation
+
+### CLI
+
+<RegistryInstall category="image" name="halftone-image" />
+
+The CLI installs `halftone-image.tsx` and the shared `shader-surface.tsx` it draws with.
+
+### Manual
+
+<Steps>
+
+<Step>Run the following command</Step>
+
+```bash
+mkdir -p animata/image && touch animata/image/shader-surface.tsx animata/image/halftone-image.tsx
+```
+
+<Step>Paste the code</Step>
+
+```jsx file=<rootDir>/animata/image/shader-surface.tsx
+
+```
+
+```jsx file=<rootDir>/animata/image/halftone-image.tsx
+
+```
+
+</Steps>
+
+## Usage
+
+```tsx
+import HalftoneImage from "@/animata/image/halftone-image";
+
+<HalftoneImage src="/portrait.jpg" alt="Portrait" className="aspect-[4/5] w-96" />
+```
+
+Ink is the element's text color and paper is its background color. By default they follow the theme. Set both with Tailwind classes for a printed look:
+
+```tsx
+<HalftoneImage
+  src="/portrait.jpg"
+  alt="Portrait"
+  pattern="lines"
+  size={5}
+  angle={15}
+  className="aspect-[4/5] w-96 bg-[#f3ecdc] text-[#1d3a8a]"
+/>
+```
+
+A transparent background leaves the paper see-through, so the screen sits on whatever is behind it.
+
+## How it works
+
+The image is uploaded once as a texture and cropped like `object-fit: cover`. For each pixel, the shader turns the screen by `angle`, finds where the pixel falls in the screen, and reads how dark the photo is there.
+
+- **dots** sample the photo once per cell and grow a dot whose area matches that cell's darkness.
+- **lines** draw one line per period whose width matches the darkness.
+- **waves** bend the same lines along a sine.
+- **cross** lays two line screens at right angles, each thinner, so together they cover the same area.
+
+Edges are antialiased with `fwidth`, so the screen stays crisp at any size. The shader draws only when a uniform value, the size, or the theme changes. Nothing runs between frames.
+
+### Accessibility and performance
+
+- The original `<img>` stays in the page with its `alt` text and sets the component's size.
+- Without WebGL2 the original image shows instead.
+- Images from another origin must send CORS headers. The `<img>` is requested with `crossOrigin="anonymous"`, so an image without them does not load.
+- Every instance on the page shares one WebGL2 context, so a grid of dozens stays within the browser's context limit.
+- An instance draws only when it is within 200px of the viewport, after its image has decoded.
+- The `<img>` loads lazily. For an image above the fold, pass `loading="eager"`.
+- The pixel ratio is capped at 2, and very large elements render at a lower ratio to stay under about 4 megapixels.
+
+## Props
+
+<PropsTable>
+  <PropsTable.Row prop="src" type="string">
+    Image to print. Same-origin, or served with CORS headers.
+  </PropsTable.Row>
+  <PropsTable.Row prop="alt" type="string">
+    Alt text for the image.
+  </PropsTable.Row>
+  <PropsTable.Row prop="pattern" type='"dots" | "lines" | "waves" | "cross"' default='"dots"'>
+    Screen shape.
+  </PropsTable.Row>
+  <PropsTable.Row prop="size" type="number" default="8">
+    Screen period in CSS pixels.
+  </PropsTable.Row>
+  <PropsTable.Row prop="angle" type="number">
+    Screen angle in degrees. Defaults to 45 for dots and cross, and 0 for lines and waves.
+  </PropsTable.Row>
+  <PropsTable.Row prop="contrast" type="number" default="1">
+    Tone contrast around mid-grey. Raise it for flat photos.
+  </PropsTable.Row>
+  <PropsTable.Row prop="className" type="string">
+    Classes on the root. Set size and aspect ratio here, `text-*` for ink, and `bg-*` for paper.
+  </PropsTable.Row>
+</PropsTable>
+
+## Changelog
+
+- **2026-11-29** — Added. Dot, line, wave, and cross-hatch screens drawn by a WebGL2 shader, with size, angle, and contrast props, ink and paper from the element's text and background colors, and the original image as the fallback.
+
+## Credits
+
+Built by [hari](https://github.com/hari)
