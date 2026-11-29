@@ -138,6 +138,17 @@ function setUniform(
   else gl.uniform4fv(location, value);
 }
 
+function fitTexture(gl: WebGL2RenderingContext, img: HTMLImageElement) {
+  const limit = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
+  const scale = Math.min(1, limit / Math.max(img.naturalWidth, img.naturalHeight));
+  if (scale === 1) return img;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.floor(img.naturalWidth * scale);
+  canvas.height = Math.floor(img.naturalHeight * scale);
+  canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
 let probe: CanvasRenderingContext2D | null = null;
 
 function premultiplied(color: string): [number, number, number, number] {
@@ -154,6 +165,7 @@ function premultiplied(color: string): [number, number, number, number] {
 const resized = new WeakMap<Element, () => void>();
 const intersected = new WeakMap<Element, (visible: boolean) => void>();
 const themed = new Set<() => void>();
+const restyled = new WeakMap<Element, () => void>();
 let resizeObserver: ResizeObserver | undefined;
 let intersectionObserver: IntersectionObserver | undefined;
 let themeObserver: MutationObserver | undefined;
@@ -173,8 +185,12 @@ function watch(
     },
     { rootMargin: "200px" },
   );
-  themeObserver ??= new MutationObserver(() => {
-    for (const update of themed) update();
+  themeObserver ??= new MutationObserver((records) => {
+    if (records.some((record) => record.target === document.documentElement)) {
+      for (const update of themed) update();
+      return;
+    }
+    for (const record of records) restyled.get(record.target as Element)?.();
   });
   if (!themed.size) {
     themeObserver.observe(document.documentElement, {
@@ -184,12 +200,15 @@ function watch(
   }
   resized.set(element, onResize);
   intersected.set(element, onVisible);
+  restyled.set(element, onTheme);
   themed.add(onTheme);
   resizeObserver.observe(element);
   intersectionObserver.observe(element);
+  themeObserver.observe(element, { attributes: true, attributeFilter: ["class", "style"] });
   return () => {
     resizeObserver?.unobserve(element);
     intersectionObserver?.unobserve(element);
+    restyled.delete(element);
     themed.delete(onTheme);
     if (!themed.size) themeObserver?.disconnect();
   };
@@ -208,6 +227,7 @@ export default function ShaderSurface({
   alt = "",
   loading = "lazy",
   decoding = "async",
+  onError,
   ...imgProps
 }: ShaderSurfaceProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -216,6 +236,8 @@ export default function ShaderSurface({
   const uniformsRef = useRef(uniforms);
   const requestRef = useRef<() => void>(() => {});
   const [ready, setReady] = useState(false);
+  const [plainSrc, setPlainSrc] = useState<string | null>(null);
+  const cors = plainSrc !== src;
   const uniformsKey = JSON.stringify(uniforms);
 
   useEffect(() => {
@@ -228,6 +250,7 @@ export default function ShaderSurface({
     let owner: Renderer | null = null;
     let texture: WebGLTexture | null = null;
     let decoded = false;
+    let blocked = false;
     let visible = false;
     let dirty = true;
     let dpr = 1;
@@ -247,6 +270,7 @@ export default function ShaderSurface({
     };
 
     const draw = () => {
+      if (blocked) return;
       const r = getRenderer();
       const program = r && getProgram(r, fragment);
       if (!r || !program) {
@@ -261,8 +285,12 @@ export default function ShaderSurface({
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
         try {
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fitTexture(gl, img));
         } catch {
+          blocked = true;
+        }
+        if (blocked || gl.getError() !== gl.NO_ERROR) {
+          blocked = true;
           release();
           setReady(false);
           return;
@@ -330,6 +358,7 @@ export default function ShaderSurface({
     let cancelled = false;
     const onLoad = () => {
       decoded = false;
+      blocked = false;
       release();
       img
         .decode()
@@ -341,10 +370,18 @@ export default function ShaderSurface({
         });
     };
 
+    const onFail = () => {
+      decoded = false;
+      dirty = true;
+      release();
+      setReady(false);
+    };
+
     readColors();
     resize();
     if (img.complete) onLoad();
     img.addEventListener("load", onLoad);
+    img.addEventListener("error", onFail);
     surfaces.add(request);
     const unwatch = watch(root, resize, onVisible, onTheme);
 
@@ -352,6 +389,7 @@ export default function ShaderSurface({
       cancelled = true;
       requestRef.current = () => {};
       img.removeEventListener("load", onLoad);
+      img.removeEventListener("error", onFail);
       surfaces.delete(request);
       unwatch();
       release();
@@ -373,9 +411,13 @@ export default function ShaderSurface({
         alt={alt}
         loading={loading}
         decoding={decoding}
-        crossOrigin="anonymous"
+        crossOrigin={cors ? "anonymous" : undefined}
         className={cn("block size-full object-cover", ready && "opacity-0", imgClassName)}
         {...imgProps}
+        onError={(event) => {
+          if (cors) setPlainSrc(src);
+          onError?.(event);
+        }}
       />
       <canvas
         ref={canvasRef}
