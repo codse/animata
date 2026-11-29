@@ -505,8 +505,8 @@ export default function ShaderSurface({
 
     const request = () => {
       dirty = true;
-      if (decoded && visible && !stopFrame) draw();
       syncPlayback();
+      if (decoded && visible && !stopFrame) draw();
     };
     requestRef.current = request;
 
