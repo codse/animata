@@ -121,10 +121,29 @@ function isLoneStringValue(source, start, length) {
   if (/\b(className|class)\s*=\s*\{?$/.test(lead)) return false;
   if (CLASS_HELPERS.has(enclosingCall(lead))) return false;
   if (/(&&|\|\||\?)$/.test(lead)) return false;
-  // The else branch of a ternary: a `?` earlier in the same expression, then `"…" :`. A quoted
-  // object key such as `{ "label": "font-bold" }` has no `?`, so its value stays an option.
-  if (/\?[^;{}?]*["'`)\]]\s*:$/.test(lead)) return false;
+  if (isTernaryElse(lead)) return false;
   return true;
+}
+
+/**
+ * Whether the text ends with the `:` of a ternary, so the string after it is the else branch.
+ * Walks back over nested brackets to a `?` at the same depth; a `;`, a `,` or an unclosed
+ * bracket first means the `:` belongs to an object entry, such as `{ "label": "font-bold" }`.
+ */
+function isTernaryElse(lead) {
+  if (!lead.endsWith(":")) return false;
+  const closers = { ")": "(", "]": "[", "}": "{" };
+  let depth = 0;
+  for (let i = lead.length - 2; i >= 0; i--) {
+    const char = lead[i];
+    if (char in closers) depth++;
+    else if ("([{".includes(char)) {
+      if (depth === 0) return false;
+      depth--;
+    } else if (depth === 0 && char === "?") return true;
+    else if (depth === 0 && (char === ";" || char === ",")) return false;
+  }
+  return false;
 }
 
 const CLASS_HELPERS = new Set(["cn", "clsx", "classNames", "twMerge"]);
