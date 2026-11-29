@@ -158,25 +158,6 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
             Components
           </Link>
         </div>
-        <div className="sidebar-primary">
-          <h2 className="sidebar-section-label">Demos</h2>
-          {DEMO_GROUPS.flatMap((group) =>
-            group.items.map((item) => {
-              const href = itemHref(group, item);
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  className="sidebar-link"
-                  aria-current={pathname === href ? "page" : undefined}
-                >
-                  <span className="sidebar-link-text">{item.label}</span>
-                  <span className="sidebar-count">{group.label}</span>
-                </Link>
-              );
-            }),
-          )}
-        </div>
         {collections.map((group) => (
           <div key={group.slug} className="sidebar-primary">
             {/* A plain label: Browse > Components already opens the whole gallery. */}
@@ -199,6 +180,25 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
             ))}
           </div>
         ))}
+        <div className="sidebar-primary">
+          <h2 className="sidebar-section-label">Demos</h2>
+          {DEMO_GROUPS.flatMap((group) =>
+            group.items.map((item) => {
+              const href = itemHref(group, item);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className="sidebar-link"
+                  aria-current={pathname === href ? "page" : undefined}
+                >
+                  <span className="sidebar-link-text">{item.label}</span>
+                  <span className="sidebar-count">{group.label}</span>
+                </Link>
+              );
+            }),
+          )}
+        </div>
       </nav>
       <div className="library-sidebar-bottom">
         <nav aria-label="Resources" className="sidebar-resources">
