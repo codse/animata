@@ -1,0 +1,132 @@
+---
+title: CRT Screen
+description: Shows an image or video on a cathode-ray tube, with a phosphor mask, scanlines, barrel glass, and a slow roll, drawn live by a WebGL2 shader.
+author: hari
+labels: ["new", "webgl"]
+---
+
+<ComponentPreview name="image-crt-screen--primary" />
+
+## Installation
+
+### CLI
+
+<RegistryInstall category="image" name="crt-screen" />
+
+The CLI installs `crt-screen.tsx` and the shared `shader-surface.tsx` it draws with.
+
+### Manual
+
+<Steps>
+
+<Step>Run the following command</Step>
+
+```bash
+mkdir -p animata/image && touch animata/image/shader-surface.tsx animata/image/crt-screen.tsx
+```
+
+<Step>Paste the code</Step>
+
+```jsx file=<rootDir>/animata/image/shader-surface.tsx
+
+```
+
+```jsx file=<rootDir>/animata/image/crt-screen.tsx
+
+```
+
+</Steps>
+
+## Usage
+
+```tsx
+import CrtScreen from "@/animata/image/crt-screen";
+
+<CrtScreen src="/portrait.jpg" alt="Portrait" className="aspect-[4/5] w-96" />
+```
+
+The picture keeps its colors. The glass stays near-black in light and dark, and a white text color leaves the photo untinted. Set the text color for a single-color phosphor and the background color to change the glass:
+
+```tsx
+<CrtScreen
+  src="/portrait.jpg"
+  alt="Portrait"
+  mask="slot"
+  scanline={0.55}
+  className="aspect-[4/5] w-96 bg-[#04110a] text-[#9dffb0]"
+/>
+```
+
+Pass `media="video"` and a video URL to play a clip inside the tube. The video is muted, looped, and inline.
+
+## How it works
+
+The shader works in linear light, so masks, beams, and glow add up the way light does, then converts back for display.
+
+The glass is a barrel curve: the picture bows outward, its edges curve with the glass, and the rounded corners fade into a dark rim before the glass color takes over. The glass color comes from the element's background.
+
+The picture is drawn as real scanlines. Each line samples the image once along its center, and draws a beam that is wide where the line is bright and thin where it is dark, so highlights fill the gap and shadows leave it open. Every beam carries the same light whatever its width, so a flat grey keeps its brightness. The lines follow the curve of the glass. Red is sampled slightly to the right and blue slightly to the left, which gives hard edges a thin fringe.
+
+The phosphor mask is chosen by `mask` and drawn on whole device pixels, two pixels per stripe on a high-density screen, so it stays sharp:
+
+- `aperture` paints vertical red, green, and blue stripes.
+- `slot` uses the same stripes in short cells, with every other row shifted and a thin dark gap between rows.
+- `dot` draws round red, green, and blue triads on a honeycomb grid.
+
+Each mask is mixed in partway and balanced so every channel keeps its average brightness. Glow has two parts: a soft halo from a blurred copy of the image that lights the gaps between lines, and a stronger bloom that only highlights produce. A faint sheen sits on the upper glass.
+
+When the text color is not white, the picture turns monochrome and takes that color, like a single-phosphor tube.
+
+While motion is allowed, brightness flickers by about 1.5% and a soft band rolls down the glass at 0.08 of its height per second. Reduced motion draws one still frame: no flicker and no roll. A video pauses on that frame instead of advancing.
+
+### Accessibility and performance
+
+- The original `<img>` or `<video>` stays in the page with its text alternative and sets the component's size.
+- While the media loads, the tube shows a soft pulse, and the picture fades in once its first frame is drawn. The plain media never flashes first.
+- Without WebGL2, or when the media fails to load, that element shows instead.
+- Images and video from another origin need CORS headers for the effect. Without them, the media loads again without `crossOrigin` and shows unchanged.
+- Every instance on the page shares one WebGL2 context and one animation clock, so a grid of dozens stays within the browser's context limit.
+- An instance draws only when it is within 200px of the viewport. A still image is uploaded once. A playing video uploads the current frame while it is on screen.
+- The clock stops when the operating system asks for reduced motion, and the tube draws a single frame.
+- The `<img>` loads lazily. For an image above the fold, pass `loading="eager"`.
+- The pixel ratio is capped at 2, and very large elements render at a lower ratio to stay under about 4 megapixels.
+
+## Props
+
+<PropsTable>
+  <PropsTable.Row prop="src" type="string">
+    Image or video to show. Same-origin, or served with CORS headers for the effect to apply.
+  </PropsTable.Row>
+  <PropsTable.Row prop="alt" type="string">
+    Text alternative for the image, or the video's label.
+  </PropsTable.Row>
+  <PropsTable.Row prop="media" type='"image" | "video"' default='"image"'>
+    Still image or a muted looping video.
+  </PropsTable.Row>
+  <PropsTable.Row prop="mask" type='"aperture" | "slot" | "dot"' default='"aperture"'>
+    Phosphor arrangement. Aperture is vertical stripes, slot is short staggered cells, and dot is round triads on a honeycomb grid.
+  </PropsTable.Row>
+  <PropsTable.Row prop="scanline" type="number" default="0.5">
+    Strength of the dark gap between scanlines, from 0 to 1.
+  </PropsTable.Row>
+  <PropsTable.Row prop="curvature" type="number" default="0.12">
+    Barrel bend of the glass, from 0 to 0.3.
+  </PropsTable.Row>
+  <PropsTable.Row prop="glow" type="number" default="0.35">
+    Halo around the picture and bloom from highlights, from 0 to 1.
+  </PropsTable.Row>
+  <PropsTable.Row prop="lineHeight" type="number" default="3">
+    Scanline pitch in CSS pixels.
+  </PropsTable.Row>
+  <PropsTable.Row prop="className" type="string">
+    Classes on the root. Set size and aspect ratio here. A non-white `text-*` makes a single-color phosphor and `bg-*` colors the glass.
+  </PropsTable.Row>
+</PropsTable>
+
+## Changelog
+
+- **2026-11-29** — Added. An image or video on curved cathode-ray glass, rendered in linear light: aperture, slot, or dot phosphor mask, scanline beams that widen with brightness, halo and highlight bloom, channel fringe, and a roll that holds still when reduced motion is on. The glass stays dark in either theme, a text color gives a single-color phosphor, and the original media remains the fallback.
+
+## Credits
+
+Built by [hari](https://github.com/hari)

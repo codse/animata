@@ -1,0 +1,128 @@
+---
+title: Smear Image
+description: Drags a photo into streaks with a banded directional blur, film grain, and a three-color tone map, in storm, drift, and ghost presets, drawn live by a WebGL2 shader.
+author: hari
+labels: ["new", "webgl"]
+---
+
+<ComponentPreview name="image-smear-image--primary" />
+
+## Installation
+
+### CLI
+
+<RegistryInstall category="image" name="smear-image" />
+
+The CLI installs `smear-image.tsx` and the shared `shader-surface.tsx` it draws with.
+
+### Manual
+
+<Steps>
+
+<Step>Run the following command</Step>
+
+```bash
+mkdir -p animata/image && touch animata/image/shader-surface.tsx animata/image/smear-image.tsx
+```
+
+<Step>Paste the code</Step>
+
+```jsx file=<rootDir>/animata/image/shader-surface.tsx
+
+```
+
+```jsx file=<rootDir>/animata/image/smear-image.tsx
+
+```
+
+</Steps>
+
+## Usage
+
+```tsx
+import SmearImage from "@/animata/image/smear-image";
+
+<SmearImage src="/portrait.jpg" alt="Portrait" preset="storm" className="aspect-[4/5] w-96" />
+```
+
+Each preset sets every value. Any prop you pass overrides just that value, and `colors` replaces the tone map with your own shadow, mid, and highlight:
+
+```tsx
+<SmearImage
+  src="/portrait.jpg"
+  alt="Portrait"
+  preset="drift"
+  direction="vertical"
+  length={0.5}
+  colors={["#14213d", "#fc7a57", "#fdf0d5"]}
+  className="aspect-[4/5] w-96"
+/>
+```
+
+## How it works
+
+The picture is split into bands across the drag axis: rows for a horizontal smear and columns for a vertical one. Each band gets its own smear length from smooth noise, squared so most bands stay short and a few run long. `length` caps it as a fraction of the width or height, and `bands` sets how many bands there are.
+
+Each pixel averages 24 samples along the drag, weighted toward the pixel itself so the falloff is exponential. The subject stays readable, and its edges trail off into streaks.
+
+The three presets:
+
+- `storm` drags the picture down in thin vertical streaks, with heavy grain and a cold blue mid-tone.
+- `drift` drags it sideways in wide bands that slowly change length, through a vivid magenta mid-tone.
+- `ghost` drags it sideways and adds two faint copies further along, at 40% and 20%. It crushes the deepest shadows and adds grain and a warm tint.
+
+After the smear, brightness runs through a tone map with three stops: shadow, mid, and highlight. By default, the darker of the element's text and background colors is the shadow and the lighter is the highlight, so tones hold in light and dark. The preset supplies the mid-tone. With black, 50% grey, and white stops, the tone map leaves brightness unchanged, so a flat grey keeps its brightness within half a percent. A colored mid-tone, or one lighter or darker than 50% grey, moves the middle tones toward its own brightness. The one exception is ghost's crush, which only darkens tones below about a quarter of full brightness.
+
+Grain changes 24 times a second and averages to zero. While motion is allowed, the bands change length slowly. Reduced motion freezes the smear and the grain on one frame.
+
+### Accessibility and performance
+
+- The original `<img>` stays in the page with its text alternative and sets the component's size.
+- While the image loads, the frame shows a soft pulse, and the effect fades in once its first frame is drawn. The plain image never flashes first.
+- Without WebGL2, or when the image fails to load, the original `<img>` shows instead.
+- Images from another origin need CORS headers for the effect. Without them, the image loads again without `crossOrigin` and shows unchanged.
+- Every instance on the page shares one WebGL2 context and one animation clock, so a grid of dozens stays within the browser's context limit.
+- An instance draws only when it is within 200px of the viewport, and the image is uploaded once.
+- The clock stops when the operating system asks for reduced motion, and the smear draws a single frame.
+- The `<img>` loads lazily. For an image above the fold, pass `loading="eager"`.
+- The pixel ratio is capped at 2, and very large elements render at a lower ratio to stay under about 4 megapixels.
+
+## Props
+
+<PropsTable>
+  <PropsTable.Row prop="src" type="string">
+    Image to smear. Same-origin, or served with CORS headers for the effect to apply.
+  </PropsTable.Row>
+  <PropsTable.Row prop="alt" type="string">
+    Text alternative for the image.
+  </PropsTable.Row>
+  <PropsTable.Row prop="preset" type='"storm" | "drift" | "ghost"' default='"drift"'>
+    Look to start from. It sets the direction, length, bands, grain, speed, echo, crush, and mid-tone.
+  </PropsTable.Row>
+  <PropsTable.Row prop="direction" type='"horizontal" | "vertical"'>
+    Axis the picture is dragged along. Defaults to the preset's.
+  </PropsTable.Row>
+  <PropsTable.Row prop="length" type="number">
+    Longest smear, as a fraction of the width or height, from 0 to 1. Defaults to the preset's: 0.3 for storm, 0.4 for drift, 0.25 for ghost.
+  </PropsTable.Row>
+  <PropsTable.Row prop="bands" type="number">
+    How many bands the smear is split into across the drag axis. Defaults to the preset's: 90 for storm, 14 for drift, 40 for ghost.
+  </PropsTable.Row>
+  <PropsTable.Row prop="grain" type="number">
+    Strength of the film grain, from 0 to 1. Defaults to the preset's: 0.45 for storm, 0.08 for drift, 0.25 for ghost.
+  </PropsTable.Row>
+  <PropsTable.Row prop="colors" type="[shadow: string, mid: string, highlight: string]">
+    Tone map stops as CSS colors, including `currentColor` and `var()`. By default, the shadow and highlight come from the text and background colors, and the mid-tone from the preset.
+  </PropsTable.Row>
+  <PropsTable.Row prop="className" type="string">
+    Classes on the root. Set size and aspect ratio here. `text-*` and `bg-*` set the default shadow and highlight.
+  </PropsTable.Row>
+</PropsTable>
+
+## Changelog
+
+- **2026-11-29** — Added. A photo dragged into streaks by a banded directional blur weighted toward the subject, with storm, drift, and ghost presets, film grain, and a three-color tone map that follows the theme or takes custom colors. Brightness holds with black, 50% grey, and white stops, and reduced motion freezes the smear.
+
+## Credits
+
+Built by [hari](https://github.com/hari)

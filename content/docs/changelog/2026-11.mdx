@@ -1,10 +1,49 @@
 ---
 title: November 2026
-description: A new site layout with a component sidebar, a gallery of every component, and a component page built around one preview stage.
+description: A new site layout with a component sidebar, a gallery of every component, and a component page built around one preview stage. Added Halftone Image, Dither Image, CRT Screen, VHS Tape, Smear Image, Glass Image, Shattered Glass, and Glass Bubble.
 date: 2026-11-01
 ---
 
 Rebuilt the site around a persistent sidebar and a component gallery, and rebuilt the component page around one preview stage. Titles now use Knile Medium, and the preview sits under the title with its props beside it and the installation guide below.
+
+Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/image/dither-image), two print effects for any photo, [CRT Screen](/docs/image/crt-screen), a cathode-ray tube for a photo or video, [VHS Tape](/docs/image/vhs-tape), which plays a photo or video back as worn tape, [Smear Image](/docs/image/smear-image), which drags a photo into streaks, and three glass effects that refract a picture: [Glass Image](/docs/image/glass-image) with tiled, reeded, or slatted glass, [Shattered Glass](/docs/image/shattered-glass), and [Glass Bubble](/docs/image/glass-bubble), a bubble that trails the mouse and ripples when clicked. A WebGL2 shader draws them live. The print effects follow the element's text and background colors. The tube stays dark in either theme. While an image loads, each effect shows a soft pulse in its own colors and fades in once drawn, so the plain image no longer flashes first.
+
+## New components
+
+<ChangeLogComponents>
+  <ChangeLogEntry href="/docs/image/glass-bubble">
+    <h3>Glass Bubble</h3>
+    <p>A living glass bubble over any image. It magnifies the picture and flips it near the rim like a thick lens, and its rim fringes with color. It trails the mouse and stretches along its direction of travel, and a click sends waves through the glass. Size, thickness, wobble, dispersion, and position props shape it, and the outline holds still when reduced motion is on.</p>
+  </ChangeLogEntry>
+  <ChangeLogEntry href="/docs/image/shattered-glass">
+    <h3>Shattered Glass</h3>
+    <p>Any image behind broken glass, with shards and cracks running out from an impact point. Each shard refracts its own view of the picture, the cracks spread out over about 600 ms on first view, or appear at once when reduced motion is on, and a click can move the impact. The shader surface gained an intro option for one-off motion like this, which stops drawing once it finishes.</p>
+  </ChangeLogEntry>
+  <ChangeLogEntry href="/docs/image/glass-image">
+    <h3>Glass Image</h3>
+    <p>Any image seen through patterned glass: square pyramid tiles, vertical reeds, or horizontal slats with a bright edge. Light bends through each surface with Snell's law, red, green, and blue split slightly at steep edges, the glass softens the picture a little, and grazing edges reflect more. Size, strength, dispersion, angle, and tint props shape the glass, and refraction never samples outside the picture.</p>
+  </ChangeLogEntry>
+  <ChangeLogEntry href="/docs/image/smear-image">
+    <h3>Smear Image</h3>
+    <p>Any photo dragged into streaks by a banded directional blur, weighted toward the subject so its silhouette stays readable. Three presets set the look: storm drags down in thin streaks with heavy grain and a cold mid-tone, drift drags sideways in slowly changing bands through a vivid mid-tone, and ghost adds faint echo copies, crushed shadows, and a warm tint. A three-color tone map follows the theme or takes custom colors, brightness holds with black, 50% grey, and white stops, and reduced motion freezes the smear. The shared shader surface now resolves CSS colors as uniforms, including `currentColor` and `var()`.</p>
+  </ChangeLogEntry>
+  <ChangeLogEntry href="/docs/image/vhs-tape">
+    <h3>VHS Tape</h3>
+    <p>Any image or video played back as worn tape: soft luma, color that smears to the right of the picture, per-line jitter, a tracking band drifting up the frame, head-switching noise along the bottom, rare white dropouts, and fine grain. A single wear prop ages the whole tape, with bleed and tracking props for finer control. Grain averages to zero and the shifts do not change brightness, so a flat grey holds its brightness, and reduced motion draws one fixed frame. It shares the Halftone Image shader surface.</p>
+  </ChangeLogEntry>
+  <ChangeLogEntry href="/docs/image/crt-screen">
+    <h3>CRT Screen</h3>
+    <p>Any image or video on curved cathode-ray glass, rendered in linear light: an aperture, slot, or dot phosphor mask, scanline beams that widen with brightness, a halo with highlight bloom, and a thin channel fringe. A soft band rolls down the tube and brightness flickers slightly; both hold still when reduced motion is on. The glass stays near-black in light and dark, and a text color gives a single-color phosphor. It shares the Halftone Image shader surface, including one WebGL2 context for every instance on the page.</p>
+  </ChangeLogEntry>
+  <ChangeLogEntry href="/docs/image/halftone-image">
+    <h3>Halftone Image</h3>
+    <p>Any image printed as a dot, line, wave, or cross-hatch screen, with size, angle, and contrast props. Ink and paper come from the element's text and background colors, and photo tones hold whether the ink is darker or lighter than the paper. Every instance on a page shares one WebGL2 context and draws only near the viewport.</p>
+  </ChangeLogEntry>
+  <ChangeLogEntry href="/docs/image/dither-image">
+    <h3>Dither Image</h3>
+    <p>Any image as one-bit ordered dithering with a 2×2, 4×4, or 8×8 Bayer matrix, with pixel size and contrast props, in the element's text and background colors. It shares the Halftone Image shader surface.</p>
+  </ChangeLogEntry>
+</ChangeLogComponents>
 
 ## Site
 

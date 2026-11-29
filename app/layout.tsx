@@ -9,18 +9,19 @@ import { brandFont } from "@/lib/brand-font";
 import "@/styles/fonts.css";
 import "@/styles/globals.css";
 
-const ibmPlex = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-ibm-plex",
-  preload: false,
-});
-
-const PRELOADED_FONTS = [
+const PRELOAD_FONTS = [
   "https://assets.animata.design/fonts/atipo/alcyone-regular.v2.woff2",
   "https://assets.animata.design/fonts/atipo/alcyone-medium.v2.woff2",
   "https://assets.animata.design/fonts/atipo/knile-bold.v2.woff2?r=1",
 ];
+
+const ibmPlex = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-ibm-plex",
+  // Fallback behind Alcyone; preloading it would compete with the fonts that render.
+  preload: false,
+});
 
 export const metadata: Metadata = {
   title: {
@@ -101,8 +102,8 @@ export default function RootLayout({ children }: RootLayoutProps) {
     >
       <head>
         <link rel="preconnect" href="https://assets.animata.design" crossOrigin="anonymous" />
-        {/* Every page sets body text in Alcyone and titles in Knile; start them with the HTML. */}
-        {PRELOADED_FONTS.map((href) => (
+        {/* Fonts used above the fold. URLs must match styles/fonts.css exactly. */}
+        {PRELOAD_FONTS.map((href) => (
           <link
             key={href}
             rel="preload"
