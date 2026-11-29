@@ -50,7 +50,7 @@ export default function TransactionList({ transactions }: { transactions: Transa
                   <motion.button
                     key={transaction.id}
                     layoutId={`card-${transaction.id}`}
-                    className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-muted"
+                    className="group/row flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-muted"
                     onClick={() => setSelectedId(transaction.id)}
                     transition={spring}
                   >
@@ -72,7 +72,7 @@ export default function TransactionList({ transactions }: { transactions: Transa
                         </motion.p>
                         <motion.p
                           layoutId={`type-${transaction.id}`}
-                          className="truncate text-[13px] leading-tight text-muted-foreground"
+                          className="truncate text-[13px] leading-tight text-muted-foreground transition-colors group-hover/row:text-foreground"
                           transition={spring}
                         >
                           {transaction.type}
