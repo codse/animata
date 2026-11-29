@@ -35,7 +35,8 @@ uniform float uCurvature;
 uniform float uGlow;
 uniform float uLine;
 
-const float kMask = 0.42;
+const float kMask = 0.55;
+const float kConverge = 0.8;
 
 vec3 glassColor() {
   return uPaper.a > 0.0 ? uPaper.rgb / max(uPaper.a, 0.001) : vec3(0.027, 0.031, 0.047);
@@ -45,11 +46,12 @@ vec3 tintColor() {
   return uInk.a > 0.0 ? uInk.rgb / max(uInk.a, 0.001) : vec3(1.0);
 }
 
-vec2 barrel(vec2 uv) {
-  vec2 c = uv * 2.0 - 1.0;
-  c *= 1.0 + uCurvature * dot(c, c);
-  c /= 1.0 + uCurvature * 2.0;
-  return c * 0.5 + 0.5;
+vec3 toLinear(vec3 c) {
+  return pow(max(c, 0.0), vec3(2.2));
+}
+
+vec3 toDisplay(vec3 c) {
+  return pow(max(c, 0.0), vec3(1.0 / 2.2));
 }
 
 vec3 tap(vec2 frag) {
@@ -57,12 +59,18 @@ vec3 tap(vec2 frag) {
 }
 
 vec3 converged(vec2 frag) {
-  float shift = 0.75;
-  return vec3(
+  float shift = kConverge;
+  return toLinear(vec3(
     tap(frag + vec2(shift, 0.0)).r,
     tap(frag).g,
     tap(frag - vec2(shift, 0.0)).b
-  );
+  ));
+}
+
+vec3 beam(vec3 color, float dist) {
+  vec3 width = mix(vec3(0.14), vec3(0.34), sqrt(clamp(color, 0.0, 1.0)));
+  vec3 d = dist / width;
+  return color * exp(-0.5 * d * d) / (width * 2.5066);
 }
 
 vec3 oneHot(float stripe) {
@@ -74,60 +82,88 @@ vec3 oneHot(float stripe) {
 }
 
 vec3 phosphor(vec2 frag) {
-  float px = floor(frag.x);
-  float py = floor(frag.y);
+  float s = max(1.0, floor(uDpr + 0.5));
+  vec2 px = floor(frag);
   int kind = int(uMask + 0.5);
-  float row = floor(py / 3.0);
-  float x = px + (kind == 0 ? 0.0 : mod(row, 2.0) * 1.5);
-  vec3 weights = mix(vec3(1.0), oneHot(mod(floor(x), 3.0)) * 3.0, kMask);
+
   if (kind == 2) {
-    vec2 local = vec2(mod(x, 3.0), mod(py, 4.0));
-    float disk = step(length(local - vec2(1.0, 2.0)), 1.2);
-    weights = mix(vec3(1.0), weights, disk);
+    float pitch = 3.0 * s;
+    float rowH = floor(pitch * 0.866 + 0.5);
+    float row = floor(px.y / rowH);
+    float xs = (px.x + 0.5) / pitch + 0.5 * mod(row, 2.0);
+    vec2 local = vec2((fract(xs) - 0.5) * pitch, (px.y + 0.5) - (row + 0.5) * rowH);
+    float radius = 0.5 * rowH + 0.25;
+    float disk = 1.0 - smoothstep(radius - 0.5, radius + 0.5, length(local));
+    // Mean lit area per channel. uDpr is capped at 2, so s is only ever 1 or 2.
+    vec3 cover = s < 1.5 ? vec3(0.3218, 0.3472, 0.242) : vec3(0.2239, 0.3333, 0.2239);
+    vec3 lit = oneHot(floor(fract(xs) * 3.0)) * disk / cover;
+    return mix(vec3(1.0), lit, kMask);
   }
-  return weights;
+
+  float x = px.x;
+  float slot = 1.0;
+  if (kind == 1) {
+    float rowH = 4.0 * s;
+    float row = floor(px.y / rowH);
+    x += mod(row, 2.0) * floor(1.5 * s + 0.5);
+    float gap = step(rowH - s, mod(px.y, rowH));
+    slot = mix(1.0, mix(1.0, 0.3, gap) / (1.0 - 0.7 * s / rowH), kMask);
+  }
+  vec3 stripes = mix(vec3(1.0), oneHot(mod(floor(x / s), 3.0)) * 3.0, kMask);
+  return stripes * slot;
 }
 
-float beamMean(float linePx, float sigma) {
-  float sum = 0.0;
-  float n = 0.0;
-  for (int i = 0; i < 32; i++) {
-    float p = float(i) + 0.5;
-    if (p >= linePx) break;
-    float d = abs(p - linePx * 0.5);
-    sum += exp(-0.5 * (d / sigma) * (d / sigma));
-    n += 1.0;
-  }
-  return sum / max(n, 1.0);
+float roundedBox(vec2 p, float radius) {
+  vec2 q = abs(p) - (1.0 - radius);
+  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
 }
 
 void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
-  vec2 curved = barrel(uv);
-  vec2 frag = curved * uRes;
-  vec3 rgb = converged(frag) * phosphor(gl_FragCoord.xy);
-
-  vec3 blurred = textureLod(uImage, imageUv(frag), 3.0).rgb;
-  rgb += max(blurred - tap(frag), 0.0) * uGlow;
+  vec2 c = uv * 2.0 - 1.0;
+  c *= 1.0 + uCurvature * dot(c, c);
+  vec2 q = c * 0.5 + 0.5;
+  vec2 frag = q * uRes;
 
   float linePx = max(1.0, uLine * uDpr);
-  float sigma = max(0.45, linePx * mix(0.16, 0.48, clamp(luma(rgb), 0.0, 1.0)));
-  float dist = abs(mod(gl_FragCoord.y, linePx) - linePx * 0.5);
-  float beam = exp(-0.5 * (dist / sigma) * (dist / sigma));
-  float scan = mix(1.0, beam / beamMean(linePx, sigma), clamp(uScanline, 0.0, 1.0));
-  rgb *= scan;
+  float pos = frag.y / linePx - 0.5;
+  float line = floor(pos);
+  float f = pos - line;
+  vec3 scan = vec3(0.0);
+  for (int k = -1; k <= 2; k++) {
+    float center = (line + float(k) + 0.5) * linePx;
+    scan += beam(converged(vec2(frag.x, center)), abs(f - float(k)));
+  }
+  vec3 rgb = mix(converged(frag), scan, clamp(uScanline, 0.0, 1.0));
+  rgb *= phosphor(gl_FragCoord.xy);
+
+  vec2 blurUv = imageUv(frag);
+  vec3 halo = toLinear(0.5 * (textureLod(uImage, blurUv, 3.0).rgb + textureLod(uImage, blurUv, 5.0).rgb));
+  float diffuse = 0.3 * uGlow;
+  rgb = rgb * (1.0 - diffuse) + halo * diffuse;
+  rgb += max(halo - 0.25, 0.0) * uGlow * 2.0;
+
+  float vignette = pow(clamp(16.0 * q.x * q.y * (1.0 - q.x) * (1.0 - q.y), 0.0, 1.0), 0.12);
+  rgb *= vignette * 1.1;
 
   rgb *= 1.0 + uMotion * 0.015 * sin(uTime * 50.0);
-  float roll = fract(uv.y + uTime * 0.08 * uMotion);
-  float band = uMotion * exp(-((roll - 0.5) / 0.09) * ((roll - 0.5) / 0.09)) * 0.05;
+  float roll = fract(q.y + uTime * 0.08 * uMotion);
+  float band = uMotion * exp(-((roll - 0.5) / 0.09) * ((roll - 0.5) / 0.09)) * 0.06;
   rgb *= 1.0 + band;
-  rgb *= tintColor();
+  vec3 tint = toLinear(tintColor());
+  float tinted = smoothstep(0.02, 0.2, (max(tint.r, max(tint.g, tint.b)) - min(tint.r, min(tint.g, tint.b))));
+  rgb = mix(rgb, vec3(luma(rgb)), tinted) * tint;
 
-  float radius = 0.16;
-  vec2 q = abs(uv * 2.0 - 1.0) - (1.0 - radius);
-  float sdf = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
-  float glass = 1.0 - smoothstep(-0.008, 0.02, sdf);
-  outColor = vec4(mix(glassColor(), rgb, glass), 1.0);
+  float radius = 0.05 + uCurvature * 0.6;
+  float soft = 3.0 / min(uRes.x, uRes.y);
+  float sdf = roundedBox(c, radius);
+  float tube = 1.0 - smoothstep(-soft, soft, sdf);
+  float rim = 1.0 - smoothstep(0.0, 0.06, -sdf);
+  rgb *= 1.0 - 0.45 * rim;
+
+  vec3 glass = glassColor() + toDisplay(halo) * 0.06 * uGlow * (1.0 - smoothstep(0.0, 0.08, sdf));
+  float sheen = 0.04 * smoothstep(0.9, 0.0, length(c - vec2(-0.75, 0.8)));
+  outColor = vec4(mix(glass, toDisplay(rgb) + sheen, tube), 1.0);
 }
 `;
 

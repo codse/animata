@@ -63,23 +63,3 @@ export const Phosphor: Story = {
     className: "aspect-[4/5] w-[min(420px,85vw)] rounded-lg bg-[#06140c] text-[#7dffb0]",
   },
 };
-
-export const ContactSheet: Story = {
-  args: { src, alt: "" },
-  render: (args) => (
-    <div className="grid w-[min(960px,94vw)] grid-cols-4 gap-2 sm:grid-cols-6">
-      {Array.from({ length: 24 }, (_, i) => (
-        <DitherImage
-          // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length sheet
-          key={i}
-          {...args}
-          matrix={([2, 4, 8] as const)[i % 3]}
-          size={1 + (i % 4)}
-          contrast={1.15}
-          alt={`Contact sheet frame ${i + 1}`}
-          className="aspect-square w-full rounded-sm"
-        />
-      ))}
-    </div>
-  ),
-};
