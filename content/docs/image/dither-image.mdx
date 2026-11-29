@@ -68,8 +68,8 @@ The shader draws only when a uniform value, the size, or the theme changes. Noth
 ### Accessibility and performance
 
 - The original `<img>` stays in the page with its `alt` text and sets the component's size.
-- Without WebGL2 the original image shows instead.
-- Images from another origin must send CORS headers. The `<img>` is requested with `crossOrigin="anonymous"`, so an image without them does not load.
+- Without WebGL2, or when the image fails to load, the original `<img>` shows instead.
+- Images from another origin need CORS headers for the effect. Without them, the image loads again without `crossOrigin` and shows unchanged.
 - Every instance on the page shares one WebGL2 context, so a grid of dozens stays within the browser's context limit.
 - An instance draws only when it is within 200px of the viewport, after its image has decoded.
 - The `<img>` loads lazily. For an image above the fold, pass `loading="eager"`.
@@ -79,7 +79,7 @@ The shader draws only when a uniform value, the size, or the theme changes. Noth
 
 <PropsTable>
   <PropsTable.Row prop="src" type="string">
-    Image to dither. Same-origin, or served with CORS headers.
+    Image to dither. Same-origin, or served with CORS headers for the effect to apply.
   </PropsTable.Row>
   <PropsTable.Row prop="alt" type="string">
     Alt text for the image.
