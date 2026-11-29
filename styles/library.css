@@ -1865,3 +1865,19 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
     height: calc(100svh - 56px);
   }
 }
+
+/* A short gallery still ends at the bottom of the window: the grid stays at the top and the end
+   note and sign-up sit on the last screen instead of floating mid-page. */
+.library-route:has(> .collection) {
+  display: flex;
+  flex-direction: column;
+}
+.library-route > .collection,
+.collection > .collection-results {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.collection-results > .collection-end {
+  margin-top: auto;
+}
