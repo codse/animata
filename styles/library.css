@@ -41,6 +41,11 @@
   --radius-control: 10px;
   --radius-inner: 8px;
   --gutter: 24px;
+  /* One page frame for the component and docs pages: the 800px column, a 12px gap and the 280px
+     props, plus gutters. Bars and content inset to it, so wide windows center the page instead of
+     pinning it left. Percentages resolve against the element using the inset. */
+  --page-max: 1140px;
+  --page-inset: max(var(--gutter), calc((100% - var(--page-max)) / 2 + var(--gutter)));
   --sidebar-width: 240px;
   /* The shared top row (wordmark, page titles, breadcrumbs) sits at y 8 to 40. */
   --top-row: 8px;
@@ -1256,7 +1261,7 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   align-items: center;
   gap: 16px;
   height: calc(var(--top-row) * 2 + 32px);
-  padding: 0 var(--gutter);
+  padding: 0 var(--page-inset);
   border-bottom: 1px solid hsl(var(--border));
   background: hsl(var(--background));
   font-size: var(--app-ui-label-size, 13px);
@@ -1296,7 +1301,7 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   grid-template-columns: minmax(0, var(--workbench-width));
   gap: 24px;
   width: 100%;
-  padding: 32px var(--gutter) 48px;
+  padding: 32px var(--page-inset) 48px;
 }
 /* Title and description on the left, the sponsor on the right; stacked on narrow pages. The
    sponsor takes no space until an ad (or the local placeholder) is there. */
@@ -1615,7 +1620,7 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 8px var(--gutter) max(8px, env(safe-area-inset-bottom, 0px));
+  padding: 8px var(--page-inset) max(8px, env(safe-area-inset-bottom, 0px));
   background: hsl(var(--background));
 }
 /* Content fades out above the pager instead of meeting a line. */
@@ -1859,4 +1864,20 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
   .demo-frame {
     height: calc(100svh - 56px);
   }
+}
+
+/* A short gallery still ends at the bottom of the window: the grid stays at the top and the end
+   note and sign-up sit on the last screen instead of floating mid-page. */
+.library-route:has(> .collection) {
+  display: flex;
+  flex-direction: column;
+}
+.library-route > .collection,
+.collection > .collection-results {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.collection-results > .collection-end {
+  margin-top: auto;
 }
