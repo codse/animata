@@ -1,0 +1,105 @@
+"use client";
+
+import { Loader2 } from "lucide-react";
+import { type FormEvent, useId, useState } from "react";
+
+import { GitHubStarLink } from "@/components/github-star-link";
+import { GITHUB_STARS } from "@/config/github-stars";
+import useNewsletterSubscription from "@/hooks/use-newsletter-subscription";
+
+const STARS = GITHUB_STARS.toLocaleString("en-US");
+
+function StarIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path d="M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95z" />
+    </svg>
+  );
+}
+
+function StarAd({ source }: { source: string }) {
+  return (
+    <div className="house-ad" data-variant="star">
+      <p className="house-ad-kicker">Open source, MIT</p>
+      <div className="house-ad-copy">
+        <p className="house-ad-title">Animata is free and open source.</p>
+        <p className="house-ad-body">
+          A star helps more people find it, and you'll see each release as it ships.
+        </p>
+      </div>
+      <GitHubStarLink source={source} showIcon={false} className="house-ad-star-button">
+        <span className="house-ad-star-label">
+          <StarIcon className="house-ad-star-icon" />
+          Star on GitHub
+        </span>
+        <span className="house-ad-star-count">{STARS}</span>
+      </GitHubStarLink>
+    </div>
+  );
+}
+
+function EmailAd({ source }: { source: string }) {
+  const { isLoading, error, success, addSubscriber, setEmail, email } =
+    useNewsletterSubscription(source);
+  const inputId = useId();
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    addSubscriber();
+  };
+  return (
+    <div className="house-ad" data-variant="email">
+      <p className="house-ad-kicker">Release email</p>
+      <div className="house-ad-copy">
+        <p className="house-ad-title">Get the next components first.</p>
+        <p className="house-ad-body">One short email when a release ships. Nothing else.</p>
+      </div>
+      {success ? (
+        <p className="house-ad-done" aria-live="polite">
+          You're in. The next release comes to your inbox.
+        </p>
+      ) : (
+        <form className="house-ad-form" onSubmit={submit} noValidate>
+          <label htmlFor={inputId} className="sr-only">
+            Email address
+          </label>
+          <input
+            id={inputId}
+            type="email"
+            autoComplete="email"
+            placeholder="you@company.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `${inputId}-error` : undefined}
+          />
+          <button type="submit" disabled={isLoading}>
+            {isLoading ? (
+              <Loader2 className="size-3.5 animate-spin" aria-label="Subscribing" />
+            ) : (
+              "Subscribe"
+            )}
+          </button>
+          {error ? (
+            <p id={`${inputId}-error`} className="house-ad-error" aria-live="polite">
+              {error}
+            </p>
+          ) : null}
+        </form>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Our own card for a sponsor slot, for when no ad loads: either a GitHub star card or a release
+ * email sign-up, picked when the slot fills. It fills whatever box the slot gives.
+ */
+export function HouseAd({ source }: { source: string }) {
+  // Only rendered on the client after the ad fails, so a random pick can't mismatch the server.
+  const [variant] = useState(() => (Math.random() < 0.5 ? "star" : "email"));
+  return variant === "star" ? (
+    <StarAd source={`${source}_star`} />
+  ) : (
+    <EmailAd source={`${source}_email`} />
+  );
+}

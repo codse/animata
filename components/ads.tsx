@@ -17,7 +17,14 @@ const AD_TIMEOUT = 4000;
  * A Carbon ad. With a `fallback`, the slot is never empty: when the script fails to load (blocked
  * or offline) or no ad arrives in time, the fallback takes its place.
  */
-export default function CarbonAds({ fallback }: { fallback?: ReactNode } = {}) {
+export default function CarbonAds({
+  fallback,
+  format = "cover",
+}: {
+  fallback?: ReactNode;
+  /** Cover sizes itself to the slot; classic is an image beside its copy, styled by the site. */
+  format?: "cover" | "classic";
+} = {}) {
   // The host never changes, so there is nothing to subscribe to; the server renders no ad.
   const local = useSyncExternalStore(noSubscription, isLocalHost, () => false);
   const container = useRef<HTMLDivElement>(null);
@@ -35,8 +42,7 @@ export default function CarbonAds({ fallback }: { fallback?: ReactNode } = {}) {
     const timer = hasFallback ? window.setTimeout(fail, AD_TIMEOUT) : 0;
 
     const script = document.createElement("script");
-    script.src =
-      "//cdn.carbonads.com/carbon.js?serve=CW7ITK77&placement=animatadesign&format=cover";
+    script.src = `//cdn.carbonads.com/carbon.js?serve=CW7ITK77&placement=animatadesign&format=${format}`;
     script.id = "_carbonads_js";
     script.async = true;
     if (hasFallback) script.addEventListener("error", () => setFailed(true));
@@ -46,7 +52,7 @@ export default function CarbonAds({ fallback }: { fallback?: ReactNode } = {}) {
       window.clearTimeout(timer);
       document.getElementById("_carbonads_js")?.remove();
     };
-  }, [hasFallback]);
+  }, [hasFallback, format]);
 
   if (failed && fallback) return <>{fallback}</>;
 

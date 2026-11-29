@@ -7,6 +7,7 @@ import CarbonAds from "@/components/ads";
 import { StoryRenderer } from "@/components/component-preview";
 import { ComponentStage, StageProvider } from "@/components/component-stage";
 import { CopyForAI } from "@/components/copy-for-ai";
+import { HouseAd } from "@/components/house-ad";
 import { useSlidingPill } from "@/components/library-transitions";
 import { getPlayground } from "@/components/playground/loader";
 
@@ -61,7 +62,7 @@ export function ComponentWorkbench({
             <p>{description}</p>
           </div>
           <div className="workbench-sponsor">
-            <CarbonAds />
+            <CarbonAds format="classic" fallback={<HouseAd source="component_house_ad" />} />
           </div>
         </header>
         <StageProvider

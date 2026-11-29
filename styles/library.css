@@ -806,40 +806,121 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .collection-sponsor:has(.house-ad) .house-label {
   display: inline;
 }
+/* Our own card: a surface that fills its slot, with the pitch held at the bottom. It sizes its
+   type to its own width, so it reads the same in a gallery tile or a page's sponsor slot. */
 .house-ad {
+  container: house-ad / inline-size;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  gap: 8px;
+  gap: 16px;
   height: 100%;
   padding: 20px;
 }
+.workbench-sponsor .house-ad {
+  border-radius: 16px;
+  /* biome-ignore lint/correctness/noUnknownProperty: corner-shape is new; browsers without it keep the round corner. */
+  corner-shape: squircle;
+  background: var(--preview-surface);
+}
+.house-ad-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+/* The gallery tile already names it in its tab. */
+.collection-sponsor .house-ad-kicker {
+  display: none;
+}
+.house-ad-copy {
+  display: grid;
+  gap: 6px;
+  margin-top: auto;
+}
 .house-ad-title {
+  max-width: 18ch;
   font-family: var(--font-display);
-  font-size: 20px;
-  line-height: 1.2;
+  font-size: clamp(20px, 7cqi, 28px);
+  line-height: 1.15;
   color: hsl(var(--foreground));
   text-wrap: balance;
 }
 .house-ad-body {
-  max-width: 34ch;
+  max-width: 38ch;
   font-size: 13px;
   line-height: 18px;
   color: hsl(var(--muted-foreground));
   text-wrap: pretty;
 }
-.house-ad-actions {
+/* One button in GitHub's own shape: the action, then the count. */
+.house-ad-star-button {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-top: 8px;
+  align-self: flex-start;
+  align-items: stretch;
+  max-width: 100%;
+  height: 36px;
+  overflow: hidden;
+  border-radius: var(--radius-control, 10px);
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  font-size: 13px;
+  font-weight: var(--app-ui-medium, 500);
+  white-space: nowrap;
 }
-.house-ad-primary {
+.house-ad-star-label {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 32px;
+  gap: 6px;
+  padding: 0 12px;
+}
+.house-ad-star-icon {
+  width: 14px;
+  height: 14px;
+  fill: #ffcc00;
+}
+.house-ad-star-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  border-left: 1px solid hsl(var(--background) / 0.2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.house-ad-star-button:hover .house-ad-star-label {
+  background: hsl(var(--background) / 0.12);
+}
+/* The sign-up: a field and its button on one row, the error under them. */
+.house-ad-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+.house-ad-form input {
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-control, 10px);
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-size: 13px;
+}
+.house-ad-form input::placeholder {
+  color: hsl(var(--muted-foreground));
+}
+.house-ad-form input:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: -1px;
+}
+.house-ad-form button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 84px;
+  height: 36px;
   padding: 0 12px;
   border-radius: var(--radius-control, 10px);
   background: hsl(var(--foreground));
@@ -847,15 +928,56 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   font-size: 13px;
   font-weight: var(--app-ui-medium, 500);
 }
-.house-ad-secondary {
-  font-size: 13px;
-  color: hsl(var(--muted-foreground));
-  text-decoration: underline;
-  text-decoration-color: hsl(var(--foreground) / 0.2);
-  text-underline-offset: 3px;
+.house-ad-form button:disabled {
+  opacity: 0.6;
 }
-.house-ad-primary:focus-visible,
-.house-ad-secondary:focus-visible {
+.house-ad-error {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  line-height: 16px;
+  color: #c41e3a;
+}
+.dark .house-ad-error {
+  color: #ff6b81;
+}
+.house-ad-done {
+  font-size: 13px;
+  line-height: 18px;
+  color: hsl(var(--foreground));
+}
+/* The component page's slot is short: the title and the action, centred. When the sign-up
+   has an error, the error takes the title's place. */
+.workbench-sponsor .house-ad {
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+}
+.workbench-sponsor .house-ad-kicker,
+.workbench-sponsor .house-ad-body,
+.workbench-sponsor .house-ad:has(.house-ad-error) .house-ad-copy {
+  display: none;
+}
+.workbench-sponsor .house-ad-copy {
+  margin-top: 0;
+}
+.workbench-sponsor .house-ad-title {
+  max-width: none;
+  font-size: 18px;
+}
+.workbench-sponsor .house-ad-form {
+  grid-template-rows: auto auto;
+}
+.workbench-sponsor .house-ad-error {
+  grid-row: 1;
+}
+/* A small gallery tile has room for the title and the action, not the pitch. */
+@container house-ad (max-width: 299.98px) {
+  .collection-sponsor .house-ad-body {
+    display: none;
+  }
+}
+.house-ad-star-button:focus-visible,
+.house-ad-form button:focus-visible {
   outline: 2px solid hsl(var(--foreground));
   outline-offset: 2px;
 }
@@ -911,7 +1033,7 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   color: hsl(var(--muted-foreground));
   text-decoration: none;
 }
-.collection-sponsor a:hover {
+.collection-sponsor #carbonads a:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -1303,49 +1425,51 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   width: 100%;
   padding: 32px var(--page-inset) 48px;
 }
-/* Title and description on the left, the sponsor on the right; stacked on narrow pages. The
-   sponsor takes no space until an ad (or the local placeholder) is there. */
+/* Title and description on the left, the sponsor on the right; on narrow pages the sponsor
+   sits under them. The sponsor is a classic Carbon unit (an image beside its copy) in a box of a
+   fixed size, so an ad, our own card, or a slow load all take the same space. */
 .workbench-header {
   display: grid;
-  gap: 16px;
+  gap: 20px;
 }
 @container page (min-width: 720px) {
-  .workbench-header:has(#carbonads) {
-    grid-template-columns: minmax(0, 1fr) 300px;
+  .workbench-header {
+    grid-template-columns: minmax(0, 1fr) 330px;
     gap: 24px;
     align-items: start;
   }
 }
-.workbench-sponsor:not(:has(#carbonads)) {
-  display: none;
+.workbench-sponsor {
+  width: min(100%, 330px);
+  height: 124px;
+  overflow: clip;
+}
+.workbench-sponsor > * {
+  height: 100%;
 }
 .workbench-sponsor #carbon-container {
   min-height: 0;
   margin: 0;
 }
-.workbench-sponsor #carbonads:not(.ad-placeholder) > span,
-.workbench-sponsor .carbon-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.workbench-sponsor #carbonads {
+/* The image on the left; the copy and the network's credit stacked beside it. */
+.workbench-sponsor #carbonads:not(.ad-placeholder) > span {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 12px;
+  row-gap: 6px;
   font-size: 13px;
   line-height: 18px;
 }
-/* Image beside the copy, so the header stays about as tall as the title block. */
 .workbench-sponsor .carbon-wrap {
-  flex-direction: row;
-  align-items: flex-start;
-  gap: 12px;
+  display: contents;
 }
 .workbench-sponsor .carbon-img {
-  flex: none;
-  width: 130px;
+  grid-row: 1 / 3;
 }
 .workbench-sponsor .carbon-img img {
   display: block;
-  width: 100%;
+  max-width: 100%;
   height: auto;
   border-radius: 8px;
 }
@@ -1354,15 +1478,20 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   text-decoration: none;
 }
 .workbench-sponsor .carbon-poweredby {
+  align-self: end;
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.02em;
   color: hsl(var(--muted-foreground));
   text-decoration: none;
 }
+.workbench-sponsor a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .workbench-sponsor .ad-placeholder {
   width: 100%;
-  height: 120px;
+  height: 100%;
 }
 .workbench-heading > p {
   color: hsl(var(--muted-foreground));
