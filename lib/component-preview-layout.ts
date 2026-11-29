@@ -24,6 +24,8 @@ export type PreviewFraming = {
 // Canvas dimensions frame the canonical stories without replacing their content.
 const framing: Record<string, PreviewFraming> = {
   "/docs/scroll/aperture-reveal": { size: [1040, 640], edgeToEdge: true },
+  // As wide as the copy needs to sit inside its 384px box with even padding above and below.
+  "/docs/scroll/scroll-reveal": { size: [640, 384] },
   "/docs/list/avatar-list": { size: [384, 176] },
   "/docs/list/flipping-cards": { size: [648, 536] },
   "/docs/list/menu-animation": { size: [440, 440] },
