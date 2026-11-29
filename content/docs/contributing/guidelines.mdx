@@ -40,6 +40,8 @@ Make sure to use reasonable defaults in the props. The component should render s
 
 ## Styling
 
+Radius, spacing, color, shadow and type come from the shared [component basics](/docs/contributing/component-basics). Run `pnpm check:basics` before opening a PR.
+
 Use Tailwind on the component for layout, color, spacing, and simple transitions. Put animation logic that Tailwind cannot express — `@keyframes`, `::before` / `::after`, multi-step transform-origin flips, typed `@property` — in a co-located `<name>.css` file imported from the TSX. The registry ships both files together (see `roll-text`, `metis-text`).
 
 Keep the CSS file focused: if a rule is a one-liner utility (`relative`, `inline-block`, `block`), prefer Tailwind on the element instead of duplicating it in CSS.

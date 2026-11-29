@@ -26,7 +26,7 @@ export default function Battery({ className, level = 50 }: BatteryProps) {
   return (
     <div
       className={cn(
-        "relative flex size-52 flex-col rounded-3xl bg-linear-to-br from-sky-600/90 to-sky-400/80 p-4 font-sans shadow-md",
+        "relative flex size-52 flex-col rounded-4xl [corner-shape:squircle] bg-linear-to-br from-sky-600/90 to-sky-400/80 p-4 font-sans shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)]",
         className,
       )}
     >
@@ -53,7 +53,7 @@ export default function Battery({ className, level = 50 }: BatteryProps) {
       </div>
 
       <div className="mt-auto flex items-baseline gap-0.5 text-white">
-        <span className="text-[34px] font-normal leading-none tabular-nums tracking-tight">
+        <span className="text-[34px] font-semibold leading-none tabular-nums tracking-tight">
           {level}
         </span>
         <span className="pb-1 text-[15px] font-medium leading-none">%</span>

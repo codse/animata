@@ -1,21 +1,19 @@
 "use client";
-import posthog from "posthog-js";
-import { PostHogProvider } from "posthog-js/react";
 
-import { config } from "@/config";
+import { useEffect } from "react";
 
-if (typeof window !== "undefined" && process.env.NEXT_PUBLIC_POSTHOG_KEY && config.isProduction) {
-  posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY, {
-    api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST,
-    person_profiles: "identified_only",
-  });
-}
+import { loadAnalytics } from "@/lib/analytics";
 
+/** Analytics start once the page is idle, so they never compete with the first paint. */
 export function CSPostHogProvider({ children }: { children: React.ReactNode }) {
-  if (!config.isProduction) {
-    // Don't track events in development
-    return <>{children}</>;
-  }
-
-  return <PostHogProvider client={posthog}>{children}</PostHogProvider>;
+  useEffect(() => {
+    const start = () => void loadAnalytics()?.catch(() => {});
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(start, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(start, 2000);
+    return () => clearTimeout(id);
+  }, []);
+  return children;
 }

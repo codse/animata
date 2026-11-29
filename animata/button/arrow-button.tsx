@@ -28,7 +28,7 @@ export default function ArrowButton({
       style={{ borderColor: borderColor }}
       {...props}
       className={cn(
-        "group relative inline-flex items-center justify-center overflow-hidden rounded-full border-2 border-purple-400 bg-background px-6 py-3 font-medium shadow-md transition-transform duration-300 ease-out",
+        "group relative inline-flex items-center justify-center overflow-hidden rounded-full border-2 border-purple-400 bg-background h-12 px-6 text-sm font-semibold shadow-sm transition-transform duration-300 ease-out",
         className,
       )}
     >
@@ -38,17 +38,17 @@ export default function ArrowButton({
           "ease absolute inset-0 flex h-full w-full -translate-x-full items-center justify-center bg-purple-400 text-white duration-300 group-hover:translate-x-0",
         )}
       >
-        <MoveRight style={{ color: iconColor }} />
+        <MoveRight className="size-4" style={{ color: iconColor }} />
       </span>
       <span
         style={{ color: textColor }}
         className={cn(
-          "absolute flex h-full w-full transform items-center justify-center font-bold transition-transform duration-300 ease-in-out group-hover:translate-x-full",
+          "absolute flex h-full w-full transform items-center justify-center transition-transform duration-300 ease-in-out group-hover:translate-x-full",
         )}
       >
         {text}
       </span>
-      <span className="invisible relative">Button</span>
+      <span className="invisible relative">{text}</span>
     </button>
   );
 }

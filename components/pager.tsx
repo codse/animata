@@ -21,19 +21,19 @@ export function DocsPager({ doc }: DocsPagerProps) {
       {pager?.prev?.href && (
         <Link
           href={pager.prev.href}
-          className={cn(buttonVariants({ variant: "outline" }), "col-start-1 min-w-0")}
+          className={cn(buttonVariants({ variant: "outline" }), "group/roll col-start-1 min-w-0")}
         >
-          <ChevronLeftIcon className="mr-2 h-4 w-4 shrink-0" />
+          <ChevronLeftIcon className="mr-2 h-4 w-4 shrink-0 transition-transform duration-150 ease-out group-hover/roll:-translate-x-0.5 motion-reduce:transition-none" />
           <span className="min-w-0 truncate">{pager.prev.title}</span>
         </Link>
       )}
       {pager?.next?.href && (
         <Link
           href={pager.next.href}
-          className={cn(buttonVariants({ variant: "outline" }), "col-start-2 min-w-0")}
+          className={cn(buttonVariants({ variant: "outline" }), "group/roll col-start-2 min-w-0")}
         >
           <span className="min-w-0 truncate">{pager.next.title}</span>
-          <ChevronRightIcon className="ml-2 h-4 w-4 shrink-0" />
+          <ChevronRightIcon className="ml-2 h-4 w-4 shrink-0 transition-transform duration-150 ease-out group-hover/roll:translate-x-0.5 motion-reduce:transition-none" />
         </Link>
       )}
     </div>

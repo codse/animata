@@ -1,6 +1,8 @@
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 
+import { DEFAULT_DEMO } from "./default-demo";
+
 type DemoModule = { default: ComponentType };
 
 function lazyDemo(load: () => Promise<DemoModule>) {
@@ -119,8 +121,12 @@ export const DEMO_ITEMS: DemoItemWithGroup[] = DEMO_GROUPS.flatMap((group) =>
   group.items.map((item) => ({ ...item, group })),
 );
 
-export const DEFAULT_GROUP: DemoGroup | null = DEMO_GROUPS[0] ?? null;
-export const DEFAULT_ITEM: DemoItem | null = DEFAULT_GROUP?.items[0] ?? null;
+export const DEFAULT_GROUP: DemoGroup | null =
+  DEMO_GROUPS.find((group) => group.slug === DEFAULT_DEMO.group) ?? DEMO_GROUPS[0] ?? null;
+export const DEFAULT_ITEM: DemoItem | null =
+  DEFAULT_GROUP?.items.find((item) => item.slug === DEFAULT_DEMO.item) ??
+  DEFAULT_GROUP?.items[0] ??
+  null;
 
 export function findItem(groupSlug: string, itemSlug: string) {
   const group = DEMO_GROUPS.find((g) => g.slug === groupSlug);

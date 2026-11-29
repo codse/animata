@@ -37,9 +37,9 @@ const events = [
 
 const customEventRender = (event: TimelineEvent) => (
   <div>
-    <h3 className="text-lg font-semibold">{event.title}</h3>
-    <p>{event.description}</p>
-    <span className="text-sm">{event.date}</span>
+    <h3 className="text-[15px] font-medium leading-6">{event.title}</h3>
+    <p className="text-[15px] text-muted-foreground">{event.description}</p>
+    <span className="text-[13px] text-muted-foreground">{event.date}</span>
   </div>
 );
 
@@ -51,14 +51,14 @@ export const Primary: Story = {
     title: "Timeline",
     containerClassName: "",
     timelineStyles: {
-      lineColor: "#d1d5db",
+      lineColor: "hsl(var(--border))",
       activeLineColor: "#22c55e",
-      dotColor: "#d1d5db",
+      dotColor: "hsl(var(--border))",
       activeDotColor: "#22c55e",
       dotSize: "1.5rem",
       titleColor: "inherit",
-      descriptionColor: "inherit",
-      dateColor: "inherit",
+      descriptionColor: "hsl(var(--muted-foreground))",
+      dateColor: "hsl(var(--muted-foreground))",
     },
     customEventRender: customEventRender,
     onEventHover: () => null,

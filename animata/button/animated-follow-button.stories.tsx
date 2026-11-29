@@ -21,9 +21,8 @@ export const Primary: Story = {
   args: {
     initialText: "Follow",
     changeText: "Following!",
-    className: "h-16 bg-green-100 text-green-700 flex rounded-full items-center justify-center",
-    changeTextClassName:
-      "h-16 bg-green-700 text-green-100 rounded-full text-white flex items-center justify-center",
+    className: "bg-green-100 text-green-700",
+    changeTextClassName: "bg-green-700 text-green-100",
     animationType: "up-to-down",
   },
   render: (args) => (
@@ -41,34 +40,39 @@ export const DifferentAnimations: Story = {
         initialText: "Default",
         changeText: "Up To Down",
         animationType: "up-to-down" as const,
-        color: "blue",
+        className: "bg-blue-100 text-blue-600",
+        changeTextClassName: "bg-blue-600 text-blue-100",
       },
       {
         initialText: "Click Me",
         changeText: "Down To Up",
         animationType: "down-to-up" as const,
-        color: "zinc",
+        className: "bg-zinc-100 text-zinc-600",
+        changeTextClassName: "bg-zinc-600 text-zinc-100",
       },
       {
         initialText: "Click Me",
         changeText: "Zoom In",
         animationType: "zoom-in" as const,
-        color: "red",
+        className: "bg-red-100 text-red-600",
+        changeTextClassName: "bg-red-600 text-red-100",
       },
     ];
 
     return (
       <div className="grid grid-cols-3 gap-6 h-60 w-full items-center justify-center">
-        {buttons.map(({ initialText, changeText, animationType, color }, idx) => (
-          <AnimatedFollowButton
-            key={idx}
-            className={`h-16 flex items-center justify-center rounded-xl bg-${color}-100 text-${color}-600`}
-            changeTextClassName={`h-16 bg-${color}-600 text-${color}-100 rounded-xl text-white flex items-center justify-center`}
-            initialText={<span className="inline-flex items-center">{initialText}</span>}
-            changeText={<span className="inline-flex items-center">{changeText}</span>}
-            animationType={animationType}
-          />
-        ))}
+        {buttons.map(
+          ({ initialText, changeText, animationType, className, changeTextClassName }) => (
+            <AnimatedFollowButton
+              key={animationType}
+              className={className}
+              changeTextClassName={changeTextClassName}
+              initialText={<span className="inline-flex items-center">{initialText}</span>}
+              changeText={<span className="inline-flex items-center">{changeText}</span>}
+              animationType={animationType}
+            />
+          ),
+        )}
       </div>
     );
   },

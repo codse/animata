@@ -21,13 +21,13 @@ export default function CursorTracker() {
   return (
     <div
       ref={divRef}
-      className="group/cursor relative w-64 cursor-none rounded-3xl bg-violet-50 p-6 text-violet-800"
+      className="group/cursor relative w-72 cursor-none rounded-xl bg-violet-50 p-6 text-violet-800 shadow-sm dark:bg-violet-950 dark:text-violet-200"
     >
       {/* Actual content */}
-      <h1 className="mb-4 text-3xl font-semibold leading-none">
+      <h3 className="mb-2 text-lg font-semibold leading-tight">
         Elevate your design with <span className="underline decoration-wavy">Animata</span>
-      </h1>
-      <div className="mb-8">
+      </h3>
+      <div className="mb-6 text-[15px] opacity-80">
         Move your mouse over the box to reveal the text and the cursor position.
       </div>
 
@@ -37,7 +37,7 @@ export default function CursorTracker() {
         style={{
           transform: "translate(var(--x), var(--y))",
         }}
-        className="pointer-events-none absolute left-0 top-0 z-50 rounded-full bg-blue-800/80 px-4 py-2 text-sm font-bold text-white opacity-0 duration-0 group-hover/cursor:opacity-100"
+        className="pointer-events-none absolute left-0 top-0 z-50 rounded-full bg-accent px-3 py-1.5 text-[13px] font-medium text-accent-foreground opacity-0 duration-0 group-hover/cursor:opacity-100"
       >
         Read more &rarr;
       </div>

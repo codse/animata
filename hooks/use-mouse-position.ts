@@ -1,8 +1,12 @@
 import { useEffect, useRef } from "react";
 
 type Point = {
+  /** Pointer position from the container's top-left corner. */
   x: number;
   y: number;
+  /** The same pointer in viewport coordinates, for checks against viewport rectangles. */
+  clientX: number;
+  clientY: number;
 };
 
 export function useMousePosition(
@@ -43,6 +47,8 @@ export function useMousePosition(
       latestPointRef.current = {
         x: event.clientX - currentRect.left,
         y: event.clientY - currentRect.top,
+        clientX: event.clientX,
+        clientY: event.clientY,
       };
 
       if (frameRef.current === null) {

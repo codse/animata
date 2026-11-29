@@ -47,7 +47,7 @@ export default function StudyTimer({
   return (
     <div
       className={cn(
-        "flex size-52 flex-col rounded-3xl bg-zinc-900 p-4 font-sans text-white shadow-md",
+        "flex size-52 flex-col rounded-4xl [corner-shape:squircle] bg-zinc-900 p-4 font-sans text-white shadow-[0_0_0_1px_rgb(255_255_255/0.06),inset_0_1px_0_rgb(255_255_255/0.06),0_16px_32px_-12px_rgb(0_0_0/0.35)]",
         className,
       )}
     >

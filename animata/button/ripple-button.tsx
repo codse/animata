@@ -2,13 +2,15 @@
 
 import { useCallback, useRef } from "react";
 
+import { cn } from "@/lib/utils";
+
 import "./ripple-button.css";
 
 interface RippleButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children: React.ReactNode;
 }
 
-export default function RippleButton({ children, ...props }: RippleButtonProps) {
+export default function RippleButton({ children, className, ...props }: RippleButtonProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const rippleRef = useRef<HTMLSpanElement>(null);
   const isHoveredRef = useRef(false);
@@ -79,7 +81,10 @@ export default function RippleButton({ children, ...props }: RippleButtonProps) 
     <button
       type="button"
       ref={buttonRef}
-      className="font-jost duration-[300ms] relative flex items-center justify-center overflow-hidden rounded-full bg-[#cbfe7e] p-[1.3rem] text-[1.2rem] font-medium text-[#0e352e] transition-colors hover:text-white"
+      className={cn(
+        "relative flex h-12 items-center justify-center overflow-hidden rounded-full bg-lime-300 px-6 text-sm font-semibold text-emerald-950 transition-colors duration-300 hover:text-white",
+        className,
+      )}
       onMouseEnter={(e) => {
         if (e.target === e.currentTarget) {
           createRipple(e);

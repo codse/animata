@@ -2,11 +2,11 @@ import { cn } from "@/lib/utils";
 
 const getColor = (count: number): string => {
   const colors: { [key: number]: string } = {
-    0: "bg-gray-300",
-    1: "bg-green-200",
-    2: "bg-green-400",
+    0: "bg-foreground/10",
+    1: "bg-green-200 dark:bg-green-900",
+    2: "bg-green-400 dark:bg-green-700",
   };
-  return colors[count] ?? "bg-green-600";
+  return colors[count] ?? "bg-green-600 dark:bg-green-500";
 };
 function CommitGraph() {
   const commitsData = Array.from({ length: 53 }, () =>

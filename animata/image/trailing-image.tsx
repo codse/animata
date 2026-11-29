@@ -111,7 +111,7 @@ const AnimatedImage = forwardRef<AnimatedImageRef, AnimatedImageProps>(function 
       alt=""
       aria-hidden
       draggable={false}
-      className="pointer-events-none absolute h-56 w-44 -translate-x-1/2 -translate-y-1/2 select-none object-cover"
+      className="pointer-events-none absolute h-56 w-44 -translate-x-1/2 -translate-y-1/2 select-none rounded-xl object-cover"
     />
   );
 });
@@ -272,12 +272,16 @@ export default function TrailingImage({
   }, []);
 
   const runUpdate = useCallback(
-    (cursor: { x: number; y: number }, eventTarget: EventTarget | null = null) => {
+    (
+      cursor: { x: number; y: number },
+      eventTarget: EventTarget | null = null,
+      client: { x: number; y: number } = cursor,
+    ) => {
       if (
         hasExcludeZones &&
         isPointerOverExcludeZones(
-          cursor.x,
-          cursor.y,
+          client.x,
+          client.y,
           eventTarget,
           excludeRefsRef.current,
           excludeRectsRef.current,
@@ -352,7 +356,26 @@ export default function TrailingImage({
     };
   }, []);
 
-  useMousePosition(containerRef, edgeToEdge ? undefined : runUpdate);
+  // The hook reports screen pixels from the container's corner. Inside a scaled-down container
+  // (a preview frame, a zoomed stage), the trail is placed in the container's own pixels, so
+  // divide by its scale to keep each image under the cursor.
+  const runLocalUpdate = useCallback(
+    (point: { x: number; y: number; clientX: number; clientY: number }) => {
+      const element = containerRef.current;
+      const rect = element?.getBoundingClientRect();
+      const scale = element?.offsetWidth && rect ? rect.width / element.offsetWidth : 1;
+      // Exclusion zones are measured in viewport pixels, so they get the pointer's own position.
+      const client = { x: point.clientX, y: point.clientY };
+      runUpdate(
+        scale && scale !== 1 ? { x: point.x / scale, y: point.y / scale } : point,
+        null,
+        client,
+      );
+    },
+    [runUpdate],
+  );
+
+  useMousePosition(containerRef, edgeToEdge ? undefined : runLocalUpdate);
 
   useEffect(() => {
     if (!edgeToEdge) {

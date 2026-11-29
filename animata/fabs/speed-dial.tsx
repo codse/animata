@@ -25,7 +25,7 @@ interface SpeedDialProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const shellClass =
-  "flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-xl border border-border/80 bg-background/85 text-foreground shadow-lg backdrop-blur-xl transition-colors hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.97]";
+  "flex shrink-0 touch-manipulation items-center justify-center rounded-full border border-border/80 bg-background/85 text-foreground shadow-lg backdrop-blur-xl transition-colors hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.97]";
 
 const menuAnchorClass: Record<Direction, string> = {
   up: "bottom-full left-1/2 mb-2 -translate-x-1/2 origin-bottom",
@@ -135,7 +135,7 @@ export default function SpeedDial({
       <button
         ref={triggerRef}
         type="button"
-        className={cn(shellClass, "relative z-20")}
+        className={cn(shellClass, "relative z-20 size-12")}
         aria-expanded={open}
         aria-haspopup="menu"
         aria-controls={menuId}
@@ -178,7 +178,7 @@ export default function SpeedDial({
                 }}
                 type="button"
                 role="menuitem"
-                className={shellClass}
+                className={cn(shellClass, "size-10")}
                 aria-label={action.label}
                 onClick={() => {
                   action.action();
@@ -188,7 +188,7 @@ export default function SpeedDial({
                 <span className="sr-only">{action.label}</span>
                 <span
                   aria-hidden="true"
-                  className="flex size-5 items-center justify-center [&>svg]:size-5"
+                  className="flex size-4 items-center justify-center [&>svg]:size-4"
                 >
                   {action.icon}
                 </span>

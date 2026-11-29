@@ -16,15 +16,16 @@ export default function SwipeButton({
   secondText = "Get access",
   firstText = "Get access",
   firstClass = "bg-orange-500 text-white",
-  secondClass = "bg-black text-white",
+  secondClass = "bg-primary text-primary-foreground",
   ...props
 }: SwipeButtonProps) {
-  const common = "block px-4 py-2 text-2xl font-bold duration-300 ease-in-out";
+  const common =
+    "flex h-12 items-center justify-center px-6 text-sm font-semibold duration-300 ease-in-out";
   return (
     <button
       type="button"
       {...props}
-      className={cn("group/button relative min-w-fit overflow-hidden rounded-md", className)}
+      className={cn("group/button relative min-w-fit overflow-hidden rounded-full", className)}
     >
       <span
         className={cn(

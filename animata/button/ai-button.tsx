@@ -4,6 +4,8 @@ import { Sparkle } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { loadFull } from "tsparticles";
 
+import { cn } from "@/lib/utils";
+
 const options: ISourceOptions = {
   key: "star",
   name: "Star",
@@ -126,39 +128,42 @@ export default function AiButton() {
   return (
     <button
       type="button"
-      className="group/ai relative my-8 rounded-full bg-linear-to-r from-blue-300/30 via-blue-500/30 via-40% to-purple-500/30 p-1 text-white transition-transform hover:scale-110 active:scale-105"
+      className="group/ai relative my-8 h-12 rounded-full bg-linear-to-r from-blue-300/30 via-blue-500/30 via-40% to-purple-500/30 p-1 text-sm font-semibold text-white transition-transform hover:scale-110 active:scale-105"
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}
     >
-      <div className="relative flex items-center justify-center gap-2 rounded-full bg-linear-to-r from-blue-300 via-blue-500 via-40% to-purple-500 px-4 py-2 text-white">
-        <Sparkle className="size-6 -translate-y-0.5 animate-sparkle fill-white" />
+      <div className="relative flex h-full items-center justify-center gap-2 rounded-full bg-linear-to-r from-blue-300 via-blue-500 via-40% to-purple-500 px-6 text-white">
+        <Sparkle className="size-4 animate-sparkle fill-white" />
         <Sparkle
           style={{
             animationDelay: "1s",
           }}
-          className="absolute bottom-2.5 left-3.5 z-20 size-2 rotate-12 animate-sparkle fill-white"
+          className="absolute bottom-2 left-5 z-20 size-2 rotate-12 animate-sparkle fill-white"
         />
         <Sparkle
           style={{
             animationDelay: "1.5s",
             animationDuration: "2.5s",
           }}
-          className="absolute left-5 top-2.5 size-1 -rotate-12 animate-sparkle fill-white"
+          className="absolute left-7 top-2 size-1 -rotate-12 animate-sparkle fill-white"
         />
         <Sparkle
           style={{
             animationDelay: "0.5s",
             animationDuration: "2.5s",
           }}
-          className="absolute left-3 top-3 size-1.5 animate-sparkle fill-white"
+          className="absolute left-4 top-2.5 size-1.5 animate-sparkle fill-white"
         />
 
-        <span className="font-semibold">Generate thumbnails</span>
+        <span>Generate thumbnails</span>
       </div>
       {!!particleState && (
         <Particles
           id="whatever"
-          className={`pointer-events-none absolute -bottom-4 -left-4 -right-4 -top-4 z-0 opacity-0 transition-opacity ${particleState === "ready" ? "group-hover/ai:opacity-100" : ""}`}
+          className={cn(
+            "pointer-events-none absolute -inset-4 z-0 opacity-0 transition-opacity",
+            particleState === "ready" && "group-hover/ai:opacity-100",
+          )}
           particlesLoaded={async () => {
             setParticlesReady("ready");
           }}

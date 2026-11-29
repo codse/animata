@@ -76,10 +76,7 @@ export default function useNewsletterSubscription(source = "unknown") {
       const errorData = await response.json();
       setState({
         ...initialState,
-        error:
-          errorData.error?.message ||
-          errorData.message ||
-          "An unknown error occurred",
+        error: errorData.error?.message || errorData.message || "An unknown error occurred",
       });
     } catch (error) {
       setState({

@@ -42,15 +42,15 @@ const Content = () => {
         },
       ].map((item) => (
         <div
-          className="flex h-40 w-60 flex-1 flex-col justify-between rounded-md border bg-gray-100 p-4"
+          className="flex h-40 w-60 flex-1 flex-col justify-between rounded-xl border bg-card p-4 text-card-foreground shadow-sm"
           key={`item-${item.content}`}
         >
-          <div className="flex flex-row gap-2">
+          <div className="flex flex-row gap-2 text-muted-foreground">
             {item.icons.map((Icon, index) => (
-              <Icon key={`icon-${index}`} size={24} />
+              <Icon key={`icon-${index}`} size={20} />
             ))}
           </div>
-          <div className="text-gray-900">{item.content}</div>
+          <div className="text-[15px] font-medium">{item.content}</div>
         </div>
       ))}
     </>
@@ -67,7 +67,7 @@ export const Primary: Story = {
   },
 
   render: (args) => (
-    <div className="full-content relative flex h-full max-h-96 min-h-72 w-full min-w-72 items-center justify-center overflow-hidden rounded bg-background">
+    <div className="full-content relative flex h-full max-h-96 min-h-72 w-full min-w-72 items-center justify-center overflow-hidden rounded-xl bg-background">
       <Marquee {...args}>
         <Content />
       </Marquee>
@@ -78,7 +78,7 @@ export const Primary: Story = {
 export const Vertical: Story = {
   args: { vertical: true },
   render: (args) => (
-    <div className="full-content relative flex h-full max-h-96 min-h-72 w-full min-w-72 items-center justify-center overflow-hidden rounded-md bg-background">
+    <div className="full-content relative flex h-full max-h-96 min-h-72 w-full min-w-72 items-center justify-center overflow-hidden rounded-xl bg-background">
       <Marquee className="items-center" {...args}>
         <Content />
       </Marquee>
@@ -91,7 +91,7 @@ export const Multiple: Story = {
   render: (args) => (
     <div
       className={cn(
-        "full-content relative flex h-full max-h-96 min-h-72 w-full min-w-72 items-center justify-center overflow-hidden rounded-md bg-background",
+        "full-content relative flex h-full max-h-96 min-h-72 w-full min-w-72 items-center justify-center overflow-hidden rounded-xl bg-background",
         {
           "flex-row": args.vertical,
           "flex-col": !args.vertical,

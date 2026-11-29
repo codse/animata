@@ -1,0 +1,1771 @@
+/*
+ * 60 / 30 / 10.
+ * 60  canvas: the content area (--background).
+ * 30  shade: sidebar, preview tiles, stage, fields; --shade-hover and --shade-strong step it
+ *     up for hover and selected, --border draws its edge. One warm hue for every step.
+ * 10  ink for actions, active labels and focus; the brand yellow for highlights only.
+ */
+.library-shell {
+  /* One preview surface for gallery tiles and the stage: a softer step of the shade, because
+     tiles fill most of the canvas and the full shade would outweigh it. */
+  --preview-surface: color-mix(in oklab, hsl(var(--shade)) 62%, hsl(var(--background)));
+  --preview-radius: var(--radius-container);
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --layer-toolbar: 30;
+  --layer-mobile-header: 35;
+  --layer-sidebar: 40;
+  --layer-scrim: 44;
+  --layer-drawer: 45;
+  --background: 45 25% 98.6%;
+  --shade: 42 16% 94.6%;
+  --shade-hover: 41 13% 92.2%;
+  --shade-strong: 40 11% 89.4%;
+  --border: 40 10% 86.6%;
+  /* Raised: a control that sits on a shade (fields in the sidebar, the active segment). */
+  --raised: 0 0% 100%;
+  --radius-container: 12px;
+  /* Depth, not lines: regions differ by surface; only things above the page cast shadow.
+     float is for panels over content; raise is for a selected pill on a track. */
+  --elevation-float:
+    0 1px 2px rgb(0 0 0 / 0.04), 0 6px 16px -4px rgb(0 0 0 / 0.08),
+    0 24px 48px -16px rgb(0 0 0 / 0.16);
+  --elevation-raise: 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 1px 2px rgb(0 0 0 / 0.08);
+  --radius-control: 10px;
+  --radius-inner: 8px;
+  --gutter: 24px;
+  --sidebar-width: 240px;
+  /* The shared top row (wordmark, page titles, breadcrumbs) sits at y 8 to 40. */
+  --top-row: 8px;
+  --foreground: 40 8% 12%;
+  --muted-foreground: 40 5% 41%;
+  --muted: var(--shade);
+  --highlight: 48 100% 50%;
+  --sidebar-background: var(--shade);
+  --sidebar-active: var(--shade-strong);
+  --ring: 40 8% 12%;
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-border: hsl(var(--border));
+  background: hsl(var(--sidebar-background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans);
+}
+.dark .library-shell {
+  --background: 40 5% 6.5%;
+  --shade: 40 4% 10.2%;
+  --shade-hover: 40 3% 13%;
+  --shade-strong: 40 3% 16%;
+  --border: 40 3% 18.5%;
+  --raised: 40 3% 19.5%;
+  /* Dark surfaces need a faint edge to separate; light ones do not. */
+  --elevation-float: 0 0 0 1px rgb(255 255 255 / 0.07), 0 24px 48px -16px rgb(0 0 0 / 0.7);
+  --elevation-raise: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4);
+  --foreground: 40 12% 93%;
+  --muted-foreground: 40 4% 63%;
+  --ring: 40 12% 93%;
+}
+.library-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sidebar-width);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: var(--top-row) 12px 12px;
+  z-index: var(--layer-sidebar);
+  background: hsl(var(--sidebar-background));
+}
+.library-sidebar-brand {
+  /* The shared top row on every page, with page titles and breadcrumbs. */
+  display: flex;
+  align-items: center;
+  height: 32px;
+  margin-bottom: 16px;
+  padding: 0 0 0 8px;
+}
+.sidebar-toggle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  border-radius: var(--radius-inner);
+  color: hsl(var(--muted-foreground));
+  transition:
+    background-color 130ms,
+    color 130ms;
+}
+.sidebar-toggle:hover {
+  background: hsl(var(--shade-hover));
+  color: hsl(var(--foreground));
+}
+.sidebar-toggle:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: -2px;
+}
+/* Collapsed, the desktop sidebar is a rail: the toggle, search and the theme switch. Its links
+   stay out of the tab order until it opens again. */
+html[data-sidebar="collapsed"] .library-shell:not(.library-sidebar-mobile) {
+  --sidebar-width: 56px;
+}
+html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
+  :is(
+      .library-wordmark,
+      .library-sidebar-nav,
+      .sidebar-colophon > a,
+      .sidebar-search kbd,
+      .sidebar-search span
+    ) {
+    display: none;
+  }
+  .library-sidebar-brand {
+    padding: 0;
+  }
+  .sidebar-toggle {
+    margin-left: 0;
+  }
+  .sidebar-search > button {
+    width: 32px;
+    padding: 0;
+  }
+  .library-sidebar-bottom {
+    margin-top: auto;
+  }
+  .sidebar-colophon > button {
+    margin-left: 0;
+    width: 32px;
+    height: 32px;
+  }
+}
+.library-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-brand);
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+.brand-period {
+  color: currentColor;
+}
+/* A flat raised field: the one step up from the sidebar shade, no edge, no shadow. */
+.sidebar-search {
+  position: relative;
+  margin-bottom: 24px;
+}
+.sidebar-search > svg {
+  /* Sits in the nav icon column (x 20) at the nav icon size. */
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  left: 8px;
+  color: hsl(var(--muted-foreground));
+  pointer-events: none;
+}
+.sidebar-search > button {
+  width: 100%;
+  height: var(--app-ui-button-height, 32px);
+  max-height: none;
+  gap: 8px;
+  padding: 0 8px 0 32px;
+  border: 0;
+  box-shadow: none;
+  border-radius: var(--radius-inner);
+  background: hsl(var(--raised));
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-sans);
+  font-size: var(--app-ui-label-size, 13px);
+  line-height: var(--app-ui-label-line, 16px);
+  font-weight: 400;
+  transition: color 130ms;
+}
+.sidebar-search > button:hover {
+  background: hsl(var(--raised));
+  color: hsl(var(--foreground));
+}
+.sidebar-search > button:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+.sidebar-search kbd {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: hsl(var(--shade));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  color: hsl(var(--muted-foreground));
+}
+.library-sidebar-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.sidebar-primary {
+  margin-bottom: 24px;
+}
+/* Section labels step down a size and sit in the subtle color, so the links lead. */
+.sidebar-section-label {
+  margin: 0 8px 4px;
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: var(--app-ui-medium, 500);
+}
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+  padding: 0 8px;
+  margin-block: 2px;
+  border-radius: var(--radius-inner);
+  white-space: nowrap;
+  height: 28px;
+  min-height: 28px;
+  font-size: var(--app-ui-label-size, 13px);
+  line-height: var(--app-ui-label-line, 16px);
+  color: hsl(var(--foreground) / 0.8);
+  font-weight: var(--app-ui-medium, 500);
+  transition:
+    background-color 130ms,
+    color 130ms;
+}
+.sidebar-link:hover {
+  background: hsl(var(--shade-hover));
+  color: hsl(var(--foreground));
+}
+.sidebar-link[aria-current] {
+  background: hsl(var(--sidebar-active));
+  color: hsl(var(--foreground));
+  font-weight: 500;
+}
+.sidebar-link > svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  stroke-width: 1.75;
+}
+.sidebar-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+.library-sidebar-bottom {
+  padding-top: 16px;
+  margin-top: 12px;
+}
+.sidebar-colophon {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  color: hsl(var(--muted-foreground));
+}
+.sidebar-colophon > button {
+  margin-left: auto;
+}
+.sidebar-colophon > a {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.library-mobile-bar {
+  display: none;
+}
+.collection {
+  padding: 0 var(--gutter) var(--space-2xl);
+  container: gallery / inline-size;
+}
+html[data-browse-query] .collection {
+  visibility: hidden;
+}
+/* The title, its count and the tools share one 48px row, centered on the wordmark's row. */
+.collection-title {
+  display: flex;
+  flex-shrink: 0;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 32px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+/* The count is a small token beside the title, the same shade as the fields. */
+.collection-count {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: hsl(var(--shade));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+}
+/* With the sidebar on screen it lists the categories, so the row does not repeat them as tabs. */
+@media (min-width: 768px) {
+  html:not([data-sidebar="collapsed"]) .collection-filter-stack,
+  html:not([data-sidebar="collapsed"]) .collection-tools::before {
+    display: none;
+  }
+}
+.collection-filter-bars {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+.collection-filter-stack {
+  flex: 1;
+  min-width: 0;
+}
+.collection-tools {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-sm);
+  height: 32px;
+  margin-left: auto;
+}
+.collection-filter-stack:has(> .collection-toolbar) + .collection-tools {
+  margin-top: var(--space-xs);
+}
+.collection-tools::before {
+  content: "";
+  width: 1px;
+  height: 16px;
+  margin-right: var(--space-xs);
+  background: hsl(var(--border));
+}
+
+/* Sort shows every option at once: a raised pill slides between them on the shade track. */
+.collection-sort-segments.t-tabs {
+  flex-shrink: 0;
+  gap: 0;
+  height: 32px;
+  padding: 2px;
+  border-radius: var(--radius-control);
+  background: hsl(var(--shade));
+}
+.collection-sort-segments .t-tab {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: calc(var(--radius-control) - 2px);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: var(--app-ui-medium, 500);
+  color: hsl(var(--muted-foreground));
+}
+.collection-sort-segments .t-tab:hover,
+.collection-sort-segments .t-tab[aria-pressed="true"] {
+  color: hsl(var(--foreground));
+}
+.collection-sort-segments .t-tab:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: -2px;
+}
+.collection-sort-segments .t-tabs-pill {
+  top: 2px;
+  height: 28px;
+  border-radius: calc(var(--radius-control) - 2px);
+  background: hsl(var(--raised));
+  box-shadow: var(--elevation-raise);
+}
+.collection-sort {
+  display: none;
+  position: relative;
+  flex-shrink: 0;
+  color: hsl(var(--muted-foreground));
+}
+.collection-sort select {
+  appearance: none;
+  height: 32px;
+  padding: 0 26px 0 28px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  font-size: var(--app-ui-label-size, 13px);
+  line-height: var(--app-ui-label-line, 16px);
+  font-weight: var(--app-ui-medium, 500);
+  cursor: pointer;
+  transition:
+    background-color 130ms,
+    color 130ms;
+}
+.collection-sort select:hover {
+  background: hsl(var(--shade-hover));
+  color: hsl(var(--foreground));
+}
+.collection-sort select:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: -2px;
+}
+.collection-sort > svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.collection-sort > svg:first-of-type {
+  left: 8px;
+}
+.collection-sort > svg:last-of-type {
+  right: 8px;
+}
+.collection-subsection-reveal {
+  /* Clip the height reveal only; the row bleeds 10px past each side so labels align. */
+  overflow-x: visible;
+  overflow-y: clip;
+}
+.collection-results {
+  position: relative;
+}
+/* Category tabs sit on a hairline that runs the width of the grid. Stuck, the bar is the same
+   48px at the top of the page, so nothing moves when it sticks. */
+.collection-filter-bars {
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-toolbar);
+  height: 48px;
+  /* The grid starts 8px under the row, stuck or not; the row is plain canvas, no edge. */
+  margin-bottom: var(--space-sm);
+  background: hsl(var(--background));
+}
+/* Tabs sit on a hairline, their baseline rather than a scroll effect, so the grid keeps a
+   little more room under it: with the sidebar collapsed, and on phones. */
+html[data-sidebar="collapsed"] .collection-filter-bars {
+  margin-bottom: var(--space-lg);
+  box-shadow: inset 0 -1px 0 hsl(var(--border));
+}
+@media (max-width: 767px) {
+  .collection-filter-bars {
+    margin-bottom: var(--space-lg);
+    box-shadow: inset 0 -1px 0 hsl(var(--border));
+  }
+}
+.collection-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) 0 var(--space-md);
+  background: hsl(var(--background));
+}
+.collection-subsections.t-tabs {
+  display: flex;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  height: 48px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  background: transparent;
+  border-radius: 0;
+}
+.collection-subsections::-webkit-scrollbar {
+  display: none;
+}
+.collection-subsections .t-tab {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 10px;
+  border-radius: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: var(--app-ui-medium, 500);
+  color: hsl(var(--muted-foreground));
+  white-space: nowrap;
+}
+.collection-subsections .t-tab[aria-current],
+.collection-subsections .t-tab:hover {
+  color: hsl(var(--foreground));
+}
+.collection-subsections .t-tab:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -6px;
+  border-radius: var(--radius-control);
+}
+/* The selected tab's underline: the sliding pill, cut down to a 2px rule under the label. */
+.collection-subsections .t-tabs-pill {
+  top: auto;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: hsl(var(--foreground));
+  clip-path: inset(0 10px);
+}
+@media (max-width: 767px) {
+  .workbench-collection-crumb {
+    display: none;
+  }
+}
+.collection-categories {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-padding-inline: 8px;
+  padding-inline: var(--space-md);
+}
+/* Set by the gallery while chips are hidden past that edge. */
+:is(.collection-categories, .collection-subsections) {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-start, 0px),
+    #000 calc(100% - var(--fade-end, 0px)),
+    transparent
+  );
+}
+:is(.collection-categories, .collection-subsections)[data-fade-start] {
+  --fade-start: 32px;
+}
+:is(.collection-categories, .collection-subsections)[data-fade-end] {
+  --fade-end: 32px;
+}
+.collection-categories::-webkit-scrollbar {
+  display: none;
+}
+.collection-categories a,
+.collection-category-all {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--app-ui-button-radius, 10px);
+  font-size: var(--app-ui-label-size, 13px);
+  color: hsl(var(--muted-foreground));
+  background: hsl(var(--shade));
+  transition:
+    color 130ms,
+    background 130ms;
+  line-height: var(--app-ui-label-line, 16px);
+  font-weight: var(--app-ui-medium, 500);
+}
+.collection-categories a:hover,
+.collection-category-all:hover {
+  color: hsl(var(--foreground));
+  background: hsl(var(--shade-hover));
+}
+.collection-categories a[aria-current],
+.collection-category-all[aria-current] {
+  color: hsl(var(--background));
+  background: hsl(var(--foreground));
+}
+.collection-categories a:focus-visible,
+.collection-category-all:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--gallery-columns, 1), minmax(0, 1fr));
+  gap: var(--space-lg);
+  list-style: none;
+  padding: 0;
+  overflow-x: clip;
+  position: relative;
+}
+.collection-item {
+  position: relative;
+  min-width: 0;
+}
+/* A tile is shaped like a folder, a step darker than the canvas, with no edge: the name sits
+   on a tab at the top left, an arrow fills the notch beside it, and the preview sits in the
+   body. The tab, the body and the curve joining them share one registered color so a hover
+   fades the whole shape at once. */
+@property --folder {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+.collection-example {
+  --folder: hsl(var(--shade));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 1;
+  isolation: isolate;
+  transition: --folder 160ms ease-out;
+}
+/* The preview fills the body and sits at its center. */
+.collection-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--folder);
+  border-radius: 0 16px 16px;
+}
+.example-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* Previews stay mounted once seen; skip rendering them while off-screen. */
+  content-visibility: auto;
+}
+/* A filled preview stops short of the tile's edges: an even 12px inset with its own corners, so
+   it reads as a window in the folder instead of a print bled off the page. */
+.example-frame[data-fill] {
+  inset: 12px;
+  border-radius: 8px;
+}
+.example-canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center;
+  /* Shown once the preview has measured its content and framed it. */
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+.example-canvas[data-framed] {
+  opacity: 1;
+}
+/* Let self-contained widgets provide the tile surface. */
+.example-frame[data-edge-to-edge] .example-canvas > div {
+  border-radius: 0;
+  box-shadow: none;
+}
+.example-link {
+  color: inherit;
+}
+.example-link:focus-visible {
+  outline: none;
+}
+.collection-item:has(.example-link:focus-visible) .collection-tab {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: -2px;
+}
+/* The name and the arrow are the tile's links; hovering either lights the whole folder. */
+.collection-item:has(.example-link:hover, .collection-go:hover) .collection-example {
+  --folder: hsl(var(--shade-hover));
+}
+.collection-caption {
+  display: flex;
+  align-items: flex-start;
+}
+.collection-tab {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  height: 36px;
+  padding: 10px 14px 0;
+  background: var(--folder);
+  border-radius: 14px 14px 0 0;
+}
+/* The inside curve where the tab's right edge meets the top of the body. */
+.collection-caption::after {
+  content: "";
+  order: 1;
+  flex-shrink: 0;
+  align-self: flex-end;
+  width: 12px;
+  height: 12px;
+  background: radial-gradient(circle at 100% 0, transparent 11.5px, var(--folder) 12px);
+}
+.collection-tab h2 {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  color: hsl(var(--foreground));
+}
+/* The category sits in the body's bottom-left corner, only while the grid mixes categories,
+   and only shows while the tile is hovered or focused. */
+.collection-category {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(2px);
+  transition:
+    opacity 160ms ease-out,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+/* A round arrow in the notch, in the tile's shade. Hovered, the arrow turns to point right. */
+.collection-go {
+  order: 2;
+  display: grid;
+  flex-shrink: 0;
+  margin: 3px 0 0 auto;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--folder);
+  color: hsl(var(--foreground));
+}
+.collection-go svg {
+  transition: transform 320ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.collection-item:has(.example-link:hover, .collection-go:hover, .example-link:focus-visible)
+  .collection-category {
+  opacity: 1;
+  transform: none;
+}
+.collection-item:has(.example-link:hover, .collection-go:hover, .example-link:focus-visible)
+  .collection-go
+  svg {
+  transform: rotate(45deg);
+}
+/* Tiles fade in when they mount; tiles that stay across a filter change do not move or replay. */
+@keyframes collection-item-in {
+  from {
+    opacity: 0;
+  }
+}
+.collection-item {
+  animation: collection-item-in 160ms ease-out;
+}
+/* While a new filter renders, the outgoing results dim instead of shuffling. */
+.collection-grid {
+  transition: opacity 120ms ease-out;
+}
+.collection-grid[data-pending] {
+  opacity: 0.6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .collection-item {
+    animation: none;
+  }
+  .collection-grid {
+    transition: none;
+  }
+}
+/* The sponsor tile: a folder like the rest, with the ad's image and copy in its body. It stays
+   out of the grid until the ad has loaded, so a blocked or empty slot leaves no hole. */
+.collection-sponsor:not(:has(#carbonads)) {
+  display: none;
+}
+.collection-sponsor .collection-tab h2 {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+.collection-sponsor #carbon-container {
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 12px;
+}
+/* The image takes whatever height the copy leaves, so the copy is never cut off. */
+.collection-sponsor #carbonads,
+.collection-sponsor #carbonads > span,
+.collection-sponsor .carbon-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  min-height: 0;
+}
+.collection-sponsor #carbonads {
+  font-size: 13px;
+  line-height: 18px;
+}
+.collection-sponsor .carbon-wrap {
+  flex: 1;
+}
+.collection-sponsor .carbon-img {
+  flex: 1;
+  min-height: 0;
+}
+.collection-sponsor .carbon-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.collection-sponsor .carbon-text {
+  color: hsl(var(--foreground));
+  text-decoration: none;
+}
+.collection-sponsor .carbon-poweredby {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: hsl(var(--muted-foreground));
+  text-decoration: none;
+}
+.collection-sponsor a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Stands in for the ad on local hosts, where Carbon never loads, so the slot's place and size
+   can be checked. The live site never renders it. */
+.ad-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 330px;
+  max-width: 100%;
+  height: 160px;
+  border: 1px dashed hsl(var(--muted-foreground) / 0.4);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  color: hsl(var(--muted-foreground));
+  text-align: center;
+}
+.ad-placeholder span {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ad-placeholder small {
+  font-size: 10px;
+}
+.collection-sponsor .ad-placeholder {
+  width: 100%;
+  height: 100%;
+}
+/* The tile's rules for Carbon's own markup would stretch the placeholder's label. */
+.collection-sponsor #carbonads.ad-placeholder {
+  gap: 4px;
+}
+.collection-sponsor #carbonads.ad-placeholder > span {
+  display: block;
+  height: auto;
+}
+
+/* PixelReveal: a canvas over the content, solid in the backdrop color until the reveal starts,
+   then cleared cell by cell. It covers only while armed on the client. */
+.pixel-reveal {
+  position: relative;
+}
+.pixel-reveal-canvas {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.pixel-reveal[data-pixel-cover] {
+  overflow: hidden;
+}
+.pixel-reveal[data-pixel-cover] .pixel-reveal-canvas {
+  display: block;
+  background: var(--pixel-cover);
+}
+.pixel-reveal[data-pixel-revealing] .pixel-reveal-canvas {
+  background: none;
+}
+
+/* A sign-up under the end note, for readers who reached the last component. It takes the tile's
+   shade and corners, so it reads as part of the gallery: copy on the left, the form on the right,
+   stacked on narrow pages. */
+.collection-subscribe {
+  display: grid;
+  gap: 20px;
+  align-items: center;
+  margin: 8px 0 32px;
+  padding: 24px;
+  border-radius: 16px;
+  /* biome-ignore lint/correctness/noUnknownProperty: corner-shape is new; browsers without it keep the round corner. */
+  corner-shape: squircle;
+  background: hsl(var(--shade));
+}
+@container page (min-width: 720px) {
+  .collection-subscribe {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+    gap: 40px;
+    padding: 32px;
+  }
+}
+.collection-subscribe-eyebrow {
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+.collection-subscribe h2 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: hsl(var(--foreground));
+  text-wrap: balance;
+}
+/* Actions are ink across the site; the shared form's accent button is hard to read in dark mode. */
+.collection-subscribe-form button[type="submit"] {
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+.collection-subscribe-copy > p:last-child {
+  max-width: 44ch;
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 22px;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+
+/* The end of the gallery: a quiet note between two pen flourishes, mirrored, that draw
+   themselves in toward the note when it scrolls into view. */
+.collection-end {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 0 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+/* Drawn at 96 by 16 and shown at 60 wide, so the line is a hairline beside the 11px text. */
+.collection-flourish {
+  flex-shrink: 0;
+  width: 60px;
+  height: auto;
+  color: hsl(var(--muted-foreground) / 0.7);
+}
+.collection-flourish:last-child {
+  transform: scaleX(-1);
+}
+.collection-flourish path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.collection-flourish circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+}
+.collection-end span {
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 400ms ease-out 500ms;
+}
+.collection-end[data-drawn] .collection-flourish path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1100ms cubic-bezier(0.65, 0, 0.35, 1) 160ms;
+}
+.collection-end[data-drawn] .collection-flourish circle {
+  transform: none;
+  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.collection-end[data-drawn] span {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .collection-flourish path,
+  .collection-end[data-drawn] .collection-flourish path {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+  .collection-flourish circle,
+  .collection-end span {
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
+}
+@media (max-width: 600px) {
+  .collection-flourish {
+    width: 44px;
+  }
+}
+/* Scroll sentinel: reaching it loads the next page of tiles. */
+.collection-more {
+  height: 1px;
+}
+@container gallery (min-width: 500px) {
+  .collection-grid {
+    --gallery-columns: 2;
+  }
+}
+@container gallery (min-width: 740px) {
+  .collection-grid {
+    --gallery-columns: 3;
+  }
+}
+@container gallery (min-width: 980px) {
+  .collection-grid {
+    --gallery-columns: 4;
+  }
+}
+@container gallery (min-width: 1350px) {
+  .collection-grid {
+    --gallery-columns: 5;
+  }
+}
+
+@media (max-width: 767px) {
+  .library-sidebar:not(.library-sidebar-mobile) {
+    display: none;
+  }
+  .library-mobile-bar {
+    position: sticky;
+    top: 0;
+    z-index: var(--layer-mobile-header);
+    display: flex;
+    height: 56px;
+    padding: 0 16px;
+    align-items: center;
+    justify-content: space-between;
+    background: hsl(var(--background));
+  }
+  .library-mobile-bar .library-wordmark {
+    font-size: 22px;
+  }
+  /* The breadcrumb sticks under the mobile header instead of sliding beneath it. */
+  .library-main .workbench-breadcrumb {
+    top: 56px;
+  }
+  .collection {
+    padding: 8px 16px 24px;
+  }
+  /* Phones: the title and tools on one row, the tabs on the next. */
+  .collection-filter-bars {
+    flex-wrap: wrap;
+    height: auto;
+    column-gap: var(--space-sm);
+  }
+  .collection-title {
+    flex: 1;
+    min-height: 48px;
+    align-items: center;
+  }
+  .collection-filter-stack {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .collection-filter-bars {
+    position: sticky;
+  }
+  .collection-sort-segments.t-tabs {
+    display: none;
+  }
+  .collection-sort {
+    display: block;
+  }
+  .collection-tools {
+    gap: 0;
+    margin-right: -8px;
+  }
+  .collection-tools::before {
+    display: none;
+  }
+  .collection-tools {
+    height: 44px;
+  }
+  .collection-sort select {
+    height: 44px;
+  }
+  /* Below the 56px phone bar, which already gives the stuck row its top edge. */
+  .collection-filter-bars {
+    top: 56px;
+  }
+  /* Sort is icon-only on phones so the chips keep the row; the native picker shows the options. */
+  .collection-sort select {
+    width: 44px;
+    padding: 0;
+    color: transparent;
+  }
+  .collection-sort > svg:first-of-type {
+    left: 15px;
+  }
+  .collection-sort > svg:last-of-type {
+    display: none;
+  }
+  .collection-toolbar {
+    top: 56px;
+    gap: 8px;
+  }
+  .collection-categories a,
+  .collection-category-all,
+  .collection-sort select {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .example-frame,
+  .collection-example,
+  .collection-go svg,
+  .collection-category,
+  .sidebar-link,
+  .collection-categories a,
+  .collection-category-all {
+    transition: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .library-shell {
+    --muted-foreground: 0 0% 25%;
+    --border: 0 0% 45%;
+  }
+  .dark .library-shell {
+    --muted-foreground: 0 0% 80%;
+    --border: 0 0% 65%;
+  }
+}
+
+.component-detail-title {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 44px;
+  letter-spacing: -0.012em;
+}
+.component-workbench {
+  font-family: var(--font-sans);
+}
+/* Sticky like the pager, so a component page is bar, content, pager. Its row lines up with the
+   wordmark. */
+.workbench-breadcrumb {
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-toolbar);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  height: calc(var(--top-row) * 2 + 32px);
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid hsl(var(--border));
+  background: hsl(var(--background));
+  font-size: var(--app-ui-label-size, 13px);
+  line-height: var(--app-ui-label-line, 16px);
+  font-weight: var(--app-ui-medium, 500);
+}
+.workbench-breadcrumb a {
+  color: hsl(var(--muted-foreground));
+}
+.workbench-breadcrumb a:hover {
+  color: hsl(var(--foreground));
+}
+.workbench-github {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  margin-right: -10px;
+  border-radius: 8px;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.workbench-github:hover {
+  background: hsl(var(--shade));
+}
+.workbench-github svg {
+  width: 16px;
+  height: 16px;
+}
+.workbench-panels {
+  /* One column: the title, the preview and the docs share one width, from the gutter. */
+  --workbench-width: 800px;
+  display: grid;
+  grid-template-columns: minmax(0, var(--workbench-width));
+  gap: 24px;
+  width: 100%;
+  padding: 32px var(--gutter) 48px;
+}
+/* Title and description on the left, the sponsor on the right; stacked on narrow pages. The
+   sponsor takes no space until an ad (or the local placeholder) is there. */
+.workbench-header {
+  display: grid;
+  gap: 16px;
+}
+@container page (min-width: 720px) {
+  .workbench-header:has(#carbonads) {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 24px;
+    align-items: start;
+  }
+}
+.workbench-sponsor:not(:has(#carbonads)) {
+  display: none;
+}
+.workbench-sponsor #carbon-container {
+  min-height: 0;
+  margin: 0;
+}
+.workbench-sponsor #carbonads:not(.ad-placeholder) > span,
+.workbench-sponsor .carbon-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.workbench-sponsor #carbonads {
+  font-size: 13px;
+  line-height: 18px;
+}
+/* Image beside the copy, so the header stays about as tall as the title block. */
+.workbench-sponsor .carbon-wrap {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+}
+.workbench-sponsor .carbon-img {
+  flex: none;
+  width: 130px;
+}
+.workbench-sponsor .carbon-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.workbench-sponsor .carbon-text {
+  color: hsl(var(--foreground));
+  text-decoration: none;
+}
+.workbench-sponsor .carbon-poweredby {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: hsl(var(--muted-foreground));
+  text-decoration: none;
+}
+.workbench-sponsor .ad-placeholder {
+  width: 100%;
+  height: 120px;
+}
+.workbench-heading > p {
+  color: hsl(var(--muted-foreground));
+  font-size: 16px;
+  line-height: 24px;
+  margin-top: 8px;
+  font-weight: 400;
+}
+.workbench-information {
+  width: 100%;
+  min-width: 0;
+}
+/* The detail tabs lead; Copy for AI holds the end of the same row. */
+.workbench-tabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-top: 24px;
+}
+.copy-for-ai {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--app-ui-label-size, 13px);
+  line-height: var(--app-ui-label-line, 16px);
+  color: hsl(var(--muted-foreground));
+}
+.copy-for-ai :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-inner);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+/* A split button: the page copy, then a chevron that opens the rest. */
+.copy-for-ai .copy-for-ai-more {
+  width: 28px;
+  padding: 0;
+  justify-content: center;
+}
+.copy-for-ai :is(button, a):hover,
+.copy-for-ai .copy-for-ai-more[data-state="open"] {
+  color: hsl(var(--foreground));
+  background: hsl(var(--shade-hover));
+}
+.copy-for-ai :is(button, a):focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+.copy-menu {
+  z-index: var(--layer-scrim);
+  min-width: 232px;
+  padding: 4px;
+  border-radius: var(--radius-control);
+  background: hsl(var(--raised));
+  box-shadow: var(--elevation-float);
+  color: hsl(var(--foreground));
+  font-size: var(--app-ui-label-size, 13px);
+  line-height: var(--app-ui-label-line, 16px);
+  font-weight: var(--app-ui-medium, 500);
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+  animation: copy-menu-in 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes copy-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+.copy-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-inner);
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+}
+.copy-menu-item svg {
+  flex: none;
+  color: hsl(var(--muted-foreground));
+}
+.copy-menu-item[data-highlighted] {
+  background: hsl(var(--shade-hover));
+}
+.copy-menu-item[data-highlighted] svg {
+  color: hsl(var(--foreground));
+}
+.copy-menu-icon {
+  flex: none;
+  width: 14px;
+}
+.copy-menu .copy-menu-trail {
+  margin-left: auto;
+}
+.copy-menu-separator {
+  height: 1px;
+  margin: 4px -4px;
+  background: hsl(var(--border));
+}
+@media (prefers-reduced-motion: reduce) {
+  .copy-menu {
+    animation: none;
+  }
+}
+.workbench-tabs.t-tabs {
+  --tabs-bar-bg: hsl(var(--shade));
+  --tabs-pill-bg: hsl(var(--raised));
+  --tabs-text-muted: hsl(var(--muted-foreground));
+  --tabs-text-active: hsl(var(--foreground));
+  padding: 2px;
+  font-size: var(--app-ui-label-size, 13px);
+  border-radius: var(--radius-container);
+  line-height: var(--app-ui-label-line, 16px);
+  font-weight: var(--app-ui-medium, 500);
+}
+.workbench-tabs .t-tab,
+.workbench-tabs .t-tabs-pill {
+  border-radius: var(--radius-control);
+  min-height: var(--app-ui-button-height, 32px);
+}
+.workbench-tabs .t-tabs-pill {
+  top: 2px;
+}
+/* MDX paragraphs default to a 28px line; guide copy reads at 24px. */
+.workbench-guide p {
+  line-height: 24px;
+}
+.workbench-tabs .t-tab[aria-selected="true"] {
+  font-weight: 500;
+}
+.workbench-panel-slide {
+  overflow: clip;
+}
+.workbench-panel-slide[data-input="keyboard"] {
+  --page-slide-dur: 0ms;
+  --page-fade-dur: 0ms;
+}
+.workbench-panel-slide.t-page-slide .t-page[data-state="active"] {
+  position: relative;
+}
+/* Skip rendering the hidden panel once its fade-out ends; it reappears at the start of its fade-in. */
+.workbench-panel-slide.t-page-slide .t-page:not([data-state="active"]) {
+  content-visibility: hidden;
+  transition-property: opacity, transform, filter, content-visibility;
+  transition-behavior: allow-discrete;
+}
+.workbench-guide,
+.workbench-source {
+  padding-top: 16px;
+  font-size: var(--app-ui-body-size, 14px);
+  line-height: var(--app-ui-body-line, 20px);
+  font-weight: 400;
+}
+.workbench-guide h2 {
+  font-size: var(--app-ui-title-size, 16px);
+  line-height: var(--app-ui-title-line, 20px);
+  font-weight: var(--app-ui-medium, 500);
+  letter-spacing: -0.015em;
+}
+.workbench-guide h3 {
+  font-size: var(--app-ui-title-size, 16px);
+  letter-spacing: -0.015em;
+  line-height: var(--app-ui-title-line, 20px);
+  font-weight: var(--app-ui-medium, 500);
+}
+.workbench-guide > :first-child {
+  margin-top: 8px;
+}
+.workbench-source figure {
+  margin-top: 0;
+}
+@media (max-width: 600px) {
+  .workbench-breadcrumb {
+    padding-inline: 16px;
+  }
+}
+/* The component page tightens by the width it is given, not the window. */
+@container page (max-width: 600px) {
+  .workbench-panels {
+    padding: 24px var(--gutter) 40px;
+  }
+  .component-detail-title {
+    font-size: 32px;
+    line-height: 36px;
+  }
+}
+
+.library-navigation-scrim {
+  position: fixed;
+  inset: 0;
+  background: #00000038;
+  backdrop-filter: blur(3px);
+  z-index: var(--layer-scrim);
+}
+.library-sidebar-mobile {
+  display: flex;
+  width: min(340px, calc(100vw - 32px));
+  inset: 0 auto 0 0;
+  z-index: var(--layer-drawer);
+  height: 100dvh;
+  padding-top: max(24px, env(safe-area-inset-top));
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  border-radius: 0 20px 20px 0;
+  box-shadow: 12px 0 50px #00000014;
+}
+.library-sidebar-mobile .library-sidebar-brand {
+  justify-content: space-between;
+  /* Room for the 44px close button. */
+  height: 44px;
+  margin-bottom: 12px;
+}
+.sidebar-dismiss {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.library-sidebar-mobile .sidebar-search > button {
+  height: var(--app-ui-button-height, 32px);
+}
+.library-sidebar-mobile .sidebar-search > svg {
+  top: 9px;
+}
+.library-sidebar-nav {
+  overscroll-behavior: contain;
+}
+.library-sidebar-mobile .sidebar-colophon {
+  min-height: 44px;
+}
+.library-mobile-bar > button {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+}
+.library-mobile-bar > button:active,
+.sidebar-dismiss:active {
+  background: hsl(var(--shade-strong));
+}
+
+/* Component pager: stays on screen at the bottom while the page scrolls. Fixed-width steps so the
+   layout never shifts with a neighbor's name; the scrubber between them is a pointer shortcut. */
+.component-pager {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--layer-toolbar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px var(--gutter) max(8px, env(safe-area-inset-bottom, 0px));
+  background: hsl(var(--background));
+}
+/* Content fades out above the pager instead of meeting a line. */
+.component-pager::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: 24px;
+  background: linear-gradient(to bottom, hsl(var(--background) / 0), hsl(var(--background)));
+  pointer-events: none;
+}
+.pager-step {
+  display: flex;
+  flex: 0 0 200px;
+  align-items: center;
+  gap: 10px;
+  width: 200px;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px 0 6px;
+  border-radius: var(--radius-container);
+  background: hsl(var(--shade));
+  color: hsl(var(--foreground));
+  transition: background-color 150ms ease;
+}
+.pager-step[data-direction="next"] {
+  flex-direction: row-reverse;
+  padding: 0 6px 0 14px;
+  text-align: right;
+  background: hsl(var(--shade-strong));
+}
+.pager-step[data-empty] {
+  visibility: hidden;
+}
+.pager-step:hover {
+  background: hsl(var(--shade-hover));
+}
+.pager-step[data-direction="next"]:hover {
+  background: hsl(var(--shade-strong) / 0.7);
+}
+.pager-step:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+.pager-arrow {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-inner);
+  background: hsl(var(--raised));
+}
+.pager-label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.pager-label small {
+  font-size: 11px;
+  line-height: 14px;
+  color: hsl(var(--muted-foreground));
+}
+.pager-label span {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pager-scrubber {
+  position: relative;
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+}
+.pager-lines {
+  display: flex;
+  align-items: flex-end;
+  max-width: 100%;
+  height: 46px;
+  padding-bottom: 6px;
+  overflow: hidden;
+}
+.pager-line {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-end;
+  justify-content: center;
+  width: 8px;
+  height: 100%;
+}
+.pager-line > span {
+  width: 1px;
+  height: 10px;
+  background: hsl(var(--muted-foreground) / 0.5);
+  transform-origin: 50% 100%;
+}
+.pager-line[data-current] > span {
+  background: hsl(var(--foreground));
+}
+.pager-line:hover > span {
+  background: hsl(var(--foreground));
+}
+.pager-hint {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  padding: 4px 8px;
+  background: hsl(var(--shade-strong));
+  color: hsl(var(--foreground));
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: left 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: none), (pointer: coarse), (max-width: 767px) {
+  .pager-scrubber {
+    visibility: hidden;
+  }
+}
+@media (max-width: 767px) {
+  .component-pager {
+    padding-inline: 16px;
+  }
+  .pager-step {
+    flex-basis: 140px;
+    width: 140px;
+  }
+  .pager-label small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pager-hint,
+  .pager-step {
+    transition: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .library-navigation-scrim {
+    backdrop-filter: none;
+  }
+}
+
+/* Grid density follows viewport width, so retained examples never resize on filtering. */
+/* Fixed story canvases keep the same composition at every thumbnail size. */
+.example-frame[data-preview="list-flipping-cards--primary"] .example-canvas > div {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.example-frame[data-preview="list-menu-animation--primary"] h1 {
+  font-size: 36px;
+  line-height: 40px;
+  translate: -48px 0;
+  transform: none;
+}
+.example-frame[data-preview="list-menu-animation--primary"] svg {
+  width: 40px;
+  height: 40px;
+}
+
+.collection-categories.t-tabs {
+  --tabs-pill-bg: hsl(var(--foreground));
+  --tabs-text-muted: hsl(var(--muted-foreground));
+  --tabs-text-active: hsl(var(--foreground));
+  background: transparent;
+  border-radius: 0;
+  display: flex;
+  padding-block: 3px;
+}
+.collection-categories .t-tabs-pill {
+  height: 32px;
+}
+.collection-categories .t-tab[aria-current] {
+  background: transparent;
+  color: hsl(var(--background));
+}
+.collection-categories .t-tab {
+  height: 32px;
+}
+@media (max-width: 767px) {
+  .collection-categories .t-tabs-pill,
+  .collection-categories .t-tab {
+    height: 44px;
+  }
+  .workbench-tabs .t-tab,
+  .workbench-tabs .t-tabs-pill {
+    height: 44px;
+  }
+}
+
+.library-main {
+  background: hsl(var(--background));
+}
+html {
+  scrollbar-gutter: stable;
+}
+/* The smooth-scroll library clips the root while it is stopped, and it stops under every scroll
+   lock (menus, dialogs). A clipped root turns the locked <body> into its own scroll box, which
+   drops the sticky bars out of the viewport. The lock already stops scrolling, so keep the root
+   visible. */
+html.lenis.lenis-stopped:not(.lenis-autoToggle) {
+  overflow: visible;
+}
+@media (min-width: 768px) {
+  /* Content sits flush beside the sidebar; the two surfaces meet without a line. */
+  .library-main {
+    margin-left: var(--sidebar-width);
+    min-height: 100svh;
+  }
+}
+
+/* Sidebar counts are values: mono, a step smaller, subtle. */
+.sidebar-count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+}
+@media (max-width: 767px) {
+  .library-shell {
+    --gutter: 16px;
+  }
+}

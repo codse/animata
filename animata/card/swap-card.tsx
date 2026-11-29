@@ -36,12 +36,20 @@ export default function SwapCard({
   };
 
   return (
-    <div className="h-[50%] w-96 rounded-md bg-gray-100 p-4">
-      <div className="flex h-full w-full gap-4 overflow-hidden">
-        <button onClick={handleSwap} type="button" className="m-auto h-12 w-14 border-2 p-3">
-          {isFirstBoxVisible ? <LaptopMinimal color="black" /> : <LocateOff color="black" />}
+    <div className="w-[420px] max-w-full rounded-4xl [corner-shape:squircle] bg-muted p-6 text-foreground shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)]">
+      <div className="flex w-full gap-4 overflow-hidden">
+        <button
+          onClick={handleSwap}
+          type="button"
+          className="m-auto flex size-12 shrink-0 items-center justify-center rounded-md border border-border bg-card"
+        >
+          {isFirstBoxVisible ? (
+            <LaptopMinimal className="size-5" />
+          ) : (
+            <LocateOff className="size-5" />
+          )}
         </button>
-        <div className="relative h-80 w-80 overflow-hidden bg-none transition-transform duration-700 ease-in-out">
+        <div className="relative h-80 flex-1 overflow-hidden transition-transform duration-700 ease-in-out">
           <div
             className={cn(
               "absolute flex h-full w-full items-center justify-center transition-transform duration-700 ease-in-out",
@@ -49,57 +57,53 @@ export default function SwapCard({
               firstImageClass,
             )}
           >
-            <FlipCard className="h-72">
+            <FlipCard className="w-60">
               <FlipCard.Front>
                 <img
                   src={firstImage}
                   alt={firstTitle}
-                  className="h-full w-full rounded-2xl object-cover shadow-2xl shadow-black/40"
+                  className="h-full w-full rounded-2xl [corner-shape:squircle] object-cover"
                 />
-                <div className="absolute bottom-4 left-4 text-xl font-bold text-white">
+                <div className="absolute inset-x-6 bottom-6 text-lg font-semibold leading-tight text-white">
                   {firstTitle}
                 </div>
               </FlipCard.Front>
-              <FlipCard.Back className="rounded-2xl bg-black/80 p-4 text-slate-200">
-                <p className="mt-1 border-t border-t-gray-200 py-4 text-base font-medium leading-normal text-gray-100">
-                  {firstDescription}
-                </p>
+              <FlipCard.Back className="rounded-2xl [corner-shape:squircle] border border-border bg-card p-6 text-card-foreground">
+                <p className="text-[15px] text-muted-foreground">{firstDescription}</p>
               </FlipCard.Back>
             </FlipCard>
           </div>
           <div
             className={cn(
-              "bg-unset absolute flex h-full w-full items-center justify-center transition-transform duration-700 ease-in-out",
+              "absolute flex h-full w-full items-center justify-center transition-transform duration-700 ease-in-out",
               isFirstBoxVisible ? "translate-y-full transform" : "translate-y-0 transform",
               secondImageClass,
             )}
           >
-            <FlipCard className="h-72">
+            <FlipCard className="w-60">
               <FlipCard.Front>
                 <img
                   src={secondImage}
                   alt={secondTitle}
-                  className="h-full w-full rounded-2xl object-cover shadow-2xl shadow-black/40"
+                  className="h-full w-full rounded-2xl [corner-shape:squircle] object-cover"
                 />
-                <div className="absolute bottom-4 left-4 text-xl font-bold text-white">
+                <div className="absolute inset-x-6 bottom-6 text-lg font-semibold leading-tight text-white">
                   {secondTitle}
                 </div>
               </FlipCard.Front>
-              <FlipCard.Back className="rounded-2xl bg-black/80 p-4 text-slate-200">
-                <p className="mt-1 border-t border-t-gray-200 py-4 text-base font-medium leading-normal text-gray-100">
-                  {secondDescription}
-                </p>
+              <FlipCard.Back className="rounded-2xl [corner-shape:squircle] border border-border bg-card p-6 text-card-foreground">
+                <p className="text-[15px] text-muted-foreground">{secondDescription}</p>
               </FlipCard.Back>
             </FlipCard>
           </div>
         </div>
       </div>
-      <div className="mt-4 font-bold text-black">
+      <div className="mt-6">
         <WaveReveal
           mode="word"
           duration="300ms"
           text={story}
-          className="md:text-md text-md font-medium"
+          className="justify-start px-0 text-[15px] font-normal text-muted-foreground md:px-0 md:text-[15px]"
         />
       </div>
     </div>

@@ -18,7 +18,7 @@ const BLUR_DEMO = {
 } as const;
 
 const footerLinkClassName = cn(
-  "gap-1.5 text-[12px] font-medium tracking-[0.02em] text-white/92",
+  "gap-1.5 text-sm font-medium text-white/92",
   "focus-visible:ring-white/70 focus-visible:ring-offset-0 lg:min-h-0",
 );
 
@@ -85,7 +85,7 @@ export const Blur: Story = {
           <SiblingFocusNav.Link
             key={label}
             href="#"
-            className="font-(family-name:--font-display) text-2xl tracking-tight focus-visible:ring-[#d4a373] sm:text-3xl lg:min-h-0"
+            className="font-(family-name:--font-display) text-[22px] tracking-tight focus-visible:ring-[#d4a373] sm:text-4xl lg:min-h-0"
             style={{ color: BLUR_DEMO.link }}
           >
             {label}

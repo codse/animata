@@ -90,7 +90,7 @@ const TimelineItem: React.FC<TimelineItemProps> = ({
     width: styles.dotSize,
     height: styles.dotSize,
     borderColor: isDotActive ? styles.activeDotColor : styles.dotColor,
-    backgroundColor: isDotActive ? styles.activeDotColor : "hsl(var(--background))",
+    backgroundColor: isDotActive ? styles.activeDotColor : "hsl(var(--card))",
     transform: isDotActive ? "scale(1.2)" : "scale(1)",
     transitionProperty: "background-color, border-color, transform",
     transitionDuration: `${DOT_DURATION}s`,
@@ -146,16 +146,18 @@ const TimelineItem: React.FC<TimelineItemProps> = ({
         </div>
         <div className="relative z-10 rounded-full border-4" style={dotStyle} />
       </div>
-      <div className={cn("grow leading-5", !isLast && "mb-3")}>
+      <div className={cn("grow", !isLast && "mb-4")}>
         {customRender ? (
           customRender(event)
         ) : (
           <>
-            <h3 className="text-lg font-semibold" style={titleStyle}>
+            <h3 className="text-[15px] font-medium leading-6" style={titleStyle}>
               {event.title}
             </h3>
-            <p style={{ color: styles.descriptionColor }}>{event.description}</p>
-            <span className="text-sm" style={{ color: styles.dateColor }}>
+            <p className="text-[15px]" style={{ color: styles.descriptionColor }}>
+              {event.description}
+            </p>
+            <span className="text-[13px]" style={{ color: styles.dateColor }}>
               {event.date}
             </span>
           </>
@@ -176,15 +178,15 @@ interface AnimatedTimelineProps {
 }
 
 const defaultStyles: TimelineStyles = {
-  lineColor: "#d1d5db",
+  lineColor: "hsl(var(--border))",
   activeLineColor: "#22c55e",
-  dotColor: "#d1d5db",
+  dotColor: "hsl(var(--border))",
   activeDotColor: "#22c55e",
   dotSize: "1.5rem",
   titleColor: "inherit",
   activeTitleColor: "#22c55e",
-  descriptionColor: "inherit",
-  dateColor: "inherit",
+  descriptionColor: "hsl(var(--muted-foreground))",
+  dateColor: "hsl(var(--muted-foreground))",
 };
 
 const EMPTY_TIMELINE_STYLES: Partial<TimelineStyles> = {};
@@ -211,7 +213,7 @@ export function AnimatedTimeline({
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: mouseLeave only clears hover state on the list container
-    <div className={`relative py-4 ${className}`} onMouseLeave={() => setActive(null)}>
+    <div className={cn("relative pt-4", className)} onMouseLeave={() => setActive(null)}>
       {events.map((event, index) => {
         const isDotActive = state.active !== null && index <= state.active;
         const isLineActive = state.active !== null && index < state.active;
@@ -268,11 +270,11 @@ export default function AnimatedTimelinePage({
   return (
     <div
       className={cn(
-        "container mx-auto rounded-lg bg-background px-8 pt-6 text-foreground",
+        "w-full max-w-md rounded-xl border bg-card p-6 text-card-foreground shadow-sm",
         containerClassName,
       )}
     >
-      <h1 className="text-2xl font-bold">{title || defaultTitle}</h1>
+      <h3 className="text-lg font-semibold leading-tight">{title || defaultTitle}</h3>
       <AnimatedTimeline
         events={events || DefaultEvents}
         className="max-w-2xl"

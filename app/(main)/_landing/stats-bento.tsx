@@ -12,24 +12,9 @@ import TypingText from "@/animata/text/typing-text";
 import ComponentLinkWrapper from "@/components/component-link-wrapper";
 import { Icons } from "@/components/icons";
 import RemountOnMouseIn from "@/components/remount-on-mouse-in";
-import { docsConfig } from "@/config/docs";
-import { siteStats } from "@/config/site-stats";
 import { cn } from "@/lib/utils";
 
-// Get component categories from the sidebar nav (skip Getting Started + Contributing)
-const categories = docsConfig.sidebarNav.flatMap((item) =>
-  item.title === "Getting Started" || item.title === "Contributing"
-    ? []
-    : [
-        {
-          label: item.title,
-          href: item.items?.[0]?.href ?? item.href ?? "/docs",
-          count: item.items?.length ?? 0,
-        },
-      ],
-);
-
-const components = siteStats.componentCount;
+import { useHomeStats } from "./home-stats";
 
 const stargazers = [
   {
@@ -147,6 +132,7 @@ function BentoCard({ children, className }: { children: React.ReactNode; classNa
 }
 
 export default function StatsBento() {
+  const { categories, componentCount: components, githubStarsFormatted } = useHomeStats();
   return (
     <section className="border-t border-border py-16 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -160,7 +146,7 @@ export default function StatsBento() {
             <div className="mt-3">
               <strong className="font-(family-name:--font-mono) text-2xl font-bold tabular-nums text-foreground sm:text-3xl lg:text-4xl">
                 <Ticker
-                  value={siteStats.githubStarsFormatted}
+                  value={githubStarsFormatted}
                   className="font-(family-name:--font-mono) font-bold tabular-nums"
                 />
               </strong>

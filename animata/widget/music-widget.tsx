@@ -37,13 +37,17 @@ export default function MusicWidget({
   return (
     <div
       className={cn(
-        "flex size-52 flex-col rounded-3xl bg-linear-to-bl from-indigo-200 to-indigo-700 p-4 text-white shadow-md dark:from-indigo-900 dark:to-indigo-950",
+        "flex size-52 flex-col rounded-4xl [corner-shape:squircle] bg-linear-to-bl from-indigo-200 to-indigo-700 p-4 font-sans text-white shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)] dark:from-indigo-900 dark:to-indigo-950",
         className,
       )}
     >
       <div className="relative flex min-h-0 flex-1 flex-col justify-between">
         <div className="flex gap-2">
-          <img src={coverUrl} alt="" className="size-20 shrink-0 rounded-2xl object-cover" />
+          <img
+            src={coverUrl}
+            alt=""
+            className="size-20 shrink-0 rounded-2xl [corner-shape:squircle] object-cover"
+          />
           <div className="flex ms-auto h-fit flex-wrap justify-end gap-0.5" aria-hidden>
             <Music2
               size={16}
@@ -71,9 +75,11 @@ export default function MusicWidget({
             />
           </div>
         </div>
-        <div className="space-y-0.5">
-          <p className="line-clamp-1 text-sm font-semibold leading-tight">{track.title}</p>
-          <p className="line-clamp-1 text-xs font-medium text-indigo-200">{track.artist}</p>
+        <div className="mt-3 space-y-0.5">
+          <p className="line-clamp-1 text-[15px] font-semibold leading-tight">{track.title}</p>
+          <p className="line-clamp-1 text-[13px] font-medium leading-tight text-indigo-200">
+            {track.artist}
+          </p>
         </div>
       </div>
 

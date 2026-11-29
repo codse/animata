@@ -3,7 +3,7 @@
 import Marquee from "@/animata/container/marquee";
 import Counter, { Formatter } from "@/animata/text/counter";
 import { GitHubStarLink } from "@/components/github-star-link";
-import { siteStats } from "@/config/site-stats";
+import { useHomeStats } from "./home-stats";
 
 // All 44 contributors
 const avatars = [
@@ -98,6 +98,7 @@ function Stat({ value, label, delay }: { value: number; label: string; delay: nu
 }
 
 export default function OpenSourceSection() {
+  const { githubStars, componentCount } = useHomeStats();
   return (
     <section className="border-t border-border py-20 sm:py-24 lg:py-32">
       <SquircleClipDef />
@@ -125,10 +126,10 @@ export default function OpenSourceSection() {
 
       {/* Stats */}
       <div className="mx-auto grid max-w-3xl grid-cols-2 gap-8 px-6 py-10 sm:grid-cols-4 sm:py-12">
-        <Stat value={siteStats.githubStars} label="Stars" delay={0} />
+        <Stat value={githubStars} label="Stars" delay={0} />
         <Stat value={234} label="Forks" delay={100} />
         <Stat value={44} label="Contributors" delay={200} />
-        <Stat value={siteStats.componentCount} label="Components" delay={300} />
+        <Stat value={componentCount} label="Components" delay={300} />
       </div>
 
       <div className="flex flex-col items-center gap-3 px-6 pb-10 sm:pb-12">

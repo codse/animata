@@ -1,0 +1,121 @@
+# Design decisions
+
+Settled decisions for the site and docs. Read this before changing site UI, then follow the code it points to. Add a decision here when one is made, and keep each one short.
+
+When sources disagree, trust them in this order:
+
+1. The code, for component APIs, props, and defaults.
+2. This file, for design decisions.
+3. [App UI scale](./APP_UI.md), [Playgrounds](./PLAYGROUNDS.md), and [Interaction quality](./INTERACTION_QUALITY.md), for detail.
+
+## Principles
+
+- **The component is the subject.** The interface stays quiet so motion leads. Remove anything that competes with a preview.
+- **Show motion, not a finished state.** A still image of a component should show it mid-movement.
+- **Every control earns its place.** If removing it makes nothing harder, remove it.
+- **One click over hidden menus.** Keep common actions visible. Reserve menus for long lists.
+- **Say what is true.** Use real props, real behavior, and real numbers.
+
+## Color
+
+- Use flat, solid color. No gradients or glows in site UI.
+- Surfaces follow 60 / 30 / 10. The canvas (`--background`) is the 60. The shade family is the 30: `--shade` for the sidebar, panels and fields, `--shade-hover` for hover, `--shade-strong` for selected states and pills, `--border` for edges. Preview tiles and the stage use a softer step of the shade, because they cover most of the canvas. Ink and the brand yellow are the 10.
+- Every surface step shares one warm hue, in light and dark. Use the shade tokens, not translucent foreground washes.
+- Ink and warm neutrals carry the interface. Actions are ink.
+- Yellow `#ffcc00` is for highlights and motion. Never use it for actions, focus, selected states, or large fields.
+- Focus is a 2px ink ring with a 2px gap. Selected is a 1px ink outline with a neutral wash.
+- Buttons are flat pills with Knile labels and no shadow. Text labels roll on hover with `RollText`, and buttons scale down slightly when pressed.
+- Violet is for inline links only.
+- Never use copper, rust, bronze, or brown-orange accents.
+
+## Type
+
+- `--font-display` is Knile, for titles and display text.
+- `--font-sans` is Alcyone, for the interface and body text.
+- `--font-mono` is Paper Mono, for values and prop names.
+- Component page titles use Knile Medium (500), with tracking of `-0.012em`. Other display text still uses Knile Bold.
+- Prefer one size and weight changes for hierarchy. Keep interface text near reading size.
+- Knile and Alcyone are licensed web fonts. Keep them gitignored under `public/fonts/atipo/`, and load them with `@font-face`. Never install them on a system or commit them.
+
+## Layout
+
+- Group with space first, background shapes second, and lines last.
+- The gap between groups is at least twice the gap within a group.
+- Avoid a box inside a box. Use a container only when it has a job.
+- Keep to a 4px rhythm.
+- Icons are 14, 16, or 20px. Use Phosphor in new UI.
+
+## Previews
+
+- **Previews match the page mode.** Light page, light preview. Dark page, dark preview. Never invert a preview for contrast. Separate it with a surface step and a hairline instead.
+- Preview cards carry no chrome: no progress lines, timecodes, or labels on the image. The name and category sit below the card.
+- A preview shows the component at its best moment, mid-motion where that reads well.
+- Code windows follow the page mode too. Each is one bordered box with square corners, like an editor pane: a shade bar on top, then the code panel. Nothing inside a code or terminal window is rounded. Props tables use the same frame: a shade header in mono, names, types and defaults in mono with syntax colors and no chips, and descriptions in body text. Section headings carry no underline.
+- A block that imports a file is named by its file name alone (the full path is the tab's tooltip; the install step already shows where it goes), and is highlighted by the file's extension. Files imported back to back share one window with a tab per file, as in an editor: the component first, then its stylesheet. The open tab takes the panel color with a yellow top edge, and a square dot marks the file type. Files over 24 lines open folded and fade into a "Show all N lines" button.
+
+## Component page stage
+
+`components/component-stage.tsx`. One stage serves every component, so it must hold up for small components, large ones, and any number of props.
+
+- Controls sit in a reserved strip at the top of the stage, so they never cover a preview. Do not float controls over the canvas.
+- There is no control bar and no dropdowns. Every option is one click.
+- **A component page is one 800px column, with the props outside it.** The title, description, preview, tabs and docs share one width from the gutter, so every edge lines up. When the page has room beside the column (1140px of page width), the props sit 12px to its right, top-aligned with the preview, out of the flow: showing or hiding them moves nothing else. They use the preview's shade surface, are only as tall as their controls, and scroll past the preview height. Without room, they stack under the preview. The Props button in the control strip shows and hides them. They are absent when a component has no editable props.
+- **The control strip has two fixed groups.** Left is what you see: Replay, Desktop and Phone, then Slow, Reduce motion and the scale when they apply. Right is what you do: Copy code (an icon that turns into a check once copied) and Props. Neither group moves when the panel opens or closes. The panel has no footer; Reset sits in its header once a prop changes.
+- **Reset appears only after a prop changes.**
+- The scale shows only when a component has to shrink to fit.
+- Previews replay after a change finishes, not on every step of a drag. Playgrounds with running state, such as an upload queue, keep that state and do not replay.
+- If clipboard access fails, show the code as selectable text.
+- Slow and Reduce motion appear only where they work. Declare support in `stageSupport` in `lib/component-preview-layout.ts`. A control that does nothing is worse than no control.
+  - Slow needs CSS or Web Animations playback. It cannot slow JavaScript-driven Motion animations.
+  - Browsers cannot force the reduced-motion media query, so Reduce motion cuts motion directly. A component's own reduced-motion design may differ.
+- Pressed controls are raised: the raised surface with `--elevation-raise`, the same as a selected pill.
+- **Back and Next live in a footer that stays on screen.** They are fixed-width (200px, 140px on phones), so the layout never moves with a neighbor's name, and they walk the categories in sidebar order without dead ends. ← and → page when no field has focus. Next uses the strong shade, not ink.
+- The scrubber between them is a pointer shortcut only: one hairline per component in the category, growing from a shared baseline by pixel distance to the pointer, each on its own spring. It is hidden on touch and from screen readers, since the sidebar lists every component.
+- **A component page is bar, content, pager.** The breadcrumb bar (48px, with GitHub on the right) and the pager live in the layout, outside the route frame. They stay mounted while pages change, so only the content fades and the pager's current line moves to the new page. The click starts the navigation at once; the fade runs while the next page loads and never holds it back. The main tab is called Guide, since it holds install steps, usage, behavior notes and props. Smooth wheel scrolling is off when the system asks for reduced motion.
+- The shared top row (wordmark, page titles, breadcrumbs) sits at y 8 to 40, set by `--top-row`. Bars around it are 8, 32, 8: 48px tall.
+- **The gallery header is one row.** The title (24px) with its count token sits on the shared top row with sort. There is no filter field; search lives in the sidebar. There is no description. The row sticks as plain canvas, with no edge, blur or shadow appearing on scroll, and the grid starts 8px under it, stuck or not.
+- Sort has three orders. Featured puts the hand-picked components first, then takes one component from each category in turn, newest first, so the first screens show the range of the library. Newest uses the day each component was first added, kept in `config/component-dates.json`; run `pnpm sync:component-dates` after adding components (file times can't be used, since a fresh checkout stamps every file with the clone time). A–Z is by name.
+- Once every tile has loaded, the gallery ends with a quiet mono sign-off ("You've reached the end", "That's the whole folder", "Want more? Make one"…), picked from a short list by hashing the view's title so each category keeps its own line, between two mirrored pen flourishes (a dot, a rolling wave, one loop). When the note scrolls in, each dot pops and its line draws in toward the note, then the words fade up. With reduced motion they are simply there.
+- The sidebar is the navigation. While it is on screen the row does not repeat the categories. With the sidebar collapsed the category tabs join the row, with a sliding ink underline on a hairline; on phones they take a second row.
+- **A tile is one object, shaped like a folder.** A shade tab at the top left holds the name. The category is a small uppercase mono label that fades in at the body's bottom-left corner on hover or focus (only while the grid mixes categories). A round shade arrow sits in the notch to its right, and the preview fills the body below, centered. No edge and no description in the card. The tab, the curve and the body share one color, so hovering the name or the arrow steps the whole shape up one shade at once and the arrow turns to point right. Only the name and the arrow are links. The preview is live under the pointer, so hover and cursor demos can be tried in place, but it never opens the page, stays out of the tab order and the accessibility tree, and links inside a demo do not navigate.
+- Each tile measures what its preview actually draws and scales that to the shared 84% fill, centered. Content wider than its canvas still counts, so it shrinks to fit instead of spilling out of the card; content above or below the canvas does not, since that is scroll length or an exit sliding away. Hidden shapes, such as a hover arrow parked to one side, are left out, while hidden text counts because it is about to appear. The tile samples a few times while entrances play and keeps the union. Canvas sizes in `lib/component-preview-layout.ts` are only a starting guess. Components still never grow past their real size. Backgrounds are the exception: they are surfaces, so they cover a window inset 12px from the tile body on every side, with 8px corners, cropping what overflows, so every background tile shows the same window. Heroes and bento grids stay fitted whole, because cropping a layout cuts off its content, and so does a background that is really a card (Moving Gradient).
+- The desktop sidebar collapses to a 56px rail (toggle, search, theme) with the panel button or ⌘\. The choice is remembered and restored before first paint, so the page never jumps.
+- **Depth, not lines.** Regions are told apart by surface (sidebar shade, canvas, preview shade), never by a gray hairline. The breadcrumb bar ends in a 1px border line so it reads as the page's top bar while content scrolls under it; the pager sits on the canvas with no edge; content fades out above the pager. The stage and gallery cards are borderless shade surfaces with 16px squircle corners. Only what sits above the page casts a shadow: `--elevation-float` for floating menus, `--elevation-raise` for selected pills, pressed controls, and a focused field. Dark mode adds a faint light edge to both, since dark surfaces need one to separate. The only remaining lines are the breadcrumb bar's bottom edge and the tab baseline.
+- **Content runs edge to edge.** Every page area spans the full width beside the sidebar with the shared `--gutter` (24px, 16px on phones) as its only padding. No wrapper caps and centers the content. Long prose keeps a 760px measure, aligned left, with the docs outline on the right edge.
+- **Page content is container responsive.** The page area (`.library-route`) is a size container named `page`, and everything inside it lays out by that width with `@…/page:` variants or `@container page` rules, never the viewport. The sidebar changes the space by 184px, so viewport breakpoints would be wrong half the time. Chrome that belongs to the window (sidebar, phone header, gutter, pager) keeps viewport media queries. The docs outline appears once the page area reaches 1024px.
+- There is no site footer. Site links (Getting started, Changelog, Tools & resources, Contribute, GitHub) live in the sidebar, so pages end with their content or the pager.
+
+## Word list
+
+Use these exact words in the interface.
+
+| Use | Not | Means |
+| --- | --- | --- |
+| Replay | Restart, Play again | Run the animation from the start |
+| Slow | Slow-mo, Speed, Rate | Play the preview at quarter speed |
+| Reduce motion | Accessibility mode, Calm mode | Show the reduced-motion version |
+| Desktop, Phone | Viewport, Device, Size | The width the preview renders at |
+| Props | Settings, Controls, Customize | Show or hide the Props column |
+| Preset | Template, Example, Variant | A saved set of props |
+| Reset | Clear, Restore, Revert | Return every prop to its default |
+| Copy code | Export, Get code, Use this | Copy the component with your props |
+
+## Writing
+
+- Lead with facts: counts, behavior, and what a thing does. Avoid slogans.
+- Cut filler words. Say each thing once.
+- Prop names keep their exact code spelling.
+
+## Considered and rejected
+
+Do not bring these back without a new reason.
+
+| Idea | Why not |
+| --- | --- |
+| Inverted previews | They hide how a component ships in the current mode |
+| A site-wide accent picker for previews | Components have their own styles, so a pick recolors only a few and looks broken on the rest. Color props are edited per component in the Props panel |
+| Progress lines and timecodes on cards | Chrome that competes with the subject |
+| Filmstrip of frames on the stage | Frames look identical when small, and thumbnails fail for very large or very small components |
+| Speed and size dropdowns | Form fields in a playback area add weight and hide a one-click choice |
+| One options button for all controls | Hides controls behind an unlabeled icon |
+| Separate step buttons | Not needed to see, tune, or copy a component |

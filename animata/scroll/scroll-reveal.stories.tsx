@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Baby, File } from "lucide-react";
-import ScrollReveal from "@/animata/text/scroll-reveal";
+import ScrollReveal from "@/animata/scroll/scroll-reveal";
 
 const meta = {
-  title: "Text/Scroll Reveal",
+  title: "Scroll/Scroll Reveal",
   component: ScrollReveal,
   parameters: {
     layout: "centered",

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { buttonVariants } from "@/components/ui/button";
+import { ButtonLabel, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export function NotFoundPage() {
@@ -16,8 +16,8 @@ export function NotFoundPage() {
         This route does not exist. Head back to the component library to browse free animated React
         UI.
       </p>
-      <Link href="/" className={cn(buttonVariants({ variant: "outline" }), "mt-8")}>
-        Back to home
+      <Link href="/" className={cn(buttonVariants({ variant: "outline" }), "group/roll mt-8")}>
+        <ButtonLabel text="Back to home" />
       </Link>
     </div>
   );

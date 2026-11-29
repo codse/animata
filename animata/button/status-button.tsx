@@ -2,8 +2,6 @@ import { CheckCircle2, CircleDashed } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 
-import { cn } from "@/lib/utils";
-
 const wait = async (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export default function StatusButton() {
@@ -27,17 +25,16 @@ export default function StatusButton() {
       type="button"
       onClick={changeStatus}
       disabled={!isEnabled}
-      className="group/status relative h-10 min-w-40 overflow-hidden rounded-md bg-teal-500 px-6 text-sm font-semibold text-white transition-colors duration-300 hover:bg-teal-600"
+      className="group/status relative h-12 min-w-40 overflow-hidden rounded-full bg-teal-500 px-6 text-sm font-semibold text-white transition-colors duration-300 hover:bg-teal-600"
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
-          // Remount the component so that the animation can be restarted
           key={status}
           initial={{ opacity: 0, y: -15 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 15 }}
           transition={{ duration: 0.075 }}
-          className={cn("flex items-center justify-center gap-1")}
+          className="flex items-center justify-center gap-2"
         >
           {status === "Added to cart" && (
             <motion.span
@@ -46,12 +43,12 @@ export default function StatusButton() {
               animate={{ scale: 1 }}
               transition={{ delay: 0.075, type: "spring" }}
             >
-              <CheckCircle2 className="h-4 w-4 fill-white stroke-teal-500 group-hover/status:stroke-teal-600" />
+              <CheckCircle2 className="size-4 fill-white stroke-teal-500 group-hover/status:stroke-teal-600" />
             </motion.span>
           )}
 
           {status === "loading" ? (
-            <CircleDashed className="h-4 w-4 animate-spin" />
+            <CircleDashed className="size-4 animate-spin" />
           ) : (
             (status ?? "Add to cart")
           )}

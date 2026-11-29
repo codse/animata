@@ -30,7 +30,7 @@ export const Primary: Story = {
     trailColor: "purple",
     trailSize: "sm",
     children: (
-      <div className="max-w-sm text-balance p-4 text-center font-medium text-zinc-600">
+      <div className="max-w-sm text-balance p-4 text-center text-[15px] font-medium text-muted-foreground">
         No longer wasting hours 🕕 looking for the inspiration or trying to write everything from
         scratch 📝.
       </div>

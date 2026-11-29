@@ -65,7 +65,7 @@ export function CardStackProfileLiveRegion({
 }
 
 export function CardStackProfileHeader({ className, ...props }: ComponentProps<"header">) {
-  return <header className={cn("flex items-center gap-2 p-4", className)} {...props} />;
+  return <header className={cn("flex items-center gap-3", className)} {...props} />;
 }
 
 export function CardStackProfileAvatar({
@@ -76,7 +76,7 @@ export function CardStackProfileAvatar({
   return (
     <div
       className={cn(
-        "relative size-7 shrink-0 overflow-hidden rounded-full ring-2 ring-border",
+        "relative size-8 shrink-0 overflow-hidden rounded-full ring-2 ring-border",
         className,
       )}
       {...props}
@@ -85,8 +85,8 @@ export function CardStackProfileAvatar({
         src={src}
         alt=""
         aria-hidden
-        width={28}
-        height={28}
+        width={32}
+        height={32}
         decoding="async"
         className="size-full object-cover"
       />
@@ -102,12 +102,8 @@ export function CardStackProfileMeta({
 }: ComponentProps<"div"> & { title: string; tagline: string }) {
   return (
     <div className={cn("flex min-w-0 flex-col items-start gap-0.5", className)} {...props}>
-      <h3 className="truncate text-xs font-medium leading-none tracking-wide text-foreground">
-        {title}
-      </h3>
-      <p className="truncate overflow-visible text-[10px] leading-none text-muted-foreground">
-        {tagline}
-      </p>
+      <h3 className="truncate text-[15px] font-medium leading-tight text-foreground">{title}</h3>
+      <p className="truncate text-[13px] leading-tight text-muted-foreground">{tagline}</p>
     </div>
   );
 }
@@ -140,7 +136,7 @@ export function CardStackProfileMedia({
     <figure
       className={cn(
         "mx-auto shrink-0 overflow-hidden",
-        aspect === "square" && "aspect-square size-52",
+        aspect === "square" && "aspect-square w-full",
         aspect === "fill" && "min-h-0 w-full flex-1",
         aspect !== "square" && aspect !== "fill" && MEDIA_ASPECT_CLASS[aspect],
         className,
@@ -149,8 +145,8 @@ export function CardStackProfileMedia({
       <img
         src={src}
         alt={alt}
-        width={208}
-        height={208}
+        width={240}
+        height={240}
         decoding="async"
         draggable={false}
         className="size-full object-cover"
@@ -164,7 +160,7 @@ export function CardStackProfileMedia({
 export function CardStackProfileFooter({ className, ...props }: ComponentProps<"footer">) {
   return (
     <footer
-      className={cn("flex items-center gap-3 px-4 pb-4 pt-1 text-sm text-foreground", className)}
+      className={cn("flex items-center gap-3 text-[15px] tabular-nums text-foreground", className)}
       {...props}
     />
   );
@@ -179,7 +175,7 @@ export function CardStackProfileMetric({
 }: ComponentProps<"span"> & { icon: LucideIcon; label: string; value: number | string }) {
   return (
     <span className={cn("inline-flex items-center gap-1", className)} {...props}>
-      <Icon aria-hidden className="size-6 shrink-0" />
+      <Icon aria-hidden className="size-5 shrink-0" />
       <span className="sr-only">{label}: </span>
       {value}
     </span>
@@ -209,8 +205,8 @@ export function CardStackProfileCard({
       layer={layer}
       stackIndex={index}
       className={cn(
-        "flex flex-col gap-3 rounded-4xl bg-linear-to-br from-pink-100 via-white to-white p-0 shadow-xl ring-1 ring-border",
-        "dark:from-pink-950 dark:via-card dark:to-card",
+        "mx-auto flex aspect-[3/4] w-72 flex-col justify-between gap-4 rounded-4xl [corner-shape:squircle] bg-linear-to-br from-pink-100 via-card to-card p-6 shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)]",
+        "dark:from-pink-950",
         className,
       )}
     >

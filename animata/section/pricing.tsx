@@ -28,9 +28,9 @@ const widthClasses = {
 };
 
 const outerRadiusClasses = {
-  normal: "rounded-[16px]",
-  rounded: "rounded-[24px]",
-  moreRounded: "rounded-[32px]",
+  normal: "rounded-lg",
+  rounded: "rounded-xl",
+  moreRounded: "rounded-[calc(var(--radius)+12px)]",
 };
 
 const paddingClasses = {
@@ -40,9 +40,9 @@ const paddingClasses = {
 };
 
 const innerRadiusClasses = {
-  normal: "rounded-xl",
-  rounded: "rounded-2xl",
-  moreRounded: "rounded-3xl",
+  normal: "rounded-md",
+  rounded: "rounded-lg",
+  moreRounded: "rounded-xl",
 };
 
 export default function Pricing({
@@ -65,28 +65,28 @@ export default function Pricing({
   return (
     <div
       className={cn(
-        "mx-auto bg-white shadow-lg",
+        "mx-auto border bg-card text-card-foreground shadow-sm",
         widthClasses[width],
         outerRadiusClasses[outerRadius],
         paddingClasses[padding],
       )}
     >
       <div className="mb-3 flex justify-center">
-        <div className="relative w-3/4 rounded-full bg-zinc-300 p-1 pb-2">
+        <div className="relative flex h-11 w-3/4 rounded-full bg-muted p-1">
           <motion.div
-            className="absolute h-[38px] w-[calc(50%-6px)] rounded-full bg-zinc-100"
+            className="absolute h-9 w-[calc(50%-4px)] rounded-full bg-background shadow-sm"
             layoutId="cycleBackground"
-            initial={billingCycle === "Monthly" ? { x: 2 } : { x: "calc(100% + 2px)" }}
-            animate={billingCycle === "Monthly" ? { x: 2 } : { x: "calc(100% + 2px)" }}
+            initial={billingCycle === "Monthly" ? { x: 0 } : { x: "100%" }}
+            animate={billingCycle === "Monthly" ? { x: 0 } : { x: "100%" }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
           />
-          <div className="relative z-10 flex">
+          <div className="relative z-10 flex w-full">
             {["Monthly", "Yearly"].map((cycle) => (
               <motion.button
                 key={cycle}
                 className={cn(
-                  "z-20 w-1/2 rounded-full py-1 text-lg font-extrabold transition-colors duration-200",
-                  billingCycle === cycle ? "text-zinc-800" : "text-zinc-500",
+                  "z-20 h-9 w-1/2 rounded-full px-4 text-sm font-medium transition-colors duration-200",
+                  billingCycle === cycle ? "text-foreground" : "text-muted-foreground",
                 )}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -105,9 +105,9 @@ export default function Pricing({
         <motion.div
           key={plan.name}
           className={cn(
-            "relative mb-3 cursor-pointer border-2 border-zinc-200 p-4",
+            "relative mb-3 cursor-pointer border-2 border-border p-4",
             innerRadiusClasses[outerRadius],
-            selectedPlan === plan.name ? "bg-zinc-100" : "bg-white",
+            selectedPlan === plan.name ? "bg-muted" : "bg-card",
           )}
           onClick={() => handlePlanSelect(plan.name)}
           whileHover={{ scale: 1.02 }}
@@ -118,7 +118,7 @@ export default function Pricing({
             {selectedPlan === plan.name && (
               <motion.div
                 className={cn(
-                  "absolute inset-0 border-4 border-zinc-900",
+                  "absolute inset-0 border-4 border-primary",
                   innerRadiusClasses[outerRadius],
                 )}
                 layoutId="selectedPlanBorder"
@@ -131,21 +131,23 @@ export default function Pricing({
           </AnimatePresence>
           <div className="relative z-10 flex items-center justify-between">
             <div>
-              <span className="font-bold">{plan.name}</span>
+              <span className="text-lg font-semibold leading-tight">{plan.name}</span>
               {plan.popular && (
-                <span className="ml-2 rounded bg-yellow-300 px-2 py-1 text-xs">Popular</span>
+                <span className="ml-2 rounded-md bg-yellow-300 px-2 py-1 text-[13px] font-medium text-yellow-950">
+                  Popular
+                </span>
               )}
             </div>
             <motion.div
               className={cn(
                 "flex h-6 w-6 items-center justify-center rounded-full border-2",
-                selectedPlan === plan.name ? "border-zinc-900 bg-zinc-900" : "border-zinc-300",
+                selectedPlan === plan.name ? "border-primary bg-primary" : "border-border",
               )}
               animate={{ scale: selectedPlan === plan.name ? 1 : 0.8 }}
             >
               {selectedPlan === plan.name && (
                 <motion.div
-                  className="h-3 w-3 rounded-full bg-white"
+                  className="h-3 w-3 rounded-full bg-primary-foreground"
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                 />
@@ -163,7 +165,10 @@ export default function Pricing({
       ))}
 
       <motion.button
-        className={cn("w-full bg-black py-3 font-bold text-white", innerRadiusClasses[outerRadius])}
+        className={cn(
+          "h-12 w-full bg-primary px-6 text-sm font-semibold text-primary-foreground",
+          innerRadiusClasses[outerRadius],
+        )}
         whileTap={{ scale: 0.95 }}
       >
         Get Started
@@ -221,8 +226,10 @@ function AnimatedPrice({
 
   return (
     <div>
-      <span className="text-2xl font-bold">{price}</span>
-      <span className="text-zinc-500">/{billingCycle.toLowerCase().slice(0, -2)}</span>
+      <span className="text-[22px] font-semibold tabular-nums">{price}</span>
+      <span className="text-[15px] text-muted-foreground">
+        /{billingCycle.toLowerCase().slice(0, -2)}
+      </span>
     </div>
   );
 }

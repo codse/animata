@@ -1,7 +1,8 @@
 import type { StorybookConfig } from "@storybook/nextjs";
+import { publishedStories } from "../scripts/published-stories.js";
 
 const config: StorybookConfig = {
-  stories: ["../animata/**/*.stories.@(js|jsx|mjs|ts|tsx)"],
+  stories: publishedStories(),
   addons: ["@storybook/addon-themes", "@storybook/addon-docs"],
   framework: {
     name: "@storybook/nextjs",

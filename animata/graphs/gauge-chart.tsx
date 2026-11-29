@@ -22,7 +22,7 @@ export default function GaugeChart({
   progress,
   gap,
   progressClassName = "text-green-500",
-  trackClassName = "text-black/10 dark:text-white/10",
+  trackClassName = "text-foreground/10",
   circleWidth = 16,
   progressWidth = 16,
   rounded = true,
@@ -42,11 +42,9 @@ export default function GaugeChart({
   const circumference = Math.PI * radius * 2;
   const adjustedProgress = shouldUseValue ? progress : 0;
 
-  // Avoid values less than 0 and greater than 100
   const validatedProgress =
     adjustedProgress < 0 ? 0 : adjustedProgress > 100 ? 100 : adjustedProgress;
 
-  // Calculate the stroke-dashoffset for the progress circle considering the gap
   const strokeDashoffsetProgress =
     circumference - (validatedProgress / 100) * (circumference - gap);
 
@@ -60,7 +58,6 @@ export default function GaugeChart({
           version="1.1"
           xmlns="http://www.w3.org/2000/svg"
         >
-          {/* Background Circle */}
           <circle
             r={radius}
             cx={size / 2}
@@ -74,7 +71,6 @@ export default function GaugeChart({
             className={cn("duration-500", trackClassName)}
             transform={`rotate(${90 + (gap / (2 * circumference)) * 360} ${size / 2} ${size / 2})`}
           />
-          {/* Progress Circle */}
           <circle
             r={radius}
             cx={size / 2}
@@ -91,8 +87,10 @@ export default function GaugeChart({
         </svg>
         {showValue && (
           <div
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-mono font-bold text-foreground"
-            style={{ fontSize: size / 4 }}
+            className={cn(
+              "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-semibold leading-none tabular-nums tracking-tight text-foreground",
+              size >= 120 ? "text-[34px]" : "text-[22px]",
+            )}
           >
             {progress}
           </div>

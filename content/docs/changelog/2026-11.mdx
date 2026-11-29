@@ -1,8 +1,10 @@
 ---
 title: November 2026
-description: Halftone Image, Dither Image, CRT Screen, VHS Tape, Smear Image, Glass Image, Shattered Glass, Glass Bubble, and Light Burst. Print screens, a cathode-ray tube, worn tape playback, streaked photos, refracting glass, and bursting light, drawn live by a WebGL2 shader.
+description: A new site layout with a component sidebar, a gallery of every component, and a component page built around one preview stage. Added Halftone Image, Dither Image, CRT Screen, VHS Tape, Smear Image, Glass Image, Shattered Glass, Glass Bubble, and Light Burst.
 date: 2026-11-01
 ---
+
+Rebuilt the site around a persistent sidebar and a component gallery, and rebuilt the component page around one preview stage. Titles now use Knile Medium, and the preview sits under the title with its props beside it and the installation guide below.
 
 Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/image/dither-image), two print effects for any photo, [CRT Screen](/docs/image/crt-screen), a cathode-ray tube for a photo or video, [VHS Tape](/docs/image/vhs-tape), which plays a photo or video back as worn tape, [Smear Image](/docs/image/smear-image), which drags a photo into streaks, and three glass effects that refract a picture: [Glass Image](/docs/image/glass-image) with tiled, reeded, or slatted glass, [Shattered Glass](/docs/image/shattered-glass), and [Glass Bubble](/docs/image/glass-bubble), a bubble that trails the mouse and ripples when clicked. [Light Burst](/docs/text/light-burst) brings the set to text, with light streaking out from the words. A WebGL2 shader draws them live. The print effects follow the element's text and background colors. The tube stays dark in either theme. While an image loads, each effect shows a soft pulse in its own colors and fades in once drawn, so the plain image no longer flashes first.
 
@@ -46,3 +48,41 @@ Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/imag
     <p>Any image as one-bit ordered dithering with a 2×2, 4×4, or 8×8 Bayer matrix, with pixel size and contrast props, in the element's text and background colors. It shares the Halftone Image shader surface.</p>
   </ChangeLogEntry>
 </ChangeLogComponents>
+
+## Site
+
+- Added a sidebar that lists every component category with its count, plus search, theme toggle, and links to the changelog and contributing docs.
+- Added a gallery at [Components](/components) that shows every component with a live preview. Filter by category, or sort by selected or latest. The selected category shows its count, sort sits at the end of the category row, and the row stays in view while scrolling.
+- Category pages such as [Text](/docs/text) open the gallery filtered to that category.
+- Refreshed the site colors around one warm palette in light and dark: the content canvas, one shade family for the sidebar, previews, and fields, and ink for actions.
+- Made the site lighter and faster. Pages load about a third less JavaScript (half on the home page), no longer preload fallback fonts, and carry much smaller page data. Back and Next are fetched ahead of time, so paging between components is instant. Analytics load once the page is idle, and search loads when first opened.
+- Page changes fade through: only the content fades, while the sidebar, the breadcrumb bar, and the pager stay in place. The next page opens at the top. Gallery filters update without reloading the page, and category links open with their filter already applied.
+- The gallery ends with a sign-up for release emails, and its sponsor slot is now a tile in second place that only appears once an ad loads.
+
+## Docs
+
+- The sponsor on component pages sits beside the title and description, in view when the page opens, instead of at the end of the guide.
+- Phone width on the component page scales down to fit narrow screens instead of cutting off the preview's sides.
+- Fixed [Storage Status](/docs/widget/storage-status) when storage is full or the legend is long, Survey Card clipping long labels, and [Trailing Image](/docs/image/trailing-image) exclusion zones in a scaled container.
+- Fixed the [Modal](/docs/overlay/modal) page showing a missing-example message instead of its preview on the new component page.
+- Moved [Scroll Reveal](/docs/scroll/scroll-reveal) from Text to Scroll. Its install URL is now `https://animata.design/r/scroll/scroll-reveal.json`; the old docs and install URLs redirect.
+- Added a preview stage that follows the site's light or dark mode and scales large components to fit, showing the scale when it does.
+- Added one-click controls for Replay, Slow, Reduce motion, and desktop or phone width. Slow and Reduce motion appear on components that support them.
+- Added Full stage, which hides the props panel and gives the preview the full width.
+- Added live props controls to every component page: sliders, toggles, selects, color pickers, and text fields, built from each component's example. Reset appears after a change.
+- Previews replay after you finish changing a prop.
+- Refreshed site buttons: labels roll on hover, buttons press down on click, and keyboard focus shows a clear ink ring.
+- Shortened the component page bar to 48px and added a GitHub link to it.
+- Reworked the gallery header into one row: the title and component count beside sort. Gallery tiles are now folder-shaped cards with the name on a tab, a round arrow beside it, and the preview below, and every preview is framed to fill its tile the same way.
+- Made the sidebar collapsible to a slim rail with ⌘\. It remembers the choice.
+- Added a pager to the bottom of every component page. Back and Next stay on screen while the page scrolls and name the component they lead to, and the arrow keys page too. Between them, one line per component in the category grows as the pointer passes; hover shows its name and a click jumps there.
+- Set the component page in one column: the title, preview, and guide share one width. The props controls sit beside that column instead of over the preview, and under the preview on narrow screens.
+- Renamed the component page's main tab to Guide.
+- Fixed component pages freezing for several seconds after they open, most of all on canvas-based components such as the image effects. The props panel no longer captures a page snapshot when it mounts, and no longer shows Save version.
+- Image effects drawn by a shader now compile it in the background, so a page full of them no longer stalls while they start.
+- Code samples now show their file name and the file's own syntax colors. A component's files share one window with a tab per file, and long files open folded. Code windows and props tables have square corners, and section headings no longer carry an underline.
+- Image demos now load photos sized to how they are shown, so the image and list galleries download about a fifth of what they did.
+- Fixed [Trailing Image](/docs/image/trailing-image) placing its trail away from the cursor when the component is scaled down.
+- Added Copy for AI to every component page. It copies the page as Markdown, with the description, install command, props, and full source, ready to paste into an AI coding tool. The `.md` link opens the same Markdown.
+- Turned Copy for AI into Copy page. The button still copies the page as Markdown; its menu views the Markdown, copies the install command or source, and opens the component in ChatGPT, Claude, or v0.
+- Added [component basics](/docs/contributing/component-basics): one set of radius, spacing, color, shadow, and type, taken from the shadcn theme so components follow the app they are installed into. Every component now uses it, apart from a few that recreate a brand or a physical object on purpose. Components that were dark only, such as Delivery Card, Ring Chart, Transaction List, and Comment Reply Card, now follow light and dark mode. Widgets now share one tile recipe: three sizes, the same surface and header, and four type sizes. Showcase buttons share one too: 48px pills with the same label. Cards come in a 288px portrait and a 420px landscape, lists share one row, and charts drop their own panels so they sit inside a widget or card. Bento grids, heroes, tabs, skeletons, containers, images, overlays, and floating actions got recipes too. Every family draws from one type scale (13, 15, 18, 22, and 34px, plus 36, 48, and 60px for display), and weights stop at semibold outside text effects. Storage Status became a tile, and Calorie Counter and Reminder Widget became wide tiles. `pnpm check:basics` lists anything off the basics.

@@ -5,11 +5,10 @@ import React, { Suspense } from "react";
 
 import CarbonAds from "@/components/ads";
 import { GitHubStarLink } from "@/components/github-star-link";
-import { docsConfig } from "@/config/docs";
-import { siteStats } from "@/config/site-stats";
 import { cn } from "@/lib/utils";
 
 import ExitIntentModal from "./exit-intent-modal";
+import { type HomeStats, HomeStatsContext, useHomeStats } from "./home-stats";
 import NewsletterSection from "./newsletter";
 import OpenSourceSection from "./open-source-section";
 import StatsBento from "./stats-bento";
@@ -17,9 +16,6 @@ import StatsBento from "./stats-bento";
 const Testimonials = React.lazy(() => import("./testimonials"));
 const FAQSection = React.lazy(() => import("./faq-section"));
 const CallToActionSection = React.lazy(() => import("./call-to-action"));
-
-const componentsHref =
-  docsConfig.mainNav.find((item) => item.title === "Components")?.href ?? "/docs";
 
 function LazySection({
   component: Component,
@@ -42,6 +38,7 @@ function LazySection({
 }
 
 function Hero() {
+  const { componentsFormatted, componentsHref } = useHomeStats();
   return (
     <section className="px-6 pb-12 pt-16 sm:pb-16 sm:pt-20">
       <div className="mx-auto max-w-3xl text-center">
@@ -51,8 +48,8 @@ function Hero() {
           Look better.
         </h1>
         <p className="mx-auto mt-6 max-w-md text-balance text-[clamp(15px,2vw,18px)] leading-[1.6] text-[hsl(var(--text-secondary))]">
-          {siteStats.componentsFormatted} animated React components you can copy into any project.
-          Free, open source, and ready to use.
+          {componentsFormatted} animated React components you can copy into any project. Free, open
+          source, and ready to use.
         </p>
 
         <div className="mt-8 flex w-full max-w-md flex-col gap-3 sm:mx-auto sm:mt-10 sm:max-w-none sm:flex-row sm:justify-center">
@@ -96,6 +93,7 @@ const WHY_SECTION_REASONS = [
 ] as const;
 
 function WhySection() {
+  const { componentsFormatted, componentsHref } = useHomeStats();
   return (
     <section className="border-t border-border bg-[hsl(var(--surface-alt))] py-20 sm:py-24 lg:py-32">
       <div className="mx-auto max-w-7xl px-6">
@@ -126,7 +124,7 @@ function WhySection() {
             href={componentsHref}
             className="text-[15px] font-medium text-[hsl(var(--link))] transition-colors hover:text-[hsl(var(--link-hover))]"
           >
-            See all {siteStats.componentsFormatted} components →
+            See all {componentsFormatted} components →
           </Link>
         </div>
       </div>
@@ -134,40 +132,43 @@ function WhySection() {
   );
 }
 
-export default function HomePage() {
+export default function HomePage({ stats }: { stats: HomeStats }) {
+  const { componentsHref } = stats;
   return (
-    <div id="main-content" className="relative overflow-x-clip bg-background">
-      <ExitIntentModal />
+    <HomeStatsContext value={stats}>
+      <div id="main-content" className="relative overflow-x-clip bg-background">
+        <ExitIntentModal />
 
-      <Hero />
+        <Hero />
 
-      <StatsBento />
+        <StatsBento />
 
-      <WhySection />
+        <WhySection />
 
-      <OpenSourceSection />
+        <OpenSourceSection />
 
-      <NewsletterSection featured />
+        <NewsletterSection featured />
 
-      <LazySection component={Testimonials} className="min-h-96" />
+        <LazySection component={Testimonials} className="min-h-96" />
 
-      <div className="border-y border-border py-16 text-center sm:py-20">
-        <p className="text-[15px] text-muted-foreground">
-          Ready to make your interfaces stand out?
-        </p>
-        <div className="mt-4">
-          <Link
-            href={componentsHref}
-            className="inline-flex items-center justify-center rounded-full bg-[hsl(var(--accent))] px-7 py-3 text-[15px] font-semibold text-white transition-opacity hover:opacity-90"
-          >
-            Explore components
-          </Link>
+        <div className="border-y border-border py-16 text-center sm:py-20">
+          <p className="text-[15px] text-muted-foreground">
+            Ready to make your interfaces stand out?
+          </p>
+          <div className="mt-4">
+            <Link
+              href={componentsHref}
+              className="inline-flex items-center justify-center rounded-full bg-[hsl(var(--accent))] px-7 py-3 text-[15px] font-semibold text-white transition-opacity hover:opacity-90"
+            >
+              Explore components
+            </Link>
+          </div>
         </div>
+
+        <LazySection component={FAQSection} className="min-h-96" />
+
+        <LazySection component={CallToActionSection} className="min-h-48" />
       </div>
-
-      <LazySection component={FAQSection} className="min-h-96" />
-
-      <LazySection component={CallToActionSection} className="min-h-48" />
-    </div>
+    </HomeStatsContext>
   );
 }

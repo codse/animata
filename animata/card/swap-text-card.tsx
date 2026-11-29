@@ -7,22 +7,22 @@ interface FlipTextCardProps {
 
 export default function SwapTextCard({ initialText, finalText }: FlipTextCardProps) {
   return (
-    <div className="group/swap flex min-h-64 w-full flex-col justify-between rounded-3xl bg-gray-100 p-6 md:max-w-[500px]">
-      <h5 className="mb-2 text-sm font-medium uppercase tracking-wide text-gray-500">Animata</h5>
-      <div className="flex flex-col justify-between md:min-w-72">
+    <div className="group/swap flex min-h-64 w-[420px] max-w-full flex-col justify-between rounded-4xl [corner-shape:squircle] bg-muted p-6 shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)]">
+      <h5 className="mb-2 text-[13px] font-medium uppercase tracking-wide text-muted-foreground">
+        Animata
+      </h5>
+      <div className="flex flex-col justify-between">
         <div className="md:hidden">
-          <div className="text-lg font-semibold text-black">{initialText}</div>
-          <div className="text-sm font-medium text-gray-500">{finalText}</div>
+          <div className="text-lg font-semibold leading-tight text-foreground">{initialText}</div>
+          <div className="mt-2 text-[15px] text-muted-foreground">{finalText}</div>
         </div>
         <SwapText
           initialText={initialText}
           finalText={finalText}
           disableClick
-          // Set min height so that all the text content fits
-          // use -mb-7 to hide the extra space when not active
           className="-mb-7 hidden min-h-20 w-3/4 transition-all duration-200 group-hover/swap:mb-0 md:flex md:flex-col"
-          initialTextClassName="text-lg group-hover/swap:opacity-0 h-full duration-200 font-semibold text-black"
-          finalTextClassName="text-sm h-full duration-200 font-medium text-gray-500"
+          initialTextClassName="text-lg leading-tight group-hover/swap:opacity-0 h-full duration-200 font-semibold text-foreground"
+          finalTextClassName="text-[15px] h-full duration-200 font-normal text-muted-foreground"
         />
       </div>
     </div>

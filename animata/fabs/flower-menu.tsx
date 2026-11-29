@@ -22,7 +22,7 @@ interface FlowerMenuProps extends React.HTMLAttributes<HTMLElement> {
   backgroundColor?: string;
   /** Petal bloom duration in ms. @default 220 */
   animationDuration?: number;
-  /** Center button diameter in px — use at least 44 for touch. @default 44 */
+  /** Center button diameter in px — use at least 44 for touch. @default 48 */
   togglerSize?: number;
   /** Gap between petal orbit and center, in px. @default 28 */
   petalGap?: number;
@@ -110,7 +110,7 @@ export default function FlowerMenu({
   iconColor = "hsl(var(--primary-foreground))",
   backgroundColor = "hsl(var(--foreground))",
   animationDuration = 220,
-  togglerSize = 44,
+  togglerSize = 48,
   petalGap = 28,
   triggerLabel = "Open links menu",
   menuLabel = "Menu",
@@ -125,9 +125,10 @@ export default function FlowerMenu({
 
   const itemCount = menuItems.length;
   const safeTogglerSize = Math.max(44, togglerSize);
-  const itemSize = safeTogglerSize;
-  const iconSize = Math.max(20, Math.floor(safeTogglerSize * 0.45));
-  const orbitRadius = itemSize + petalGap;
+  const itemSize = 40;
+  const iconSize = 20;
+  const petalIconSize = 16;
+  const orbitRadius = safeTogglerSize / 2 + itemSize / 2 + petalGap;
   const containerSize = (orbitRadius + itemSize / 2) * 2 + 8;
 
   const close = useCallback(() => {
@@ -270,7 +271,7 @@ export default function FlowerMenu({
                 onClick={() => setIsOpen(false)}
               >
                 <span className="sr-only">{item.label}</span>
-                <Icon aria-hidden="true" style={{ width: iconSize, height: iconSize }} />
+                <Icon aria-hidden="true" style={{ width: petalIconSize, height: petalIconSize }} />
               </Link>
             </li>
           );

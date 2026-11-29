@@ -14,7 +14,9 @@ export function CategoryIndexGrid({
   className?: string;
 }) {
   return (
-    <div className={cn("grid gap-2 sm:grid-cols-2 lg:grid-cols-3", className)}>{children}</div>
+    <div className={cn("grid gap-2 @lg/page:grid-cols-2 @3xl/page:grid-cols-3", className)}>
+      {children}
+    </div>
   );
 }
 

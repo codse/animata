@@ -14,12 +14,12 @@ export default function ZoomImage({ className, zoom, ...props }: ZoomImageProps)
   });
 
   return (
-    <div className="flex h-52 w-52 gap-7">
+    <div className="flex h-52 w-52 gap-6">
       <img
         alt=""
         {...props}
         className={cn(
-          "delay-150 h-full w-full object-contain transition-transform duration-300",
+          "delay-150 h-full w-full rounded-xl object-contain transition-transform duration-300",
           zoomClass,
           className,
         )}

@@ -1,53 +1,46 @@
 "use client";
 
+const fields = [
+  { label: "From", value: "you@example.com" },
+  { label: "To", value: "recipient@example.com" },
+  { label: "Subject", value: "The Pokemon I caught this week" },
+];
+
 const EmailCard = () => {
   return (
-    <div className="group/email relative w-full max-w-lg rounded-lg bg-gray-50 p-6 shadow-lg backdrop-blur-sm transition-shadow duration-300 ease-in-out">
-      {/* Upper card */}
-      <div className="relative flex flex-col gap-4 rounded-lg border border-gray-300 bg-white p-6 transition-transform duration-200 ease-in-out group-hover/email:scale-95">
-        <h2 className="text-xl font-bold">Send an Email</h2>
-        <p className="text-base font-light">Fill out the details below to send an email.</p>
-
-        {/* From Email (Static) */}
-        <div className="flex flex-col">
-          <span className="font-medium">From</span>
-          <p className="mt-1 rounded-md border border-gray-300 p-2 bg-gray-100">you@example.com</p>
-        </div>
-
-        {/* To Email (Static) */}
-        <div className="flex flex-col">
-          <span className="font-medium">To</span>
-          <p className="mt-1 rounded-md border border-gray-300 p-2 bg-gray-100">
-            recipient@example.com
+    <div className="group/email relative w-[420px] max-w-full rounded-4xl [corner-shape:squircle] bg-muted p-6 shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)] transition-shadow duration-300 ease-in-out">
+      <div className="relative flex flex-col gap-4 rounded-xl [corner-shape:squircle] border border-border bg-card p-6 text-card-foreground transition-transform duration-200 ease-in-out group-hover/email:scale-95">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-lg font-semibold leading-tight">Send an Email</h2>
+          <p className="text-[15px] text-muted-foreground">
+            Fill out the details below to send an email.
           </p>
         </div>
 
-        {/* Subject (Static) */}
-        <div className="flex flex-col">
-          <span className="font-medium">Subject</span>
-          <p className="mt-1 rounded-md border border-gray-300 p-2 bg-gray-100">
-            The Pokemon I caught this week
-          </p>
-        </div>
+        {fields.map((field) => (
+          <div key={field.label} className="flex flex-col gap-1">
+            <span className="text-[15px] font-medium">{field.label}</span>
+            <p className="rounded-md border border-border bg-muted px-3 py-2 text-[15px]">
+              {field.value}
+            </p>
+          </div>
+        ))}
 
-        {/* Body (Static) */}
-        <div className="flex flex-col">
-          <span className="font-medium">Body</span>
-          <p className="mt-1 h-24 rounded-md border border-gray-300 p-2 bg-gray-100">
+        <div className="flex flex-col gap-1">
+          <span className="text-[15px] font-medium">Body</span>
+          <p className="h-20 rounded-md border border-border bg-muted px-3 py-2 text-[15px]">
             I caught a Charmander, a Squirtle, and a Bulbasaur this week!
           </p>
         </div>
 
-        {/* Send Button (Static, purely for aesthetic purposes) */}
-        <div className="mt-4 self-end rounded-full bg-gray-600 p-2 text-white cursor-pointer transition-colors duration-300 hover:bg-green-600">
+        <div className="flex size-9 cursor-pointer items-center justify-center self-end rounded-full bg-primary text-primary-foreground transition-colors duration-300 hover:bg-green-600 hover:text-white">
           <span aria-hidden="true">➤</span>
         </div>
       </div>
 
-      {/* Hover Celebration Animation */}
-      <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-green-500 text-white opacity-0 group-hover/email:opacity-100 transition-opacity duration-300">
-        <div className="flex items-center gap-2 transform scale-0 group-hover/email:scale-100 transition-transform duration-300">
-          <span className="text-2xl font-bold">Email Sent! 🎉</span>
+      <div className="absolute inset-0 flex items-center justify-center rounded-4xl [corner-shape:squircle] bg-green-500 text-white opacity-0 transition-opacity duration-300 group-hover/email:opacity-100 dark:bg-green-600">
+        <div className="flex scale-0 transform items-center gap-2 transition-transform duration-300 group-hover/email:scale-100">
+          <span className="text-lg font-semibold leading-tight">Email Sent! 🎉</span>
         </div>
       </div>
     </div>

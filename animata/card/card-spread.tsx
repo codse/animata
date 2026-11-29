@@ -49,7 +49,7 @@ export default function CardSpread() {
             const Card = item.component;
 
             return (
-              <div key={item.id} className="card-spread-item w-48 shrink-0">
+              <div key={item.id} className="card-spread-item w-52 shrink-0">
                 <div className="card-spread-item__hover">
                   <div className="card-spread-item__internal">
                     <Card />

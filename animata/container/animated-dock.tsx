@@ -45,9 +45,9 @@ const LargeDock = ({
       onMouseMove={(e) => mouseXPosition.set(e.pageX)} // Update mouse X position on mouse move
       onMouseLeave={() => mouseXPosition.set(Infinity)} // Reset on mouse leave
       className={cn(
-        "mx-auto hidden h-16 items-end gap-4 rounded-2xl bg-white/10 px-4 pb-3 dark:bg-black/10 md:flex", // Large dock styles
+        "mx-auto hidden h-16 items-end gap-4 rounded-xl bg-background/10 px-4 pb-3 md:flex", // Large dock styles
         className,
-        "border border-gray-200/30 backdrop-blur-sm dark:border-gray-800/30",
+        "border border-border/30 backdrop-blur-sm",
       )}
     >
       {/* Render each dock icon */}
@@ -101,7 +101,7 @@ function DockIcon({
         style={{ width, height }} // Set dynamic width and height
         onMouseEnter={() => setIsHovered(true)} // Handle mouse enter
         onMouseLeave={() => setIsHovered(false)} // Handle mouse leave
-        className="relative flex aspect-square items-center justify-center rounded-full bg-white/20 text-black shadow-lg backdrop-blur-md dark:bg-black/20 dark:text-white"
+        className="relative flex aspect-square items-center justify-center rounded-full bg-background/20 text-foreground shadow-lg backdrop-blur-md"
       >
         <AnimatePresence>
           {/* Tooltip that appears on hover */}
@@ -110,7 +110,7 @@ function DockIcon({
               initial={{ opacity: 0, y: 10, x: "-50%" }} // Initial animation state
               animate={{ opacity: 1, y: 0, x: "-50%" }} // Animation to visible state
               exit={{ opacity: 0, y: 2, x: "-50%" }} // Animation to exit state
-              className="absolute -top-8 left-1/2 w-fit -translate-x-1/2 whitespace-pre rounded-md border border-gray-200 bg-white/80 px-2 py-0.5 text-xs text-neutral-700 dark:border-neutral-900 dark:bg-neutral-800 dark:text-white"
+              className="absolute -top-8 left-1/2 w-fit -translate-x-1/2 whitespace-pre rounded-md border border-border bg-popover/80 px-2 py-0.5 text-[13px] text-popover-foreground"
             >
               {title} {/* Tooltip text */}
             </motion.div>
@@ -161,7 +161,7 @@ const SmallDock = ({
                 <Link
                   href={item.href}
                   key={item.title}
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-black shadow-md backdrop-blur-md dark:bg-black/20 dark:text-white"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-background/20 text-foreground shadow-lg backdrop-blur-md"
                 >
                   <div className="h-4 w-4">{item.icon}</div> {/* Render the icon */}
                 </Link>
@@ -174,7 +174,7 @@ const SmallDock = ({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)} // Toggle isOpen state on click
-        className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-black shadow-md backdrop-blur-md dark:bg-black/20 dark:text-white"
+        className="flex h-10 w-10 items-center justify-center rounded-full bg-background/20 text-foreground shadow-lg backdrop-blur-md"
       >
         {/* Render the appropriate icon based on open/close state */}
         {isOpen ? (

@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans } from "next/font/google";
-import { NuqsAdapter } from "nuqs/adapters/next/app";
 
 import { ThemeProvider } from "@/components/providers";
 import { SmoothScroll } from "@/components/smooth-scroll";
@@ -79,6 +78,10 @@ export const metadata: Metadata = {
   manifest: `${siteConfig.url}/site.webmanifest`,
 };
 
+// The site is a static export. Prerender query-driven views (navigation, gallery filters)
+// in their default state instead of leaving them out of the HTML until hydration.
+export const dynamic = "force-static";
+
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "white" },
@@ -110,19 +113,25 @@ export default function RootLayout({ children }: RootLayoutProps) {
             crossOrigin="anonymous"
           />
         ))}
+        {/* Before first paint: hide a filtered gallery until it hydrates with the URL's filters, and
+            restore a collapsed sidebar. */}
+        <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: static, first-party bootstrap.
+          dangerouslySetInnerHTML={{
+            __html: `if(/^\\/(components\\/?)?$/.test(location.pathname)&&/[?&](collection|section|q|sort)=/.test(location.search))document.documentElement.dataset.browseQuery="";try{if(localStorage.getItem("animata:sidebar")==="collapsed")document.documentElement.dataset.sidebar="collapsed"}catch(e){}`,
+          }}
+        />
       </head>
       <body className={"min-h-screen bg-background font-sans antialiased"}>
         <SmoothScroll />
-        <NuqsAdapter>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
-            {children}
-          </ThemeProvider>
-        </NuqsAdapter>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );

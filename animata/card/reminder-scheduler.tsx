@@ -23,18 +23,19 @@ const ReminderScheduler: React.FC<ReminderSchedulerProps> = ({
   const selectedDays = isRepeating ? new Set(["Th", "Fr", "Su"]) : new Set(["Mo", "We", "Sa"]);
   const repeatSelectId = useId();
   return (
-    <div className="mx-auto max-w-sm rounded-3xl border border-gray-200 bg-white p-6 shadow-md">
-      {/* Toggle Switch */}
-      <div className="mb-4 flex items-center justify-between">
-        <span className="text-xl text-black">Is repeating</span>
+    <div className="flex w-[420px] max-w-full flex-col gap-4 rounded-4xl [corner-shape:squircle] bg-card p-6 text-card-foreground shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)] dark:bg-foreground/[0.06]">
+      <div className="flex items-center justify-between">
+        <span className="text-[15px] font-medium text-foreground">Is repeating</span>
         <Switch toggle={toggleRepeating} value={isRepeating} />
       </div>
 
-      {/* Repeat Interval Dropdown */}
       <div
-        className={`mb-4 flex justify-between transition-opacity duration-500 ease-in-out ${!isRepeating ? "opacity-40" : ""}`}
+        className={cn(
+          "flex items-center justify-between transition-opacity duration-500 ease-in-out",
+          !isRepeating && "opacity-40",
+        )}
       >
-        <label htmlFor={repeatSelectId} className="mt-5 text-slate-800">
+        <label htmlFor={repeatSelectId} className="text-[15px] font-medium text-foreground">
           Repeat
         </label>
         <select
@@ -42,7 +43,7 @@ const ReminderScheduler: React.FC<ReminderSchedulerProps> = ({
           disabled={!isRepeating}
           value={repeatInterval}
           onChange={(e) => setRepeatInterval(e.target.value)}
-          className="focus:ring-border-gray-100 mt-2 block w-[70%] rounded-xl border border-gray-100 bg-white px-3 py-3 font-bold text-black shadow-sm focus:border-gray-100 focus:outline-hidden"
+          className="block h-9 w-[70%] rounded-md border border-border bg-card px-3 text-[15px] font-medium text-foreground shadow-sm focus:border-border focus:outline-hidden"
         >
           <option value="Daily">Daily</option>
           <option value="Weekly">Weekly</option>
@@ -50,9 +51,8 @@ const ReminderScheduler: React.FC<ReminderSchedulerProps> = ({
         </select>
       </div>
 
-      {/* Day Selection */}
-      <div className="flex items-center rounded-2xl bg-gray-100 p-4">
-        <div className="grid grid-cols-7 justify-around gap-2">
+      <div className="flex items-center rounded-xl [corner-shape:squircle] bg-muted p-4">
+        <div className="grid w-full grid-cols-7 justify-items-center gap-2">
           {daysOfWeek.map((day) => (
             <SwapText
               key={day}
@@ -60,8 +60,8 @@ const ReminderScheduler: React.FC<ReminderSchedulerProps> = ({
               initialText={day}
               finalText={day}
               supportsHover={false}
-              initialTextClassName="w-[37px] h-[37px] item-center text-center opacity-50 text-sm text-black rounded-lg p-2"
-              finalTextClassName="w-[37px] h-[37px] item-center text-center text-sm	 text-black bg-white rounded-lg p-2"
+              initialTextClassName="w-[37px] h-[37px] items-center text-center opacity-50 text-[13px] font-medium text-foreground rounded-md p-2"
+              finalTextClassName="w-[37px] h-[37px] items-center text-center text-[13px] font-medium text-foreground bg-card rounded-md p-2"
             />
           ))}
         </div>
@@ -82,7 +82,7 @@ const Switch = ({ toggle, value }: { toggle: () => void; value: boolean }) => {
         onChange={toggle}
         aria-label="Toggle repeating reminder"
       />
-      <div className="rtl:peer-checked:after:-translate-x-[unset] peer relative h-8 w-[53px] rounded-full bg-gray-200 transition-colors duration-500 after:absolute after:start-[5px] after:top-[4px] after:h-6 after:w-6 after:rounded-full after:border after:border-white after:bg-white after:transition-transform after:duration-300 after:content-[''] peer-checked:bg-[#95ef90] peer-checked:after:translate-x-[19px] peer-checked:after:border-white"></div>
+      <div className="rtl:peer-checked:after:-translate-x-[unset] peer relative h-8 w-[53px] rounded-full bg-input transition-colors duration-500 after:absolute after:start-[5px] after:top-[4px] after:h-6 after:w-6 after:rounded-full after:border after:border-transparent after:bg-background after:shadow-sm after:transition-transform after:duration-300 after:content-[''] peer-checked:bg-green-300 peer-checked:after:translate-x-[19px] dark:peer-checked:bg-green-600"></div>
     </label>
   );
 };
@@ -123,7 +123,7 @@ function SwapText({
       }, 100);
     }
     return () => {
-      clearTimeout(timeoutId); // clear the timeout when component unmounts
+      clearTimeout(timeoutId);
     };
   }, [check]);
   const common = "block transition-transform duration-1000 ease-slow";
@@ -134,7 +134,7 @@ function SwapText({
         type="button"
         disabled={disableClick}
         className={cn(
-          "group/reminder w-full cursor-pointer select-none border-0 bg-transparent p-0 text-left text-3xl font-bold text-inherit",
+          "group/reminder w-full cursor-pointer select-none border-0 bg-transparent p-0 text-left text-inherit",
           textClassName,
         )}
         onClick={() => !disableClick && setActive((current) => !current)}

@@ -1,6 +1,8 @@
 "use client";
 import { useId, useState } from "react";
 
+import { cn } from "@/lib/utils";
+
 interface IToggleSwitchProps {
   onChange?: (value: boolean) => void;
   defaultChecked?: boolean;
@@ -26,11 +28,17 @@ const ToggleSwitch = ({ onChange, defaultChecked }: IToggleSwitchProps) => {
           aria-label="Toggle switch"
           className="sr-only"
         />
-        <div className={`box block h-8 w-14 rounded-full ${isChecked ? "bg-muted" : "bg-muted"}`} />
         <div
-          className={`absolute left-1 top-1 flex h-6 w-6 items-center justify-center rounded-full transition-all ${
-            isChecked ? "translate-x-full bg-foreground/75" : "bg-foreground/50"
-          }`}
+          className={cn(
+            "block h-8 w-14 rounded-full transition-colors",
+            isChecked ? "bg-primary" : "bg-foreground/15",
+          )}
+        />
+        <div
+          className={cn(
+            "absolute left-1 top-1 size-6 rounded-full bg-background shadow-sm transition-transform",
+            isChecked && "translate-x-6",
+          )}
         />
       </div>
     </label>

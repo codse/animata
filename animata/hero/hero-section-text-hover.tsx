@@ -64,19 +64,19 @@ const HeroSectionTextHover: React.FC<HeroCardProps> = ({ className }) => {
   return (
     <div
       className={cn(
-        "storybook-fix py-12å relative min-h-[100px] w-full rounded-2xl border border-gray-200 md:min-h-[200px]",
+        "storybook-fix relative min-h-[100px] w-full rounded-xl border border-border md:min-h-[200px]",
         className,
       )}
     >
       <div className="mb-2 flex flex-col items-center justify-center gap-3">
-        <div className="text-normal flex flex-col items-center justify-center p-5 font-bold sm:text-xl md:text-2xl">
+        <div className="flex flex-col items-center justify-center p-6 text-[15px] font-semibold tracking-tight sm:text-lg md:text-[22px]">
           <div className="mt-5">
-            <Map size={40} className="fill-zinc-900 text-white" />
+            <Map size={40} className="fill-foreground text-background" />
           </div>
           <div className="flex items-center justify-center gap-1">
-            <span className="text-gray-400">Embark on</span>
+            <span className="text-muted-foreground">Embark on</span>
             <div className="group/hero relative flex items-center">
-              <span className="text-zinc-500 group-hover/hero:text-sky-400">
+              <span className="text-foreground group-hover/hero:text-sky-500 dark:group-hover/hero:text-sky-400">
                 Uncharted Adventures
               </span>
               <div className="duration-400 absolute inset-0 cursor-pointer opacity-0 transition-opacity group-hover/hero:opacity-100">
@@ -84,7 +84,7 @@ const HeroSectionTextHover: React.FC<HeroCardProps> = ({ className }) => {
                   <span
                     key={index}
                     className={cn(
-                      "pointer-events-none absolute transform text-lg transition-transform duration-300 ease-[cubic-bezier(0.5,1.8,0.4,1)] group-hover/hero:scale-110 sm:text-2xl md:text-4xl",
+                      "pointer-events-none absolute transform text-lg transition-transform duration-300 ease-[cubic-bezier(0.5,1.8,0.4,1)] group-hover/hero:scale-110 sm:text-[22px] md:text-4xl",
                       dest.position,
                     )}
                   >
@@ -96,15 +96,15 @@ const HeroSectionTextHover: React.FC<HeroCardProps> = ({ className }) => {
           </div>
 
           <div className="flex items-center justify-center gap-1">
-            <span className="text-gray-400">and</span>
+            <span className="text-muted-foreground">and</span>
             <div className="group/hero relative flex items-center">
-              <span className="text-zinc-500 group-hover/hero:text-orange-500">Feel Alive</span>
+              <span className="text-foreground group-hover/hero:text-orange-500">Feel Alive</span>
               <div className="duration-400 absolute inset-0 cursor-pointer opacity-0 transition-opacity group-hover/hero:opacity-100">
                 {treasures.map((gem, index) => (
                   <span
                     key={index}
                     className={cn(
-                      "pointer-events-none absolute transform text-lg transition-transform duration-300 ease-[cubic-bezier(0.5,1.8,0.4,1)] group-hover/hero:scale-110 sm:text-2xl md:text-4xl",
+                      "pointer-events-none absolute transform text-lg transition-transform duration-300 ease-[cubic-bezier(0.5,1.8,0.4,1)] group-hover/hero:scale-110 sm:text-[22px] md:text-4xl",
                       gem.position,
                     )}
                   >
@@ -116,7 +116,7 @@ const HeroSectionTextHover: React.FC<HeroCardProps> = ({ className }) => {
           </div>
         </div>
         <button
-          className="cursor-pointer rounded-3xl bg-yellow-400 px-4 py-2 font-mono tracking-tighter hover:bg-yellow-500"
+          className="h-12 cursor-pointer rounded-full bg-yellow-400 px-6 text-sm font-semibold text-yellow-950 transition-colors hover:bg-yellow-500"
           type="button"
         >
           Begin your journey

@@ -105,7 +105,7 @@ function GooeyFilter({
   return (
     <div
       style={{ filter: `url(#${filterId})`, isolation: "isolate" }}
-      className={cn("relative flex flex-wrap rounded-sm", className)}
+      className={cn("relative flex flex-wrap rounded-md", className)}
     >
       <svg aria-hidden className="absolute size-0" xmlns="http://www.w3.org/2000/svg">
         <title>Gooey filter</title>
@@ -203,37 +203,38 @@ function GooeyTabsList({
   const count = tabs.length;
 
   return (
-    <GooeyFilter
-      filterId={filterId}
-      intensity={intensity}
-      contrast={contrast}
-      lightness={lightness}
-      className={cn({ "px-0": activeIndex !== -1 }, className)}
-    >
-      <nav aria-label={ariaLabel} className="overflow-visible" {...props}>
-        <div
-          role="tablist"
-          tabIndex={0}
-          onFocusCapture={(event: FocusEvent<HTMLElement>) => {
-            onFocusCapture?.(event);
-            handleTabListFocusCapture(event, activeIndex, setFocusedIndex);
-          }}
-          onKeyDown={(event: KeyboardEvent<HTMLElement>) => {
-            onKeyDown?.(event);
-            if (!event.defaultPrevented) {
-              handleTabListKeyDown(event, count, setActiveIndex, setFocusedIndex);
-            }
-          }}
-          className="flex flex-wrap"
-        >
-          {tabs.map((tab, index) => (
-            <GooeyTabSlot key={tab.key ?? index} index={index} count={count}>
-              {tab}
-            </GooeyTabSlot>
-          ))}
-        </div>
-      </nav>
-    </GooeyFilter>
+    <div className={cn("inline-flex min-h-11 items-center rounded-lg bg-muted p-1", className)}>
+      <GooeyFilter
+        filterId={filterId}
+        intensity={intensity}
+        contrast={contrast}
+        lightness={lightness}
+      >
+        <nav aria-label={ariaLabel} className="overflow-visible" {...props}>
+          <div
+            role="tablist"
+            tabIndex={0}
+            onFocusCapture={(event: FocusEvent<HTMLElement>) => {
+              onFocusCapture?.(event);
+              handleTabListFocusCapture(event, activeIndex, setFocusedIndex);
+            }}
+            onKeyDown={(event: KeyboardEvent<HTMLElement>) => {
+              onKeyDown?.(event);
+              if (!event.defaultPrevented) {
+                handleTabListKeyDown(event, count, setActiveIndex, setFocusedIndex);
+              }
+            }}
+            className="flex flex-wrap"
+          >
+            {tabs.map((tab, index) => (
+              <GooeyTabSlot key={tab.key ?? index} index={index} count={count}>
+                {tab}
+              </GooeyTabSlot>
+            ))}
+          </div>
+        </nav>
+      </GooeyFilter>
+    </div>
   );
 }
 
@@ -241,7 +242,7 @@ function GooeyTabsIcon({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
       aria-hidden
-      className={cn("inline-flex shrink-0 empty:hidden [&_svg]:size-6", className)}
+      className={cn("inline-flex shrink-0 empty:hidden [&_svg]:size-4", className)}
       {...props}
     />
   );
@@ -250,7 +251,10 @@ function GooeyTabsIcon({ className, ...props }: ComponentProps<"span">) {
 function GooeyTabsLabel({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
-      className={cn("min-w-0 overflow-hidden select-none whitespace-nowrap text-sm", className)}
+      className={cn(
+        "min-w-0 overflow-hidden select-none whitespace-nowrap text-sm font-medium",
+        className,
+      )}
       {...props}
     />
   );
@@ -334,8 +338,8 @@ function GooeyTabsTab({
         }
       }}
       className={cn(
-        tabFocusClass(isSelected ? "rounded" : "rounded-sm"),
-        "relative grid h-10 cursor-pointer items-center overflow-visible text-white",
+        tabFocusClass("rounded-md"),
+        "relative grid h-9 cursor-pointer items-center overflow-visible text-white",
         "transition-[grid-template-columns,gap,padding,margin,border-radius] duration-200 ease-in-out motion-reduce:transition-none",
         gooeyTabGridClass(isSelected, hasIcon, hasVisibleLabel),
         color,

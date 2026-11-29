@@ -14,12 +14,12 @@ export default function ShadowImage({
   ...props
 }: ZoomImageProps) {
   return (
-    <div className="flex h-52 w-52 gap-7">
+    <div className="flex h-52 w-52 gap-6">
       <img
         alt=""
         {...props}
         className={cn(
-          "mx-auto h-auto max-w-sm cursor-pointer rounded-md shadow-none transition-shadow duration-300",
+          "mx-auto h-auto max-w-sm cursor-pointer rounded-xl shadow-none transition-shadow duration-300",
           shadowSize,
           shadowColor,
           className,

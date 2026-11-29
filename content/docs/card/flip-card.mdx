@@ -43,20 +43,21 @@ Pass `rotate="x"` or `rotate="y"` (default) on the root. Style each face with `c
 ```tsx
 import FlipCard from "@/animata/card/flip-card";
 
-<FlipCard rotate="y" className="h-72 w-56">
+<FlipCard rotate="y" className="aspect-[3/4] w-72">
   <FlipCard.Front>
-    <img src="/photo.jpg" alt="Programming" className="h-full w-full rounded-2xl object-cover" />
-    <div className="absolute bottom-4 left-4 text-xl font-bold text-white">Programming</div>
+    <img src="/photo.jpg" alt="Programming" className="h-full w-full rounded-4xl [corner-shape:squircle] object-cover shadow-sm" />
+    <div className="absolute inset-x-6 bottom-6 text-lg font-semibold leading-tight text-white">Programming</div>
   </FlipCard.Front>
-  <FlipCard.Back className="rounded-2xl bg-black/80 p-4 text-slate-200">
-    <h2 className="text-base font-bold text-white">What is programming?</h2>
-    <p className="mt-4 text-base leading-normal text-gray-100">Your copy here.</p>
+  <FlipCard.Back className="rounded-4xl [corner-shape:squircle] bg-black/80 p-6 text-white shadow-sm">
+    <h2 className="text-lg font-semibold leading-tight">What is programming?</h2>
+    <p className="mt-4 text-[15px] text-white/80">Your copy here.</p>
   </FlipCard.Back>
 </FlipCard>
 ```
 
 ## Changelog
 
+- **2026-11**: Moved onto the shared card recipe: portrait 288px card, 3:4 shape, theme radius and type.
 - **2026-06** — Replaced fixed `image` / `title` / `description` props with composable `FlipCard.Front` and `FlipCard.Back` faces.
 
 ## Credits

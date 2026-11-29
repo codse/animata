@@ -145,8 +145,8 @@ export default function CollabCard({
   return (
     <div
       className={cn(
-        "group/collab relative isolate aspect-3/2 w-full overflow-hidden rounded-2xl",
-        "bg-[#111114] text-white shadow-xl ring-1 ring-white/10",
+        "group/collab relative isolate aspect-3/2 w-full overflow-hidden rounded-4xl [corner-shape:squircle]",
+        "bg-[#111114] text-white shadow-lg ring-1 ring-white/10",
         "@container",
         className,
       )}

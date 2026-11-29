@@ -40,10 +40,13 @@ function FlipCardRoot({ rotate = "y", className, children, ...props }: FlipCardR
 
   return (
     <FlipCardContext.Provider value={value}>
-      <div className={cn("group/card h-72 w-56 perspective-[1000px]", className)} {...props}>
+      <div
+        className={cn("group/card aspect-[3/4] w-72 perspective-[1000px]", className)}
+        {...props}
+      >
         <div
           className={cn(
-            "relative h-full rounded-2xl transition-transform duration-500 ease-out transform-3d will-change-transform motion-reduce:transition-none",
+            "relative h-full rounded-4xl [corner-shape:squircle] transition-transform duration-500 ease-out transform-3d will-change-transform motion-reduce:transition-none",
             ROTATION_CLASS[rotate].hover,
           )}
         >

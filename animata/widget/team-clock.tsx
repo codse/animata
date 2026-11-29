@@ -144,7 +144,7 @@ export default function TeamClock({
   return (
     <motion.div
       className={cn(
-        "relative flex flex-col overflow-hidden rounded-lg border transition-shadow duration-300 hover:shadow-lg md:flex-row",
+        "relative flex flex-col overflow-hidden rounded-4xl [corner-shape:squircle] border md:flex-row shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)]",
         "min-w-26 h-auto w-full md:w-[450px]",
         isMobile ? "team-clock-mobile" : "",
       )}
@@ -157,7 +157,7 @@ export default function TeamClock({
       transition={{ duration: animationDuration }}
     >
       <div
-        className={cn("flex flex-col rounded-lg p-4", {
+        className={cn("flex flex-col rounded-2xl [corner-shape:squircle] p-4", {
           "w-full": isMobile || (!isExpanded && !isMobile),
           "w-1/2": isExpanded && !isMobile,
         })}
@@ -167,7 +167,7 @@ export default function TeamClock({
           className="mb-4 flex items-center justify-between border-b pb-4 pt-1"
           style={{ borderColor: borderColor }}
         >
-          <h2 className="text-2xl font-bold">Team</h2>
+          <h2 className="text-2xl font-semibold">Team</h2>
           {!isMobile && (
             <ToggleButton onClick={handleToggle} accentColor={accentColor} textColor={textColor} />
           )}
@@ -317,18 +317,21 @@ function Clock({
             className="absolute"
             style={{ transform: `rotate(${i * 30}deg) translate(0, -46%)` }}
           >
-            <hr className="h-[20px] w-[3px] rounded-lg" style={{ backgroundColor: textColor }} />
+            <hr
+              className="h-[20px] w-[3px] rounded-2xl [corner-shape:squircle]"
+              style={{ backgroundColor: textColor }}
+            />
           </div>
         ))}
 
         <motion.div
-          className="absolute top-[50%] h-[100px] w-[5px] origin-bottom rounded-2xl"
+          className="absolute top-[50%] h-[100px] w-[5px] origin-bottom rounded-full"
           style={{ transformOrigin: "50% 0%", backgroundColor: textColor }}
           animate={{ rotate: 180 + hourDegrees + angle }}
           transition={{ duration: animationDuration }}
         />
         <motion.div
-          className="absolute top-[50%] h-[120px] w-[4px] origin-bottom rounded-2xl"
+          className="absolute top-[50%] h-[120px] w-[4px] origin-bottom rounded-full"
           style={{
             transformOrigin: "50% 0%",
             backgroundColor: textColor,
@@ -338,7 +341,7 @@ function Clock({
           transition={{ duration: animationDuration }}
         />
         <motion.div
-          className="absolute top-[50%] w-[2px] origin-bottom rounded-2xl bg-accent"
+          className="absolute top-[50%] w-[2px] origin-bottom rounded-full bg-accent"
           style={{ height: `${size * 0.4}px`, transformOrigin: "50% 0%" }}
           animate={{ rotate: 180 + secondDegrees }}
           transition={{ duration: animationDuration }}
@@ -400,7 +403,7 @@ function ListElement(props: ListElementProp) {
 
   return (
     <motion.div
-      className={cn("flex cursor-pointer items-center rounded-lg p-3", "")}
+      className="flex cursor-pointer items-center rounded-2xl [corner-shape:squircle] p-3"
       onMouseEnter={handleEnter}
       onMouseLeave={handleLeave}
       onClick={handleClick}
@@ -478,12 +481,12 @@ function ToggleButton({ onClick, accentColor, textColor, ...props }: ToggleButto
       </span>
       <div className="relative">
         <motion.div
-          className="h-6 w-11 rounded-full bg-gray-200"
+          className="h-6 w-11 rounded-full bg-input"
           animate={{ backgroundColor: isToggled ? accentColor : "#D1D5DB" }}
           transition={{ duration: 0.3 }}
         />
         <motion.div
-          className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow"
+          className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-background shadow-sm"
           animate={{ x: isToggled ? 20 : 0 }}
           transition={{ duration: 0.3 }}
         />

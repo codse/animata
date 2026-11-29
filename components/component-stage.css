@@ -1,0 +1,262 @@
+.component-stage {
+  --stage-height: clamp(500px, 68svh, 720px);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.stage-area {
+  /* A surface, not a box: the preview shade with squircle corners, like the gallery cards. */
+  container: stage / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: var(--stage-height);
+  overflow: clip;
+  border-radius: 16px;
+  /* biome-ignore lint/correctness/noUnknownProperty: corner-shape is new; browsers without it keep the round corner. */
+  corner-shape: squircle;
+  background: var(--preview-surface);
+}
+/* With room beside the column, the props sit outside it on the right, out of the flow, so the
+   title, preview and docs keep one width with or without them. Without room, they stack under
+   the preview. 1140 = two 24px gutters + the 800px column + a 12px gap + the 280px props. */
+@container page (min-width: 1140px) {
+  .stage-panel {
+    position: absolute;
+    top: 0;
+    left: calc(100% + 12px);
+    width: 280px;
+  }
+}
+/* Stacked under the preview, the props are as wide as the column: their controls flow into a
+   grid instead of one long list, and nested groups keep a full row. */
+@container page (max-width: 1139.98px) {
+  .stage-panel .dialkit-folder-root > .dialkit-folder-content > .dialkit-folder-inner {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 6px;
+  }
+  .stage-panel
+    .dialkit-folder-root
+    > .dialkit-folder-content
+    > .dialkit-folder-inner
+    > .dialkit-folder {
+    grid-column: 1 / -1;
+  }
+}
+/* A reserved strip, so controls can never cover the preview. */
+.stage-controls {
+  display: flex;
+  flex-wrap: wrap;
+  flex: none;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 16px;
+  font-size: var(--app-ui-label-size, 13px);
+  line-height: var(--app-ui-label-line, 16px);
+  font-weight: var(--app-ui-medium, 500);
+}
+.stage-icon,
+.stage-toggle,
+.stage-view button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  height: 32px;
+  border-radius: var(--radius-control, 10px);
+  color: hsl(var(--foreground));
+  transition:
+    background-color 160ms ease-out,
+    box-shadow 160ms ease-out;
+}
+.stage-icon,
+.stage-toggle {
+  background: transparent;
+}
+.stage-icon {
+  width: 32px;
+}
+.stage-toggle {
+  padding-inline: 12px;
+}
+.stage-icon:hover,
+.stage-toggle:hover {
+  background: hsl(var(--shade-hover));
+}
+/* Pressed reads as raised off the stage, the same as the selected view and sort pills. */
+.stage-toggle[aria-pressed="true"],
+.stage-icon[aria-pressed="true"] {
+  background: hsl(var(--raised));
+  box-shadow: var(--elevation-raise);
+  color: hsl(var(--foreground));
+}
+.stage-scale {
+  padding-inline: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: hsl(var(--muted-foreground));
+}
+.stage-view {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-control, 10px);
+  background: hsl(var(--shade-strong));
+}
+.stage-view button {
+  width: 32px;
+  height: 28px;
+  border-radius: var(--radius-inner, 8px);
+  color: hsl(var(--muted-foreground));
+}
+.stage-view button[aria-pressed="true"] {
+  background: hsl(var(--raised, var(--background)));
+  box-shadow: var(--elevation-raise);
+  color: hsl(var(--foreground));
+}
+.stage-controls-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Focus is a 2px ink ring with a 2px gap; yellow stays a highlight color. */
+.component-stage button:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+.stage-canvas {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+  margin: 0 24px 24px;
+  overflow: hidden;
+}
+.stage-canvas[data-view="phone"] {
+  place-items: stretch center;
+}
+.stage-viewport {
+  transform-origin: top left;
+}
+.stage-canvas[data-view="phone"] .stage-fit,
+.stage-canvas[data-view="phone"] .stage-viewport {
+  height: 100%;
+}
+.stage-canvas[data-view="phone"] .stage-viewport {
+  overflow: auto;
+  outline: 1px solid hsl(var(--border));
+  border-radius: var(--radius-container, 12px);
+}
+.stage-specimen,
+.stage-story {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+/* Browsers can't force the reduced-motion media query, so end motion directly. */
+.stage-viewport[data-reduce-motion] *,
+.stage-viewport[data-reduce-motion] *::before,
+.stage-viewport[data-reduce-motion] *::after {
+  animation-delay: 0s !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-delay: 0s !important;
+  transition-duration: 0.01ms !important;
+}
+/* The props: the same shade surface as the preview, only as tall as their controls, and
+   scrolling inside when they would outgrow the preview's height. */
+.stage-panel {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  min-width: 0;
+  max-height: var(--stage-height);
+  overflow: clip;
+  border-radius: 16px;
+  /* biome-ignore lint/correctness/noUnknownProperty: corner-shape is new; browsers without it keep the round corner. */
+  corner-shape: squircle;
+  background: var(--preview-surface);
+}
+.stage-panel-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 48px;
+  padding: 0 12px 0 16px;
+}
+.stage-panel h2 {
+  font-size: var(--app-ui-label-size, 13px);
+  font-weight: var(--app-ui-medium, 500);
+  line-height: var(--app-ui-label-line, 16px);
+}
+.stage-panel-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-bottom: 8px;
+}
+.stage-panel-action {
+  margin-left: auto;
+}
+.stage-reset {
+  height: 32px;
+  padding-inline: 8px;
+  border-radius: var(--radius-control, 10px);
+  font-size: var(--app-ui-label-size, 13px);
+  font-weight: var(--app-ui-medium, 500);
+}
+.stage-reset:hover {
+  background: hsl(var(--shade-hover, var(--muted)));
+}
+.stage-fallback {
+  grid-column: 1 / -1;
+  padding: 16px;
+  border-top: 1px solid hsl(var(--border));
+  font-size: var(--app-ui-label-size, 13px);
+  line-height: var(--app-ui-label-line, 16px);
+}
+.stage-fallback > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.stage-fallback textarea {
+  display: block;
+  width: 100%;
+  height: 160px;
+  padding: 12px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 18px;
+  resize: vertical;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-icon,
+  .stage-toggle,
+  .stage-view button {
+    transition: none;
+  }
+}
+
+/* Tooltips under the stage's icon buttons: a small ink label, no arrow. */
+.stage-tip {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: var(--app-ui-medium, 500);
+}

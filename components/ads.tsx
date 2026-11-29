@@ -1,18 +1,21 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+
+/** Carbon serves the live site only; local hosts get a placeholder instead. */
+function isLocalHost() {
+  const host = window.location.hostname;
+  return host === "localhost" || host === "127.0.0.1" || host.startsWith("100.");
+}
+
+const noSubscription = () => () => {};
 
 export default function CarbonAds() {
+  // The host never changes, so there is nothing to subscribe to; the server renders no ad.
+  const local = useSyncExternalStore(noSubscription, isLocalHost, () => false);
+
   useEffect(() => {
-    // Skip loading ads in development environment
-    if (
-      typeof window !== "undefined" &&
-      (window.location.hostname === "localhost" ||
-        window.location.hostname === "127.0.0.1" ||
-        window.location.hostname.startsWith("100."))
-    ) {
-      return;
-    }
+    if (isLocalHost()) return;
 
     const script = document.createElement("script");
     script.src =
@@ -33,5 +36,16 @@ export default function CarbonAds() {
     };
   }, []);
 
-  return <div id="carbon-container" className="min-h-40 mt-2" />;
+  return (
+    <div id="carbon-container" className="min-h-40 mt-2">
+      {/* Slots hide until #carbonads exists, so the placeholder takes its id to show the slot
+          locally, where no ad ever loads. */}
+      {local && (
+        <div id="carbonads" className="ad-placeholder" aria-hidden="true">
+          <span>Ad slot</span>
+          <small>Carbon ads load on the live site</small>
+        </div>
+      )}
+    </div>
+  );
 }

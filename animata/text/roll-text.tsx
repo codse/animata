@@ -23,7 +23,8 @@ export interface RollTextProps extends Omit<React.ComponentPropsWithoutRef<"span
   text: string;
   /**
    * When true, the roll plays when the nearest `[data-roll-group]` or
-   * `group/roll` ancestor receives hover or focus. The span is not tabbable —
+   * `group/roll` ancestor is hovered or focused by pointer. Keyboard focus does not roll the
+   * label, so keyboard use stays free of motion. The span is not tabbable —
    * put `href` / actions on the wrapping link or button.
    * @default false
    */
@@ -223,12 +224,17 @@ export default function RollText({
     const group = findRollGroup(node);
     if (!group) return;
 
+    // Keyboard focus shows the focus ring but does not roll: keyboard input avoids spatial motion.
+    const playOnPointerFocus = (event: Event) => {
+      if ((event.target as Element | null)?.matches?.(":focus-visible")) return;
+      playOpen();
+    };
     group.addEventListener("mouseenter", playOpen);
-    group.addEventListener("focusin", playOpen);
+    group.addEventListener("focusin", playOnPointerFocus);
 
     return () => {
       group.removeEventListener("mouseenter", playOpen);
-      group.removeEventListener("focusin", playOpen);
+      group.removeEventListener("focusin", playOnPointerFocus);
     };
   }, [groupHover, disabled, playOpen]);
 

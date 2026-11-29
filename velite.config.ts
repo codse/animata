@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import { defineCollection, defineConfig, s } from "velite";
+import { buildPublishedLoaders } from "./scripts/build-published-loaders.js";
 
 function getDateModified(data: { dateModified?: string; date?: string; path: string }) {
   return (
@@ -33,6 +34,8 @@ const contentSchema = s.object({
   author: s.string().optional(),
   video: s.string().optional(),
   labels: s.array(s.string()).optional(),
+  collection: s.enum(["landing-pages", "marketing", "dashboards"]).optional(),
+  section: s.string().optional(),
   dateModified: s.isodate().optional(),
   path: s.path(),
   content: s.markdown(),
@@ -81,4 +84,5 @@ export default defineConfig({
     clean: true,
   },
   collections: { docs, blogs },
+  complete: () => buildPublishedLoaders(),
 });

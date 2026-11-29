@@ -22,7 +22,8 @@ const meta = {
     holdMs: { control: { type: "number", min: 0, max: 1200, step: 20 } },
     backgroundColor: { control: "color" },
     foregroundColor: { control: "color" },
-    lockScroll: { control: "boolean" },
+    // A preview plays inside a frame; locking scroll would freeze the page around it.
+    lockScroll: { control: false },
   },
 } satisfies Meta<typeof SplitReveal>;
 
@@ -32,7 +33,7 @@ type Story = StoryObj<typeof meta>;
 export const Primary: Story = {
   render: (args) => (
     <>
-      <p className="flex full-content items-center justify-center bg-zinc-100 max-w-md text-center text-balance leading-loose text-xl tracking-tight text-zinc-900 px-6 py-12">
+      <p className="flex full-content items-center justify-center bg-zinc-100 max-w-md text-center text-balance leading-loose text-lg tracking-tight text-zinc-900 px-6 py-12">
         Page content mounts normally. SplitReveal covers it until images load.
       </p>
       <SplitReveal {...args}>
@@ -50,6 +51,6 @@ export const Primary: Story = {
     foregroundColor: "#000",
     revealDuration: 0.85,
     holdMs: 240,
-    lockScroll: true,
+    lockScroll: false,
   },
 };

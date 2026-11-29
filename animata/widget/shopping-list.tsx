@@ -1,5 +1,6 @@
 "use client";
 
+import { ShoppingBasketIcon } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -19,9 +20,7 @@ export type ShoppingListProps = {
 const DEFAULT_ITEMS: ShoppingListItem[] = [
   { id: "milk", title: "Milk" },
   { id: "eggs", title: "Eggs", checked: true },
-  { id: "pepper", title: "Ground pepper", checked: true },
   { id: "spaghetti", title: "Spaghetti" },
-  { id: "butter", title: "Butter" },
 ];
 
 function CheckIcon({ className }: { className?: string }) {
@@ -67,15 +66,20 @@ export default function ShoppingList({
   return (
     <div
       className={cn(
-        "flex h-64 w-48 flex-col relative overflow-hidden rounded-3xl border border-border bg-background font-sans shadow-md",
+        "flex size-52 flex-col overflow-hidden rounded-4xl [corner-shape:squircle] bg-card p-4 font-sans text-card-foreground shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)] dark:bg-foreground/[0.06]",
         className,
       )}
     >
-      <p className="shrink-0 p-4 pb-2 text-[15px] font-semibold leading-snug text-foreground">
-        {title}
-      </p>
+      <div className="flex shrink-0 items-center justify-between gap-2">
+        <p className="truncate text-[15px] font-semibold leading-none text-foreground">{title}</p>
+        <ShoppingBasketIcon
+          className="size-[15px] shrink-0 text-muted-foreground"
+          strokeWidth={2}
+          aria-hidden
+        />
+      </div>
 
-      <ul className="px-4 pb-4 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
+      <ul className="mt-3 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
         {rows.map((item) => (
           <li key={item.id}>
             <button
@@ -98,7 +102,7 @@ export default function ShoppingList({
               </span>
               <span
                 className={cn(
-                  "min-w-0 flex-1 text-[15px] leading-snug",
+                  "min-w-0 flex-1 truncate text-[15px] leading-snug",
                   item.checked ? "text-muted-foreground line-through" : "text-foreground",
                 )}
               >

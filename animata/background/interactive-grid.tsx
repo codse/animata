@@ -159,7 +159,7 @@ export default function InteractiveGrid({
 }) {
   return (
     <div
-      className={cn("storybook-fix relative h-full w-full overflow-hidden rounded-3xl", className)}
+      className={cn("storybook-fix relative h-full w-full overflow-hidden rounded-xl", className)}
       style={{
         backgroundImage:
           "linear-gradient(123deg, transparent 0%, transparent 36%,rgba(17, 17, 57,0.02) 36%, rgba(17, 17, 87,0.02) 56%,transparent 56%, transparent 100%),linear-gradient(251deg, transparent 0%, transparent 68%,rgba(3, 3, 3,0.02) 68%, rgba(3, 3, 93,0.02) 99%,transparent 99%, transparent 100%),linear-gradient(135deg, rgb(200,215,255),rgb(205,215,255))",

@@ -42,19 +42,19 @@ export default function TiltedCover({
       <div className="group/tilt relative h-52 w-40">
         {/* Background content */}
         <div
-          className="border-box pointer-events-none relative h-full w-full overflow-hidden rounded-xl border bg-background transition-all duration-500 ease-slow group-hover/tilt:transform-none! dark:border-zinc-700"
+          className="border-box pointer-events-none relative h-full w-full overflow-hidden rounded-xl border bg-background transition-all duration-500 ease-slow group-hover/tilt:transform-none!"
           style={{
             transform: `perspective(400px) rotateY(${factor * 20}deg) scale(0.85) translateX(${-factor * 20}%)`,
           }}
         >
           {children}
-          <div className="absolute inset-0 h-full w-full bg-gray-400/10 transition-all group-hover/tilt:bg-transparent" />
+          <div className="absolute inset-0 h-full w-full bg-muted-foreground/10 transition-all group-hover/tilt:bg-transparent" />
         </div>
 
         {/* Cover Content */}
         <div
           className={cn(
-            "border-box pointer-events-none absolute inset-0 h-full w-full rounded-xl border-[6px] bg-white transition-all delay-75 duration-500 ease-slow group-hover/tilt:transform-none! group-hover/tilt:opacity-0 dark:bg-gray-800",
+            "border-box pointer-events-none absolute inset-0 h-full w-full rounded-xl border-4 bg-card transition-all delay-75 duration-500 ease-slow group-hover/tilt:transform-none! group-hover/tilt:opacity-0",
             {
               "group-hover/tilt:left-[200%]": tiltLeft,
               "group-hover/tilt:-left-[200%]": !tiltLeft,
@@ -64,7 +64,7 @@ export default function TiltedCover({
             transform: tiltCover ? `perspective(400px) rotateY(${factor * 20}deg)` : undefined,
           }}
         >
-          <div className="h-full w-full rounded-md object-cover">
+          <div className="h-full w-full overflow-hidden rounded-lg">
             {image ? (
               /* Use `next/image` and remove the line below. */
               /* eslint-disable-next-line @next/next/no-img-element */
@@ -72,7 +72,7 @@ export default function TiltedCover({
                 src=""
                 alt=""
                 {...image}
-                className={cn("h-full w-full rounded-md object-cover", image?.className)}
+                className={cn("h-full w-full rounded-lg object-cover", image?.className)}
               />
             ) : (
               cover

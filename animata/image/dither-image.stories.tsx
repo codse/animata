@@ -17,12 +17,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const src = "https://assets.lummi.ai/assets/QmRZaiQGpda6yoYTKBQTC8bsiJ3Xki3u6VT1g3FsBqBpjn?w=1000";
+const src =
+  "https://images.unsplash.com/photo-1611816055460-618287c870bd?w=1000&q=80&auto=format&fit=crop";
 
 export const Primary: Story = {
   args: {
     src,
-    alt: "Portrait as a one-bit ordered dither",
+    alt: "Curved glass building as a one-bit ordered dither",
     matrix: 4,
     size: 3,
     contrast: 1.15,
@@ -41,7 +42,7 @@ export const Matrices: Story = {
             matrix={matrix}
             size={3}
             contrast={1.15}
-            alt={`Portrait dithered with a ${matrix} by ${matrix} matrix`}
+            alt={`Curved glass building dithered with a ${matrix} by ${matrix} matrix`}
             className="aspect-[4/5] w-full rounded-md"
           />
           <figcaption className="font-mono text-xs text-muted-foreground">
@@ -56,7 +57,7 @@ export const Matrices: Story = {
 export const Phosphor: Story = {
   args: {
     src,
-    alt: "Portrait dithered in green on black",
+    alt: "Curved glass building dithered in green on black",
     matrix: 8,
     size: 4,
     contrast: 1.3,

@@ -2,7 +2,7 @@ import type { CompileOptions } from "@mdx-js/mdx";
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import type React from "react";
-import type { ComponentProps, HTMLAttributes } from "react";
+import { Children, type ComponentProps, type HTMLAttributes, isValidElement } from "react";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypePrettyCode, {
   type LineElement,
@@ -11,14 +11,15 @@ import rehypePrettyCode, {
 import rehypeSlug from "rehype-slug";
 import { codeImport } from "remark-code-import";
 import remarkGfm from "remark-gfm";
+import { createCssVariablesTheme } from "shiki";
 import type { NpmCommands, TouchCommands, UnistNode, UnistTree } from "types/unist";
 import { visit } from "unist-util-visit";
 import { VFile } from "vfile";
-import Modal from "@/animata/overlay/modal";
 import { Callout } from "@/components/callout";
 import { CategoryIndex } from "@/components/category-index";
 import { CategoryIndexGrid, CategoryIndexLink } from "@/components/category-index-grid";
 import { CodeBlockWrapper } from "@/components/code-block-wrapper";
+import { CodeTabs, CodeWindow } from "@/components/code-window";
 import { ComponentExample } from "@/components/component-example";
 import ComponentListItem from "@/components/component-list-item";
 import { ComponentPreview, SingleComponentPreview } from "@/components/component-preview";
@@ -61,6 +62,43 @@ type CodeElementNode = UnistNode & {
   };
 };
 
+const codeTheme = createCssVariablesTheme({
+  name: "animata",
+  variablePrefix: "--code-",
+  variableDefaults: {},
+  fontStyle: false,
+}) as unknown as PrettyCodeOptions["theme"];
+
+const SHELL_LANGUAGES = new Set(["bash", "sh", "shell", "zsh"]);
+
+type MdastCode = { type: "code"; lang?: string | null; meta?: string | null };
+
+/**
+ * A block that imports a file (`file=<rootDir>/animata/text/roll-text.css`) is named after that
+ * file and highlighted by its extension, whatever language the fence was written with.
+ */
+const remarkFileWindow = () => (tree: UnistTree) => {
+  visit(tree, "code", (node: MdastCode) => {
+    const file = node.meta?.match(/(?:^|\s)file=(\S+)/)?.[1];
+    if (!file || /label="/.test(node.meta ?? "")) return;
+    const path = file.replace(/^<rootDir>\//, "").replace(/#.*$/, "");
+    const extension = path.split(".").pop();
+    if (extension && /^(tsx|ts|jsx|js|css|json|mdx)$/.test(extension)) node.lang = extension;
+    node.meta = `${node.meta} label="${path}"`;
+  });
+};
+
+/** Label shown in a code window's bar. */
+function codeWindowLabel(language?: string) {
+  if (!language) return "Code";
+  if (SHELL_LANGUAGES.has(language)) return "Terminal";
+  return (
+    { tsx: "TSX", jsx: "JSX", ts: "TypeScript", js: "JavaScript", css: "CSS", mdx: "MDX" }[
+      language
+    ] ?? language.toUpperCase()
+  );
+}
+
 const rehypeEnableLineNumbers = () => (tree: UnistTree) => {
   visit(tree, (node: CodeElementNode) => {
     if (node.type !== "element" || node.tagName !== "code") return;
@@ -72,6 +110,11 @@ const rehypeEnableLineNumbers = () => (tree: UnistTree) => {
     const rawMeta =
       typeof meta === "string" ? meta : typeof meta?.__raw === "string" ? meta.__raw : "";
     if (rawMeta.includes("hideLineNumbers")) return;
+    if (SHELL_LANGUAGES.has(lang)) {
+      node.properties ??= {};
+      node.properties["data-prompt"] = "";
+      return;
+    }
 
     const lines = (node.children ?? []).filter(
       (child) =>
@@ -110,6 +153,12 @@ const setupCodeSnippet = () => (tree: UnistTree) => {
         if (copyId) {
           (node as UnistNode & { __copyId__?: string }).__copyId__ = copyId[1];
         }
+
+        // `label="name.tsx"` names the code window, in place of the language.
+        const label = meta.match(/label="([^"]*)"/);
+        if (label) {
+          (node as UnistNode & { __label__?: string }).__label__ = label[1];
+        }
       }
 
       (node as UnistNode & { __rawString__?: string }).__rawString__ = codeEl.children?.[0]?.value;
@@ -119,7 +168,11 @@ const setupCodeSnippet = () => (tree: UnistTree) => {
 
 const postProcess = () => (tree: UnistTree) => {
   visit(tree, "element", (node: UnistNode) => {
-    const rawNode = node as UnistNode & { __rawString__?: string; __copyId__?: string };
+    const rawNode = node as UnistNode & {
+      __rawString__?: string;
+      __copyId__?: string;
+      __label__?: string;
+    };
     if (rawNode.__rawString__) {
       if (node.tagName !== "pre") {
         const [pre] = node.children ?? [];
@@ -129,8 +182,10 @@ const postProcess = () => (tree: UnistTree) => {
         if (!pre.properties) pre.properties = {};
         pre.properties.__copyId__ = rawNode.__copyId__;
         pre.properties.__rawString__ = rawNode.__rawString__;
+        if (rawNode.__label__) pre.properties.__label__ = rawNode.__label__;
         Reflect.deleteProperty(rawNode, "__rawString__");
         Reflect.deleteProperty(rawNode, "__copyId__");
+        Reflect.deleteProperty(rawNode, "__label__");
 
         const rawString = pre.properties.__rawString__ as string | undefined;
 
@@ -170,6 +225,88 @@ const postProcess = () => (tree: UnistTree) => {
   });
 };
 
+/** The file a rendered code block was imported from, if any. */
+function fileLabel(node: UnistNode | undefined) {
+  if (node?.type !== "element" || node.tagName !== "figure") return undefined;
+  const pre = node.children?.find((child) => child.tagName === "pre");
+  const label = pre?.properties?.__label__;
+  return typeof label === "string" && label.includes("/") ? label : undefined;
+}
+
+/**
+ * Files imported back to back, such as a component and its stylesheet, share one window with a
+ * tab per file instead of stacking as separate windows.
+ */
+const groupFileWindows = () => (tree: UnistTree) => {
+  visit(tree, (parent: UnistNode) => {
+    const children = parent.children;
+    if (!children || parent.tagName === "codetabs") return;
+    const next: UnistNode[] = [];
+    let run: UnistNode[] = [];
+    let gap: UnistNode[] = [];
+    const flush = () => {
+      if (run.length > 1) {
+        // The component opens first; its stylesheet and helpers follow.
+        const rank = (node: UnistNode) => (/\.(tsx|jsx)$/.test(fileLabel(node) ?? "") ? 0 : 1);
+        run.sort((a, b) => rank(a) - rank(b));
+        next.push({
+          type: "element",
+          tagName: "codetabs",
+          properties: { files: JSON.stringify(run.map(fileLabel)) },
+          children: run,
+        });
+      } else {
+        next.push(...run);
+      }
+      next.push(...gap);
+      run = [];
+      gap = [];
+    };
+    for (const child of children) {
+      if (fileLabel(child)) {
+        gap = [];
+        run.push(child);
+      } else if (run.length && child.type === "text" && !child.value?.trim()) {
+        gap.push(child);
+      } else {
+        flush();
+        next.push(child);
+      }
+    }
+    flush();
+    parent.children = next;
+  });
+};
+
+function Step({ className, ...props }: ComponentProps<"h3">) {
+  return (
+    <h3
+      className={cn(
+        "font-heading relative mt-8 scroll-m-20 text-xl font-semibold tracking-tight",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/**
+ * MDX puts a `<Step>` line in a paragraph, together with any text that follows it without a blank
+ * line. A heading cannot sit inside a paragraph, so the step is lifted out in front.
+ */
+function Paragraph({ children, ...props }: ComponentProps<"p">) {
+  const [first, ...rest] = Children.toArray(children);
+  if (!isValidElement(first) || first.type !== Step)
+    return baseComponents.p({ children, ...props });
+  const text = rest.filter((node) => typeof node !== "string" || node.trim());
+  return (
+    <>
+      {first}
+      {text.length ? baseComponents.p({ ...props, children: rest }) : null}
+    </>
+  );
+}
+
 const components = {
   Accordion,
   AccordionContent,
@@ -182,7 +319,9 @@ const components = {
   TextAnimatorListDemo,
   PreviewContainer,
   PreviewGrid: ({ children }: { children: React.ReactNode }) => (
-    <div className="not-prose my-8 grid w-full grid-cols-1 gap-4 md:grid-cols-2">{children}</div>
+    <div className="not-prose my-8 grid w-full grid-cols-1 gap-4 @2xl/page:grid-cols-2">
+      {children}
+    </div>
   ),
   PreviewGridItem: ({
     title,
@@ -193,7 +332,7 @@ const components = {
     fullWidth?: boolean;
     children: React.ReactNode;
   }) => (
-    <div className={cn("flex min-w-0 flex-col gap-2", fullWidth && "md:col-span-2")}>
+    <div className={cn("flex min-w-0 flex-col gap-2", fullWidth && "@2xl/page:col-span-2")}>
       {title ? <p className="text-sm font-medium text-muted-foreground">{title}</p> : null}
       <div className="preview-light dark:preview-dark w-full overflow-x-auto rounded-lg border bg-muted/30">
         {children}
@@ -201,8 +340,9 @@ const components = {
     </div>
   ),
   ...baseComponents,
+  p: Paragraph,
   ChangeLogComponents: ({ children }: { children: React.ReactNode }) => {
-    return <div className="grid md:grid-cols-2 gap-2 py-2">{children}</div>;
+    return <div className="grid @2xl/page:grid-cols-2 gap-2 py-2">{children}</div>;
   },
   ChangeLogEntry: ({ href, children }: { children: React.ReactNode; href: string }) => {
     return (
@@ -221,6 +361,7 @@ const components = {
     __src__,
     __event__,
     __copyId__,
+    __label__,
     __windows__,
     __unix__,
     __bunCommand__,
@@ -230,6 +371,7 @@ const components = {
     ...props
   }: React.HTMLAttributes<HTMLPreElement> & {
     __copyId__?: string;
+    __label__?: string;
     __rawString__?: string;
     __withMeta__?: boolean;
     __src__?: string;
@@ -240,46 +382,36 @@ const components = {
       return <CopyProxy id={`source-${__copyId__}`} value={__rawString__} />;
     }
 
+    const language = (props as { "data-language"?: string })["data-language"];
+    const npm = __npmCommand__ && __yarnCommand__ && __pnpmCommand__ && __bunCommand__;
     return (
-      <>
-        <pre
-          className={cn(
-            "mb-4 mt-6 max-h-[650px] overflow-x-auto rounded-lg bg-zinc-800 py-4",
-            inlineCodePreResetClasses,
-            "[&_code]:font-mono [&_code]:text-sm",
-            className,
-          )}
-          {...props}
-        />
-
-        {__rawString__ && !__windows__ && (
-          <CopyButton
-            value={__rawString__}
-            src={__src__}
-            event={__event__}
-            className={cn("absolute right-4 top-4", __withMeta__ && "top-16")}
-          />
-        )}
-
-        {__windows__ && __unix__ && (
-          <CopyTouchCommandButton
-            commands={{ __windows__, __unix__ }}
-            className="absolute right-4 top-4"
-          />
-        )}
-
-        {__npmCommand__ && __yarnCommand__ && __pnpmCommand__ && __bunCommand__ && (
-          <CopyNpmCommandButton
-            commands={{
-              __npmCommand__,
-              __yarnCommand__,
-              __pnpmCommand__,
-              __bunCommand__,
-            }}
-            className={cn("absolute right-4 top-4", __withMeta__ && "top-16")}
-          />
-        )}
-      </>
+      <CodeWindow
+        label={__label__ ?? codeWindowLabel(language)}
+        language={language}
+        lines={__rawString__ ? __rawString__.trimEnd().split("\n").length : 0}
+        copy={
+          npm ? (
+            <CopyNpmCommandButton
+              commands={{ __npmCommand__, __yarnCommand__, __pnpmCommand__, __bunCommand__ }}
+              className="code-window-copy"
+            />
+          ) : __windows__ && __unix__ ? (
+            <CopyTouchCommandButton
+              commands={{ __windows__, __unix__ }}
+              className="code-window-copy"
+            />
+          ) : __rawString__ ? (
+            <CopyButton
+              value={__rawString__}
+              src={__src__}
+              event={__event__}
+              className="code-window-copy"
+            />
+          ) : null
+        }
+      >
+        <pre className={cn("code-window-body", inlineCodePreResetClasses, className)} {...props} />
+      </CodeWindow>
     );
   },
   code: ({ className, ...props }: HTMLAttributes<HTMLElement>) => {
@@ -290,7 +422,6 @@ const components = {
     return <code className={cn(inlineCodeClassName, className)} {...props} />;
   },
   Image: ({ alt, ...props }: ComponentProps<"img">) => <img alt={alt} {...props} />,
-  Modal,
   Callout,
   ComponentPreview,
   SingleComponentPreview,
@@ -300,15 +431,8 @@ const components = {
   PropsTable,
   AspectRatio,
   CodeBlockWrapper: ({ ...props }) => <CodeBlockWrapper className="rounded-md border" {...props} />,
-  Step: ({ className, ...props }: ComponentProps<"h3">) => (
-    <h3
-      className={cn(
-        "font-heading relative mt-8 scroll-m-20 text-xl font-semibold tracking-tight",
-        className,
-      )}
-      {...props}
-    />
-  ),
+  Step,
+  codetabs: CodeTabs,
   Steps: ({ ...props }) => (
     <div
       className="[&>h3]:step steps mb-12 ml-4 border-l border-border pl-8 [counter-reset:step]"
@@ -352,7 +476,7 @@ const components = {
   LinkedCard: ({ className, ...props }: ComponentProps<typeof Link>) => (
     <Link
       className={cn(
-        "flex w-full flex-col items-center rounded-xl border bg-card p-6 text-card-foreground shadow transition-colors hover:bg-muted/50 sm:p-10",
+        "flex w-full flex-col items-center rounded-xl border bg-card p-6 text-card-foreground shadow transition-colors hover:bg-muted/50 @lg/page:p-10",
         className,
       )}
       {...props}
@@ -366,7 +490,7 @@ const components = {
       <div className="@container">
         <div
           className={cn(
-            "relative grid max-w-full border border-muted bg-muted gap-0.5 overflow-hidden sm:grid-cols-2 lg:grid-cols-3",
+            "relative grid max-w-full border border-muted bg-muted gap-0.5 overflow-hidden @lg/page:grid-cols-2 @3xl/page:grid-cols-3",
             className,
           )}
         >
@@ -420,14 +544,15 @@ function resolveImports(imports: Array<{ name: string; subpath: string }>) {
 const mdxOptions: Omit<CompileOptions, "outputFormat" | "providerImportSource"> & {
   useDynamicImport?: boolean;
 } = {
-  remarkPlugins: [remarkGfm, codeImport],
+  remarkPlugins: [remarkGfm, codeImport, remarkFileWindow],
   rehypePlugins: [
     setupCodeSnippet,
     rehypeSlug,
     [
       rehypePrettyCode,
       {
-        theme: "github-dark",
+        // Token colors are CSS variables, set with the code window tokens in styles/mdx.css.
+        theme: codeTheme,
         onVisitLine(node: LineElement) {
           if (node.children.length === 0) {
             node.children = [{ type: "text", value: " " }];
@@ -455,6 +580,7 @@ const mdxOptions: Omit<CompileOptions, "outputFormat" | "providerImportSource"> 
       },
     ],
     postProcess,
+    groupFileWindows,
   ],
 };
 

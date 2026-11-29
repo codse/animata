@@ -7,7 +7,7 @@ export default function SkewImage({ className, ...props }: SkewImageProps) {
   return (
     <div
       className={cn(
-        "h-52 w-40 transition-all duration-300 ease-in-out [clip-path:polygon(0_0,100%_0,100%_100%,0_100%)]",
+        "h-52 w-40 overflow-hidden rounded-xl transition-all duration-300 ease-in-out [clip-path:polygon(0_0,100%_0,100%_100%,0_100%)]",
         "hover:scale-95 hover:[clip-path:polygon(0_5%,100%_0,100%_95%,0%_100%)] hover:[&>img]:scale-125",
       )}
     >

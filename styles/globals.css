@@ -1,6 +1,17 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./app-ui.css";
 @import "../animata/text/text-animator-demo.css";
+
+/* Only folders that render on the site generate utilities. Design notes, scripts, templates and
+   archived landing sections stay out of the shipped stylesheet. */
+@source not "../app/(main)/_landing/_archive";
+@source not "../docs";
+@source not "../scripts";
+@source not "../templates";
+@source not "../functions";
+@source not "../public";
+@source not "../*.md";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -54,6 +65,7 @@
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
 
+  --radius-xl: calc(var(--radius) + 4px);
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
@@ -477,30 +489,33 @@
     @apply border-border;
   }
   body {
+    font-size: var(--app-ui-body-size);
+    line-height: var(--app-ui-body-line);
+    font-weight: 400;
     @apply bg-background text-foreground;
   }
 
-  /* ─── LIGHT — Apple Podcasts inspired ─── */
+  /* Shared light palette: warm surfaces, graphite text, iris accents. */
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 11%;
+    --background: 40 20% 99%;
+    --foreground: 0 0% 20%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 11%;
+    --card-foreground: 0 0% 20%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 11%;
-    --primary: 0 0% 11%;
+    --primary: 0 0% 20%;
     --primary-foreground: 0 0% 100%;
     --secondary: 0 0% 96%;
     --secondary-foreground: 0 0% 11%;
-    --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 43%;
-    --accent: 262 83% 58%;
+    --muted: 40 10% 95%;
+    --muted-foreground: 0 0% 45%;
+    --accent: 250 32% 46%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 90%;
+    --border: 40 6% 88%;
     --input: 0 0% 90%;
-    --ring: 262 83% 58%;
+    --ring: 250 32% 46%;
     --radius: 0.75rem;
 
     /* Surfaces */
@@ -509,7 +524,7 @@
     --surface-dark: 0 0% 7%;
 
     /* Text */
-    --text-secondary: 0 0% 43%;
+    --text-secondary: 0 0% 45%;
 
     /* Ink — shared by docs callouts, category glyphs, etc. */
     --ink: #76756f;
@@ -526,16 +541,16 @@
 
     /* Footer band — light (Apple-style gray) */
     --footer-surface: #f5f5f7;
-    --footer-ink: #0f1d42;
-    --footer-ink-muted: #1a2d5c;
-    --footer-accent: #1a4fff;
+    --footer-ink: #29292d;
+    --footer-ink-muted: #6a6a70;
+    --footer-accent: #61539b;
     --footer-gold: #ffcc00;
     --footer-category-title: #1d1d1f;
     --footer-category-link: #515154;
     --footer-stamp: #9f9f9f;
   }
 
-  /* ─── DARK — Opal inspired: pure black, minimal, precise ─── */
+  /* Dark palette keeps secondary text legible on dark surfaces. */
   .dark {
     --background: 0 0% 0%;
     --foreground: 0 0% 96%;
@@ -548,14 +563,14 @@
     --secondary: 0 0% 10%;
     --secondary-foreground: 0 0% 96%;
     --muted: 0 0% 10%;
-    --muted-foreground: 0 0% 45%;
-    --accent: 262 83% 65%;
-    --accent-foreground: 0 0% 100%;
+    --muted-foreground: 240 4% 64%;
+    --accent: 250 45% 72%;
+    --accent-foreground: 240 5% 12%;
     --destructive: 0 62% 30%;
     --destructive-foreground: 0 0% 98%;
     --border: 0 0% 12%;
     --input: 0 0% 12%;
-    --ring: 262 83% 65%;
+    --ring: 250 45% 72%;
 
     /* Surfaces */
     --surface-alt: 0 0% 4%;

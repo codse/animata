@@ -18,7 +18,7 @@ export default function DonutChart({
   size,
   progress,
   progressClassName = "text-green-500",
-  trackClassName = "text-black/10 dark:text-white/10",
+  trackClassName = "text-foreground/10",
   circleWidth = 16,
   progressWidth = 16,
   rounded = true,
@@ -29,8 +29,6 @@ export default function DonutChart({
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      // This is a hack to force the animation to run for the first time.
-      // We can use framer-motion to achieve this but just keeping it simple for now.
       setShouldUseValue(true);
     }, 250);
     return () => clearTimeout(timeout);

@@ -73,6 +73,7 @@
       "!**/out",
       "!**/public/preview",
       "!**/components/ui",
+      "!**/lib/generated",
       "!**/pnpm-lock.yaml"
     ]
   }

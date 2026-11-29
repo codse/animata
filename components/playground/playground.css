@@ -1,0 +1,64 @@
+/* DialKit insets its rows 12px; this lines the rows up with the panel title and Copy code. */
+.playground-dials {
+  padding: 0 4px;
+}
+.playground-loading-controls {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding: 16px;
+}
+.playground-loading-controls > span {
+  height: 40px;
+  border-radius: 10px;
+  background: hsl(var(--muted));
+}
+.playground-dials .dialkit-root {
+  --dial-row-height: var(--app-ui-data-row, 40px);
+  --dial-radius: var(--app-ui-button-radius, 10px);
+  --dial-text-root: hsl(var(--foreground));
+  --dial-text-primary: hsl(var(--foreground));
+  --dial-text-label: hsl(var(--muted-foreground));
+  --dial-text-secondary: hsl(var(--muted-foreground));
+  /* Hover and focus colors come from the site's tokens too. DialKit's own theme attribute can
+     lag a theme switch, which left a hovered slider value white on a light field. */
+  --dial-text-focus: hsl(var(--foreground));
+  --dial-border-hover: hsl(var(--foreground) / 0.16);
+  font-family: inherit;
+}
+/* Light mode: DialKit's own field fill is a 4% black wash that disappears on the white panel.
+   Fields use the site's shade steps instead, so each control reads as a field. */
+:root:not(.dark) .playground-dials .dialkit-root {
+  --dial-surface: hsl(var(--shade));
+  --dial-surface-hover: hsl(var(--shade-hover));
+  --dial-surface-active: hsl(var(--shade-strong));
+  --dial-surface-subtle: hsl(var(--shade) / 0.6);
+}
+.playground-dials .dialkit-folder-title {
+  font-size: var(--app-ui-label-size, 13px);
+  line-height: var(--app-ui-label-line, 16px);
+  font-weight: var(--app-ui-medium, 500);
+}
+.playground-dials .dialkit-folder-title-root {
+  font-size: var(--app-ui-title-size, 16px);
+  line-height: var(--app-ui-title-line, 20px);
+}
+.playground-dials :is(.dialkit-slider-label, .dialkit-labeled-control-label) {
+  line-height: var(--app-ui-label-line, 16px);
+}
+.playground-dials :is(.dialkit-slider-value, .dialkit-slider-input, .dialkit-color-value) {
+  font-family: inherit;
+  font-size: var(--app-ui-label-size, 13px);
+  line-height: var(--app-ui-label-line, 16px);
+  font-variant-numeric: tabular-nums;
+}
+/* The stage owns the panel title and surface, so DialKit's own chrome steps aside. */
+.playground-dials .dialkit-panel-inner {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+.playground-dials :is(.dialkit-panel-header, .dialkit-panel-toolbar) {
+  display: none;
+}

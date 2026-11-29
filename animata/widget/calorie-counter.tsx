@@ -32,44 +32,54 @@ export default function CalorieCounter({
   return (
     <div
       className={cn(
-        "calorie-container relative flex h-96 w-52 flex-col items-center justify-start gap-4 rounded-3xl border-2 border-gray-200 bg-gray-100 px-5 py-3 sm:w-72 dark:border-none dark:bg-slate-800",
+        "flex h-52 w-[432px] shrink-0 gap-4 rounded-4xl [corner-shape:squircle] border-2 border-gray-200 bg-gray-100 p-4 font-sans shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)] dark:border-none dark:bg-slate-800",
         className,
       )}
     >
-      <div className="flex w-full flex-row items-center justify-between pt-2">
-        <div>
-          <p className="text-gray-400">{weekday}</p>
-          <p className="text-xl dark:text-white">{dateLabel}</p>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-[15px] font-semibold leading-none text-foreground">
+              {weekday}
+            </p>
+            <p className="mt-1 truncate text-[13px] leading-none text-gray-400">{dateLabel}</p>
+          </div>
+          <img
+            alt=""
+            src={avatarUrl}
+            className="size-8 shrink-0 rounded-full object-cover"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = "https://avatar.vercel.sh/calorie";
+            }}
+          />
         </div>
-        <img
-          alt=""
-          src={avatarUrl}
-          className="h-10 w-10 rounded-full object-cover"
-          onError={(e) => {
-            e.currentTarget.onerror = null;
-            e.currentTarget.src = "https://avatar.vercel.sh/calorie";
-          }}
-        />
+
+        <div className="mt-auto flex items-center justify-between gap-2 rounded-2xl [corner-shape:squircle] bg-gray-400/10 px-3 py-3 backdrop-blur-sm">
+          <p className="text-[13px] leading-none text-foreground">Your goal</p>
+          <p className="text-[15px] font-semibold leading-none tabular-nums text-orange-300">
+            {goal.toLocaleString()} Cal
+          </p>
+        </div>
       </div>
 
-      <div className="relative m-2 grid size-[180px] shrink-0 place-items-center">
+      <div className="relative grid size-44 shrink-0 place-items-center">
         <DonutChart
           progress={progress}
-          circleWidth={18}
-          progressWidth={18}
-          size={180}
+          circleWidth={16}
+          progressWidth={16}
+          size={176}
           progressClassName="text-green-400 dark:text-cyan-300"
           className="col-start-1 row-start-1"
         />
         <div className="col-start-1 row-start-1 flex flex-col items-center text-center">
-          <p className="text-gray-400 dark:text-gray-200">Today</p>
-          <p className="text-xl dark:text-white">{fulfilled}Cal</p>
+          <p className="text-[34px] font-semibold leading-none tabular-nums tracking-tight text-foreground">
+            {fulfilled.toLocaleString()}
+          </p>
+          <p className="mt-1 text-[13px] leading-none text-gray-400 dark:text-gray-200">
+            Cal today
+          </p>
         </div>
-      </div>
-
-      <div className="flex h-14 w-full mt-auto shrink-0 items-center justify-between rounded-xl border-gray-100 bg-gray-400/10 px-4 backdrop-blur-sm sm:w-64">
-        <p className="dark:text-white">Your goal</p>
-        <p className="font-bold text-orange-300">{goal}Cal</p>
       </div>
     </div>
   );

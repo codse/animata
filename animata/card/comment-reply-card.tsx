@@ -61,33 +61,29 @@ export default function CommentReplyCard({ initialComments }: { initialComments:
   }, []);
 
   return (
-    <div className="mx-auto max-h-full min-h-96 w-full max-w-md">
-      <div
-        className="relative overflow-hidden rounded-lg bg-[#202020] shadow-md"
-        style={{ paddingBottom: "10px" }}
-      >
-        <div className="m-2 flex items-center justify-between rounded-3xl bg-[#3d3d40] px-4 py-1 shadow-2xl">
-          <div className="flex items-center space-x-2">
+    <div className="relative min-h-96 w-[420px] max-w-full">
+      <div className="relative overflow-hidden rounded-4xl [corner-shape:squircle] bg-card p-2 text-card-foreground shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)] dark:bg-foreground/[0.06]">
+        <div className="flex items-center justify-between rounded-xl [corner-shape:squircle] bg-muted px-4 py-2">
+          <div className="flex items-center gap-2">
             <CommentIcon />
-            <span className="text-lg font-semibold text-white">Comment</span>
+            <span className="text-lg font-semibold leading-tight text-foreground">Comment</span>
           </div>
-          <div className="flex space-x-2">
+          <div className="flex gap-2">
             <button
               type="button"
-              className="rounded-full p-1 text-gray-400 hover:bg-gray-700 hover:text-white"
+              className="rounded-full p-1 text-muted-foreground hover:bg-background hover:text-foreground"
             >
               <Check size={20} />
             </button>
             <button
               type="button"
-              className="rounded-full p-1 text-gray-400 hover:bg-gray-700 hover:text-white"
+              className="rounded-full p-1 text-muted-foreground hover:bg-background hover:text-foreground"
             >
               <X size={20} />
             </button>
           </div>
         </div>
 
-        {/* Comment Section */}
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -97,7 +93,7 @@ export default function CommentReplyCard({ initialComments }: { initialComments:
         >
           <motion.div
             ref={containerRef}
-            className="no-scrollbar max-h-60 overflow-y-auto p-2"
+            className="no-scrollbar max-h-60 overflow-y-auto px-4 pt-4"
             initial={{ y: 0 }}
             animate={{ y: 0 }}
             transition={{ duration: 0.5, ease: "easeInOut" }}
@@ -115,7 +111,7 @@ export default function CommentReplyCard({ initialComments }: { initialComments:
                 >
                   <div className="flex items-center">
                     <div
-                      className="mr-3 h-8 w-8 overflow-hidden rounded-full"
+                      className="mr-3 size-8 overflow-hidden rounded-full"
                       style={{ backgroundColor: comment.avatarColor }}
                     >
                       <svg
@@ -132,11 +128,13 @@ export default function CommentReplyCard({ initialComments }: { initialComments:
                       </svg>
                     </div>
                     <div>
-                      <span className="font-semibold text-white">{comment.user}</span>
-                      <span className="ml-2 text-sm text-gray-400">{comment.time}</span>
+                      <span className="text-[15px] font-semibold text-foreground">
+                        {comment.user}
+                      </span>
+                      <span className="ml-2 text-[13px] text-muted-foreground">{comment.time}</span>
                     </div>
                   </div>
-                  <div className="mt-1 pl-11 text-white">
+                  <div className="mt-1 ml-11 text-[15px] text-foreground">
                     {comment.text.map((text, textIndex) => (
                       <motion.p
                         key={`${comment.id}-${textIndex}`}
@@ -155,18 +153,17 @@ export default function CommentReplyCard({ initialComments }: { initialComments:
         </motion.div>
       </div>
 
-      {/* Input Box */}
       <AnimatePresence>
         {!isAnimating && (
           <motion.div
-            className="absolute bottom-[-10] left-0 right-0 mx-auto mt-8 w-full max-w-[470px] rounded-lg p-2"
+            className="absolute inset-x-0 bottom-0"
             initial={{ opacity: 0, y: 60 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -60 }}
             transition={{ duration: 0.3 }}
           >
-            <div className="relative flex items-center rounded-3xl bg-[#3d3d40] p-1">
-              <div className="mr-3 h-8 w-8 overflow-hidden rounded-full bg-[#e84b9d]">
+            <div className="relative flex items-center rounded-full border border-border bg-muted p-1">
+              <div className="mr-3 size-8 shrink-0 overflow-hidden rounded-full bg-[#e84b9d]">
                 <svg
                   className="h-full w-full text-white opacity-70"
                   fill="currentColor"
@@ -184,7 +181,7 @@ export default function CommentReplyCard({ initialComments }: { initialComments:
                 ref={inputRef}
                 type="text"
                 aria-label="Reply"
-                className="grow bg-transparent text-white placeholder-gray-400 focus:outline-hidden"
+                className="min-w-0 grow bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground focus:outline-hidden"
                 placeholder="Reply"
                 value={newComment}
                 onChange={(e) => setNewComment(e.target.value)}
@@ -197,7 +194,7 @@ export default function CommentReplyCard({ initialComments }: { initialComments:
               <button
                 type="button"
                 onClick={handleAddComment}
-                className="ml-2 rounded-3xl bg-yellow-400 px-4 py-1 font-semibold text-black transition-colors hover:bg-yellow-500"
+                className="ml-2 h-8 rounded-full bg-yellow-400 px-4 text-[15px] font-semibold text-yellow-950 transition-colors hover:bg-yellow-500"
               >
                 Send
               </button>
@@ -217,7 +214,7 @@ const CommentIcon: React.FC = () => {
       viewBox="0 0 24 24"
       strokeWidth={1.5}
       stroke="currentColor"
-      className="h-6 w-6 text-white"
+      className="size-5"
     >
       <path
         strokeLinecap="round"
