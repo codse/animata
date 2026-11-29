@@ -10,7 +10,7 @@ import {
   useGalleryFilters,
 } from "@/components/gallery-filters";
 import { GallerySubscribe } from "@/components/gallery-subscribe";
-import { GitHubStarLink } from "@/components/github-star-link";
+import { HouseAd } from "@/components/house-ad";
 import { LibraryPreview } from "@/components/library-preview";
 import {
   LibraryLink,
@@ -153,30 +153,6 @@ const GalleryTile = memo(function GalleryTile({
   );
 });
 
-/**
- * The sponsor slot, shaped like a tile. It takes no space until an ad loads, so a view
- * without one keeps its grid unbroken.
- */
-/** Our own card for the sponsor slot, for when no ad loads. */
-function HouseAd() {
-  return (
-    <div className="house-ad">
-      <p className="house-ad-title">Animata is free and open source.</p>
-      <p className="house-ad-body">
-        A star on GitHub helps more people find it, and you'll see each release as it ships.
-      </p>
-      <div className="house-ad-actions">
-        <GitHubStarLink source="gallery_house_ad" className="house-ad-primary">
-          Star on GitHub
-        </GitHubStarLink>
-        <a href="#gallery-subscribe-title" className="house-ad-secondary">
-          Or get release emails
-        </a>
-      </div>
-    </div>
-  );
-}
-
 function GallerySponsor() {
   return (
     <li className="collection-item collection-sponsor">
@@ -190,7 +166,7 @@ function GallerySponsor() {
           </div>
         </div>
         <div className="collection-stage">
-          <CarbonAds fallback={<HouseAd />} />
+          <CarbonAds fallback={<HouseAd source="gallery_house_ad" />} />
         </div>
       </div>
     </li>

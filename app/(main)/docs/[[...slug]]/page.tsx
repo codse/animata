@@ -11,6 +11,7 @@ import { ComponentGallery } from "@/components/component-gallery";
 import { ComponentWorkbench } from "@/components/component-workbench";
 import { DocDemoLinks } from "@/components/doc-demo-links";
 import { DocJsonLd } from "@/components/doc-json-ld";
+import { HouseAd } from "@/components/house-ad";
 import { Mdx } from "@/components/mdx-components";
 import { DocsPager } from "@/components/pager";
 import { DashboardTableOfContents } from "@/components/toc";
@@ -188,7 +189,7 @@ export default async function DocPage({ params }: DocPageProps) {
               ) : null}
             </div>
             <div className="workbench-sponsor">
-              <CarbonAds />
+              <CarbonAds format="classic" fallback={<HouseAd source="docs_house_ad" />} />
             </div>
           </header>
           {doc.links ? (
