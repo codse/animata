@@ -8,7 +8,7 @@ export type Resource = {
 };
 
 export const RESOURCES_INTRO =
-  "The galleries and tools we reach for when a layout or an animation isn't working yet. None of them are ours.";
+  "The galleries and tools we reach for when a layout or an animation isn't working yet.";
 
 export const RESOURCES_DISCLAIMER =
   "No one paid to be listed, and we don't earn anything from these links. Some sites are free, some charge.";

@@ -11,7 +11,8 @@ export function SiteHeader() {
     pathname === "/" ||
     pathname === "/components" ||
     pathname.startsWith("/docs/") ||
-    pathname.startsWith("/demos")
+    pathname.startsWith("/demos") ||
+    pathname === "/resources"
   )
     return null;
   return (

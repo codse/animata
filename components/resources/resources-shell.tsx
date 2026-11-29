@@ -13,8 +13,8 @@ export function ResourcesShell() {
   const resources = getResources();
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 md:py-24">
-      <header className="max-w-2xl">
+    <main id="main-content" className="w-full px-[var(--gutter)] pb-8 pt-3">
+      <header className="max-w-2xl pt-12">
         <h1 className="font-(family-name:--font-display) text-3xl tracking-[-0.02em] text-foreground md:text-4xl lg:text-5xl">
           Resources
         </h1>
@@ -41,6 +41,6 @@ export function ResourcesShell() {
         </p>
         <p className="mt-8 text-xs leading-relaxed text-muted-foreground">{RESOURCES_DISCLAIMER}</p>
       </footer>
-    </div>
+    </main>
   );
 }
