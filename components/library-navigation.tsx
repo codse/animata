@@ -17,7 +17,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { DEMO_GROUPS, itemHref } from "@/app/demo/demos";
+import { DEMO_GROUPS, libraryDemoHref } from "@/app/demo/demos";
 import { CommandMenu } from "@/components/command-menu";
 import { useGalleryFilters } from "@/components/gallery-filters";
 import { LibraryBrowseLink as Link } from "@/components/library-transitions";
@@ -184,7 +184,7 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
           <h2 className="sidebar-section-label">Demos</h2>
           {DEMO_GROUPS.flatMap((group) =>
             group.items.map((item) => {
-              const href = itemHref(group, item);
+              const href = libraryDemoHref(group, item);
               return (
                 <Link
                   key={href}

@@ -166,6 +166,8 @@ export function DemoExperience({ groupSlug, itemSlug }: DemoExperienceProps) {
   const searchParams = useSearchParams();
   const isFullscreen =
     searchParams.get("fullscreen") === "1" || searchParams.get("fullscreen") === "true";
+  // Inside the library's demo frame, navigation goes to the page around the frame.
+  const isEmbedded = searchParams.get("embed") === "1";
   const [refreshKey, setRefreshKey] = useState(0);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
 
@@ -195,9 +197,18 @@ export function DemoExperience({ groupSlug, itemSlug }: DemoExperienceProps) {
     window.open(fullscreenHref, "_blank", "noopener,noreferrer");
   }, [fullscreenHref]);
 
-  const goHome = useCallback(() => {
-    navigateWithTransition(router, "/");
-  }, [router]);
+  const navigate = useCallback(
+    (href: string) => {
+      if (isEmbedded && window.parent !== window) {
+        window.parent.postMessage({ type: "demo-navigate", href }, window.location.origin);
+        return;
+      }
+      navigateWithTransition(router, href);
+    },
+    [isEmbedded, router],
+  );
+
+  const goHome = useCallback(() => navigate("/"), [navigate]);
 
   const navigateToItem = useCallback(
     (target: DemoItemWithGroup) => {
@@ -205,10 +216,10 @@ export function DemoExperience({ groupSlug, itemSlug }: DemoExperienceProps) {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
       const href = hrefFor(target.group, target);
       if (target.group.slug !== activeGroup.slug || target.slug !== activeItem.slug) {
-        navigateWithTransition(router, href);
+        navigate(href);
       }
     },
-    [activeGroup.slug, activeItem.slug, hrefFor, router],
+    [activeGroup.slug, activeItem.slug, hrefFor, navigate],
   );
 
   const cycleDemo = useCallback(

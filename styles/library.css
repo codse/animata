@@ -1784,3 +1784,16 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
     --gutter: 16px;
   }
 }
+
+/* A demo beside the sidebar fills the rest of the window. */
+.demo-frame {
+  display: block;
+  width: 100%;
+  height: 100svh;
+  border: 0;
+}
+@media (max-width: 767px) {
+  .demo-frame {
+    height: calc(100svh - 56px);
+  }
+}
