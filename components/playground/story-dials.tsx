@@ -161,7 +161,10 @@ export default function StoryDials({
       onKeyUp={commitIfChanged}
       onBlur={commitIfChanged}
     >
+      {/* The default thumbnail versions screenshot the whole page whenever the panel mounts,
+          which stalls the main thread for seconds on canvas-heavy previews. */}
       <DialRoot
+        versions="menu"
         mode="inline"
         theme={resolvedTheme === "dark" ? "dark" : "light"}
         productionEnabled
