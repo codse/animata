@@ -17,20 +17,23 @@ export function DocsPager({ doc }: DocsPagerProps) {
   }
 
   return (
-    <div className="flex flex-row items-center justify-between">
+    <div className="flex flex-row items-center justify-between gap-4">
       {pager?.prev?.href && (
-        <Link href={pager.prev.href} className={buttonVariants({ variant: "outline" })}>
-          <ChevronLeftIcon className="mr-2 h-4 w-4" />
-          {pager.prev.title}
+        <Link
+          href={pager.prev.href}
+          className={cn(buttonVariants({ variant: "outline" }), "min-w-0 max-w-[48%]")}
+        >
+          <ChevronLeftIcon className="mr-2 h-4 w-4 shrink-0" />
+          <span className="min-w-0 truncate">{pager.prev.title}</span>
         </Link>
       )}
       {pager?.next?.href && (
         <Link
           href={pager.next.href}
-          className={cn(buttonVariants({ variant: "outline" }), "ml-auto")}
+          className={cn(buttonVariants({ variant: "outline" }), "ml-auto min-w-0 max-w-[48%]")}
         >
-          {pager.next.title}
-          <ChevronRightIcon className="ml-2 h-4 w-4" />
+          <span className="min-w-0 truncate">{pager.next.title}</span>
+          <ChevronRightIcon className="ml-2 h-4 w-4 shrink-0" />
         </Link>
       )}
     </div>
