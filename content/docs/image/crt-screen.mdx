@@ -1,0 +1,127 @@
+---
+title: CRT Screen
+description: Shows an image or video on a cathode-ray tube, with a phosphor mask, scanlines, barrel glass, and a slow roll, drawn live by a WebGL2 shader.
+author: hari
+labels: ["new", "webgl"]
+---
+
+<ComponentPreview name="image-crt-screen--primary" />
+
+## Installation
+
+### CLI
+
+<RegistryInstall category="image" name="crt-screen" />
+
+The CLI installs `crt-screen.tsx` and the shared `shader-surface.tsx` it draws with.
+
+### Manual
+
+<Steps>
+
+<Step>Run the following command</Step>
+
+```bash
+mkdir -p animata/image && touch animata/image/shader-surface.tsx animata/image/crt-screen.tsx
+```
+
+<Step>Paste the code</Step>
+
+```jsx file=<rootDir>/animata/image/shader-surface.tsx
+
+```
+
+```jsx file=<rootDir>/animata/image/crt-screen.tsx
+
+```
+
+</Steps>
+
+## Usage
+
+```tsx
+import CrtScreen from "@/animata/image/crt-screen";
+
+<CrtScreen src="/portrait.jpg" alt="Portrait" className="aspect-[4/5] w-96" />
+```
+
+The picture keeps its colors. The glass stays near-black in light and dark, and a white text color leaves the photo untinted. Set the text color to tint the phosphors and the background color to change the glass:
+
+```tsx
+<CrtScreen
+  src="/portrait.jpg"
+  alt="Portrait"
+  mask="slot"
+  scanline={0.55}
+  className="aspect-[4/5] w-96 bg-[#04110a] text-[#9dffb0]"
+/>
+```
+
+Pass `media="video"` and a video URL to play a clip inside the tube. The video is muted, looped, and inline.
+
+## How it works
+
+The image is cropped like `object-fit: cover` and bowed with a barrel curve, then fitted back into the glass so the picture stays in frame. Corners of the tube fall off to the glass color, which comes from the element's background.
+
+Red is sampled a fraction of a pixel to the right and blue a fraction to the left, so high-contrast edges pick up a thin fringe. Scanlines are a beam across each line: brighter pixels spread and fill the gap, and darker pixels leave it open. The beam is normalized so a flat grey stays near its original brightness.
+
+The phosphor mask is one of three arrangements, chosen by `mask` and drawn on device pixels so it stays sharp:
+
+- `aperture` paints vertical red, green, and blue stripes.
+- `slot` uses the same stripes, with every other row shifted by half a triad.
+- `dot` keeps those stripes inside round dots on a triangular grid.
+
+The mask is mixed in partway, so the photo does not collapse into pure stripes. A blurred copy of the image is added only where it is brighter than the sharp sample, which bleeds highlights without lifting a flat field.
+
+While motion is allowed, brightness flickers by about 1.5% and a soft band rolls down the glass at 0.08 of its height per second. Reduced motion draws one still frame: no flicker and no roll. A video pauses on that frame instead of advancing.
+
+### Accessibility and performance
+
+- The original `<img>` or `<video>` stays in the page with its text alternative and sets the component's size.
+- Without WebGL2, or when the media fails to load, that element shows instead.
+- Images and video from another origin need CORS headers for the effect. Without them, the media loads again without `crossOrigin` and shows unchanged.
+- Every instance on the page shares one WebGL2 context and one animation clock, so a grid of dozens stays within the browser's context limit.
+- An instance draws only when it is within 200px of the viewport. A still image is uploaded once. A playing video uploads the current frame while it is on screen.
+- The clock stops when the operating system asks for reduced motion, and the tube draws a single frame.
+- The `<img>` loads lazily. For an image above the fold, pass `loading="eager"`.
+- The pixel ratio is capped at 2, and very large elements render at a lower ratio to stay under about 4 megapixels.
+
+## Props
+
+<PropsTable>
+  <PropsTable.Row prop="src" type="string">
+    Image or video to show. Same-origin, or served with CORS headers for the effect to apply.
+  </PropsTable.Row>
+  <PropsTable.Row prop="alt" type="string">
+    Text alternative for the image, or the video's label.
+  </PropsTable.Row>
+  <PropsTable.Row prop="media" type='"image" | "video"' default='"image"'>
+    Still image or a muted looping video.
+  </PropsTable.Row>
+  <PropsTable.Row prop="mask" type='"aperture" | "slot" | "dot"' default='"aperture"'>
+    Phosphor arrangement. Aperture is vertical stripes, slot shifts every other row, and dot is a triangular triad.
+  </PropsTable.Row>
+  <PropsTable.Row prop="scanline" type="number" default="0.5">
+    Strength of the dark gap between scanlines, from 0 to 1.
+  </PropsTable.Row>
+  <PropsTable.Row prop="curvature" type="number" default="0.12">
+    Barrel bend of the glass, from 0 to 0.3.
+  </PropsTable.Row>
+  <PropsTable.Row prop="glow" type="number" default="0.35">
+    How far bright areas bleed, from 0 to 1.
+  </PropsTable.Row>
+  <PropsTable.Row prop="lineHeight" type="number" default="3">
+    Scanline pitch in CSS pixels.
+  </PropsTable.Row>
+  <PropsTable.Row prop="className" type="string">
+    Classes on the root. Set size and aspect ratio here. `text-*` tints the phosphors and `bg-*` colors the glass.
+  </PropsTable.Row>
+</PropsTable>
+
+## Changelog
+
+- **2026-11-29** — Added. An image or video on cathode-ray glass: aperture, slot, or dot phosphor mask, scanlines, barrel curvature, highlight bleed, channel fringe, and a roll that holds still when reduced motion is on. The glass stays dark in either theme, and the original media remains the fallback.
+
+## Credits
+
+Built by [hari](https://github.com/hari)
