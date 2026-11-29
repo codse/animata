@@ -112,10 +112,20 @@ interface Glide {
 
 const now = () => performance.now() / 1000;
 
-function textTransform(text: string, transform: string) {
-  if (transform === "uppercase") return text.toUpperCase();
-  if (transform === "lowercase") return text.toLowerCase();
-  return text;
+const PRESERVES_SPACES = new Set(["pre", "pre-wrap", "break-spaces"]);
+
+/** The text as the label renders it: its white space handling, then its text-transform. */
+function renderedText(text: string, style: CSSStyleDeclaration) {
+  const spaced = PRESERVES_SPACES.has(style.whiteSpace) ? text : text.replace(/\s+/g, " ").trim();
+  const transform = style.textTransform;
+  if (transform === "uppercase") return spaced.toUpperCase();
+  if (transform === "lowercase") return spaced.toLowerCase();
+  if (transform === "capitalize") {
+    return spaced.replace(/(^|\s)([^\p{L}\p{N}\s]*)(\p{L})/gu, (_, space, lead, letter) => {
+      return space + lead + letter.toUpperCase();
+    });
+  }
+  return spaced;
 }
 
 export default function LightBurst({
@@ -179,7 +189,7 @@ export default function LightBurst({
     }
     context.fillStyle = style.color;
     context.textBaseline = "alphabetic";
-    const words = textTransform(text, style.textTransform);
+    const words = renderedText(text, style);
     const metrics = context.measureText(words);
     const ascent = metrics.fontBoundingBoxAscent;
     const height = ascent + metrics.fontBoundingBoxDescent;
@@ -198,6 +208,7 @@ export default function LightBurst({
       detail={0.5}
       paint={paint}
       paintKey={`${text}\n${className ?? ""}\n${textClassName ?? ""}`}
+      sourceRef={textRef}
       uniforms={{
         uSpread: Math.min(Math.max(spread, 0), 1),
         uRays: Math.max(1, Math.round(rays)),

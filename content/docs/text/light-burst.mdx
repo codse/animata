@@ -51,7 +51,7 @@ Longer streaks, fewer and broader rays, and a center that stays put:
 <LightBurst text="Launch" spread={0.85} rays={16} pointer={false} className="h-96 w-full bg-black text-7xl text-amber-100" />
 ```
 
-The text takes its font, size, weight, and color from the element, and the element's background sets the look. Light text on a dark background glows. Dark text on a light background casts colored shade instead, so it stays legible in either theme.
+The text takes its font, size, weight, and color from the element or from `textClassName`, and the element's background sets the look. Light text on a dark background glows. Dark text on a light background casts colored shade instead, so it stays legible in either theme.
 
 ## How it works
 
@@ -68,7 +68,7 @@ On first view the streaks grow from the text over about 900 ms, easing out. With
 - The text is real text in the page. It sets the layout, reads normally with a screen reader, and can be selected and copied.
 - With reduced motion on, the streaks appear at full length at once and the rays hold still.
 - The light is decoration only. The text means the same with or without it.
-- Changing `text` repaints only the offscreen canvas. Fonts that finish loading repaint it too, so the streaks always match the text.
+- Changing `text` repaints only the offscreen canvas. Fonts that finish loading, a theme change on any parent, and a change in the text's size repaint it too, so the streaks always match the text.
 - Without WebGL2, the plain text shows.
 - Every instance on the page shares one WebGL2 context and one animation clock, and an instance animates only when it is within 200px of the viewport.
 - The glow is drawn at half the screen's pixel density and scaled up, because the text on top stays sharp. Each pixel takes 48 texture samples. For a full-screen hero on a slow device, keep the element no larger than it needs to be.

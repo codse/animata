@@ -370,11 +370,22 @@ function repaintAll() {
 
 const resized = new WeakMap<Element, () => void>();
 const intersected = new WeakMap<Element, (visible: boolean) => void>();
-const themed = new Set<() => void>();
-const restyled = new WeakMap<Element, () => void>();
+const themed = new Map<Element, () => void>();
 let resizeObserver: ResizeObserver | undefined;
 let intersectionObserver: IntersectionObserver | undefined;
 let themeObserver: MutationObserver | undefined;
+
+function watchSize(element: Element, onResize: () => void) {
+  resizeObserver ??= new ResizeObserver((entries) => {
+    for (const entry of entries) resized.get(entry.target)?.();
+  });
+  resized.set(element, onResize);
+  resizeObserver.observe(element);
+  return () => {
+    resizeObserver?.unobserve(element);
+    resized.delete(element);
+  };
+}
 
 function watch(
   element: Element,
@@ -382,40 +393,39 @@ function watch(
   onVisible: (visible: boolean) => void,
   onTheme: () => void,
 ) {
-  resizeObserver ??= new ResizeObserver((entries) => {
-    for (const entry of entries) resized.get(entry.target)?.();
-  });
   intersectionObserver ??= new IntersectionObserver(
     (entries) => {
       for (const entry of entries) intersected.get(entry.target)?.(entry.isIntersecting);
     },
     { rootMargin: "200px" },
   );
+  // A class or style change on the element or any ancestor can change the
+  // colors and fonts it inherits, so watch the whole chain.
   themeObserver ??= new MutationObserver((records) => {
-    if (records.some((record) => record.target === document.documentElement)) {
-      for (const update of themed) update();
-      return;
+    const targets = new Set(records.map((record) => record.target));
+    for (const [surface, update] of themed) {
+      for (const target of targets) {
+        if (target.contains(surface)) {
+          update();
+          break;
+        }
+      }
     }
-    for (const record of records) restyled.get(record.target as Element)?.();
   });
-  if (!themed.size) {
-    themeObserver.observe(document.documentElement, {
+  const unwatchSize = watchSize(element, onResize);
+  intersected.set(element, onVisible);
+  themed.set(element, onTheme);
+  intersectionObserver.observe(element);
+  for (let node: Element | null = element; node; node = node.parentElement) {
+    themeObserver.observe(node, {
       attributes: true,
       attributeFilter: ["class", "style", "data-theme"],
     });
   }
-  resized.set(element, onResize);
-  intersected.set(element, onVisible);
-  restyled.set(element, onTheme);
-  themed.add(onTheme);
-  resizeObserver.observe(element);
-  intersectionObserver.observe(element);
-  themeObserver.observe(element, { attributes: true, attributeFilter: ["class", "style"] });
   return () => {
-    resizeObserver?.unobserve(element);
+    unwatchSize();
     intersectionObserver?.unobserve(element);
-    restyled.delete(element);
-    themed.delete(onTheme);
+    themed.delete(element);
     if (!themed.size) themeObserver?.disconnect();
   };
 }
@@ -467,6 +477,8 @@ interface DrawOptions {
   detail?: number;
   paint?: ShaderPainter;
   paintKey?: string;
+  /** The element `paint` draws. Its text color sets `uInk`, and a change in its size repaints. */
+  sourceRef?: RefObject<HTMLElement | null>;
 }
 
 /**
@@ -477,7 +489,7 @@ function useShaderDraw(
   rootRef: RefObject<HTMLDivElement | null>,
   canvasRef: RefObject<HTMLCanvasElement | null>,
   mediaRef: RefObject<HTMLImageElement | HTMLVideoElement | null> | null,
-  { fragment, uniforms, colors, intro, detail = 1, paint, paintKey = "" }: DrawOptions,
+  { fragment, uniforms, colors, intro, detail = 1, paint, paintKey = "", sourceRef }: DrawOptions,
 ) {
   const uniformsRef = useRef(uniforms);
   const colorsRef = useRef(colors);
@@ -523,7 +535,7 @@ function useShaderDraw(
 
     const readColors = () => {
       const style = getComputedStyle(root);
-      ink = premultiplied(style.color);
+      ink = premultiplied(getComputedStyle(sourceRef?.current ?? root).color);
       paper = premultiplied(style.backgroundColor);
       custom = resolveColors(root, colorsRef.current);
     };
@@ -621,8 +633,15 @@ function useShaderDraw(
       else request();
     };
 
+    let painted = "";
+    const sourceSize = () => {
+      const rect = (sourceRef?.current ?? root).getBoundingClientRect();
+      return `${rect.width}x${rect.height}`;
+    };
+
     const repaint = () => {
       if (!source) return;
+      painted = sourceSize();
       source.width = canvas.width;
       source.height = canvas.height;
       const context = source.getContext("2d");
@@ -647,7 +666,7 @@ function useShaderDraw(
     };
     refreshRef.current = (change) => {
       if (change === "colors") onTheme();
-      else if (change === "source") repaint();
+      else if (change === "source") onTheme();
       else request();
     };
 
@@ -694,6 +713,13 @@ function useShaderDraw(
     surfaces.add(request);
     motionWatchers.add(request);
     const unwatch = watch(root, resize, onVisible, onTheme);
+    const sourceEl = source ? sourceRef?.current : null;
+    const unwatchSource =
+      sourceEl && sourceEl !== root
+        ? watchSize(sourceEl, () => {
+            if (sourceSize() !== painted) repaint();
+          })
+        : () => {};
 
     return () => {
       cancelled = true;
@@ -706,10 +732,11 @@ function useShaderDraw(
       motionWatchers.delete(request);
       unwatchFonts();
       unwatch();
+      unwatchSource();
       release();
       setStatus("loading");
     };
-  }, [fragment, rootRef, canvasRef, mediaRef, intro, detail]);
+  }, [fragment, rootRef, canvasRef, mediaRef, intro, detail, sourceRef]);
 
   useEffect(() => {
     uniformsRef.current = JSON.parse(uniformsKey) as ShaderUniforms;
@@ -839,6 +866,12 @@ export interface ShaderCanvasProps
   paint: ShaderPainter;
   /** Change it to repaint the source without touching anything else. */
   paintKey?: string;
+  /**
+   * The element `paint` draws, such as a text label. Its text color sets `uInk`
+   * (the root's background still sets `uPaper`), and a change in its size
+   * repaints the source. Defaults to the root.
+   */
+  sourceRef?: RefObject<HTMLElement | null>;
   /** The real content: the layout and accessible element, drawn above the effect. */
   children: ReactNode;
 }
@@ -855,6 +888,7 @@ export function ShaderCanvas({
   detail = 1,
   paint,
   paintKey = "",
+  sourceRef,
   className,
   children,
   ...props
@@ -869,6 +903,7 @@ export function ShaderCanvas({
     detail,
     paint,
     paintKey,
+    sourceRef,
   });
 
   return (
