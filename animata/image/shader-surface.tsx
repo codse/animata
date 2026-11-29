@@ -13,6 +13,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export type ShaderUniforms = Record<string, number | readonly number[]>;
+export type ShaderColors = Record<string, string>;
 export type ShaderMedia = "image" | "video";
 
 export interface ShaderSurfaceProps
@@ -32,6 +33,12 @@ export interface ShaderSurfaceProps
   fragment: string;
   uniforms?: ShaderUniforms;
   /**
+   * CSS colors by uniform name, resolved against the element (so `currentColor`
+   * and `var()` work) and passed as premultiplied RGBA. An empty string passes
+   * transparent. They are read again when the theme changes.
+   */
+  colors?: ShaderColors;
+  /**
    * Seconds over which `uIntro` runs from 0 to 1 after the first draw, then the
    * frame holds. Under reduced motion `uIntro` starts at 1.
    */
@@ -43,8 +50,10 @@ export interface ShaderSurfaceProps
 }
 
 const NO_UNIFORMS: ShaderUniforms = {};
+const NO_COLORS: ShaderColors = {};
 const USES_TIME = /\buTime\b/;
 const USES_LOD = /\btextureLod\s*\(/;
+const VAR_NAME = /var\(\s*(--[\w-]+)/g;
 const MAX_DPR = 2;
 const MAX_PIXELS = 2048 * 2048;
 
@@ -86,6 +95,8 @@ vec2 imageUv(vec2 frag) {
 interface Program {
   program: WebGLProgram;
   locations: Map<string, WebGLUniformLocation | null>;
+  /** Uniforms keep their last value, so ones a draw leaves out go back to zero. */
+  zeros: Map<string, number | number[]>;
 }
 
 /**
@@ -166,7 +177,8 @@ function link(gl: WebGL2RenderingContext, fragment: string): Program | null {
   gl.linkProgram(program);
   gl.deleteShader(vs);
   gl.deleteShader(fs);
-  if (gl.getProgramParameter(program, gl.LINK_STATUS)) return { program, locations: new Map() };
+  if (gl.getProgramParameter(program, gl.LINK_STATUS))
+    return { program, locations: new Map(), zeros: new Map() };
   console.error(gl.getProgramInfoLog(program));
   gl.deleteProgram(program);
   return null;
@@ -209,6 +221,43 @@ function setUniform(
   else gl.uniform4fv(location, value);
 }
 
+function uploadUniforms(r: Renderer, p: Program, values: ShaderUniforms) {
+  for (const [name, zero] of p.zeros) {
+    if (!(name in values)) setUniform(r.gl, locate(r, p, name), zero);
+  }
+  for (const [name, value] of Object.entries(values)) {
+    const location = locate(r, p, name);
+    if (!location) continue;
+    if (!p.zeros.has(name)) p.zeros.set(name, typeof value === "number" ? 0 : value.map(() => 0));
+    setUniform(r.gl, location, value);
+  }
+}
+
+function paint(
+  r: Renderer,
+  program: Program,
+  texture: WebGLTexture | null,
+  output: CanvasRenderingContext2D,
+  values: ShaderUniforms,
+) {
+  const { gl } = r;
+  const { width, height } = output.canvas;
+  if (r.canvas.width < width || r.canvas.height < height) {
+    r.canvas.width = Math.max(r.canvas.width, width);
+    r.canvas.height = Math.max(r.canvas.height, height);
+  }
+  gl.viewport(0, 0, width, height);
+  // biome-ignore lint/correctness/useHookAtTopLevel: WebGL API, not a React hook
+  gl.useProgram(program.program);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.uniform1i(locate(r, program, "uImage"), 0);
+  uploadUniforms(r, program, values);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  output.clearRect(0, 0, width, height);
+  output.drawImage(r.canvas, 0, r.canvas.height - height, width, height, 0, 0, width, height);
+}
+
 function mediaSize(el: MediaElement) {
   if (el instanceof HTMLVideoElement) return [el.videoWidth, el.videoHeight] as const;
   return [el.naturalWidth, el.naturalHeight] as const;
@@ -231,7 +280,7 @@ function fitTexture(gl: WebGL2RenderingContext, el: MediaElement) {
 
 function uploadTexture(
   gl: WebGL2RenderingContext,
-  texture: WebGLTexture,
+  texture: WebGLTexture | null,
   el: MediaElement,
   mipmap: boolean,
 ) {
@@ -269,6 +318,31 @@ function premultiplied(color: string): [number, number, number, number] {
   const [r, g, b, a] = probe.getImageData(0, 0, 1, 1).data;
   const alpha = a / 255;
   return [(r / 255) * alpha, (g / 255) * alpha, (b / 255) * alpha, alpha];
+}
+
+function resolveColors(root: HTMLElement, colors: ShaderColors) {
+  const values: Record<string, number[]> = {};
+  const names = Object.keys(colors);
+  if (!names.length) return values;
+  const rootStyle = getComputedStyle(root);
+  const swatches = names.map((name) => {
+    const swatch = document.createElement("span");
+    swatch.style.display = "none";
+    // Registered custom properties may not inherit, so copy the root's values.
+    for (const [, property] of colors[name].matchAll(VAR_NAME))
+      swatch.style.setProperty(property, rootStyle.getPropertyValue(property));
+    swatch.style.color = colors[name];
+    return swatch;
+  });
+  root.append(...swatches);
+  names.forEach((name, i) => {
+    const swatch = swatches[i];
+    values[name] = swatch.style.color
+      ? premultiplied(getComputedStyle(swatch).color)
+      : [0, 0, 0, 0];
+    swatch.remove();
+  });
+  return values;
 }
 
 const resized = new WeakMap<Element, () => void>();
@@ -354,6 +428,7 @@ export default function ShaderSurface({
   src,
   fragment,
   uniforms = NO_UNIFORMS,
+  colors = NO_COLORS,
   intro = 0,
   media = "image",
   className,
@@ -369,11 +444,13 @@ export default function ShaderSurface({
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const uniformsRef = useRef(uniforms);
-  const requestRef = useRef<() => void>(() => {});
+  const colorsRef = useRef(colors);
+  const refreshRef = useRef<(recolor: boolean) => void>(() => {});
   const [status, setStatus] = useState<Status>("loading");
   const [plainSrc, setPlainSrc] = useState<string | null>(null);
   const cors = plainSrc !== src;
   const uniformsKey = JSON.stringify(uniforms);
+  const colorsKey = JSON.stringify(colors);
   const isVideo = media === "video";
 
   useEffect(() => {
@@ -400,6 +477,7 @@ export default function ShaderSurface({
     let paper = [1, 1, 1, 1];
     let introStart = -1;
     let introDone = !(intro > 0);
+    let custom: Record<string, number[]> = {};
     let stopFrame: (() => void) | null = null;
 
     const show = (next: Status) => {
@@ -412,6 +490,7 @@ export default function ShaderSurface({
       const style = getComputedStyle(root);
       ink = premultiplied(style.color);
       paper = premultiplied(style.backgroundColor);
+      custom = resolveColors(root, colorsRef.current);
     };
 
     const release = () => {
@@ -443,38 +522,23 @@ export default function ShaderSurface({
         stale = false;
       }
 
-      const { gl } = r;
-      const { width, height } = canvas;
-      if (r.canvas.width < width || r.canvas.height < height) {
-        r.canvas.width = Math.max(r.canvas.width, width);
-        r.canvas.height = Math.max(r.canvas.height, height);
-      }
       const still = prefersReducedMotion();
       const moving = timed && !still;
       const now = performance.now();
       if (introStart < 0) introStart = now;
       const progress = introDone || still ? 1 : Math.min(1, (now - introStart) / (intro * 1000));
-      const [imageWidth, imageHeight] = mediaSize(el);
-      gl.viewport(0, 0, width, height);
-      // biome-ignore lint/correctness/useHookAtTopLevel: WebGL API, not a React hook
-      gl.useProgram(program.program);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.uniform1i(locate(r, program, "uImage"), 0);
-      gl.uniform2f(locate(r, program, "uRes"), width, height);
-      gl.uniform2f(locate(r, program, "uImageRes"), imageWidth, imageHeight);
-      gl.uniform1f(locate(r, program, "uDpr"), dpr);
-      gl.uniform1f(locate(r, program, "uTime"), moving ? clock : 0);
-      gl.uniform1f(locate(r, program, "uMotion"), moving ? 1 : 0);
-      gl.uniform1f(locate(r, program, "uIntro"), progress);
-      gl.uniform4fv(locate(r, program, "uInk"), ink);
-      gl.uniform4fv(locate(r, program, "uPaper"), paper);
-      for (const [name, value] of Object.entries(uniformsRef.current)) {
-        setUniform(gl, locate(r, program, name), value);
-      }
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      output.clearRect(0, 0, width, height);
-      output.drawImage(r.canvas, 0, r.canvas.height - height, width, height, 0, 0, width, height);
+      paint(r, program, texture, output, {
+        uRes: [canvas.width, canvas.height],
+        uImageRes: mediaSize(el),
+        uDpr: dpr,
+        uTime: moving ? clock : 0,
+        uMotion: moving ? 1 : 0,
+        uIntro: progress,
+        uInk: ink,
+        uPaper: paper,
+        ...uniformsRef.current,
+        ...custom,
+      });
       dirty = false;
       show("ready");
       if (progress === 1 && !introDone) {
@@ -506,7 +570,6 @@ export default function ShaderSurface({
       syncPlayback();
       if (decoded && visible && !stopFrame) draw();
     };
-    requestRef.current = request;
 
     const resize = () => {
       const rect = root.getBoundingClientRect();
@@ -530,6 +593,7 @@ export default function ShaderSurface({
       readColors();
       request();
     };
+    refreshRef.current = (recolor) => (recolor ? onTheme() : request());
 
     let cancelled = false;
     const onLoad = () => {
@@ -573,7 +637,7 @@ export default function ShaderSurface({
 
     return () => {
       cancelled = true;
-      requestRef.current = () => {};
+      refreshRef.current = () => {};
       stopFrame?.();
       video?.pause();
       el.removeEventListener(video ? "loadeddata" : "load", onLoad);
@@ -593,8 +657,13 @@ export default function ShaderSurface({
 
   useEffect(() => {
     uniformsRef.current = JSON.parse(uniformsKey) as ShaderUniforms;
-    requestRef.current();
+    refreshRef.current(false);
   }, [uniformsKey]);
+
+  useEffect(() => {
+    colorsRef.current = JSON.parse(colorsKey) as ShaderColors;
+    refreshRef.current(true);
+  }, [colorsKey]);
 
   const mediaClassName = cn(
     "block size-full object-cover",
