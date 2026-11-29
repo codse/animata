@@ -1,8 +1,11 @@
 "use client";
 
 import {
+  type HTMLAttributes,
   type ImgHTMLAttributes,
+  type ReactNode,
   type Ref,
+  type RefObject,
   type SyntheticEvent,
   useEffect,
   useRef,
@@ -15,6 +18,8 @@ import { cn } from "@/lib/utils";
 export type ShaderUniforms = Record<string, number | readonly number[]>;
 export type ShaderColors = Record<string, string>;
 export type ShaderMedia = "image" | "video";
+/** Paints the texture a `ShaderCanvas` samples, at the surface's size in device pixels. */
+export type ShaderPainter = (context: CanvasRenderingContext2D, dpr: number) => void;
 
 export interface ShaderSurfaceProps
   extends Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "crossOrigin" | "onError"> {
@@ -114,7 +119,7 @@ interface Renderer {
   parallel: { COMPLETION_STATUS_KHR: number } | null;
 }
 
-type MediaElement = HTMLImageElement | HTMLVideoElement;
+type MediaElement = HTMLImageElement | HTMLVideoElement | HTMLCanvasElement;
 type Status = "loading" | "ready" | "plain";
 
 let renderer: Renderer | null | undefined;
@@ -258,7 +263,7 @@ function uploadUniforms(r: Renderer, p: Program, values: ShaderUniforms) {
   }
 }
 
-function paint(
+function render(
   r: Renderer,
   program: Program,
   texture: WebGLTexture | null,
@@ -285,6 +290,7 @@ function paint(
 
 function mediaSize(el: MediaElement) {
   if (el instanceof HTMLVideoElement) return [el.videoWidth, el.videoHeight] as const;
+  if (el instanceof HTMLCanvasElement) return [el.width, el.height] as const;
   return [el.naturalWidth, el.naturalHeight] as const;
 }
 
@@ -312,6 +318,8 @@ function uploadTexture(
   gl.getError();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  // Painted canvases have soft transparent edges, so keep their colors premultiplied.
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, el instanceof HTMLCanvasElement);
   const source = fitTexture(gl, el);
   if (!source) return false;
   try {
@@ -370,13 +378,39 @@ function resolveColors(root: HTMLElement, colors: ShaderColors) {
   return values;
 }
 
+const fontWatchers = new Set<() => void>();
+
+function watchFonts(repaint: () => void) {
+  if (!fontWatchers.size) document.fonts?.addEventListener("loadingdone", repaintAll);
+  fontWatchers.add(repaint);
+  return () => {
+    fontWatchers.delete(repaint);
+    if (!fontWatchers.size) document.fonts?.removeEventListener("loadingdone", repaintAll);
+  };
+}
+
+function repaintAll() {
+  for (const repaint of fontWatchers) repaint();
+}
+
 const resized = new WeakMap<Element, () => void>();
 const intersected = new WeakMap<Element, (visible: boolean) => void>();
-const themed = new Set<() => void>();
-const restyled = new WeakMap<Element, () => void>();
+const themed = new Map<Element, () => void>();
 let resizeObserver: ResizeObserver | undefined;
 let intersectionObserver: IntersectionObserver | undefined;
 let themeObserver: MutationObserver | undefined;
+
+function watchSize(element: Element, onResize: () => void) {
+  resizeObserver ??= new ResizeObserver((entries) => {
+    for (const entry of entries) resized.get(entry.target)?.();
+  });
+  resized.set(element, onResize);
+  resizeObserver.observe(element);
+  return () => {
+    resizeObserver?.unobserve(element);
+    resized.delete(element);
+  };
+}
 
 function watch(
   element: Element,
@@ -384,40 +418,39 @@ function watch(
   onVisible: (visible: boolean) => void,
   onTheme: () => void,
 ) {
-  resizeObserver ??= new ResizeObserver((entries) => {
-    for (const entry of entries) resized.get(entry.target)?.();
-  });
   intersectionObserver ??= new IntersectionObserver(
     (entries) => {
       for (const entry of entries) intersected.get(entry.target)?.(entry.isIntersecting);
     },
     { rootMargin: "200px" },
   );
+  // A class or style change on the element or any ancestor can change the
+  // colors and fonts it inherits, so watch the whole chain.
   themeObserver ??= new MutationObserver((records) => {
-    if (records.some((record) => record.target === document.documentElement)) {
-      for (const update of themed) update();
-      return;
+    const targets = new Set(records.map((record) => record.target));
+    for (const [surface, update] of themed) {
+      for (const target of targets) {
+        if (target.contains(surface)) {
+          update();
+          break;
+        }
+      }
     }
-    for (const record of records) restyled.get(record.target as Element)?.();
   });
-  if (!themed.size) {
-    themeObserver.observe(document.documentElement, {
+  const unwatchSize = watchSize(element, onResize);
+  intersected.set(element, onVisible);
+  themed.set(element, onTheme);
+  intersectionObserver.observe(element);
+  for (let node: Element | null = element; node; node = node.parentElement) {
+    themeObserver.observe(node, {
       attributes: true,
       attributeFilter: ["class", "style", "data-theme"],
     });
   }
-  resized.set(element, onResize);
-  intersected.set(element, onVisible);
-  restyled.set(element, onTheme);
-  themed.add(onTheme);
-  resizeObserver.observe(element);
-  intersectionObserver.observe(element);
-  themeObserver.observe(element, { attributes: true, attributeFilter: ["class", "style"] });
   return () => {
-    resizeObserver?.unobserve(element);
+    unwatchSize();
     intersectionObserver?.unobserve(element);
-    restyled.delete(element);
-    themed.delete(onTheme);
+    themed.delete(element);
     if (!themed.size) themeObserver?.disconnect();
   };
 }
@@ -435,58 +468,72 @@ function LoadingPulse({ active }: { active: boolean }) {
   );
 }
 
-function EffectCanvas({ ref, shown }: { ref: Ref<HTMLCanvasElement>; shown: boolean }) {
+function EffectCanvas({
+  ref,
+  shown,
+  className,
+}: {
+  ref: Ref<HTMLCanvasElement>;
+  shown: boolean;
+  className?: string;
+}) {
   return (
     <canvas
       ref={ref}
       aria-hidden
-      className={cn("pointer-events-none absolute inset-0 size-full", FADE, !shown && "opacity-0")}
+      className={cn(
+        "pointer-events-none absolute inset-0 size-full",
+        FADE,
+        !shown && "opacity-0",
+        className,
+      )}
     />
   );
 }
 
+type Change = "uniforms" | "colors" | "source";
+
+interface DrawOptions {
+  fragment: string;
+  uniforms: ShaderUniforms;
+  colors: ShaderColors;
+  intro: number;
+  /** Fraction of the device pixel size to draw at, from 0.25 to 1. */
+  detail?: number;
+  paint?: ShaderPainter;
+  paintKey?: string;
+  /** The element `paint` draws. Its text color sets `uInk`, and a change in its size repaints. */
+  sourceRef?: RefObject<HTMLElement | null>;
+}
+
 /**
- * Draws an image or video through a fragment shader. The media element stays in
- * the layout, carries the text alternative, and is what people see without WebGL2.
+ * Draws `mediaRef`'s image or video through the fragment into `canvasRef`, or,
+ * without `mediaRef`, a canvas that `paint` fills. Returns the loading status.
  */
-export default function ShaderSurface({
-  src,
-  fragment,
-  uniforms = NO_UNIFORMS,
-  colors = NO_COLORS,
-  intro = 0,
-  media = "image",
-  className,
-  imgClassName,
-  alt = "",
-  loading = "lazy",
-  decoding = "async",
-  onError,
-  ...imgProps
-}: ShaderSurfaceProps) {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+function useShaderDraw(
+  rootRef: RefObject<HTMLDivElement | null>,
+  canvasRef: RefObject<HTMLCanvasElement | null>,
+  mediaRef: RefObject<HTMLImageElement | HTMLVideoElement | null> | null,
+  { fragment, uniforms, colors, intro, detail = 1, paint, paintKey = "", sourceRef }: DrawOptions,
+) {
   const uniformsRef = useRef(uniforms);
   const colorsRef = useRef(colors);
-  const refreshRef = useRef<(recolor: boolean) => void>(() => {});
+  const paintRef = useRef(paint);
+  const refreshRef = useRef<(change: Change) => void>(() => {});
   const [status, setStatus] = useState<Status>("loading");
-  const [plainSrc, setPlainSrc] = useState<string | null>(null);
-  const cors = plainSrc !== src;
   const uniformsKey = JSON.stringify(uniforms);
   const colorsKey = JSON.stringify(colors);
-  const isVideo = media === "video";
 
   useEffect(() => {
     const root = rootRef.current;
-    const el: MediaElement | null = isVideo ? videoRef.current : imgRef.current;
+    const el: MediaElement | null = mediaRef ? mediaRef.current : document.createElement("canvas");
     const canvas = canvasRef.current;
     const output = canvas?.getContext("2d");
     if (!root || !el || !canvas || !output) return;
 
     const video = el instanceof HTMLVideoElement ? el : null;
     const image = el instanceof HTMLImageElement ? el : null;
+    const source = el instanceof HTMLCanvasElement ? el : null;
     const timed = USES_TIME.test(fragment);
     const mipmap = USES_LOD.test(fragment);
     let owner: Renderer | null = null;
@@ -514,7 +561,7 @@ export default function ShaderSurface({
 
     const readColors = () => {
       const style = getComputedStyle(root);
-      ink = premultiplied(style.color);
+      ink = premultiplied(getComputedStyle(sourceRef?.current ?? root).color);
       paper = premultiplied(style.backgroundColor);
       custom = resolveColors(root, colorsRef.current);
     };
@@ -562,7 +609,7 @@ export default function ShaderSurface({
       const now = performance.now();
       if (introStart < 0) introStart = now;
       const progress = introDone || still ? 1 : Math.min(1, (now - introStart) / (intro * 1000));
-      paint(r, program, texture, output, {
+      render(r, program, texture, output, {
         uRes: [canvas.width, canvas.height],
         uImageRes: mediaSize(el),
         uDpr: dpr,
@@ -609,12 +656,35 @@ export default function ShaderSurface({
     const resize = () => {
       const rect = root.getBoundingClientRect();
       const area = Math.max(1, rect.width * rect.height);
-      dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR, Math.sqrt(MAX_PIXELS / area));
+      const definition = Math.min(1, Math.max(0.25, detail));
+      dpr =
+        Math.min(window.devicePixelRatio || 1, MAX_DPR, Math.sqrt(MAX_PIXELS / area)) * definition;
       const width = Math.max(1, Math.round(rect.width * dpr));
       const height = Math.max(1, Math.round(rect.height * dpr));
       if (canvas.width === width && canvas.height === height) return;
       canvas.width = width;
       canvas.height = height;
+      if (source) repaint();
+      else request();
+    };
+
+    let painted = "";
+    const sourceSize = () => {
+      const rect = (sourceRef?.current ?? root).getBoundingClientRect();
+      return `${rect.width}x${rect.height}`;
+    };
+
+    const repaint = () => {
+      if (!source) return;
+      painted = sourceSize();
+      source.width = canvas.width;
+      source.height = canvas.height;
+      const context = source.getContext("2d");
+      if (!context) return showPlain();
+      context.clearRect(0, 0, source.width, source.height);
+      paintRef.current?.(context, dpr);
+      decoded = true;
+      stale = true;
       request();
     };
 
@@ -626,9 +696,14 @@ export default function ShaderSurface({
 
     const onTheme = () => {
       readColors();
-      request();
+      if (source) repaint();
+      else request();
     };
-    refreshRef.current = (recolor) => (recolor ? onTheme() : request());
+    refreshRef.current = (change) => {
+      if (change === "colors") onTheme();
+      else if (change === "source") onTheme();
+      else request();
+    };
 
     let cancelled = false;
     const onLoad = () => {
@@ -653,7 +728,7 @@ export default function ShaderSurface({
       dirty = true;
       release();
       // A CORS failure reloads the media without crossOrigin, so keep loading.
-      if (!el.crossOrigin) show("plain");
+      if (!(el as HTMLImageElement | HTMLVideoElement).crossOrigin) show("plain");
       syncPlayback();
     };
 
@@ -664,15 +739,26 @@ export default function ShaderSurface({
     else if (r.parallel) getProgram(r, fragment);
     readColors();
     resize();
-    el.addEventListener(video ? "loadeddata" : "load", onLoad);
-    el.addEventListener("error", onFail);
-    // Media that failed before hydration never fires error again, so replay it.
-    if ((image?.complete && !image.naturalWidth) || video?.error)
-      el.dispatchEvent(new Event("error"));
-    else if (image?.complete || (video && video.readyState >= 2)) onLoad();
+    const unwatchFonts = source ? watchFonts(repaint) : () => {};
+    if (source) repaint();
+    else {
+      el.addEventListener(video ? "loadeddata" : "load", onLoad);
+      el.addEventListener("error", onFail);
+      // Media that failed before hydration never fires error again, so replay it.
+      if ((image?.complete && !image.naturalWidth) || video?.error)
+        el.dispatchEvent(new Event("error"));
+      else if (image?.complete || (video && video.readyState >= 2)) onLoad();
+    }
     surfaces.add(request);
     motionWatchers.add(request);
     const unwatch = watch(root, resize, onVisible, onTheme);
+    const sourceEl = source ? sourceRef?.current : null;
+    const unwatchSource =
+      sourceEl && sourceEl !== root
+        ? watchSize(sourceEl, () => {
+            if (sourceSize() !== painted) repaint();
+          })
+        : () => {};
 
     return () => {
       cancelled = true;
@@ -684,26 +770,72 @@ export default function ShaderSurface({
       el.removeEventListener("error", onFail);
       surfaces.delete(request);
       motionWatchers.delete(request);
+      unwatchFonts();
       unwatch();
+      unwatchSource();
       release();
       setStatus("loading");
     };
-  }, [fragment, isVideo, intro]);
+  }, [fragment, rootRef, canvasRef, mediaRef, intro, detail, sourceRef]);
+
+  useEffect(() => {
+    uniformsRef.current = JSON.parse(uniformsKey) as ShaderUniforms;
+    refreshRef.current("uniforms");
+  }, [uniformsKey]);
+
+  useEffect(() => {
+    colorsRef.current = JSON.parse(colorsKey) as ShaderColors;
+    refreshRef.current("colors");
+  }, [colorsKey]);
+
+  useEffect(() => {
+    paintRef.current = paint;
+  });
+
+  useEffect(() => {
+    if (paintKey !== undefined) refreshRef.current("source");
+  }, [paintKey]);
+
+  return status;
+}
+
+/**
+ * Draws an image or video through a fragment shader. The media element stays in
+ * the layout, carries the text alternative, and is what people see without WebGL2.
+ */
+export default function ShaderSurface({
+  src,
+  fragment,
+  uniforms = NO_UNIFORMS,
+  colors = NO_COLORS,
+  intro = 0,
+  media = "image",
+  className,
+  imgClassName,
+  alt = "",
+  loading = "lazy",
+  decoding = "async",
+  onError,
+  ...imgProps
+}: ShaderSurfaceProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [plainSrc, setPlainSrc] = useState<string | null>(null);
+  const cors = plainSrc !== src;
+  const isVideo = media === "video";
+  const status = useShaderDraw(rootRef, canvasRef, isVideo ? videoRef : imgRef, {
+    fragment,
+    uniforms,
+    colors,
+    intro,
+  });
 
   useEffect(() => {
     // Changing crossOrigin alone does not restart a video's load.
     if (!cors) videoRef.current?.load();
   }, [cors]);
-
-  useEffect(() => {
-    uniformsRef.current = JSON.parse(uniformsKey) as ShaderUniforms;
-    refreshRef.current(false);
-  }, [uniformsKey]);
-
-  useEffect(() => {
-    colorsRef.current = JSON.parse(colorsKey) as ShaderColors;
-    refreshRef.current(true);
-  }, [colorsKey]);
 
   const mediaClassName = cn(
     "block size-full object-cover",
@@ -754,6 +886,70 @@ export default function ShaderSurface({
       )}
       <LoadingPulse active={status === "loading"} />
       <EffectCanvas ref={canvasRef} shown={status === "ready"} />
+    </div>
+  );
+}
+
+export interface ShaderCanvasProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "color"> {
+  /** GLSL ES 3.0 body, as for `ShaderSurface`. `uImage` is the painted canvas. */
+  fragment: string;
+  uniforms?: ShaderUniforms;
+  colors?: ShaderColors;
+  intro?: number;
+  /**
+   * Fraction of the device pixel size to draw at, from 0.25 to 1. The canvas
+   * still fills the element, so a soft effect can draw smaller.
+   */
+  detail?: number;
+  /** Fills the canvas the shader samples. Runs again on resize, theme change, font load, and `paintKey` change. */
+  paint: ShaderPainter;
+  /** Change it to repaint the source without touching anything else. */
+  paintKey?: string;
+  /**
+   * The element `paint` draws, such as a text label. Its text color sets `uInk`
+   * (the root's background still sets `uPaper`), and a change in its size
+   * repaints the source. Defaults to the root.
+   */
+  sourceRef?: RefObject<HTMLElement | null>;
+  /** The real content: the layout and accessible element, drawn above the effect. */
+  children: ReactNode;
+}
+
+/**
+ * Draws a canvas that `paint` fills through a fragment shader, behind its
+ * children. Without WebGL2 only the children show.
+ */
+export function ShaderCanvas({
+  fragment,
+  uniforms = NO_UNIFORMS,
+  colors = NO_COLORS,
+  intro = 0,
+  detail = 1,
+  paint,
+  paintKey = "",
+  sourceRef,
+  className,
+  children,
+  ...props
+}: ShaderCanvasProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const status = useShaderDraw(rootRef, canvasRef, null, {
+    fragment,
+    uniforms,
+    colors,
+    intro,
+    detail,
+    paint,
+    paintKey,
+    sourceRef,
+  });
+
+  return (
+    <div ref={rootRef} {...props} className={cn("relative isolate", className)}>
+      <EffectCanvas ref={canvasRef} shown={status === "ready"} className="-z-10" />
+      {children}
     </div>
   );
 }
