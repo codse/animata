@@ -876,28 +876,57 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   height: auto;
 }
 
-/* A sign-up under the end note, for readers who reached the last component. */
+/* A sign-up under the end note, for readers who reached the last component. It takes the tile's
+   shade and corners, so it reads as part of the gallery: copy on the left, the form on the right,
+   stacked on narrow pages. */
 .collection-subscribe {
-  width: 100%;
-  max-width: 360px;
-  margin: 8px auto 0;
-  padding-bottom: 32px;
-  text-align: center;
+  display: grid;
+  gap: 20px;
+  align-items: center;
+  margin: 8px 0 32px;
+  padding: 24px;
+  border-radius: 16px;
+  /* biome-ignore lint/correctness/noUnknownProperty: corner-shape is new; browsers without it keep the round corner. */
+  corner-shape: squircle;
+  background: hsl(var(--shade));
+}
+@container page (min-width: 720px) {
+  .collection-subscribe {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+    gap: 40px;
+    padding: 32px;
+  }
+}
+.collection-subscribe-eyebrow {
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
 }
 .collection-subscribe h2 {
   font-family: var(--font-display);
-  font-size: 22px;
-  line-height: 28px;
+  font-size: 26px;
+  line-height: 32px;
   font-weight: 500;
   letter-spacing: -0.01em;
   color: hsl(var(--foreground));
   text-wrap: balance;
 }
-.collection-subscribe > p {
-  margin: 4px 0 16px;
-  font-size: 13px;
-  line-height: 18px;
+/* Actions are ink across the site; the shared form's accent button is hard to read in dark mode. */
+.collection-subscribe-form button[type="submit"] {
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+.collection-subscribe-copy > p:last-child {
+  max-width: 44ch;
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 22px;
   color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
 }
 
 /* The end of the gallery: a quiet note between two pen flourishes, mirrored, that draw

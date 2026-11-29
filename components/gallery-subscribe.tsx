@@ -14,9 +14,16 @@ export function GallerySubscribe() {
   };
   return (
     <section className="collection-subscribe" aria-labelledby="gallery-subscribe-title">
-      <h2 id="gallery-subscribe-title">New components when they ship.</h2>
-      <p>One short email per release.</p>
+      <div className="collection-subscribe-copy">
+        <p className="collection-subscribe-eyebrow">Release email</p>
+        <h2 id="gallery-subscribe-title">Get the next components first.</h2>
+        <p>
+          One short email when a release ships, with the new components and how to install them.
+          Nothing else.
+        </p>
+      </div>
       <FooterSubscribe
+        className="collection-subscribe-form"
         email={email}
         onEmailChange={setEmail}
         onSubmit={submit}
