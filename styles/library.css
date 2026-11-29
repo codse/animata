@@ -876,6 +876,30 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   height: auto;
 }
 
+/* PixelReveal: a canvas over the content, solid in the backdrop color until the reveal starts,
+   then cleared cell by cell. It covers only while armed on the client. */
+.pixel-reveal {
+  position: relative;
+}
+.pixel-reveal-canvas {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.pixel-reveal[data-pixel-cover] {
+  overflow: hidden;
+}
+.pixel-reveal[data-pixel-cover] .pixel-reveal-canvas {
+  display: block;
+  background: var(--pixel-cover);
+}
+.pixel-reveal[data-pixel-revealing] .pixel-reveal-canvas {
+  background: none;
+}
+
 /* A sign-up under the end note, for readers who reached the last component. It takes the tile's
    shade and corners, so it reads as part of the gallery: copy on the left, the form on the right,
    stacked on narrow pages. */

@@ -2,6 +2,7 @@
 
 import type { FormEvent } from "react";
 import { FooterSubscribe } from "@/components/footer-subscribe";
+import { PixelReveal } from "@/components/pixel-reveal";
 import useNewsletterSubscription from "@/hooks/use-newsletter-subscription";
 
 /** Sign-up at the end of the gallery, for readers who scrolled through every component. */
@@ -13,7 +14,11 @@ export function GallerySubscribe() {
     addSubscriber();
   };
   return (
-    <section className="collection-subscribe" aria-labelledby="gallery-subscribe-title">
+    <PixelReveal
+      as="section"
+      className="collection-subscribe"
+      aria-labelledby="gallery-subscribe-title"
+    >
       <div className="collection-subscribe-copy">
         <p className="collection-subscribe-eyebrow">Release email</p>
         <h2 id="gallery-subscribe-title">Get the next components first.</h2>
@@ -31,6 +36,6 @@ export function GallerySubscribe() {
         success={success}
         error={error}
       />
-    </section>
+    </PixelReveal>
   );
 }
