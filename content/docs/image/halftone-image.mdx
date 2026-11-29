@@ -64,7 +64,7 @@ A transparent background leaves the paper see-through, so the screen sits on wha
 
 The image is uploaded once as a texture and cropped like `object-fit: cover`. For each pixel, the shader turns the screen by `angle`, finds where the pixel falls in the screen, and reads how dark the photo is there.
 
-- **dots** sample the photo once per cell and grow a dot whose area matches that cell's darkness.
+- **dots** sample the photo once per cell and grow a dot whose area, clipped to its cell, matches that cell's darkness.
 - **lines** draw one line per period whose width matches the darkness.
 - **waves** bend the same lines along a sine.
 - **cross** lays two line screens at right angles, each thinner, so together they cover the same area.
@@ -74,8 +74,8 @@ Edges are antialiased with `fwidth`, so the screen stays crisp at any size. The 
 ### Accessibility and performance
 
 - The original `<img>` stays in the page with its `alt` text and sets the component's size.
-- Without WebGL2 the original image shows instead.
-- Images from another origin must send CORS headers. The `<img>` is requested with `crossOrigin="anonymous"`, so an image without them does not load.
+- Without WebGL2, or when the image fails to load, the original `<img>` shows instead.
+- Images from another origin need CORS headers for the effect. Without them, the image loads again without `crossOrigin` and shows unchanged.
 - Every instance on the page shares one WebGL2 context, so a grid of dozens stays within the browser's context limit.
 - An instance draws only when it is within 200px of the viewport, after its image has decoded.
 - The `<img>` loads lazily. For an image above the fold, pass `loading="eager"`.
@@ -85,7 +85,7 @@ Edges are antialiased with `fwidth`, so the screen stays crisp at any size. The 
 
 <PropsTable>
   <PropsTable.Row prop="src" type="string">
-    Image to print. Same-origin, or served with CORS headers.
+    Image to print. Same-origin, or served with CORS headers for the effect to apply.
   </PropsTable.Row>
   <PropsTable.Row prop="alt" type="string">
     Alt text for the image.

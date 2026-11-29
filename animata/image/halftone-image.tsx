@@ -40,6 +40,24 @@ float darkness(vec2 frag) {
   return inkAmount(texture(uImage, imageUv(frag)).rgb, uContrast);
 }
 
+float dotArea(float r) {
+  if (r <= 0.5) return 3.14159265 * r * r;
+  float overhang = r * r * acos(0.5 / r) - 0.5 * sqrt(r * r - 0.25);
+  return 3.14159265 * r * r - 4.0 * overhang;
+}
+
+float dotRadius(float coverage) {
+  if (coverage <= 0.78539816) return sqrt(coverage / 3.14159265);
+  float lo = 0.5;
+  float hi = 0.70710678;
+  for (int i = 0; i < 12; i++) {
+    float mid = 0.5 * (lo + hi);
+    if (dotArea(mid) < coverage) lo = mid;
+    else hi = mid;
+  }
+  return 0.5 * (lo + hi);
+}
+
 float line(float y, float halfWidth) {
   float d = abs(fract(y) - 0.5);
   float aa = fwidth(y) * 0.75;
@@ -56,9 +74,9 @@ void main() {
 
   if (pattern == 0) {
     vec2 center = transpose(toScreen) * ((floor(p) + 0.5) * cell);
-    float radius = sqrt(darkness(center)) * 0.7071;
+    float radius = dotRadius(darkness(center));
     float d = length(fract(p) - 0.5);
-    float aa = fwidth(p.x) * 0.75;
+    float aa = fwidth(p.x) * 0.5;
     ink = 1.0 - smoothstep(radius - aa, radius + aa, d);
   } else if (pattern == 3) {
     float halfWidth = (1.0 - sqrt(1.0 - darkness(frag))) * 0.5;
