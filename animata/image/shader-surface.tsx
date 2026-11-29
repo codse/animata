@@ -147,7 +147,8 @@ function premultiplied(color: string): [number, number, number, number] {
   probe.fillStyle = color;
   probe.fillRect(0, 0, 1, 1);
   const [r, g, b, a] = probe.getImageData(0, 0, 1, 1).data;
-  return [r / 255, g / 255, b / 255, a / 255];
+  const alpha = a / 255;
+  return [(r / 255) * alpha, (g / 255) * alpha, (b / 255) * alpha, alpha];
 }
 
 const resized = new WeakMap<Element, () => void>();
