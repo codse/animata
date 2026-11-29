@@ -360,12 +360,12 @@ export default function TrailingImage({
   // (a preview frame, a zoomed stage), the trail is placed in the container's own pixels, so
   // divide by its scale to keep each image under the cursor.
   const runLocalUpdate = useCallback(
-    (point: { x: number; y: number }) => {
+    (point: { x: number; y: number; clientX: number; clientY: number }) => {
       const element = containerRef.current;
       const rect = element?.getBoundingClientRect();
       const scale = element?.offsetWidth && rect ? rect.width / element.offsetWidth : 1;
       // Exclusion zones are measured in viewport pixels, so they get the pointer's own position.
-      const client = rect ? { x: rect.left + point.x, y: rect.top + point.y } : point;
+      const client = { x: point.clientX, y: point.clientY };
       runUpdate(
         scale && scale !== 1 ? { x: point.x / scale, y: point.y / scale } : point,
         null,

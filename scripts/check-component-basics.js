@@ -120,8 +120,9 @@ function isLoneStringValue(source, start, length) {
   const lead = source.slice(0, start - 1).trimEnd();
   if (/\b(className|class)\s*=\s*\{?$/.test(lead)) return false;
   if (/(&&|\|\||\?)$/.test(lead)) return false;
-  // The else branch of a ternary, after a closing quote or parenthesis.
-  if (/["'`)\]]\s*:$/.test(lead)) return false;
+  // The else branch of a ternary: a `?` earlier in the same expression, then `"…" :`. A quoted
+  // object key such as `{ "label": "font-bold" }` has no `?`, so its value stays an option.
+  if (/\?[^;{}?]*["'`)\]]\s*:$/.test(lead)) return false;
   return true;
 }
 

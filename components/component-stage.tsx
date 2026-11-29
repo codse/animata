@@ -177,7 +177,8 @@ export function ComponentStage({
   useSlowPlayback(viewport, slow);
 
   const replay = useCallback(() => setRevision((value) => value + 1), []);
-  const copyCode = getCode ?? (() => details?.source);
+  // Copy code copies the component's source; a playground's usage snippet is the fallback.
+  const copyCode = () => details?.source ?? getCode?.();
   const showPanel = Boolean(panel) && !panelHidden;
   const percent = Math.round(scale * 100);
 

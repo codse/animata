@@ -195,6 +195,11 @@ function settle(r: Renderer, fragment: string, p: Program): Program | null {
     p.pending = false;
     return p;
   }
+  // A syntax error lives in the shader's own log, not the program's link log.
+  for (const shader of gl.getAttachedShaders(p.program) ?? []) {
+    const log = gl.getShaderInfoLog(shader);
+    if (log) console.error(log);
+  }
   console.error(gl.getProgramInfoLog(p.program));
   gl.deleteProgram(p.program);
   r.programs.set(fragment, null);
@@ -499,6 +504,7 @@ export default function ShaderSurface({
     let introDone = !(intro > 0);
     let custom: Record<string, number[]> = {};
     let stopFrame: (() => void) | null = null;
+    let retry = 0;
 
     const show = (next: Status) => {
       if (shown === next) return;
@@ -533,8 +539,12 @@ export default function ShaderSurface({
       const program = r && getProgram(r, fragment);
       if (!r || !program) return showPlain();
       if (program.pending) {
-        // Still compiling: try again next frame unless a running loop will.
-        if (!stopFrame) requestAnimationFrame(() => !cancelled && request());
+        // Still compiling: try again next frame unless a running loop will. One retry at a time.
+        if (!stopFrame && !retry)
+          retry = requestAnimationFrame(() => {
+            retry = 0;
+            if (!cancelled) request();
+          });
         return;
       }
       if (owner !== r) {
@@ -666,6 +676,7 @@ export default function ShaderSurface({
 
     return () => {
       cancelled = true;
+      cancelAnimationFrame(retry);
       refreshRef.current = () => {};
       stopFrame?.();
       video?.pause();
