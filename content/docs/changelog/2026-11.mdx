@@ -1,14 +1,18 @@
 ---
 title: November 2026
-description: Halftone Image, Dither Image, CRT Screen, VHS Tape, Smear Image, Glass Image, Shattered Glass, and Glass Bubble. Print screens, a cathode-ray tube, worn tape playback, streaked photos, and refracting glass, drawn live by a WebGL2 shader.
+description: Halftone Image, Dither Image, CRT Screen, VHS Tape, Smear Image, Glass Image, Shattered Glass, Glass Bubble, and Light Burst. Print screens, a cathode-ray tube, worn tape playback, streaked photos, refracting glass, and bursting light, drawn live by a WebGL2 shader.
 date: 2026-11-01
 ---
 
-Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/image/dither-image), two print effects for any photo, [CRT Screen](/docs/image/crt-screen), a cathode-ray tube for a photo or video, [VHS Tape](/docs/image/vhs-tape), which plays a photo or video back as worn tape, [Smear Image](/docs/image/smear-image), which drags a photo into streaks, and three glass effects that refract a picture: [Glass Image](/docs/image/glass-image) with tiled, reeded, or slatted glass, [Shattered Glass](/docs/image/shattered-glass), and [Glass Bubble](/docs/image/glass-bubble), a bubble that trails the mouse and ripples when clicked. A WebGL2 shader draws them live. The print effects follow the element's text and background colors. The tube stays dark in either theme. While an image loads, each effect shows a soft pulse in its own colors and fades in once drawn, so the plain image no longer flashes first.
+Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/image/dither-image), two print effects for any photo, [CRT Screen](/docs/image/crt-screen), a cathode-ray tube for a photo or video, [VHS Tape](/docs/image/vhs-tape), which plays a photo or video back as worn tape, [Smear Image](/docs/image/smear-image), which drags a photo into streaks, and three glass effects that refract a picture: [Glass Image](/docs/image/glass-image) with tiled, reeded, or slatted glass, [Shattered Glass](/docs/image/shattered-glass), and [Glass Bubble](/docs/image/glass-bubble), a bubble that trails the mouse and ripples when clicked. [Light Burst](/docs/text/light-burst) brings the set to text, with light streaking out from the words. A WebGL2 shader draws them live. The print effects follow the element's text and background colors. The tube stays dark in either theme. While an image loads, each effect shows a soft pulse in its own colors and fades in once drawn, so the plain image no longer flashes first.
 
 ## New components
 
 <ChangeLogComponents>
+  <ChangeLogEntry href="/docs/text/light-burst">
+    <h3>Light Burst</h3>
+    <p>Bright text with light streaking out from a center point. Each streak splits into red, green, and blue fringes, and the glow breaks into rays that shimmer gently. The streaks grow in over about 900 ms on first view, the center follows the pointer, and dark text on a light background casts colored shade instead of light. The text stays real text in the page. The shader surface gained a canvas source for it, which a component paints and the shader samples, and repaints when the text, theme, or fonts change.</p>
+  </ChangeLogEntry>
   <ChangeLogEntry href="/docs/image/glass-bubble">
     <h3>Glass Bubble</h3>
     <p>A living glass bubble over any image. It magnifies the picture and flips it near the rim like a thick lens, and its rim fringes with color. It trails the mouse and stretches along its direction of travel, and a click sends waves through the glass. Size, thickness, wobble, dispersion, and position props shape it, and the outline holds still when reduced motion is on.</p>
@@ -20,6 +24,7 @@ Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/imag
   <ChangeLogEntry href="/docs/image/glass-image">
     <h3>Glass Image</h3>
     <p>Any image seen through patterned glass: square pyramid tiles, vertical reeds, or horizontal slats with a bright edge. Light bends through each surface with Snell's law, red, green, and blue split slightly at steep edges, the glass softens the picture a little, and grazing edges reflect more. Size, strength, dispersion, angle, and tint props shape the glass, and refraction never samples outside the picture.</p>
+  </ChangeLogEntry>
   <ChangeLogEntry href="/docs/image/smear-image">
     <h3>Smear Image</h3>
     <p>Any photo dragged into streaks by a banded directional blur, weighted toward the subject so its silhouette stays readable. Three presets set the look: storm drags down in thin streaks with heavy grain and a cold mid-tone, drift drags sideways in slowly changing bands through a vivid mid-tone, and ghost adds faint echo copies, crushed shadows, and a warm tint. A three-color tone map follows the theme or takes custom colors, brightness holds with black, 50% grey, and white stops, and reduced motion freezes the smear. The shared shader surface now resolves CSS colors as uniforms, including `currentColor` and `var()`.</p>
