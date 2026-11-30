@@ -2552,8 +2552,10 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
     width: auto;
     border-radius: 24px;
   }
+  /* The pager's 8px top padding, 48px step and bottom padding (which grows with the safe
+     area), plus the 12px gap the card keeps elsewhere. */
   .library-shell:has(.component-pager) .signup-toast {
-    bottom: 76px;
+    bottom: calc(68px + max(8px, env(safe-area-inset-bottom, 0px)));
   }
   .signup-toast-form {
     grid-template-columns: 1fr 1fr;

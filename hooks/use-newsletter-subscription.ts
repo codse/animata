@@ -16,21 +16,22 @@ export default function useNewsletterSubscription(source = "unknown") {
   const [state, setState] = useState(initialState);
 
   const setEmail = (email: string) => {
-    setState({ ...state, email });
+    // Editing the address clears the last error, so a fixed address no longer reads as invalid.
+    setState((current) => ({ ...current, email, error: "" }));
   };
+
+  // Failures keep whatever the field holds now, including edits made while the request ran.
+  const fail = (error: string) => setState((current) => ({ ...current, isLoading: false, error }));
 
   const addSubscriber = async () => {
     // Validate email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(state.email)) {
-      setState({
-        ...state,
-        error: "Enter a valid email address.",
-      });
+      setState((current) => ({ ...current, error: "Enter a valid email address." }));
       return;
     }
 
-    setState({ ...state, isLoading: true });
+    setState((current) => ({ ...current, isLoading: true, error: "" }));
 
     const options = {
       method: "POST",
@@ -66,21 +67,13 @@ export default function useNewsletterSubscription(source = "unknown") {
       }
 
       if (response.status === 409) {
-        setState({
-          ...state,
-          isLoading: false,
-          error: "This email is already subscribed.",
-        });
+        fail("This email is already subscribed.");
         return;
       }
 
-      setState({ ...state, isLoading: false, error: "Couldn't subscribe. Try again." });
+      fail("Couldn't subscribe. Try again.");
     } catch {
-      setState({
-        ...state,
-        isLoading: false,
-        error: "Couldn't subscribe. Check your connection and try again.",
-      });
+      fail("Couldn't subscribe. Check your connection and try again.");
     }
   };
 
