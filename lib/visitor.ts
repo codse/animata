@@ -61,14 +61,30 @@ function previousVisit() {
   return last;
 }
 
-/** The previous visit's day, once mounted; null on the server, the first render, and a first visit. */
-export function usePreviousVisit() {
+/** How far back New reaches when there is no visit to go by, or the last one was long ago. */
+const NEW_WINDOW_DAYS = 30;
+
+/**
+ * The day after which a component counts as new to this visitor: their previous visit, but never
+ * more than 30 days back. A first visit has no previous one, so it gets the last 30 days; someone
+ * back after months sees the last month, not half the library.
+ */
+function newSince() {
+  const floor = new Date(Date.now() - NEW_WINDOW_DAYS * 24 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
+  const previous = previousVisit();
+  return previous && previous > floor ? previous : floor;
+}
+
+/** The New cutoff day, once mounted; null on the server and the first render, so nothing is marked. */
+export function useNewSince() {
   const [day, setDay] = useState<string | null>(null);
-  useEffect(() => setDay(previousVisit()), []);
+  useEffect(() => setDay(newSince()), []);
   return day;
 }
 
-/** A component added after the previous visit's day is new to this visitor. */
-export function isNewSince(date: string | undefined, previous: string | null) {
-  return Boolean(previous && date && date > previous);
+/** A component added after the cutoff day is new to this visitor. */
+export function isNewSince(date: string | undefined, since: string | null) {
+  return Boolean(since && date && date > since);
 }

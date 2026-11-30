@@ -19,7 +19,7 @@ import {
 } from "@/components/library-transitions";
 import type { LibraryComponent } from "@/lib/component-library";
 import { getCollectionHref, type LibraryCollection } from "@/lib/component-taxonomy";
-import { isNewSince, usePreviousVisit } from "@/lib/visitor";
+import { isNewSince, useNewSince } from "@/lib/visitor";
 
 const PAGE_SIZE = 24;
 
@@ -194,7 +194,7 @@ const GalleryGrid = memo(function GalleryGrid({
   pending: boolean;
   showCategory: boolean;
 }) {
-  const previousVisit = usePreviousVisit();
+  const newSince = useNewSince();
   return (
     <ul className="collection-grid" data-pending={pending || undefined}>
       {/* The sponsor always takes the second place, whatever the filter or sort. */}
@@ -204,7 +204,7 @@ const GalleryGrid = memo(function GalleryGrid({
             key={item.href}
             item={item}
             showCategory={showCategory}
-            isNew={isNewSince(item.date, previousVisit)}
+            isNew={isNewSince(item.date, newSince)}
           />
         );
         return index === 0 ? [tile, SPONSOR] : [tile];
