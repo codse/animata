@@ -189,7 +189,9 @@ export default function AsciiImage({
   className,
   ...props
 }: AsciiImageProps) {
-  const characters = Object.hasOwn(CHARSETS, charset) ? CHARSETS[charset as AsciiCharset] : charset;
+  const picked = Object.hasOwn(CHARSETS, charset) ? CHARSETS[charset as AsciiCharset] : charset;
+  // An empty string has nothing to draw with, so fall back to the default set.
+  const characters = picked || CHARSETS.ascii;
   const cellSize = Math.max(4, size);
   return (
     <ShaderSurface

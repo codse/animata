@@ -861,10 +861,17 @@ function useShaderDraw(
     let paintedUniforms: ShaderUniforms = {};
     let paintedDpr = 0;
     let texturesStale = true;
+    // A painted texture too large for the GPU shows the plain image until a
+    // repaint brings it back within the limit.
+    let textureTooLarge = false;
 
     const paintTextures = () => {
       paintedUniforms = {};
       paintedDpr = dpr;
+      if (textureTooLarge) {
+        textureTooLarge = false;
+        blocked = false;
+      }
       for (const [name, painter] of Object.entries(texturesRef.current ?? {})) {
         const target = textureCanvases.get(name) ?? document.createElement("canvas");
         textureCanvases.set(name, target);
@@ -922,7 +929,10 @@ function useShaderDraw(
       if (texturesStale) {
         for (const [name, target] of textureCanvases) {
           const sampler = uploaded.get(name) ?? r.gl.createTexture();
-          if (!sampler || !uploadTexture(r.gl, sampler, target, false, true)) return showPlain();
+          if (!sampler || !uploadTexture(r.gl, sampler, target, false, true)) {
+            textureTooLarge = true;
+            return showPlain();
+          }
           uploaded.set(name, sampler);
         }
         texturesStale = false;
