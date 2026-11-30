@@ -4,6 +4,7 @@ import { ArrowDownUp, ArrowUpRight, ChevronDown } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { memo, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 import CarbonAds from "@/components/ads";
+import { CollectionMenu } from "@/components/collection-menu";
 import {
   galleryFilterActions,
   readGalleryFilters,
@@ -234,11 +235,7 @@ export function ComponentGallery({
   // /components shows every component; its category row lists the Components group.
   const chipCollection =
     collection ?? (discover ? undefined : collections.find((item) => item.slug === "components"));
-  // On /components every component shows, and the Components tab holds the selection.
-  const selectedCategory = collection?.slug ?? (discover ? undefined : "components");
-  const categoryRef = useSlidingPill(selectedCategory);
   const sectionRef = useSlidingPill(`${chipCollection?.slug ?? ""}:${section?.slug ?? "all"}`);
-  const sortRef = useSlidingPill(filters.sort);
   function browseHref(collectionSlug?: string, sectionSlug?: string) {
     const path = getCollectionHref(collectionSlug, sectionSlug);
     return sort === "featured" ? path : `${path}?sort=${sort}`;
@@ -263,7 +260,7 @@ export function ComponentGallery({
   // Chip rows fade only at an edge with more chips behind it, so a scrolled row never looks cut.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the subsection row mounts with its collection.
   useEffect(() => {
-    const navs = [categoryRef.current, sectionRef.current].flatMap((nav) => (nav ? [nav] : []));
+    const navs = [sectionRef.current].flatMap((nav) => (nav ? [nav] : []));
     const cleanups = navs.map((nav) => {
       const update = () => {
         nav.toggleAttribute("data-fade-start", nav.scrollLeft > 1);
@@ -288,7 +285,7 @@ export function ComponentGallery({
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: useSlidingPill returns a stable ref; selection triggers recentering.
   useEffect(() => {
-    const observers = [categoryRef.current, sectionRef.current].flatMap((nav) => {
+    const observers = [sectionRef.current].flatMap((nav) => {
       const active = nav?.querySelector<HTMLElement>("[aria-current]");
       if (!nav || !active) return [];
       const center = (animate: boolean) => {
@@ -312,7 +309,7 @@ export function ComponentGallery({
       observers.forEach((observer) => {
         observer.disconnect();
       });
-  }, [selectedCategory, section?.slug, immediate]);
+  }, [chipCollection?.slug, section?.slug, immediate]);
 
   const filtered = useMemo(() => {
     const result = matchItems(items, resultsCollection?.slug, resultsSection?.slug);
@@ -365,33 +362,22 @@ export function ComponentGallery({
       {/* One row: the title and its count, the category tabs when the sidebar is not on screen,
           then filter and sort. It sticks, and the grid starts right under it. */}
       <div className="collection-filter-bars">
+        {/* With the sidebar collapsed the title is the collection picker; the sidebar lists the
+            collections otherwise, and phones keep the picker in the top bar. */}
         <h1 className="collection-title">
-          {title}
+          <span className="collection-title-text">{title}</span>
+          {!singleCollection && chipCollection && (
+            <CollectionMenu
+              collections={collections}
+              current={chipCollection.slug}
+              label={chipCollection.title}
+              sort={sort}
+              className="collection-title-menu"
+            />
+          )}
           <span className="collection-count">{count}</span>
         </h1>
         <div className="collection-filter-stack">
-          {!singleCollection && (
-            <div className="collection-toolbar">
-              <nav
-                ref={categoryRef}
-                className="collection-categories t-tabs"
-                aria-label="Component collections"
-              >
-                <span className="t-tabs-pill" aria-hidden="true" />
-                {collections.map((category) => (
-                  <Link
-                    className="t-tab"
-                    key={category.slug}
-                    href={browseHref(category.slug)}
-                    scroll={false}
-                    aria-current={selectedCategory === category.slug ? "page" : undefined}
-                  >
-                    {category.title}
-                  </Link>
-                ))}
-              </nav>
-            </div>
-          )}
           <AnimatePresence initial={false}>
             {chipCollection && (
               <motion.div
@@ -415,6 +401,7 @@ export function ComponentGallery({
                     aria-current={!section ? "page" : undefined}
                   >
                     All
+                    {!section && <span className="t-tab-count">{count}</span>}
                   </Link>
                   {chipCollection.sections.map((item) => (
                     <Link
@@ -425,6 +412,7 @@ export function ComponentGallery({
                       aria-current={section?.slug === item.slug ? "page" : undefined}
                     >
                       {item.title}
+                      {section?.slug === item.slug && <span className="t-tab-count">{count}</span>}
                     </Link>
                   ))}
                 </nav>
@@ -433,31 +421,7 @@ export function ComponentGallery({
           </AnimatePresence>
         </div>
         <div className="collection-tools">
-          {/* biome-ignore lint/a11y/useSemanticElements: a fieldset breaks the inline segmented layout. */}
-          <div
-            ref={sortRef}
-            className="collection-sort-segments t-tabs"
-            role="group"
-            aria-label="Sort components"
-          >
-            <span className="t-tabs-pill" aria-hidden="true" />
-            {SORTS.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                className="t-tab"
-                aria-pressed={sort === option.value}
-                onClick={() =>
-                  galleryFilterActions.update({
-                    sort: option.value === "featured" ? null : option.value,
-                  })
-                }
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-          {/* Phones keep the compact native picker. */}
+          {/* One quiet picker: the icon and the current order, the native list for the options. */}
           <div className="collection-sort">
             <label className="sr-only" htmlFor={`${sortId}-sort`}>
               Sort components

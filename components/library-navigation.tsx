@@ -19,8 +19,10 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { DEMO_GROUPS, libraryDemoHref } from "@/app/demo/demos";
+import { CollectionMenu } from "@/components/collection-menu";
 import { CommandMenu } from "@/components/command-menu";
 import { useGalleryFilters } from "@/components/gallery-filters";
+import { Icons } from "@/components/icons";
 import { LibraryBrowseLink as Link } from "@/components/library-transitions";
 import { ModeToggle } from "@/components/mode-toggle";
 import { useMounted } from "@/hooks/use-mounted";
@@ -103,7 +105,7 @@ function SidebarCategory({
 export function LibraryNavigation({ collections }: { collections: LibraryCollection[] }) {
   const pathname = usePathname().replace(/\/$/, "") || "/";
   const mounted = useMounted();
-  const { collection: urlCollection, section: urlSection } = useGalleryFilters();
+  const { collection: urlCollection, section: urlSection, sort: sortQuery } = useGalleryFilters();
   // The static HTML has no query; highlight URL filters once hydrated.
   const collectionQuery = mounted ? urlCollection : "";
   const sectionQuery = mounted ? urlSection : "";
@@ -115,6 +117,10 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
   );
   const legacyView = browseViews[pathname];
   const browsePage = pathname === "/" || pathname === "/components";
+  // A gallery page: a collection (/sections) or one of its categories (/sections/heroes).
+  const galleryCollection = collections.find(
+    (group) => pathname === group.href || pathname.startsWith(`${group.href}/`),
+  );
   const activeCollection =
     documentCollection?.slug ?? legacyView?.collection ?? (browsePage ? collectionQuery : "");
   const activeSection =
@@ -300,16 +306,26 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
   );
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <div className="library-mobile-bar">
-        <Link href="/" className={cn("library-wordmark", brandLabelClassName)}>
-          animata<span className="brand-period">.</span>
+      <header className="library-mobile-bar">
+        <Link href="/" aria-label="Animata home" className="library-mobile-logo">
+          <Icons.logo aria-hidden="true" />
         </Link>
+        {/* The gallery's collection lives in the bar, so the page below starts with its tabs. */}
+        {galleryCollection && collections.length > 1 && (
+          <CollectionMenu
+            collections={collections}
+            current={galleryCollection.slug}
+            label={galleryCollection.title}
+            sort={mounted ? sortQuery : "featured"}
+            className="mobile-collection-trigger"
+          />
+        )}
         <Dialog.Trigger asChild>
           <button type="button" aria-label="Open navigation">
             <Menu size={20} />
           </button>
         </Dialog.Trigger>
-      </div>
+      </header>
       {!isMobile && (
         <aside id="library-navigation" className="library-sidebar">
           {navigation}
