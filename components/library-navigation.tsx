@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { DEMO_GROUPS, libraryDemoHref } from "@/app/demo/demos";
 import { CommandMenu } from "@/components/command-menu";
 import { useGalleryFilters } from "@/components/gallery-filters";
@@ -197,6 +197,11 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
   const navigationRef = useRef<HTMLElement>(null);
   // The drawer's list mounts after its portal does, so effects that need the element follow it.
   const [navigationElement, setNavigationElement] = useState<HTMLElement | null>(null);
+  // One stable callback, so React attaches the list once instead of on every render.
+  const attachNavigation = useCallback((element: HTMLElement | null) => {
+    navigationRef.current = element;
+    setNavigationElement(element);
+  }, []);
   // The scrollbar's width where it takes room, so the list's right inset can give it back, and
   // which edges have more list behind them, so only those fade.
   useEffect(() => {
@@ -287,10 +292,7 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
       </div>
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: Native links support keyboard activation. */}
       <nav
-        ref={(element) => {
-          navigationRef.current = element;
-          setNavigationElement(element);
-        }}
+        ref={attachNavigation}
         aria-label="Library navigation"
         className="library-sidebar-nav"
         onClick={(event) => {
