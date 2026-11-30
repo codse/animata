@@ -52,19 +52,41 @@ export function ComponentWorkbench({
     return () => observer.disconnect();
   }, [panel]);
   const tabsRef = useSlidingPill(panel);
+  // CSS decides which sponsor box shows. Carbon serves one ad per page, so it loads only there.
+  const mainRef = useRef<HTMLElement>(null);
+  const railRef = useRef<HTMLDivElement>(null);
+  const [sponsorInRail, setSponsorInRail] = useState<boolean>();
+  useLayoutEffect(() => {
+    const main = mainRef.current;
+    if (!main) return;
+    const check = () => setSponsorInRail(railRef.current?.offsetParent != null);
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(main);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <main id="main-content" className="component-workbench">
+    <main ref={mainRef} id="main-content" className="component-workbench">
       <div className="workbench-panels">
-        {/* The sponsor sits beside the title so it is in view on load, as the ad network requires. */}
+        {/* The sponsor is in view on load, as the ad network requires: in the rail beside the
+            preview on a wide page, beside or under the title otherwise. Each box keeps its size
+            before an ad arrives, so nothing moves when one loads. */}
         <header className="workbench-header">
           <div className="workbench-heading">
             <h1 className="component-detail-title">{title}</h1>
             <p>{description}</p>
           </div>
           <div className="workbench-sponsor">
-            <CarbonAds format="classic" fallback={<HouseAd source="component_house_ad" />} />
+            {sponsorInRail === false && (
+              <CarbonAds format="classic" fallback={<HouseAd source="component_house_ad" />} />
+            )}
           </div>
         </header>
+        <aside ref={railRef} className="workbench-rail" aria-label="Sponsor">
+          {sponsorInRail && (
+            <CarbonAds format="cover" fallback={<HouseAd source="component_rail_house_ad" />} />
+          )}
+        </aside>
         <StageProvider
           value={{ title, sourceId, size: previewSize, source: sourceCode, ...stageSupport }}
         >

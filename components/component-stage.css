@@ -11,39 +11,25 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  height: var(--stage-height);
   overflow: clip;
   border-radius: 16px;
   /* biome-ignore lint/correctness/noUnknownProperty: corner-shape is new; browsers without it keep the round corner. */
   corner-shape: squircle;
   background: var(--preview-surface);
 }
-/* With room beside the column, the props sit outside it on the right, out of the flow, so the
-   title, preview and docs keep one width with or without them. Without room, they stack under
-   the preview. 1140 = two 24px gutters + the 800px column + a 12px gap + the 280px props. */
-@container page (min-width: 1140px) {
-  .stage-panel {
-    position: absolute;
-    top: 0;
-    left: calc(100% + 12px);
-    width: 280px;
-  }
+/* The props sit under the preview, as wide as the column: their controls flow into a grid
+   instead of one long list, and nested groups keep a full row. */
+.stage-panel .dialkit-folder-root > .dialkit-folder-content > .dialkit-folder-inner {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px;
 }
-/* Stacked under the preview, the props are as wide as the column: their controls flow into a
-   grid instead of one long list, and nested groups keep a full row. */
-@container page (max-width: 1139.98px) {
-  .stage-panel .dialkit-folder-root > .dialkit-folder-content > .dialkit-folder-inner {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 6px;
-  }
-  .stage-panel
-    .dialkit-folder-root
-    > .dialkit-folder-content
-    > .dialkit-folder-inner
-    > .dialkit-folder {
-    grid-column: 1 / -1;
-  }
+.stage-panel
+  .dialkit-folder-root
+  > .dialkit-folder-content
+  > .dialkit-folder-inner
+  > .dialkit-folder {
+  grid-column: 1 / -1;
 }
 /* A reserved strip, so controls can never cover the preview. */
 .stage-controls {
@@ -129,7 +115,8 @@
 }
 .stage-canvas {
   display: grid;
-  flex: 1;
+  /* The demo fills the column's width at one shape, so its height follows the page's width. */
+  aspect-ratio: 644 / 332;
   place-items: center;
   min-height: 0;
   margin: 0 24px 24px;

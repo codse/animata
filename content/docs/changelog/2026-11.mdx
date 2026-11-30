@@ -4,7 +4,7 @@ description: A new site layout with a component sidebar, a gallery of every comp
 date: 2026-11-01
 ---
 
-Rebuilt the site around a persistent sidebar and a component gallery, and rebuilt the component page around one preview stage. Titles now use Knile Medium, and the preview sits under the title with its props beside it and the installation guide below.
+Rebuilt the site around a persistent sidebar and a component gallery, and rebuilt the component page around one preview stage. Titles now use Knile Medium, and the preview sits under the title with its props and the installation guide below it.
 
 Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/image/dither-image), two print effects for any photo, [CRT Screen](/docs/image/crt-screen), a cathode-ray tube for a photo or video, [VHS Tape](/docs/image/vhs-tape), which plays a photo or video back as worn tape, [Smear Image](/docs/image/smear-image), which drags a photo into streaks, and three glass effects that refract a picture: [Glass Image](/docs/image/glass-image) with tiled, reeded, or slatted glass, [Shattered Glass](/docs/image/shattered-glass), and [Glass Bubble](/docs/image/glass-bubble), a bubble that trails the mouse and ripples when clicked. [Light Burst](/docs/text/light-burst) brings the set to text, with light streaking out from the words. A WebGL2 shader draws them live. The print effects follow the element's text and background colors. The tube stays dark in either theme. While an image loads, each effect shows a soft pulse in its own colors and fades in once drawn, so the plain image no longer flashes first.
 
@@ -66,7 +66,8 @@ Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/imag
 
 ## Docs
 
-- The sponsor on component and docs pages sits beside the title and description, in view when the page opens, instead of at the end of the page, and under them on narrow pages. It keeps one compact size, so nothing below it moves when an ad loads. When no ad loads, the gallery, component and docs pages show our own card instead: a GitHub star button with the star count, or a release-email sign-up.
+- The sponsor on component pages sits in a column beside the preview when the page has room, with a larger ad, and beside or under the title on narrower pages. On docs pages it sits beside the title. Every slot keeps a fixed size, so nothing moves when an ad loads. When no ad loads, the gallery, component and docs pages show our own card instead: a GitHub star button with the star count, or a release-email sign-up.
+- The preview on component pages fills the column at one shape, so it scales with the page, and the props sit under it at full width.
 - Phone width on the component page scales down to fit narrow screens instead of cutting off the preview's sides.
 - Fixed [Storage Status](/docs/widget/storage-status) when storage is full or the legend is long, Survey Card clipping long labels, and [Trailing Image](/docs/image/trailing-image) exclusion zones in a scaled container.
 - Fixed the [Modal](/docs/overlay/modal) page showing a missing-example message instead of its preview on the new component page.

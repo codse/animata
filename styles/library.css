@@ -816,7 +816,8 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   height: 100%;
   padding: 20px;
 }
-.workbench-sponsor .house-ad {
+.workbench-sponsor .house-ad,
+.workbench-rail .house-ad {
   border-radius: 16px;
   /* biome-ignore lint/correctness/noUnknownProperty: corner-shape is new; browsers without it keep the round corner. */
   corner-shape: squircle;
@@ -1492,6 +1493,45 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .workbench-sponsor .ad-placeholder {
   width: 100%;
   height: 100%;
+}
+/* With room beside the column, a 280px rail beside the preview holds a taller sponsor: a cover
+   ad, image above its copy. The column gives up width to make room, down to 660px at a 1000px
+   page. The rail spans the preview and docs rows, so an ad taller than the preview never pushes
+   the docs down. */
+.workbench-rail {
+  display: none;
+}
+@container page (min-width: 1000px) {
+  .workbench-panels {
+    grid-template-columns: minmax(0, var(--workbench-width)) 280px;
+    column-gap: 12px;
+  }
+  .workbench-panels > :not(.workbench-rail) {
+    grid-column: 1;
+  }
+  .workbench-header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workbench-header .workbench-sponsor {
+    display: none;
+  }
+  .workbench-rail {
+    display: block;
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    align-self: start;
+    min-width: 0;
+  }
+}
+.workbench-rail #carbon-container {
+  min-height: 0;
+  margin: 0;
+}
+.workbench-rail .house-ad {
+  height: 360px;
+}
+.workbench-rail .ad-placeholder {
+  height: 476px;
 }
 .workbench-heading > p {
   color: hsl(var(--muted-foreground));
