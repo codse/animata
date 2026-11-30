@@ -45,7 +45,7 @@ import RisoPrint from "@/animata/image/riso-print";
 <RisoPrint src="/portrait.jpg" alt="Portrait" className="aspect-[4/5] w-96 bg-[#f7f3ea]" />
 ```
 
-The paper is the element's background color. Pass one to three inks, in printing order, and pick specks or a dot screen:
+The paper is the element's background color. A transparent background prints on white paper whatever sits behind it, so set an opaque `bg-*` when the paper color matters. Pass one to three inks, in printing order, and pick specks or a dot screen:
 
 ```tsx
 <RisoPrint
