@@ -1,6 +1,9 @@
 import type { MetadataRoute } from "next";
 
 import { blogs as allBlogs, docs as allDocs } from "#site/content";
+import { getComponentCategories } from "@/lib/component-categories";
+import { componentGroups } from "@/lib/component-taxonomy";
+import { isCategoryIndexDoc } from "@/lib/published-docs";
 
 export const dynamic = "force-static";
 
@@ -17,8 +20,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${domain}/blog`, lastModified: now },
   ];
 
+  // Groups and the categories that have components, at their browse paths.
+  const browseRoutes: MetadataRoute.Sitemap = [
+    ...componentGroups
+      .filter((group) => group.href !== "/components")
+      .map((group) => ({ url: `${domain}${group.href}`, lastModified: now })),
+    ...getComponentCategories().map((category) => ({
+      url: `${domain}${category.href}`,
+      lastModified: now,
+    })),
+  ];
+
   const docRoutes = allDocs.flatMap((doc) =>
-    doc.published
+    doc.published && !isCategoryIndexDoc(doc)
       ? [
           {
             url: `${domain}${doc.slug}`,
@@ -39,5 +53,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
       : [],
   );
 
-  return [...staticRoutes, ...docRoutes, ...blogRoutes];
+  return [...staticRoutes, ...browseRoutes, ...docRoutes, ...blogRoutes];
 }

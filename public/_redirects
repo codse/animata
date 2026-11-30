@@ -83,14 +83,30 @@
 /docs/image/trailing-image.md /docs/cursor/trailing-image.md 301
 /r/image/trailing-image.json /r/cursor/trailing-image.json 301
 
-# Categories that were folded into others.
-/docs/accordion /docs/faq 301
-/docs/container /docs/motion 301
-/docs/fabs /docs/navigation 301
-/docs/feature-cards /docs/features 301
-/docs/icon /docs/button 301
-/docs/preloader /docs/loading 301
-/docs/progress /docs/loading 301
-/docs/section /docs/pricing 301
-/docs/skeleton /docs/loading 301
-/docs/tabs /docs/navigation 301
+# Category pages moved to /:group/:category browse paths.
+/docs/button /components/buttons 301
+/docs/inputs /components/inputs 301
+/docs/card /components/cards 301
+/docs/widget /components/widgets 301
+/docs/graphs /components/charts 301
+/docs/list /components/lists 301
+/docs/navigation /components/navigation 301
+/docs/overlay /components/overlays 301
+/docs/loading /components/loading 301
+/docs/text /effects/text 301
+/docs/image /effects/images 301
+/docs/background /effects/backgrounds 301
+/docs/scroll /effects/scroll 301
+/docs/cursor /effects/cursor 301
+/docs/motion /effects/motion 301
+/docs/hero /sections/heroes 301
+/docs/features /sections/features 301
+/docs/bento-grid /sections/bento-grids 301
+/docs/container /effects/motion 301
+/docs/fabs /components/navigation 301
+/docs/feature-cards /sections/features 301
+/docs/icon /components/buttons 301
+/docs/preloader /components/loading 301
+/docs/progress /components/loading 301
+/docs/skeleton /components/loading 301
+/docs/tabs /components/navigation 301

@@ -1,22 +1,27 @@
 /**
- * The catalog has three groups, each a set of categories. A category's slug is the folder its
- * pages live in (/docs/{category}/{name}), so a group can change without changing any URL.
+ * The catalog has three groups, each a set of categories. Browsing uses paths: a group at its
+ * href (/effects), a category under it (/effects/backgrounds). A category's slug is the folder
+ * its component pages live in (/docs/{category}/{name}), which stays put when it changes group.
+ * /components is the whole library, so the Components group has no page of its own.
  */
 export const componentGroups = [
   {
     slug: "components",
+    href: "/components",
     title: "Components",
     description:
       "Animated React and Tailwind parts to build an interface from: buttons, inputs, cards, navigation, and more.",
   },
   {
     slug: "effects",
+    href: "/effects",
     title: "Effects",
     description:
       "Motion you wrap around text, images, and pages: text animations, image effects, backgrounds, and scroll.",
   },
   {
     slug: "sections",
+    href: "/sections",
     title: "Sections",
     description: "Page-width blocks for landing pages: heroes, features, bento grids, and pricing.",
   },
@@ -24,29 +29,35 @@ export const componentGroups = [
 
 export type ComponentGroupSlug = (typeof componentGroups)[number]["slug"];
 
-/** Every category, with its label and group. Categories with no published pages stay hidden. */
-export const componentCategories: Record<string, { title: string; group: ComponentGroupSlug }> = {
-  button: { title: "Buttons", group: "components" },
-  inputs: { title: "Inputs", group: "components" },
-  card: { title: "Cards", group: "components" },
-  widget: { title: "Widgets", group: "components" },
-  graphs: { title: "Charts", group: "components" },
-  list: { title: "Lists", group: "components" },
-  navigation: { title: "Navigation", group: "components" },
-  overlay: { title: "Overlays", group: "components" },
-  loading: { title: "Loading", group: "components" },
-  carousel: { title: "Carousels", group: "components" },
-  text: { title: "Text animations", group: "effects" },
-  image: { title: "Images", group: "effects" },
-  background: { title: "Backgrounds", group: "effects" },
-  scroll: { title: "Scroll", group: "effects" },
-  cursor: { title: "Cursor", group: "effects" },
-  motion: { title: "Motion", group: "effects" },
-  hero: { title: "Heroes", group: "sections" },
-  features: { title: "Features", group: "sections" },
-  "bento-grid": { title: "Bento grids", group: "sections" },
-  pricing: { title: "Pricing", group: "sections" },
-  faq: { title: "FAQ", group: "sections" },
+/**
+ * Every category, with its label, group, and the path segment it browses at. Categories with no
+ * published pages stay hidden.
+ */
+export const componentCategories: Record<
+  string,
+  { title: string; group: ComponentGroupSlug; path: string }
+> = {
+  button: { title: "Buttons", group: "components", path: "buttons" },
+  inputs: { title: "Inputs", group: "components", path: "inputs" },
+  card: { title: "Cards", group: "components", path: "cards" },
+  widget: { title: "Widgets", group: "components", path: "widgets" },
+  graphs: { title: "Charts", group: "components", path: "charts" },
+  list: { title: "Lists", group: "components", path: "lists" },
+  navigation: { title: "Navigation", group: "components", path: "navigation" },
+  overlay: { title: "Overlays", group: "components", path: "overlays" },
+  loading: { title: "Loading", group: "components", path: "loading" },
+  carousel: { title: "Carousels", group: "components", path: "carousels" },
+  text: { title: "Text animations", group: "effects", path: "text" },
+  image: { title: "Images", group: "effects", path: "images" },
+  background: { title: "Backgrounds", group: "effects", path: "backgrounds" },
+  scroll: { title: "Scroll", group: "effects", path: "scroll" },
+  cursor: { title: "Cursor", group: "effects", path: "cursor" },
+  motion: { title: "Motion", group: "effects", path: "motion" },
+  hero: { title: "Heroes", group: "sections", path: "heroes" },
+  features: { title: "Features", group: "sections", path: "features" },
+  "bento-grid": { title: "Bento grids", group: "sections", path: "bento-grids" },
+  pricing: { title: "Pricing", group: "sections", path: "pricing" },
+  faq: { title: "FAQ", group: "sections", path: "faq" },
 };
 
 export const categoryLabels: Record<string, string> = Object.fromEntries(
@@ -100,11 +111,15 @@ export function resolveBrowseFilters(collection: string, section: string) {
   return { collection: componentCategories[category].group, section: category };
 }
 
-export function getCollectionHref(collection?: string, section?: string, base = "/components") {
-  const params = new URLSearchParams();
-  if (collection) params.set("collection", collection);
-  if (collection && section) params.set("section", section);
-  return params.size ? `${base}?${params}` : base;
+function groupHref(collection?: string) {
+  return componentGroups.find((group) => group.slug === collection)?.href ?? "/components";
+}
+
+/** Where a group or category browses: /effects, /effects/backgrounds, or /components for all. */
+export function getCollectionHref(collection?: string, section?: string) {
+  const category = section ? componentCategories[section] : undefined;
+  if (category) return `${groupHref(category.group)}/${category.path}`;
+  return groupHref(collection);
 }
 
 type ClassifiedComponent = {
@@ -162,11 +177,21 @@ export function getLibraryCollections(items: ClassifiedComponent[]): LibraryColl
   });
 }
 
-/** Category index pages (/docs/text) open the gallery filtered to that category. */
-export const legacyCategoryViews: Record<string, { collection: string; section?: string }> =
-  Object.fromEntries(
-    Object.entries(componentCategories).map(([slug, { group }]) => [
-      slug,
+/** The browse view each path shows; /components itself shows everything. */
+export const browseViews: Record<string, { collection: string; section?: string }> =
+  Object.fromEntries([
+    ...componentGroups
+      .filter((group) => group.href !== "/components")
+      .map((group) => [group.href, { collection: group.slug }]),
+    ...Object.entries(componentCategories).map(([slug, { group }]) => [
+      getCollectionHref(group, slug),
       { collection: group, section: slug },
     ]),
-  );
+  ]);
+
+/** The category a group's path segment names, such as "backgrounds" in /effects/backgrounds. */
+export function categoryAtPath(group: ComponentGroupSlug, path: string) {
+  return Object.entries(componentCategories).find(
+    ([, category]) => category.group === group && category.path === path,
+  )?.[0];
+}

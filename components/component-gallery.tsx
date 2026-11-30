@@ -231,16 +231,17 @@ export function ComponentGallery({
   const resultsSection = resultsCollection?.sections.find(
     (item) => item.slug === (collectionPage?.section ?? results.section),
   );
-  const selectedCategory = collection?.slug;
+  // /components shows every component; its category row lists the Components group.
+  const chipCollection =
+    collection ?? (discover ? undefined : collections.find((item) => item.slug === "components"));
+  // On /components every component shows, and the Components tab holds the selection.
+  const selectedCategory = collection?.slug ?? (discover ? undefined : "components");
   const categoryRef = useSlidingPill(selectedCategory);
-  const sectionRef = useSlidingPill(`${collection?.slug ?? ""}:${section?.slug ?? "all"}`);
+  const sectionRef = useSlidingPill(`${chipCollection?.slug ?? ""}:${section?.slug ?? "all"}`);
   const sortRef = useSlidingPill(filters.sort);
-  const base = discover ? "/" : "/components";
   function browseHref(collectionSlug?: string, sectionSlug?: string) {
-    const [path, filters] = getCollectionHref(collectionSlug, sectionSlug, base).split("?");
-    const params = new URLSearchParams(filters);
-    if (sort !== "featured") params.set("sort", sort);
-    return params.size ? `${path}?${params}` : path;
+    const path = getCollectionHref(collectionSlug, sectionSlug);
+    return sort === "featured" ? path : `${path}?sort=${sort}`;
   }
 
   // A filtered URL starts hidden over the unfiltered static grid; reveal once the grid matches it.
@@ -371,14 +372,6 @@ export function ComponentGallery({
         <div className="collection-filter-stack">
           {!singleCollection && (
             <div className="collection-toolbar">
-              <Link
-                className="collection-category-all"
-                href={browseHref()}
-                scroll={false}
-                aria-current={!collection ? "page" : undefined}
-              >
-                All
-              </Link>
               <nav
                 ref={categoryRef}
                 className="collection-categories t-tabs"
@@ -400,7 +393,7 @@ export function ComponentGallery({
             </div>
           )}
           <AnimatePresence initial={false}>
-            {collection && (
+            {chipCollection && (
               <motion.div
                 key="subsections"
                 className="collection-subsection-reveal"
@@ -412,22 +405,22 @@ export function ComponentGallery({
                 <nav
                   ref={sectionRef}
                   className="collection-subsections t-tabs"
-                  aria-label={`${collection.title} subsections`}
+                  aria-label={`${chipCollection.title} subsections`}
                 >
                   <span className="t-tabs-pill" aria-hidden="true" />
                   <Link
                     className="t-tab"
-                    href={browseHref(collection.slug)}
+                    href={browseHref(chipCollection.slug)}
                     scroll={false}
                     aria-current={!section ? "page" : undefined}
                   >
                     All
                   </Link>
-                  {collection.sections.map((item) => (
+                  {chipCollection.sections.map((item) => (
                     <Link
                       className="t-tab"
                       key={item.slug}
-                      href={browseHref(collection.slug, item.slug)}
+                      href={browseHref(chipCollection.slug, item.slug)}
                       scroll={false}
                       aria-current={section?.slug === item.slug ? "page" : undefined}
                     >

@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
+  browseViews,
+  categoryAtPath,
   componentCategories,
   getCollectionHref,
   getComponentPlacement,
@@ -71,33 +73,52 @@ test("old gallery links open the category that replaced theirs", () => {
   }
 });
 
-test("every moved page has a permanent redirect to a published page", () => {
+test("every old URL has a permanent redirect to a live page", () => {
   const redirects = readFileSync(new URL("../public/_redirects", import.meta.url), "utf8")
     .split("\n")
     .filter((line) => line && !line.startsWith("#"))
     .map((line) => line.split(/\s+/));
-  const slugs = new Set(docs.map((doc) => doc.slug));
-  const live = new Set(docs.filter((doc) => doc.published).map((doc) => doc.slug));
+  const pages = new Set(
+    docs.filter((doc) => doc.published && doc.slugAsParams.includes("/")).map((doc) => doc.slug),
+  );
+  const liveCategories = Object.keys(componentCategories).filter((slug) =>
+    items.some((item) => item.section === slug),
+  );
+  const browsePaths = new Set([
+    "/effects",
+    "/sections",
+    ...liveCategories.map((slug) => getCollectionHref(componentCategories[slug].group, slug)),
+  ]);
   for (const [from, to, status] of redirects) {
     assert.equal(status, "301", `${from} is permanent`);
-    assert.ok(!slugs.has(from), `${from} no longer has a page of its own`);
-    // A redirect to a hidden page would send search engines from one missing page to another.
+    assert.ok(!pages.has(from), `${from} no longer has a page of its own`);
+    // A redirect to a missing page would send search engines from one 404 to another.
     const page = to.replace(/^\/r\//, "/docs/").replace(/\.(md|json)$/, "");
-    assert.ok(live.has(page), `${to} is a published page`);
+    assert.ok(pages.has(page) || browsePaths.has(page), `${to} is a live page`);
   }
-  for (const old of Object.keys(renamedCategories)) {
-    assert.ok(
-      redirects.some(([from]) => from === `/docs/${old}`),
-      `/docs/${old} redirects`,
-    );
+  const sources = new Set(redirects.map(([from]) => from));
+  for (const slug of liveCategories)
+    assert.ok(sources.has(`/docs/${slug}`), `/docs/${slug} redirects`);
+  for (const [old, slug] of Object.entries(renamedCategories)) {
+    if (liveCategories.includes(slug))
+      assert.ok(sources.has(`/docs/${old}`), `/docs/${old} redirects`);
   }
 });
 
-test("browse links distinguish the collection and its category", () => {
+test("each group and category browses at its own path", () => {
   assert.equal(getCollectionHref(), "/components");
-  assert.equal(
-    getCollectionHref("components", "text"),
-    "/components?collection=components&section=text",
-  );
-  assert.equal(getCollectionHref(undefined, "text"), "/components");
+  assert.equal(getCollectionHref("components"), "/components");
+  assert.equal(getCollectionHref("effects"), "/effects");
+  assert.equal(getCollectionHref("components", "button"), "/components/buttons");
+  assert.equal(getCollectionHref("effects", "background"), "/effects/backgrounds");
+  assert.equal(getCollectionHref(undefined, "hero"), "/sections/heroes");
+  assert.deepEqual(browseViews["/effects/backgrounds"], {
+    collection: "effects",
+    section: "background",
+  });
+  assert.deepEqual(browseViews["/sections"], { collection: "sections" });
+  assert.equal(browseViews["/components"], undefined);
+  assert.equal(categoryAtPath("sections", "bento-grids"), "bento-grid");
+  const paths = Object.values(componentCategories).map((c) => `${c.group}/${c.path}`);
+  assert.equal(new Set(paths).size, paths.length);
 });

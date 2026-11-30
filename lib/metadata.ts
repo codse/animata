@@ -200,6 +200,16 @@ export function createPageMetadata({
   };
 }
 
+/** A category's browse page keeps the title and description of its docs index page. */
+export function buildCategoryMetadata(doc: PublishedDoc, path: string): Metadata {
+  return createPageMetadata({
+    title: buildDocTitle(doc),
+    description: buildDocDescription(doc),
+    path,
+    keywords: buildDocKeywords(doc),
+  });
+}
+
 export function buildDocMetadata(doc: PublishedDoc, ogImage: string): Metadata {
   const description = buildDocDescription(doc);
 
@@ -225,10 +235,12 @@ function buildBreadcrumbJsonLd(doc: PublishedDoc) {
   ];
 
   if (placement) {
-    items.push({
-      name: placement.collection.title,
-      url: absoluteUrl(getCollectionHref(placement.collection.slug)),
-    });
+    // The Components group browses at /components, already the crumb above.
+    if (getCollectionHref(placement.collection.slug) !== "/components")
+      items.push({
+        name: placement.collection.title,
+        url: absoluteUrl(getCollectionHref(placement.collection.slug)),
+      });
     items.push({
       name: placement.section.title,
       url: absoluteUrl(getCollectionHref(placement.collection.slug, placement.section.slug)),

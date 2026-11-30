@@ -10,6 +10,7 @@ export function SiteHeader() {
   if (
     pathname === "/" ||
     pathname === "/components" ||
+    /^\/(components|effects|sections)(\/|$)/.test(pathname) ||
     pathname.startsWith("/docs/") ||
     pathname.startsWith("/demos") ||
     pathname === "/resources"

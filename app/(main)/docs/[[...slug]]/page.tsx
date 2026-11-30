@@ -4,10 +4,8 @@ import { ChevronRightIcon, ExternalLinkIcon } from "@radix-ui/react-icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import NavMenu from "@/app/(main)/docs/[[...slug]]/nav-menu";
 import CarbonAds from "@/components/ads";
-import { ComponentGallery } from "@/components/component-gallery";
 import { ComponentWorkbench } from "@/components/component-workbench";
 import { DocDemoLinks } from "@/components/doc-demo-links";
 import { DocJsonLd } from "@/components/doc-json-ld";
@@ -18,10 +16,8 @@ import { DashboardTableOfContents } from "@/components/toc";
 import { badgeVariants } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { siteConfig } from "@/config/site";
-import { getComponentCategories } from "@/lib/component-categories";
 import { getComponentLibrary } from "@/lib/component-library";
 import { getPreviewSize, getStageSupport } from "@/lib/component-preview-layout";
-import { getLibraryCollections, legacyCategoryViews } from "@/lib/component-taxonomy";
 import { buildDocMetadata } from "@/lib/metadata";
 import ogManifest from "@/lib/og-manifest.json";
 import {
@@ -42,14 +38,12 @@ interface DocPageProps {
 
 async function getDocFromParams(params: { slug: string[] }) {
   const slug = params.slug?.join("/") || "";
-  return getPublishedDoc(slug);
+  const doc = getPublishedDoc(slug);
+  // Categories browse at /:group/:category; their old /docs pages redirect there.
+  return doc && !isCategoryIndexDoc(doc) ? doc : null;
 }
 
 function getMdxFilePath(doc: PublishedDoc) {
-  if (isCategoryIndexDoc(doc)) {
-    return `content/docs/${doc.slugAsParams}/index.mdx`;
-  }
-
   return `content/${doc.path}.mdx`;
 }
 
@@ -70,9 +64,11 @@ export async function generateMetadata({ params }: DocPageProps): Promise<Metada
 }
 
 export async function generateStaticParams() {
-  return getPublishedDocs().map((doc) => ({
-    slug: doc.slugAsParams.split("/"),
-  }));
+  return getPublishedDocs()
+    .filter((doc) => !isCategoryIndexDoc(doc))
+    .map((doc) => ({
+      slug: doc.slugAsParams.split("/"),
+    }));
 }
 
 export default async function DocPage({ params }: DocPageProps) {
@@ -81,21 +77,6 @@ export default async function DocPage({ params }: DocPageProps) {
 
   if (!doc) {
     notFound();
-  }
-
-  const category = isCategoryIndexDoc(doc)
-    ? getComponentCategories().find((item) => item.slug === doc.slugAsParams)
-    : undefined;
-  if (category) {
-    return (
-      <Suspense>
-        <ComponentGallery
-          items={getComponentLibrary()}
-          collections={getLibraryCollections(getComponentLibrary())}
-          collectionPage={legacyCategoryViews[category.slug]}
-        />
-      </Suspense>
-    );
   }
 
   const library = getComponentLibrary();

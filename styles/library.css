@@ -602,6 +602,33 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   margin-bottom: var(--space-lg);
   box-shadow: inset 0 -1px 0 hsl(var(--border));
 }
+/* Collapsed, the row also holds the group pills and their category tabs: like phones, the
+   title and sort share the first line and the tabs run full width under them. */
+@media (min-width: 768px) {
+  html[data-sidebar="collapsed"] .collection-filter-bars:has(.collection-toolbar) {
+    flex-wrap: wrap;
+    height: auto;
+    column-gap: var(--space-sm);
+  }
+  html[data-sidebar="collapsed"]
+    .collection-filter-bars:has(.collection-toolbar)
+    .collection-title {
+    flex: 1;
+    min-height: 48px;
+    align-items: center;
+  }
+  html[data-sidebar="collapsed"]
+    .collection-filter-bars:has(.collection-toolbar)
+    .collection-filter-stack {
+    order: 3;
+    flex-basis: 100%;
+  }
+  html[data-sidebar="collapsed"]
+    .collection-filter-stack:has(> .collection-toolbar)
+    + .collection-tools {
+    margin-top: 0;
+  }
+}
 @media (max-width: 767px) {
   .collection-filter-bars {
     margin-bottom: var(--space-lg);
@@ -698,8 +725,7 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .collection-categories::-webkit-scrollbar {
   display: none;
 }
-.collection-categories a,
-.collection-category-all {
+.collection-categories a {
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -715,18 +741,15 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   line-height: var(--app-ui-label-line, 16px);
   font-weight: var(--app-ui-medium, 500);
 }
-.collection-categories a:hover,
-.collection-category-all:hover {
+.collection-categories a:hover {
   color: hsl(var(--foreground));
   background: hsl(var(--shade-hover));
 }
-.collection-categories a[aria-current],
-.collection-category-all[aria-current] {
+.collection-categories a[aria-current] {
   color: hsl(var(--background));
   background: hsl(var(--foreground));
 }
-.collection-categories a:focus-visible,
-.collection-category-all:focus-visible {
+.collection-categories a:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -3px;
 }
@@ -1460,7 +1483,6 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
     gap: 8px;
   }
   .collection-categories a,
-  .collection-category-all,
   .collection-sort select {
     min-height: 44px;
   }
@@ -1471,8 +1493,7 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   .collection-go svg,
   .collection-category,
   .sidebar-link,
-  .collection-categories a,
-  .collection-category-all {
+  .collection-categories a {
     transition: none;
   }
 }

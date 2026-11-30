@@ -1,7 +1,7 @@
 import { docs as allDocs } from "#site/content";
 
 import { DEFAULT_DEMO_HREF } from "@/app/demo/default-demo";
-import { componentCategories } from "@/lib/component-taxonomy";
+import { componentCategories, getCollectionHref } from "@/lib/component-taxonomy";
 import { hasPublishedCategoryItems } from "@/lib/docs";
 import { publishedCategoryItemCount } from "@/lib/published-docs";
 import type { MainNavItem, SidebarNavItem } from "@/types";
@@ -140,10 +140,10 @@ const sidebarNav: SidebarNavItem[] = [
       },
     ],
   },
-  ...Object.entries(componentCategories).map(([slug, { title }]) => ({
+  ...Object.entries(componentCategories).map(([slug, { title, group }]) => ({
     title,
     label: `${publishedCategoryItemCount(slug)}`,
-    href: `/docs/${slug}`,
+    href: getCollectionHref(group, slug),
     items: createLinks(slug),
   })),
 ]

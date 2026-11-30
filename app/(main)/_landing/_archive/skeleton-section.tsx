@@ -8,7 +8,7 @@ import { ComponentCard } from "@/components/component-card";
 
 export default function SkeletonSection() {
   return (
-    <ComponentCard rounded={false} className="my-4" name="Skeleton" href="/docs/loading">
+    <ComponentCard rounded={false} className="my-4" name="Skeleton" href="/components/loading">
       <Marquee className="pt-0" applyMask={false} reverse>
         <Receipt />
         <List />
