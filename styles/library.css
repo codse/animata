@@ -1411,6 +1411,7 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   opacity: 0.5;
 }
 .workbench-crumbs li[aria-current="page"] {
+  display: block;
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
