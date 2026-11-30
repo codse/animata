@@ -1,4 +1,5 @@
-import { BrowsePage, groupMetadata } from "@/app/(main)/_browse/browse-page";
+import { groupMetadata } from "@/app/(main)/_browse/browse";
+import { BrowsePage } from "@/app/(main)/_browse/browse-page";
 
 export const metadata = groupMetadata("effects");
 

@@ -1,9 +1,5 @@
-import {
-  BrowsePage,
-  type CategoryParams,
-  categoryMetadata,
-  categoryParams,
-} from "@/app/(main)/_browse/browse-page";
+import { type CategoryParams, categoryMetadata, categoryParams } from "@/app/(main)/_browse/browse";
+import { BrowsePage } from "@/app/(main)/_browse/browse-page";
 
 export const dynamicParams = false;
 
