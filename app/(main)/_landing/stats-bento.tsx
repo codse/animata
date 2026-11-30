@@ -11,6 +11,7 @@ import TypingText from "@/animata/text/typing-text";
 import ComponentLinkWrapper from "@/components/component-link-wrapper";
 import { Icons } from "@/components/icons";
 import RemountOnMouseIn from "@/components/remount-on-mouse-in";
+import { useGitHubStars } from "@/hooks/use-github-stars";
 import { cn } from "@/lib/utils";
 
 import { useHomeStats } from "./home-stats";
@@ -131,7 +132,8 @@ function BentoCard({ children, className }: { children: React.ReactNode; classNa
 }
 
 export default function StatsBento() {
-  const { categories, componentCount: components, githubStarsFormatted } = useHomeStats();
+  const { categories, componentCount: components } = useHomeStats();
+  const githubStarsFormatted = `${useGitHubStars().toLocaleString("en-US")}+`;
   return (
     <section className="border-t border-border py-16 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">

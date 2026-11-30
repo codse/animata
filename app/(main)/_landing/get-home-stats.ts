@@ -6,8 +6,6 @@ export function getHomeStats(): HomeStats {
   return {
     componentCount: siteStats.componentCount,
     componentsFormatted: siteStats.componentsFormatted,
-    githubStars: siteStats.githubStars,
-    githubStarsFormatted: siteStats.githubStarsFormatted,
     componentsHref: docsConfig.mainNav.find((item) => item.title === "Components")?.href ?? "/docs",
     // Component categories from the sidebar, without Getting Started and Contributing.
     categories: docsConfig.sidebarNav.flatMap((item) =>
