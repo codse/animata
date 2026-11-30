@@ -298,7 +298,7 @@ export function ComponentStage({
         </div>
       </div>
       {showPanel && (
-        // Beside the preview on a wide page, under it on a narrow one; never over the component.
+        // Under the preview, never over the component.
         <aside className="stage-panel" aria-label="Props">
           <header className="stage-panel-header">
             <h2>Props</h2>
