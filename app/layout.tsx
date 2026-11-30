@@ -1,10 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans } from "next/font/google";
-
 import { ThemeProvider } from "@/components/providers";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { siteConfig } from "@/config/site";
 import { brandFont } from "@/lib/brand-font";
+import {
+  componentCategories,
+  componentGroups,
+  getCollectionHref,
+  renamedCategories,
+} from "@/lib/component-taxonomy";
 
 import "@/styles/fonts.css";
 import "@/styles/globals.css";
@@ -22,6 +27,25 @@ const ibmPlex = IBM_Plex_Sans({
   // Fallback behind Alcyone; preloading it would compete with the fonts that render.
   preload: false,
 });
+
+/** JSON that is safe inside an inline script: nothing in it can close the tag or end a line. */
+function scriptJson(value: unknown) {
+  return JSON.stringify(value).replace(
+    /[<>&/\u2028\u2029]/g,
+    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`,
+  );
+}
+
+/** Old gallery filters and the paths that replaced them, for the bootstrap script. */
+const legacyBrowsePaths = {
+  s: Object.fromEntries(
+    [...Object.keys(componentCategories), ...Object.keys(renamedCategories)].map((slug) => {
+      const category = renamedCategories[slug] ?? slug;
+      return [slug, getCollectionHref(componentCategories[category].group, category)];
+    }),
+  ),
+  c: Object.fromEntries(componentGroups.map((group) => [group.slug, group.href])),
+};
 
 export const metadata: Metadata = {
   title: {
@@ -113,12 +137,13 @@ export default function RootLayout({ children }: RootLayoutProps) {
             crossOrigin="anonymous"
           />
         ))}
-        {/* Before first paint: hide a filtered gallery until it hydrates with the URL's filters, and
-            restore a collapsed sidebar. */}
+        {/* Before first paint: send an old filtered gallery link (?collection=…&section=…) to its
+            path, hide a sorted gallery until it hydrates with the URL's sort, and restore a
+            collapsed sidebar. */}
         <script
           // biome-ignore lint/security/noDangerouslySetInnerHtml: static, first-party bootstrap.
           dangerouslySetInnerHTML={{
-            __html: `if(/^\\/(components\\/?)?$/.test(location.pathname)&&/[?&](collection|section|q|sort)=/.test(location.search))document.documentElement.dataset.browseQuery="";try{if(localStorage.getItem("animata:sidebar")==="collapsed")document.documentElement.dataset.sidebar="collapsed"}catch(e){}`,
+            __html: `(function(){var p=new URLSearchParams(location.search),m=${scriptJson(legacyBrowsePaths)},t=/^\\/(components\\/?)?$/.test(location.pathname)&&(m.s[p.get("section")]||m.c[p.get("collection")]);if(t){p.delete("section");p.delete("collection");var q=p.toString();location.replace(t+(q?"?"+q:""));return}if(/^\\/((components|effects|sections)(\\/[^/]+)?\\/?)?$/.test(location.pathname)&&/[?&](q|sort)=/.test(location.search))document.documentElement.dataset.browseQuery=""})();try{if(localStorage.getItem("animata:sidebar")==="collapsed")document.documentElement.dataset.sidebar="collapsed"}catch(e){}`,
           }}
         />
       </head>

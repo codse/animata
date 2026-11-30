@@ -4,7 +4,7 @@ import { PlayIcon } from "lucide-react";
 import { IBM_Plex_Sans } from "next/font/google";
 import { useEffect, useState } from "react";
 
-import Marquee from "@/animata/container/marquee";
+import Marquee from "@/animata/motion/marquee";
 import WaveReveal from "@/animata/text/wave-reveal";
 import { cn } from "@/lib/utils";
 

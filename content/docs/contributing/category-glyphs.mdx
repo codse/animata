@@ -10,7 +10,7 @@ Each category on `/components` gets a skeleton tile: a small SVG pictogram with 
 
 You only need this when you add a **new component category** (a new sidebar section), not when you add a component to an existing one.
 
-1. Register the category in `config/docs.ts` with `href: "/docs/<slug>"`.
+1. Register the category in `componentCategories` in `lib/component-taxonomy.ts`, with its label and group (Components, Effects, or Sections). The sidebar, gallery, and search read from there.
 2. Add `content/docs/<slug>/index.mdx`.
 3. Add `GLYPHS["<slug>"]` in `animata/skeleton/category-glyphs.tsx`.
 4. Wire hover motion on animated parts (Tailwind `group-hover/cg:*` by default; see [Hover animations](#hover-animations) for CSS exceptions and keyframe loops).
@@ -64,7 +64,7 @@ className={cn("cg-motion", "motion-safe:group-hover/cg:scale-[1.06]")}
 
 The parent tile must be `group/cg` (the `Link` on `/components`, or the Storybook decorator) or `group-hover/cg:*` never runs.
 
-**Keyframe loops** (icon ripple, skeleton shimmer, hero bounce, feature-cards twinkle): use `cg-motion-frame` plus Tailwind animation utilities:
+**Keyframe loops** (hero bounce, features twinkle): use `cg-motion-frame` plus Tailwind animation utilities:
 
 ```tsx
 className={cn(

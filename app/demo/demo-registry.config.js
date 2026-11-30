@@ -22,8 +22,8 @@ export const DEMO_REGISTRY = [
           "Canvas flock that parts around the cursor. Here it sits behind the gradient at about 22% opacity, dot agents, cool white/blue palette.",
       },
       {
-        docSlug: "container/sibling-focus-nav",
-        category: "Container",
+        docSlug: "navigation/sibling-focus-nav",
+        category: "Navigation",
         name: "Sibling Focus Nav",
         description:
           "Dims sibling links on nav hover or keyboard focus so the active item reads at full opacity — the Lucien-style arrow link row.",
@@ -52,8 +52,8 @@ export const DEMO_REGISTRY = [
     label: "Stream · premiere browse",
     components: [
       {
-        docSlug: "container/marquee",
-        category: "Container",
+        docSlug: "motion/marquee",
+        category: "Motion",
         name: "Marquee",
         description:
           "Horizontal premieres poster rail plus asymmetric vertical still columns — all pause on hover.",
@@ -110,14 +110,14 @@ export const DEMO_REGISTRY = [
           "Portfolio deck — full-bleed 4:5 prints, forward-only carousel, autoplay after preload.",
       },
       {
-        docSlug: "image/trailing-image",
-        category: "Image",
+        docSlug: "cursor/trailing-image",
+        category: "Cursor",
         name: "Trailing Image",
         description: "Mouse trail of portfolio frames across the white field.",
       },
       {
-        docSlug: "preloader/split-reveal",
-        category: "Preloader",
+        docSlug: "loading/split-reveal",
+        category: "Loading",
         name: "Split Reveal",
         description:
           "Fixed overlay — preloads images, locks scroll, splits from the center seam when done.",

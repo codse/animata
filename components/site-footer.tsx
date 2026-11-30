@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import SiblingFocusNav from "@/animata/container/sibling-focus-nav";
+import SiblingFocusNav from "@/animata/navigation/sibling-focus-nav";
 import NewsletterSection from "@/app/(main)/_landing/newsletter";
 import { FooterBottom } from "@/components/footer-bottom";
 import { FooterCategoryGrid } from "@/components/footer-category-grid";

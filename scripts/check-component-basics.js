@@ -62,7 +62,7 @@ const RULES = [
       /\b(?:p|px|py|pt|pb|pl|pr|gap|gap-x|gap-y)-(?:5|7|9|10|11|12|14|16|\[[^\]]+\])(?=[\s"'`]|$)/g,
     allow: (match) => PROPORTIONAL.test(match),
     hint: "Use the 1, 1.5, 2, 3, 4, 6, 8 steps.",
-    skipIn: new Set(["hero", "section", "scroll"]),
+    skipIn: new Set(["hero", "features", "pricing", "faq", "scroll"]),
   },
   {
     id: "weight",
@@ -73,11 +73,18 @@ const RULES = [
 ];
 
 /** Where color is the effect itself, color rules do not apply. */
-const COLOR_IS_THE_SUBJECT = new Set(["background", "text", "preloader"]);
+const COLOR_IS_THE_SUBJECT = new Set(["background", "text", "loading"]);
+
+/** Skeleton placeholders are flat grey blocks by design, so the basics do not apply. */
+const LOADING_SKELETONS = new Set(
+  ["code", "cookie-banner", "list", "receipt", "report", "wide-card"].map(
+    (name) => `loading/${name}.tsx`,
+  ),
+);
 
 /** Components that recreate a known look on purpose. Reason shown in the report. */
 const EXEMPT = {
-  "hero/product-features.tsx": "ceramic shop hero with its own type",
+  "features/product-features.tsx": "ceramic shop hero with its own type",
   "bento-grid/eight.tsx": "colorful bento tiles by design",
   "bento-grid/gradient.tsx": "dark stage that shows off the gradients",
   "graphs/bar-chart.tsx": "keeps its original bar spacing",
@@ -89,7 +96,7 @@ const EXEMPT = {
   "card/github-card-shiny.tsx": "recreates a brand card",
   "card/github-card-skew.tsx": "recreates a brand card",
   "card/led-board.tsx": "physical LED panel",
-  "container/announcement-ribbon.tsx": "brand yellow ribbon",
+  "motion/announcement-ribbon.tsx": "brand yellow ribbon",
   "hero/slack-intro.tsx": "recreates a brand intro",
   "widget/battery-level.tsx": "dark tile by design",
   "widget/cycling.tsx": "dark tile by design",
@@ -167,7 +174,7 @@ const KNOWN = {
   "card/case-study-card.tsx": ["pb-16", "pr-9"],
   "card/comment-reply-card.tsx": ["bg-[#e84b9d]"],
   "card/glowing-card.tsx": ["rounded-[30px]"],
-  "feature-cards/content-scan.tsx": ["bg-[#887FF2]"],
+  "features/content-scan.tsx": ["bg-[#887FF2]"],
   "graphs/commit-graph.tsx": ["rounded-[2px]"],
   "hero/hero-section.tsx": [
     "bg-slate-500",
@@ -221,7 +228,7 @@ for (const file of walk(ROOT)) {
   const rel = path.relative(ROOT, file);
   const category = rel.split(path.sep)[0];
   if (only.length && !only.some((prefix) => rel.startsWith(prefix))) continue;
-  if (EXEMPT[rel] || category === "skeleton") continue;
+  if (EXEMPT[rel] || category === "skeleton" || LOADING_SKELETONS.has(rel)) continue;
   const source = fs.readFileSync(file, "utf8");
   const issues = [];
   for (const rule of RULES) {

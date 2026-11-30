@@ -16,9 +16,9 @@ labels:
 
 Start by picking one text preset, installing it via registry or paste, verifying reduced-motion behavior, then shipping. Rebuild SplitText in Motion or GSAP only when the brief needs a custom letter timeline.
 
-[Animata](https://animata.design/docs/text) is the copy-own lane for that: MIT text presets, registry installs, and accessibility patterns (sr-only full strings, aria-hidden decorative layers, reduced-motion hooks) documented before you copy. Many presets use the Web Animations API (WAAPI) via a shared `text-animator` runtime; others are plain React state, CSS keyframes, or Motion when scroll or continuous layout motion needs it. This guide is the text sibling of Animata's [animated React buttons](https://animata.design/docs/guides/animated-react-buttons) guide—practical, fair to the rest of the ecosystem, and clear about Motion versus CSS.
+[Animata](https://animata.design/effects/text) is the copy-own lane for that: MIT text presets, registry installs, and accessibility patterns (sr-only full strings, aria-hidden decorative layers, reduced-motion hooks) documented before you copy. Many presets use the Web Animations API (WAAPI) via a shared `text-animator` runtime; others are plain React state, CSS keyframes, or Motion when scroll or continuous layout motion needs it. This guide is the text sibling of Animata's [animated React buttons](https://animata.design/docs/guides/animated-react-buttons) guide—practical, fair to the rest of the ecosystem, and clear about Motion versus CSS.
 
-Worth knowing up front: not every Animata text effect needs Motion, and Motion is not ruled out either. Typing Text, Wave Reveal, Text Flip, and several others are CSS/React/WAAPI; Scroll Reveal and Circular Text require Motion. Setup states Motion is optionally required for some complex animations ([docs/setup](https://animata.design/docs/setup); per-component docs under [docs/text](https://animata.design/docs/text)). Component counts can also drift—homepage **155+** ([animata.design](https://animata.design/)) versus agent catalog **~130** at [llms.txt](https://animata.design/llms.txt)—prefer the live page at publish. And "copy-paste" / registry means you own the source: edit timing, tokens, and copy freely.
+Worth knowing up front: not every Animata text effect needs Motion, and Motion is not ruled out either. Typing Text, Wave Reveal, Text Flip, and several others are CSS/React/WAAPI; Scroll Reveal and Circular Text require Motion. Setup states Motion is optionally required for some complex animations ([docs/setup](https://animata.design/docs/setup); per-component docs under [effects/text](https://animata.design/effects/text)). Component counts can also drift—homepage **155+** ([animata.design](https://animata.design/)) versus agent catalog **~130** at [llms.txt](https://animata.design/llms.txt)—prefer the live page at publish. And "copy-paste" / registry means you own the source: edit timing, tokens, and copy freely.
 
 ## How to choose
 
@@ -39,7 +39,7 @@ Match the job to the stack before you paste. Effects fail when the interaction m
 
 ## Ten paste-ready picks
 
-Each one is MIT, documented, and installable with the registry URL under the pick. Browse the full category when you are done: [animata.design/docs/text](https://animata.design/docs/text).
+Each one is MIT, documented, and installable with the registry URL under the pick. Browse the full category when you are done: [animata.design/effects/text](https://animata.design/effects/text).
 
 ### 1. Typing Text
 
@@ -141,7 +141,7 @@ A WAAPI text-animator runtime preset: soft left-to-center shimmer for continuous
 pnpm dlx shadcn@latest add https://animata.design/r/text/shimmer-sweep.json
 ```
 
-Want more than these ten? The full text hub has the broader preset set (kinetic builds, shared-axis slides, underlines, counters, and more): **[Browse all text effects →](https://animata.design/docs/text)**
+Want more than these ten? The full text hub has the broader preset set (kinetic builds, shared-axis slides, underlines, counters, and more): **[Browse all text effects →](https://animata.design/effects/text)**
 
 ## Install
 
@@ -243,7 +243,7 @@ Honor `prefers-reduced-motion`. Prefer components that already wire fallbacks (G
 
 ## Next steps
 
-1. [Text category overview](https://animata.design/docs/text) — full preset list (WAAPI called out for many presets).
+1. [Text category overview](https://animata.design/effects/text) — full preset list (WAAPI called out for many presets).
 2. [Setup](https://animata.design/docs/setup) — Tailwind, `cn`, Motion optional.
 3. [Animated React buttons guide](https://animata.design/docs/guides/animated-react-buttons) — same copy-own pattern for CTAs.
 4. [Browse all components](https://animata.design/components) — buttons, cards, scroll, text, and more.

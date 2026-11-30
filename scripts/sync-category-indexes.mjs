@@ -5,10 +5,40 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const DOCS_DIR = path.join(ROOT, "content/docs");
 
 const CATEGORY_META = {
-  accordion: {
-    title: "Accordion overview",
+  cursor: {
+    title: "Cursor overview",
     description:
-      "Expandable sections and FAQ-style disclosure patterns for React apps.",
+      "Pointer effects, such as image trails that follow the mouse and wrappers that react to where it moves.",
+  },
+  faq: {
+    title: "FAQ overview",
+    description: "Frequently asked question sections with expandable answers.",
+  },
+  features: {
+    title: "Features overview",
+    description:
+      "Feature sections and cards that present what a product does, with animated reveals and interactive states.",
+  },
+  inputs: {
+    title: "Inputs overview",
+    description: "Toggles, swipe-to-confirm controls, and other animated form inputs.",
+  },
+  loading: {
+    title: "Loading overview",
+    description: "Preloaders, spinners, and skeleton placeholders for content that is on its way.",
+  },
+  motion: {
+    title: "Motion overview",
+    description:
+      "Marquees, ribbons, border trails, and other looping motion you wrap around content.",
+  },
+  navigation: {
+    title: "Navigation overview",
+    description: "Tabs, docks, floating action menus, and focus navigation with fluid transitions.",
+  },
+  pricing: {
+    title: "Pricing overview",
+    description: "Pricing sections and plan tables for landing pages.",
   },
   background: {
     title: "Background overview",
@@ -24,28 +54,9 @@ const CATEGORY_META = {
     title: "Carousel overview",
     description: "Sliders and carousels with motion-rich transitions for React UIs.",
   },
-  container: {
-    title: "Container overview",
-    description:
-      "Layout wrappers — marquees, docks, ribbons, tabs, and focus navigation patterns.",
-  },
-  fabs: {
-    title: "Floating action buttons overview",
-    description: "Speed dials and radial menus for primary actions in React interfaces.",
-  },
-  "feature-cards": {
-    title: "Feature cards overview",
-    description:
-      "Product feature presentations with animated reveals and interactive states.",
-  },
   hero: {
     title: "Hero overview",
-    description:
-      "Hero sections and above-the-fold layouts with motion and expressive typography.",
-  },
-  icon: {
-    title: "Icon overview",
-    description: "Animated icon interactions and ripple effects for buttons and toolbars.",
+    description: "Hero sections and above-the-fold layouts with motion and expressive typography.",
   },
   image: {
     title: "Image overview",
@@ -60,25 +71,9 @@ const CATEGORY_META = {
     title: "Overlay overview",
     description: "Modals and overlay patterns with polished entrance animations.",
   },
-  preloader: {
-    title: "PreLoader overview",
-    description: "Loading screens and split-reveal preloaders for app boot sequences.",
-  },
-  progress: {
-    title: "Progress overview",
-    description: "Spinners, timelines, and progress indicators for async workflows.",
-  },
   scroll: {
     title: "Scroll overview",
     description: "Scroll-driven sections, pinned tours, and stacked narrative reveals.",
-  },
-  section: {
-    title: "Section overview",
-    description: "Full-width page sections such as pricing tables and marketing blocks.",
-  },
-  tabs: {
-    title: "Tabs overview",
-    description: "Tab bars with fluid, gooey, and shift transitions for settings and filters.",
   },
   graphs: {
     title: "Graphs overview",

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import BoidsEcosystem from "@/animata/background/boids-ecosystem";
-import SiblingFocusNav from "@/animata/container/sibling-focus-nav";
+import SiblingFocusNav from "@/animata/navigation/sibling-focus-nav";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 

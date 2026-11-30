@@ -25,11 +25,7 @@ import { LibraryBrowseLink as Link } from "@/components/library-transitions";
 import { ModeToggle } from "@/components/mode-toggle";
 import { useMounted } from "@/hooks/use-mounted";
 import { brandLabelClassName } from "@/lib/brand-label";
-import {
-  type LibraryCollection,
-  type LibrarySection,
-  legacyCategoryViews,
-} from "@/lib/component-taxonomy";
+import { browseViews, type LibraryCollection, type LibrarySection } from "@/lib/component-taxonomy";
 import { toggleSidebar, useSidebarCollapsed } from "@/lib/sidebar-state";
 import { cn } from "@/lib/utils";
 
@@ -117,7 +113,7 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
   const documentSection = documentCollection?.sections.find((section) =>
     section.items.some((item) => item.href === pathname),
   );
-  const legacyView = legacyCategoryViews[pathname.replace(/^\/docs\//, "")];
+  const legacyView = browseViews[pathname];
   const browsePage = pathname === "/" || pathname === "/components";
   const activeCollection =
     documentCollection?.slug ?? legacyView?.collection ?? (browsePage ? collectionQuery : "");

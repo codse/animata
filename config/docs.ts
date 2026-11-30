@@ -1,6 +1,7 @@
 import { docs as allDocs } from "#site/content";
 
 import { DEFAULT_DEMO_HREF } from "@/app/demo/default-demo";
+import { componentCategories, getCollectionHref } from "@/lib/component-taxonomy";
 import { hasPublishedCategoryItems } from "@/lib/docs";
 import { publishedCategoryItemCount } from "@/lib/published-docs";
 import type { MainNavItem, SidebarNavItem } from "@/types";
@@ -139,131 +140,12 @@ const sidebarNav: SidebarNavItem[] = [
       },
     ],
   },
-  {
-    title: "Text",
-    label: `${publishedCategoryItemCount("text")}`,
-    href: "/docs/text",
-    items: createLinks("text"),
-  },
-  {
-    title: "Background",
-    href: "/docs/background",
-    items: createLinks("background"),
-  },
-  {
-    title: "Image",
-    href: "/docs/image",
-    items: createLinks("image"),
-  },
-  {
-    title: "Layout",
-    href: "/docs/layout",
-    items: createLinks("layout"),
-  },
-  {
-    title: "List",
-    href: "/docs/list",
-    items: createLinks("list"),
-  },
-  {
-    title: "Container",
-    href: "/docs/container",
-    items: createLinks("container"),
-  },
-  {
-    title: "Accordion",
-    href: "/docs/accordion",
-    items: createLinks("accordion"),
-  },
-  {
-    title: "Card",
-    href: "/docs/card",
-    items: createLinks("card"),
-  },
-  {
-    title: "Tabs",
-    href: "/docs/tabs",
-    items: createLinks("tabs"),
-  },
-  {
-    title: "Section",
-    href: "/docs/section",
-    items: createLinks("section"),
-  },
-  {
-    title: "Icon",
-    href: "/docs/icon",
-    items: createLinks("icon"),
-  },
-  {
-    title: "PreLoader",
-    href: "/docs/preloader",
-    items: createLinks("preloader"),
-  },
-  {
-    title: "Progress",
-    href: "/docs/progress",
-    items: createLinks("progress"),
-  },
-  {
-    title: "Graphs & charts",
-    href: "/docs/graphs",
-    items: createLinks("graphs"),
-  },
-  {
-    title: "Overlay",
-    href: "/docs/overlay",
-    items: createLinks("overlay"),
-  },
-  {
-    title: "Button",
-    label: `${publishedCategoryItemCount("button")}`,
-    href: "/docs/button",
-    items: createLinks("button"),
-  },
-  {
-    title: "Widget",
-    label: `${publishedCategoryItemCount("widget")}`,
-    href: "/docs/widget",
-    items: createLinks("widget"),
-  },
-  {
-    title: "Bento grid",
-    label: `${publishedCategoryItemCount("bento-grid")}`,
-    href: "/docs/bento-grid",
-    items: createLinks("bento-grid"),
-  },
-  {
-    title: "Hero",
-    href: "/docs/hero",
-    items: createLinks("hero"),
-  },
-  {
-    title: "Scroll",
-    href: "/docs/scroll",
-    items: createLinks("scroll"),
-  },
-  {
-    title: "Carousel",
-    href: "/docs/carousel",
-    items: createLinks("carousel"),
-  },
-  {
-    title: "Skeleton",
-    label: `${publishedCategoryItemCount("skeleton")}`,
-    href: "/docs/skeleton",
-    items: createLinks("skeleton"),
-  },
-  {
-    title: "Feature cards",
-    href: "/docs/feature-cards",
-    items: createLinks("feature-cards"),
-  },
-  {
-    title: "Floating Action Buttons",
-    href: "/docs/fabs",
-    items: createLinks("fabs"),
-  },
+  ...Object.entries(componentCategories).map(([slug, { title, group }]) => ({
+    title,
+    label: `${publishedCategoryItemCount(slug)}`,
+    href: getCollectionHref(group, slug),
+    items: createLinks(slug),
+  })),
 ]
   .filter((category) => hasPublishedCategoryItems(category))
   .sort((a, b) => {

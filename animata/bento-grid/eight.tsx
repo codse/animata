@@ -2,8 +2,8 @@ import { Bot } from "lucide-react";
 
 import BarChart from "@/animata/graphs/bar-chart";
 import AvatarList from "@/animata/list/avatar-list";
-import Report from "@/animata/skeleton/report";
-import WideCard from "@/animata/skeleton/wide-card";
+import Report from "@/animata/loading/report";
+import WideCard from "@/animata/loading/wide-card";
 import Counter from "@/animata/text/counter";
 import Ticker from "@/animata/text/ticker";
 import TypingText from "@/animata/text/typing-text";

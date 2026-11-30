@@ -20,7 +20,7 @@ export type LibraryComponent = {
 
 const featuredOrder = [
   "/docs/card/card-stack",
-  "/docs/tabs/gooey-tabs",
+  "/docs/navigation/gooey-tabs",
   "/docs/text/kinetic-center-build",
 ];
 

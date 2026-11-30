@@ -41,10 +41,10 @@ If you create a new type, you will see the following message:
 ```mdx
 You need to register the new type in the following file:
 
-config/docs.ts - Add the new entry in docsConfig.sidebarNav
+lib/component-taxonomy.ts - Add the new entry in componentCategories
 ```
 
-Simply open the `config/docs.ts` file and paste the new entry in the `docsConfig.sidebarNav` array.
+Open `lib/component-taxonomy.ts` and add the new category to `componentCategories`, with its label and its group: Components (parts of an interface), Effects (motion you wrap around text, images, or pages), or Sections (page-width blocks).
 
 If the new type is a **top-level category** (new sidebar section), you also need a category glyph for `/components`. Follow [category glyph tiles](/docs/contributing/category-glyphs).
 

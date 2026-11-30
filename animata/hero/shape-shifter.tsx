@@ -1,4 +1,4 @@
-import Marquee from "@/animata/container/marquee";
+import Marquee from "@/animata/motion/marquee";
 import { cn } from "@/lib/utils";
 
 const images: { src: string; alt: string; className?: string }[] = [

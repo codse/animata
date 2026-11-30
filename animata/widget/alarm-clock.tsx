@@ -3,7 +3,7 @@
 import { AlarmClockIcon } from "lucide-react";
 import { useState } from "react";
 
-import ToggleSwitch from "@/animata/button/toggle-switch";
+import ToggleSwitch from "@/animata/inputs/toggle-switch";
 import { cn } from "@/lib/utils";
 
 export type AlarmItem = {

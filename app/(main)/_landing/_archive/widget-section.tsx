@@ -1,6 +1,6 @@
 "use client";
 
-import Marquee from "@/animata/container/marquee";
+import Marquee from "@/animata/motion/marquee";
 import BatteryLevel from "@/animata/widget/battery-level";
 import ClockWithPhoto from "@/animata/widget/clock-with-photo";
 import Cycling from "@/animata/widget/cycling";
@@ -10,7 +10,7 @@ import { ComponentCard } from "@/components/component-card";
 
 export default function WidgetSection() {
   return (
-    <ComponentCard rounded={false} className="my-4" name="Widgets" href="/docs/widget">
+    <ComponentCard rounded={false} className="my-4" name="Widgets" href="/components/widgets">
       <Marquee className="pt-0" applyMask={false}>
         <Cycling />
         <BatteryLevel />

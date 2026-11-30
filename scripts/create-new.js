@@ -134,7 +134,7 @@ const createCopy = (source, destination, variables) => {
   if (shouldRegister) {
     console.log("\n\nYou need to register the new type in the following file:\n");
     console.log(
-      `${chalk.green("config/docs.ts")} - Add the new entry in ${chalk.blue(chalk.italic("docsConfig.sidebarNav"))}`,
+      `${chalk.green("lib/component-taxonomy.ts")} - Add the new entry in ${chalk.blue(chalk.italic("componentCategories"))}`,
     );
   }
 })();

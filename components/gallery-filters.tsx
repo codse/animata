@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { resolveBrowseFilters } from "@/lib/component-taxonomy";
 
 /**
  * Gallery filters live in the URL. This store reads them from `location.search` and writes
@@ -26,11 +27,12 @@ function normalize(pathname: string) {
 
 function parse(search: string): GalleryFilters {
   const params = new URLSearchParams(search);
-  return {
-    collection: params.get("collection") ?? DEFAULTS.collection,
-    section: params.get("section") ?? DEFAULTS.section,
-    sort: params.get("sort") ?? DEFAULTS.sort,
-  };
+  // Links saved before a category moved still open the right group and category.
+  const { collection, section } = resolveBrowseFilters(
+    params.get("collection") ?? DEFAULTS.collection,
+    params.get("section") ?? DEFAULTS.section,
+  );
+  return { collection, section, sort: params.get("sort") ?? DEFAULTS.sort };
 }
 
 function read() {
