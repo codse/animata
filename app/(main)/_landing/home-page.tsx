@@ -8,7 +8,6 @@ import { GitHubStarLink } from "@/components/github-star-link";
 import { HouseAd } from "@/components/house-ad";
 import { cn } from "@/lib/utils";
 
-import ExitIntentModal from "./exit-intent-modal";
 import { type HomeStats, HomeStatsContext, useHomeStats } from "./home-stats";
 import NewsletterSection from "./newsletter";
 import OpenSourceSection from "./open-source-section";
@@ -139,8 +138,6 @@ export default function HomePage({ stats }: { stats: HomeStats }) {
   return (
     <HomeStatsContext value={stats}>
       <div id="main-content" className="relative overflow-x-clip bg-background">
-        <ExitIntentModal />
-
         <Hero />
 
         <StatsBento />

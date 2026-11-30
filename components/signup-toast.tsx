@@ -1,0 +1,145 @@
+"use client";
+
+import { Check, Loader2, X } from "lucide-react";
+import { type FormEvent, useEffect, useState } from "react";
+
+import useNewsletterSubscription from "@/hooks/use-newsletter-subscription";
+
+/** Seconds of the page in view before the card offers email updates. */
+const DELAY_SECONDS = 90;
+/** After "Not now", the card stays away this long. */
+const SNOOZE_MS = 30 * 24 * 60 * 60 * 1000;
+const STORAGE_KEY = "animata-signup-toast";
+const ELAPSED_KEY = "animata-signup-toast-elapsed";
+
+/** Subscribed, or dismissed within the snooze window. */
+function isSettled() {
+  try {
+    const value = localStorage.getItem(STORAGE_KEY);
+    if (value === "subscribed") return true;
+    const dismissedAt = Number(value);
+    return Number.isFinite(dismissedAt) && Date.now() - dismissedAt < SNOOZE_MS;
+  } catch {
+    return true;
+  }
+}
+
+function remember(value: string) {
+  try {
+    localStorage.setItem(STORAGE_KEY, value);
+  } catch {}
+}
+
+/**
+ * A card in the corner that offers email updates once the visitor has spent a while on the site.
+ * It never blocks the page or takes focus, and it counts only time the tab is in view, carried
+ * across page loads in the same session.
+ */
+export function SignupToast() {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (isSettled()) return;
+    let elapsed = Number(sessionStorage.getItem(ELAPSED_KEY)) || 0;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      elapsed += 1;
+      sessionStorage.setItem(ELAPSED_KEY, String(elapsed));
+      if (elapsed >= DELAY_SECONDS) {
+        window.clearInterval(timer);
+        if (!isSettled()) setOpen(true);
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  if (!open) return null;
+  return (
+    <SignupCard
+      onDismiss={() => {
+        remember(String(Date.now()));
+        setOpen(false);
+      }}
+      onClose={() => setOpen(false)}
+    />
+  );
+}
+
+function SignupCard({ onDismiss, onClose }: { onDismiss: () => void; onClose: () => void }) {
+  const { isLoading, error, success, addSubscriber, setEmail, email } =
+    useNewsletterSubscription("signup_toast");
+
+  useEffect(() => {
+    if (success) remember("subscribed");
+  }, [success]);
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    addSubscriber();
+  };
+
+  return (
+    // Escape inside the card dismisses it, as a toast's close does.
+    <section
+      aria-label="Email updates"
+      className="signup-toast"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") (success ? onClose : onDismiss)();
+      }}
+    >
+      {success ? (
+        <div className="signup-toast-row" role="status">
+          <span className="signup-toast-mark signup-toast-done" aria-hidden="true">
+            <Check size={20} strokeWidth={2.5} />
+          </span>
+          <div className="signup-toast-copy">
+            <h2>You're subscribed</h2>
+            <p>The next component will be in your inbox.</p>
+          </div>
+          <button type="button" className="signup-toast-close" aria-label="Close" onClick={onClose}>
+            <X size={14} strokeWidth={2.25} aria-hidden="true" />
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="signup-toast-row">
+            <span className="signup-toast-mark" aria-hidden="true">
+              <span className="signup-toast-ring" />
+            </span>
+            <div className="signup-toast-copy">
+              <h2>Get new components by email</h2>
+              <p>One email when something ships. Unsubscribe anytime.</p>
+            </div>
+          </div>
+          <form className="signup-toast-form" onSubmit={submit} noValidate>
+            <label htmlFor="signup-toast-email" className="sr-only">
+              Email address
+            </label>
+            <input
+              id="signup-toast-email"
+              type="email"
+              placeholder="Email address"
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? "signup-toast-error" : undefined}
+            />
+            <button type="submit" className="signup-toast-submit" disabled={isLoading}>
+              {isLoading ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : null}
+              {isLoading ? <span className="sr-only">Subscribing</span> : "Subscribe"}
+            </button>
+            <button type="button" className="signup-toast-later" onClick={onDismiss}>
+              Not now
+            </button>
+          </form>
+          {error ? (
+            <p id="signup-toast-error" className="signup-toast-error" role="alert">
+              {error}
+            </p>
+          ) : null}
+        </>
+      )}
+    </section>
+  );
+}

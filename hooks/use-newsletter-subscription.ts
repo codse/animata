@@ -25,7 +25,7 @@ export default function useNewsletterSubscription(source = "unknown") {
     if (!emailRegex.test(state.email)) {
       setState({
         ...state,
-        error: "Please enter a valid email address.",
+        error: "Enter a valid email address.",
       });
       return;
     }
@@ -67,21 +67,19 @@ export default function useNewsletterSubscription(source = "unknown") {
 
       if (response.status === 409) {
         setState({
-          ...initialState,
-          error: "You are already subscribed!",
+          ...state,
+          isLoading: false,
+          error: "This email is already subscribed.",
         });
         return;
       }
 
-      const errorData = await response.json();
+      setState({ ...state, isLoading: false, error: "Couldn't subscribe. Try again." });
+    } catch {
       setState({
-        ...initialState,
-        error: errorData.error?.message || errorData.message || "An unknown error occurred",
-      });
-    } catch (error) {
-      setState({
-        ...initialState,
-        error: (error as Error).message,
+        ...state,
+        isLoading: false,
+        error: "Couldn't subscribe. Check your connection and try again.",
       });
     }
   };

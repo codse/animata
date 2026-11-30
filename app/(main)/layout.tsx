@@ -9,6 +9,7 @@ import {
 } from "@/components/component-chrome";
 import { LibraryNavigation } from "@/components/library-navigation";
 import { LibraryRoute } from "@/components/library-transitions";
+import { SignupToast } from "@/components/signup-toast";
 import { SiteHeader } from "@/components/site-header";
 import { TailwindIndicator } from "@/components/tailwind-indicator";
 import { getComponentLibrary } from "@/lib/component-library";
@@ -40,6 +41,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
             <ComponentPagerBar />
           </div>
         </ComponentChromeProvider>
+        <SignupToast />
       </div>
       <TailwindIndicator />
     </CSPostHogProvider>

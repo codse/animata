@@ -2384,3 +2384,201 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
     opacity: 0.88;
   }
 }
+
+/* Email updates: a card in the corner that never blocks the page. It rises in once, sits above
+   the component pager where there is one, and on phones spans the width with two even buttons. */
+.signup-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: var(--layer-toolbar);
+  width: 344px;
+  box-sizing: border-box;
+  padding: 16px;
+  border-radius: 22px;
+  background: hsl(var(--raised));
+  color: hsl(var(--foreground));
+  box-shadow: var(--elevation-float);
+  animation: signup-toast-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.library-shell:has(.component-pager) .signup-toast {
+  bottom: 84px;
+}
+@keyframes signup-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+}
+.signup-toast-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.signup-toast-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: hsl(var(--shade));
+}
+.signup-toast-ring {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: conic-gradient(#ffcc00, #e8664a, #8b7cf6, #5fb3a1, #ffcc00);
+  mask: radial-gradient(circle, transparent 7px, #000 7.5px);
+  animation: signup-toast-spin 3s linear infinite;
+}
+@keyframes signup-toast-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.signup-toast-done {
+  background: hsl(158 40% 45% / 0.16);
+  color: hsl(158 45% 38%);
+}
+.dark .signup-toast-done {
+  color: hsl(162 40% 60%);
+}
+.signup-toast-copy {
+  flex: 1;
+  min-width: 0;
+}
+.signup-toast-copy h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.signup-toast-copy p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: hsl(var(--muted-foreground));
+}
+.signup-toast-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "field submit" "later later";
+  gap: 6px;
+  margin-top: 14px;
+}
+.signup-toast-form input {
+  grid-area: field;
+  height: 40px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: hsl(var(--shade));
+  color: hsl(var(--foreground));
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+.signup-toast-form input::placeholder {
+  color: hsl(var(--muted-foreground));
+}
+.signup-toast-form input:focus-visible,
+.signup-toast button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+.signup-toast-submit {
+  grid-area: submit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 96px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  font-size: 14px;
+  font-weight: 600;
+  transition: opacity 150ms;
+}
+.signup-toast-submit:hover {
+  opacity: 0.88;
+}
+.signup-toast-submit:disabled {
+  opacity: 0.6;
+}
+.signup-toast-later {
+  grid-area: later;
+  justify-self: start;
+  height: 28px;
+  margin-top: 2px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: hsl(var(--muted-foreground));
+  transition:
+    background-color 130ms,
+    color 130ms;
+}
+.signup-toast-later:hover,
+.signup-toast-close:hover {
+  background: hsl(var(--shade));
+  color: hsl(var(--foreground));
+}
+.signup-toast-close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  color: hsl(var(--muted-foreground));
+}
+.signup-toast-error {
+  margin: 8px 0 0 14px;
+  font-size: 13px;
+  color: hsl(0 70% 50%);
+}
+@media (max-width: 767px) {
+  .signup-toast {
+    right: 12px;
+    left: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    width: auto;
+    border-radius: 24px;
+  }
+  .library-shell:has(.component-pager) .signup-toast {
+    bottom: 76px;
+  }
+  .signup-toast-form {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "field field" "later submit";
+    gap: 8px;
+  }
+  /* 16px keeps phones from zooming into the field. */
+  .signup-toast-form input {
+    height: 46px;
+    font-size: 16px;
+  }
+  .signup-toast-submit,
+  .signup-toast-later {
+    justify-self: stretch;
+    height: 46px;
+    margin: 0;
+    font-size: 15px;
+  }
+  .signup-toast-later {
+    background: hsl(var(--shade));
+    color: hsl(var(--foreground));
+    font-weight: 500;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signup-toast,
+  .signup-toast-ring {
+    animation: none;
+  }
+}
