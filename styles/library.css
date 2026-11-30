@@ -286,6 +286,126 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* A category is a row and its components. The chevron sits in the icon column, so category names
+   line up with Explore and Components; the components hang off one guide line under it. */
+/* An open category's row stays at the top while its list scrolls under it. */
+.sidebar-category-row {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: hsl(var(--sidebar-background));
+}
+.sidebar-category {
+  padding-block: 1px;
+}
+.sidebar-category-row > .sidebar-link {
+  margin-block: 0;
+  padding-left: 32px;
+}
+.sidebar-disclosure {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 28px;
+  border-radius: 6px;
+  color: hsl(var(--muted-foreground));
+  transition: color 130ms;
+}
+.sidebar-disclosure:hover {
+  color: hsl(var(--foreground));
+}
+.sidebar-disclosure:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.sidebar-disclosure svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+  transition: rotate 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sidebar-category[data-open] .sidebar-disclosure svg {
+  rotate: 90deg;
+}
+.sidebar-items {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sidebar-category[data-open] .sidebar-items {
+  grid-template-rows: 1fr;
+}
+.sidebar-items > ul {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  margin: 0 0 0 16px;
+  padding: 0 0 0 8px;
+}
+.sidebar-items li:last-child {
+  padding-bottom: 4px;
+}
+/* The guide line, under the chevron's center. */
+.sidebar-items > ul::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 6px;
+  left: 0;
+  width: 1px;
+  background: hsl(var(--border));
+}
+.sidebar-item {
+  display: block;
+  height: 28px;
+  margin-block: 1px;
+  padding: 0 8px;
+  border-radius: var(--radius-inner);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--app-ui-label-size, 13px);
+  line-height: 28px;
+  color: hsl(var(--muted-foreground));
+  transition:
+    background-color 130ms,
+    color 130ms;
+}
+.sidebar-item:hover {
+  color: hsl(var(--foreground));
+}
+/* The current component takes the pill, and its stretch of the guide line turns ink. */
+.sidebar-item[aria-current] {
+  background: hsl(var(--sidebar-active));
+  color: hsl(var(--foreground));
+  font-weight: var(--app-ui-medium, 500);
+}
+.sidebar-items li {
+  position: relative;
+}
+.sidebar-items li:has(> [aria-current])::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  left: -8px;
+  width: 1px;
+  background: hsl(var(--foreground));
+}
+.sidebar-item:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-items,
+  .sidebar-disclosure svg {
+    transition: none;
+  }
+}
 .sidebar-colophon {
   display: flex;
   align-items: center;

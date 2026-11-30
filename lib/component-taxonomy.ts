@@ -90,7 +90,10 @@ export function getLibraryCollections(items: ClassifiedComponent[]): LibraryColl
         title: categoryTitle(slug),
         href: getCollectionHref(componentCollection.slug, slug),
         count: matching.length,
-        items: matching.map(({ title, href }) => ({ title, href })),
+        // A to Z, so the sidebar list and Back and Next share one order.
+        items: matching
+          .map(({ title, href }) => ({ title, href }))
+          .sort((a, b) => a.title.localeCompare(b.title)),
       };
     })
     .sort((a, b) => a.title.localeCompare(b.title));

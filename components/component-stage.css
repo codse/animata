@@ -1,12 +1,17 @@
+/* One object: a shade tray holding the preview, with the props in the same tray under it. */
 .component-stage {
   --stage-height: clamp(500px, 68svh, 720px);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  padding: 4px;
+  border-radius: 20px;
+  /* biome-ignore lint/correctness/noUnknownProperty: corner-shape is new; browsers without it keep the round corner. */
+  corner-shape: squircle;
+  background: hsl(var(--shade));
 }
 .stage-area {
-  /* A surface, not a box: the preview shade with squircle corners, like the gallery cards. */
+  /* The preview sits on the page's own color, so a component looks the way it will on a page. */
   container: stage / inline-size;
   display: flex;
   flex-direction: column;
@@ -15,7 +20,7 @@
   border-radius: 16px;
   /* biome-ignore lint/correctness/noUnknownProperty: corner-shape is new; browsers without it keep the round corner. */
   corner-shape: squircle;
-  background: var(--preview-surface);
+  background: hsl(var(--background));
 }
 /* The props sit under the preview, as wide as the column: their controls flow into a grid
    instead of one long list, and nested groups keep a full row. */
@@ -164,8 +169,8 @@
   transition-delay: 0s !important;
   transition-duration: 0.01ms !important;
 }
-/* The props: the same shade surface as the preview, only as tall as their controls, and
-   scrolling inside when they would outgrow the preview's height. */
+/* The props fill the tray under the preview, only as tall as their controls, and scroll inside
+   when they would outgrow the preview's height. */
 .stage-panel {
   display: flex;
   flex-direction: column;
@@ -173,10 +178,36 @@
   min-width: 0;
   max-height: var(--stage-height);
   overflow: clip;
-  border-radius: 16px;
-  /* biome-ignore lint/correctness/noUnknownProperty: corner-shape is new; browsers without it keep the round corner. */
-  corner-shape: squircle;
-  background: var(--preview-surface);
+}
+/* Fields in the tray take the preview's color, so the props read as part of the stage. */
+.library-shell .component-stage .stage-panel .playground-dials .dialkit-root {
+  --dial-surface: hsl(var(--background));
+  --dial-surface-hover: color-mix(in oklab, hsl(var(--background)), hsl(var(--foreground)) 4%);
+  --dial-surface-active: hsl(var(--shade-strong));
+  --dial-surface-subtle: hsl(var(--background) / 0.6);
+}
+/* A text prop is one row like the other controls: its name, then the value on one line ending in
+   an ellipsis. Editing scrolls the line sideways; the row never changes height. A focused field
+   rises like the other focused fields instead of DialKit's underline. */
+.stage-panel .dialkit-text-control {
+  /* biome-ignore lint/complexity/noImportantStyles: overrides DialKit's inline autosized height. */
+  height: var(--dial-row-height) !important;
+  transition: box-shadow 160ms ease-out;
+}
+.stage-panel .dialkit-text-control:focus-within {
+  box-shadow: var(--elevation-raise);
+}
+.stage-panel .dialkit-text-input:not([aria-hidden]) {
+  /* biome-ignore lint/complexity/noImportantStyles: overrides DialKit's inline autosized height. */
+  height: 18px !important;
+  /* biome-ignore lint/complexity/noImportantStyles: overrides DialKit's inline overflow. */
+  overflow: auto hidden !important;
+  scrollbar-width: none;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.stage-panel .dialkit-text-input:focus-visible {
+  background-image: none;
 }
 .stage-panel-header {
   display: flex;
