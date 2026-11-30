@@ -175,9 +175,10 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
   const legacyView = browseViews[pathname];
   const browsePage = pathname === "/" || pathname === "/components";
   // A gallery page: a collection (/sections) or one of its categories (/sections/heroes).
-  const galleryCollection = collections.find(
-    (group) => pathname === group.href || pathname.startsWith(`${group.href}/`),
-  );
+  // /components still takes ?collection= links and shows that collection, so the query wins there.
+  const galleryCollection =
+    (pathname === "/components" && collections.find((group) => group.slug === collectionQuery)) ||
+    collections.find((group) => pathname === group.href || pathname.startsWith(`${group.href}/`));
   const activeCollection =
     documentCollection?.slug ?? legacyView?.collection ?? (browsePage ? collectionQuery : "");
   const activeSection =
