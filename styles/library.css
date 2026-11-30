@@ -145,6 +145,10 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
     width: 32px;
     padding: 0;
   }
+  /* Alone in the rail, the icon has no words to line up with, so it centers. */
+  .sidebar-search > svg {
+    top: 8px;
+  }
   .library-sidebar-bottom {
     margin-top: auto;
   }
@@ -175,7 +179,8 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
   /* Sits in the nav icon column (x 20) at the nav icon size. */
   position: absolute;
   z-index: 1;
-  top: 8px;
+  /* A pixel lower than centered, to sit level with the placeholder's lowercase. */
+  top: 9px;
   left: 8px;
   color: hsl(var(--muted-foreground));
   pointer-events: none;
@@ -269,6 +274,9 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
   height: 16px;
   flex-shrink: 0;
   stroke-width: 1.75;
+  /* Alcyone's lowercase centers a pixel below the line box's middle, and labels read by their
+     lowercase, so icons drop a pixel to sit level with the words beside them. */
+  translate: 0 1px;
 }
 .sidebar-link:focus-visible {
   outline: 2px solid currentColor;
