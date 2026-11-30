@@ -7,12 +7,18 @@ import { markSubscribed } from "@/lib/visitor";
 const plunkApiUrl = "https://next-api.useplunk.com/v1/track";
 const plunkApiKey = process.env.NEXT_PUBLIC_PLUNK_API_KEY;
 
-export default function useNewsletterSubscription(source = "unknown") {
+export default function useNewsletterSubscription(
+  source = "unknown",
+  /** Called as the address is recorded, in the same update, before shared state retires forms. */
+  onAnswered?: () => void,
+) {
   const initialState = {
     email: "",
     isLoading: false,
     error: "",
     success: false,
+    /** The service said this address is already on the list. */
+    alreadySubscribed: false,
   };
   const [state, setState] = useState(initialState);
 
@@ -59,6 +65,7 @@ export default function useNewsletterSubscription(source = "unknown") {
           name: "newsletter_subscribe",
           properties: { source },
         });
+        onAnswered?.();
         markSubscribed();
         setState({
           ...initialState,
@@ -70,8 +77,14 @@ export default function useNewsletterSubscription(source = "unknown") {
 
       if (response.status === 409) {
         // Already on the list counts as subscribed, so the site stops asking.
+        onAnswered?.();
         markSubscribed();
-        fail("This email is already subscribed.");
+        setState((current) => ({
+          ...current,
+          isLoading: false,
+          alreadySubscribed: true,
+          error: "This email is already subscribed.",
+        }));
         return;
       }
 
@@ -81,5 +94,8 @@ export default function useNewsletterSubscription(source = "unknown") {
     }
   };
 
-  return { ...state, addSubscriber, setEmail };
+  // This form got its own answer about the address: subscribed now, or already. A failed or
+  // invalid attempt is not an answer, so another form subscribing still retires this one.
+  const answered = state.success || state.alreadySubscribed;
+  return { ...state, answered, addSubscriber, setEmail };
 }

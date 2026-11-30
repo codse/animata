@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * What this browser remembers about its visitor, kept in localStorage only: whether they
@@ -54,9 +54,19 @@ export function isSubscribed() {
   return read(local, SUBSCRIBED_KEY) !== null;
 }
 
-/** Whether this browser has subscribed, kept current while mounted; false on the server. */
+/**
+ * Whether this browser has subscribed, kept current while mounted; false on the server and the
+ * first render. Plain state rather than an external store on purpose: the change lands in the
+ * same batch as the submitting form's own answer, so that form never hides before showing it.
+ */
 export function useSubscribed() {
-  return useSyncExternalStore(onSubscribedChange, isSubscribed, () => false);
+  const [subscribed, setSubscribed] = useState(false);
+  useEffect(() => {
+    const update = () => setSubscribed(isSubscribed());
+    update();
+    return onSubscribedChange(update);
+  }, []);
+  return subscribed;
 }
 
 /**

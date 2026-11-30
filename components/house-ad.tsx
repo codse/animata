@@ -39,13 +39,16 @@ function StarAd({ source }: { source: string }) {
   );
 }
 
-function EmailAd({ source, onSubmit }: { source: string; onSubmit: () => void }) {
-  const { isLoading, error, success, addSubscriber, setEmail, email } =
-    useNewsletterSubscription(source);
+function EmailAd({ source, onAnswered }: { source: string; onAnswered: () => void }) {
+  // The card hears the answer in the same update that marks the visitor subscribed, so it keeps
+  // this form on screen to show it instead of swapping to the star card.
+  const { isLoading, error, success, addSubscriber, setEmail, email } = useNewsletterSubscription(
+    source,
+    onAnswered,
+  );
   const inputId = useId();
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    onSubmit();
     addSubscriber();
   };
   return (
@@ -102,10 +105,11 @@ export function HouseAd({ source }: { source: string }) {
   // turns into one when another form subscribes. The card that took the address keeps its answer.
   const [variant] = useState(() => (isSubscribed() || Math.random() < 0.5 ? "star" : "email"));
   const subscribed = useSubscribed();
-  const [submitted, setSubmitted] = useState(false);
-  return variant === "star" || (subscribed && !submitted) ? (
+  // Set once this card's own form gets an answer (subscribed, or already), so it keeps showing it.
+  const [answered, setAnswered] = useState(false);
+  return variant === "star" || (subscribed && !answered) ? (
     <StarAd source={`${source}_star`} />
   ) : (
-    <EmailAd source={`${source}_email`} onSubmit={() => setSubmitted(true)} />
+    <EmailAd source={`${source}_email`} onAnswered={() => setAnswered(true)} />
   );
 }
