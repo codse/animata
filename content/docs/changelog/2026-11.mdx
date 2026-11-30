@@ -1,16 +1,20 @@
 ---
 title: November 2026
-description: A new site layout with a component sidebar, a gallery of every component, and a component page built around one preview stage. Added Halftone Image, Dither Image, CRT Screen, VHS Tape, Smear Image, Glass Image, Shattered Glass, Glass Bubble, and Light Burst.
+description: A new site layout with a component sidebar, a gallery of every component, and a component page built around one preview stage. Added Halftone Image, Dither Image, CRT Screen, VHS Tape, Smear Image, Glass Image, Shattered Glass, Glass Bubble, Light Burst, and Riso Print.
 date: 2026-11-01
 ---
 
 Rebuilt the site around a persistent sidebar and a component gallery, and rebuilt the component page around one preview stage. Titles now use Knile Medium, and the preview sits under the title with its props and the installation guide below it.
 
-Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/image/dither-image), two print effects for any photo, [CRT Screen](/docs/image/crt-screen), a cathode-ray tube for a photo or video, [VHS Tape](/docs/image/vhs-tape), which plays a photo or video back as worn tape, [Smear Image](/docs/image/smear-image), which drags a photo into streaks, and three glass effects that refract a picture: [Glass Image](/docs/image/glass-image) with tiled, reeded, or slatted glass, [Shattered Glass](/docs/image/shattered-glass), and [Glass Bubble](/docs/image/glass-bubble), a bubble that trails the mouse and ripples when clicked. [Light Burst](/docs/text/light-burst) brings the set to text, with light streaking out from the words. A WebGL2 shader draws them live. The print effects follow the element's text and background colors. The tube stays dark in either theme. While an image loads, each effect shows a soft pulse in its own colors and fades in once drawn, so the plain image no longer flashes first.
+Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/image/dither-image), two print effects for any photo, [CRT Screen](/docs/image/crt-screen), a cathode-ray tube for a photo or video, [VHS Tape](/docs/image/vhs-tape), which plays a photo or video back as worn tape, [Smear Image](/docs/image/smear-image), which drags a photo into streaks, and three glass effects that refract a picture: [Glass Image](/docs/image/glass-image) with tiled, reeded, or slatted glass, [Shattered Glass](/docs/image/shattered-glass), and [Glass Bubble](/docs/image/glass-bubble), a bubble that trails the mouse and ripples when clicked. [Light Burst](/docs/text/light-burst) brings the set to text, with light streaking out from the words. [Riso Print](/docs/image/riso-print) prints a photo in one to three spot inks. A WebGL2 shader draws them live. The print effects follow the element's text and background colors. The tube stays dark in either theme. While an image loads, each effect shows a soft pulse in its own colors and fades in once drawn, so the plain image no longer flashes first.
 
 ## New components
 
 <ChangeLogComponents>
+  <ChangeLogEntry href="/docs/image/riso-print">
+    <h3>Riso Print</h3>
+    <p>A photo printed in one to three bright spot inks on the background color. Layers are slightly misregistered, break into ink specks or an angled dot screen, and multiply where they overlap, so pink and blue print purple. Each pixel solves for the print to match the photo's brightness, and the specks keep each layer's average, so grain never shifts the tone. On dark paper the inks glow instead.</p>
+  </ChangeLogEntry>
   <ChangeLogEntry href="/docs/text/light-burst">
     <h3>Light Burst</h3>
     <p>Bright text with light streaking out from a center point. Each streak splits into red, green, and blue fringes, and the glow breaks into rays that shimmer gently. The streaks grow in over about 900 ms on first view, the center follows the pointer, and dark text on a light background casts colored shade instead of light. The text stays real text in the page. The shader surface gained a canvas source for it, which a component paints and the shader samples, and repaints when the text, theme, or fonts change.</p>
