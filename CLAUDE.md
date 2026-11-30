@@ -17,7 +17,7 @@ Animata is a free, open-source library of animated React components built with N
 - shadcn registry URL format: `https://animata.design/r/{category}/{name}.json` — always use this in docs/changelog, never bare `npx shadcn add component-name`
 - Theme accent: `hsl(var(--accent))` = purple/violet
 - All new components must be theme-responsive (light + dark)
-- **New component category?** Add a category glyph for `/components` — read `content/docs/contributing/category-glyphs.mdx` (three-shade tokens, stroke tiers, `cg-motion` hover). Full repo spec: `content/docs/contributing/category-glyphs-spec.md`. Do not put spec markdown under `animata/` (webpack lazy-loads that tree).
+- **New component category?** Register it in `lib/component-taxonomy.ts` with its group (Components, Effects, or Sections), add `content/docs/<slug>/index.mdx`, and if it replaces an old category, add 301s in `public/_redirects`. Add a category glyph for `/components` — read `content/docs/contributing/category-glyphs.mdx` (three-shade tokens, stroke tiers, `cg-motion` hover). Full repo spec: `content/docs/contributing/category-glyphs-spec.md`. Do not put spec markdown under `animata/` (webpack lazy-loads that tree).
 
 ## Design decisions
 
@@ -115,7 +115,8 @@ content/docs/
     category-glyphs-spec.md  # Full spec — keep in sync; not under animata/
     changelog.mdx            # Four-tier release notes process
 config/
-  docs.ts              # Sidebar nav config — register new component categories here
+  docs.ts              # Sidebar nav config
+lib/component-taxonomy.ts  # Groups (Components / Effects / Sections) and categories — register new categories here
 styles/globals.css     # Tailwind v4 theme tokens
 ```
 

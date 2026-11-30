@@ -56,6 +56,85 @@ function Bar({
 }
 
 const GLYPHS: Record<string, ReactNode> = {
+  /** Text field with a caret, and a switch that turns on */
+  inputs: (
+    <>
+      <rect
+        x="10"
+        y="14"
+        width="44"
+        height="16"
+        rx="4"
+        fill="none"
+        stroke={INK}
+        strokeWidth="2.2"
+      />
+      <Bar cx={23} y={20.25} w={12} h={3.5} fill={SOFT} />
+      <path
+        d="M33 18.5 V25.5"
+        stroke={INK}
+        strokeWidth="2"
+        strokeLinecap={CAP}
+        className={cn("cg-motion", "motion-safe:group-hover/cg:translate-x-[8px]")}
+      />
+      <rect x="10" y="36" width="24" height="14" rx="7" fill={FAINT} />
+      <rect
+        x="10"
+        y="36"
+        width="24"
+        height="14"
+        rx="7"
+        fill={INK}
+        className={cn("cg-motion", "opacity-0 group-hover/cg:opacity-100")}
+      />
+      <circle
+        cx="17"
+        cy="43"
+        r="4.5"
+        fill={INK}
+        className={cn(
+          "cg-motion",
+          "group-hover/cg:fill-(--cg-faint) motion-safe:group-hover/cg:translate-x-[10px]",
+        )}
+      />
+      <Bar cx={46} y={41.25} w={14} h={3.5} fill={SOFT} />
+    </>
+  ),
+
+  /** Pointer with a trail, and a ring where it lands */
+  cursor: (
+    <>
+      <circle
+        cx="29"
+        cy="21"
+        r="7"
+        fill="none"
+        stroke={SOFT}
+        strokeWidth="1.6"
+        className={cn("cg-motion", "motion-safe:group-hover/cg:scale-[1.4]")}
+      />
+      <g
+        className={cn(
+          "cg-motion",
+          "motion-safe:group-hover/cg:translate-x-[2px] motion-safe:group-hover/cg:-translate-y-[2px]",
+        )}
+      >
+        <circle cx="21" cy="47" r="3" fill={SOFT} />
+        <circle cx="14" cy="53" r="2.2" fill={FAINT} />
+      </g>
+      <path
+        d="M29 21 L29 45 L35.5 38.8 L39.5 47.5 L44 45.6 L40 37.2 L48 36.6 Z"
+        fill={INK}
+        stroke={FAINT}
+        strokeWidth="1"
+        strokeLinejoin={JOIN}
+        className={cn(
+          "cg-motion",
+          "motion-safe:group-hover/cg:translate-x-[3px] motion-safe:group-hover/cg:-translate-y-[3px]",
+        )}
+      />
+    </>
+  ),
   /** Animated type — capital "A" with a motion trail */
   text: (
     <>
@@ -200,7 +279,7 @@ const GLYPHS: Record<string, ReactNode> = {
   ),
 
   /** Wrapper frame clipping a marquee of content blocks */
-  container: (
+  motion: (
     <>
       <defs>
         <clipPath id="cg-container-clip">
@@ -235,7 +314,7 @@ const GLYPHS: Record<string, ReactNode> = {
   ),
 
   /** FAQ — closed, open (focal, with content), closed */
-  accordion: (
+  faq: (
     <>
       <rect x="12" y="12" width="40" height="8" rx="2" fill={FAINT} />
       <Bar cx={25} y={14.5} w={18} h={3} fill={SOFT} />
@@ -322,7 +401,7 @@ const GLYPHS: Record<string, ReactNode> = {
   ),
 
   /** Segmented control + panel */
-  tabs: (
+  navigation: (
     <>
       <rect x="10" y="14" width="44" height="12" rx="6" fill={FAINT} />
       <rect
@@ -363,7 +442,7 @@ const GLYPHS: Record<string, ReactNode> = {
   ),
 
   /** Pricing — three tiers, featured center */
-  section: (
+  pricing: (
     <>
       <Bar cx={32} y={12} w={32} h={4} />
 
@@ -384,93 +463,8 @@ const GLYPHS: Record<string, ReactNode> = {
     </>
   ),
 
-  /** Touch ripple — concentric rings */
-  icon: (
-    <>
-      <circle
-        cx="32"
-        cy="32"
-        r="18"
-        fill="none"
-        stroke={FAINT}
-        strokeWidth="1.6"
-        className={cn(
-          "cg-motion-frame",
-          "motion-safe:group-hover/cg:animate-cg-ping",
-          "motion-safe:group-hover/cg:[animation-delay:0.3s]",
-        )}
-      />
-      <circle
-        cx="32"
-        cy="32"
-        r="12"
-        fill="none"
-        stroke={SOFT}
-        strokeWidth="2"
-        className={cn(
-          "cg-motion-frame",
-          "motion-safe:group-hover/cg:animate-cg-ping",
-          "motion-safe:group-hover/cg:[animation-delay:0.15s]",
-        )}
-      />
-      <circle
-        cx="32"
-        cy="32"
-        r="6"
-        fill="none"
-        stroke={INK}
-        strokeWidth="2.2"
-        className={cn("cg-motion-frame", "motion-safe:group-hover/cg:animate-cg-ping")}
-      />
-      <circle cx="32" cy="32" r="2.5" fill={INK} />
-    </>
-  ),
-
-  /** Split reveal — panels parting outward */
-  preloader: (
-    <>
-      <rect
-        x="10"
-        y="14"
-        width="21"
-        height="36"
-        rx="2"
-        fill={SOFT}
-        className={cn("cg-motion", "motion-safe:group-hover/cg:-translate-x-[3px]")}
-      />
-      <rect
-        x="33"
-        y="14"
-        width="21"
-        height="36"
-        rx="2"
-        fill={SOFT}
-        className={cn("cg-motion", "motion-safe:group-hover/cg:translate-x-[3px]")}
-      />
-      <path d="M32 14 V50" stroke={INK} strokeWidth="2.2" strokeLinecap={CAP} />
-      <path
-        d="M25 28 L21 32 L25 36"
-        fill="none"
-        stroke={INK}
-        strokeWidth="2"
-        strokeLinecap={CAP}
-        strokeLinejoin={JOIN}
-        className={cn("cg-motion", "motion-safe:group-hover/cg:-translate-x-[3px]")}
-      />
-      <path
-        d="M39 28 L43 32 L39 36"
-        fill="none"
-        stroke={INK}
-        strokeWidth="2"
-        strokeLinecap={CAP}
-        strokeLinejoin={JOIN}
-        className={cn("cg-motion", "motion-safe:group-hover/cg:translate-x-[3px]")}
-      />
-    </>
-  ),
-
   /** Ring progress at ~70% */
-  progress: (
+  loading: (
     <>
       <circle cx="32" cy="32" r="18" fill="none" stroke={FAINT} strokeWidth="3.5" />
       <circle
@@ -795,96 +789,8 @@ const GLYPHS: Record<string, ReactNode> = {
     </>
   ),
 
-  /** Loading placeholder layout */
-  skeleton: (
-    <>
-      <rect
-        x="12"
-        y="12"
-        width="40"
-        height="40"
-        rx="4"
-        fill="none"
-        stroke={FAINT}
-        strokeWidth="2.2"
-      />
-      <circle
-        cx="21"
-        cy="21"
-        r="5"
-        fill={SOFT}
-        className={cn("cg-motion-frame", "motion-safe:group-hover/cg:animate-cg-shimmer")}
-      />
-      <rect
-        x="30"
-        y="17.5"
-        width="16"
-        height="3"
-        rx="1.5"
-        fill={SOFT}
-        className={cn(
-          "cg-motion-frame",
-          "motion-safe:group-hover/cg:animate-cg-shimmer",
-          "motion-safe:group-hover/cg:[animation-delay:0.1s]",
-        )}
-      />
-      <rect
-        x="30"
-        y="23"
-        width="12"
-        height="2.5"
-        rx="1.25"
-        fill={FAINT}
-        className={cn(
-          "cg-motion-frame",
-          "motion-safe:group-hover/cg:animate-cg-shimmer",
-          "motion-safe:group-hover/cg:[animation-delay:0.2s]",
-        )}
-      />
-      <rect
-        x="16"
-        y="32"
-        width="32"
-        height="3"
-        rx="1.5"
-        fill={SOFT}
-        className={cn(
-          "cg-motion-frame",
-          "motion-safe:group-hover/cg:animate-cg-shimmer",
-          "motion-safe:group-hover/cg:[animation-delay:0.3s]",
-        )}
-      />
-      <rect
-        x="16"
-        y="39"
-        width="28"
-        height="3"
-        rx="1.5"
-        fill={SOFT}
-        className={cn(
-          "cg-motion-frame",
-          "motion-safe:group-hover/cg:animate-cg-shimmer",
-          "motion-safe:group-hover/cg:[animation-delay:0.4s]",
-        )}
-      />
-      <rect
-        x="16"
-        y="46"
-        width="24"
-        height="3"
-        rx="1.5"
-        fill={FAINT}
-        className={cn(
-          "cg-motion-frame",
-          "motion-safe:group-hover/cg:animate-cg-shimmer",
-          "motion-safe:group-hover/cg:[animation-delay:0.5s]",
-        )}
-      />
-    </>
-  ),
-
   /** Tilted feature card + highlight sparkle */
-  "feature-cards": (
+  features: (
     <>
       <g className={cn("cg-feature-tilt", "motion-safe:group-hover/cg:rotate-0")}>
         <rect
@@ -906,45 +812,6 @@ const GLYPHS: Record<string, ReactNode> = {
         d="M51 9 L52.5 13 L56.5 14.5 L52.5 16 L51 20 L49.5 16 L45.5 14.5 L49.5 13 Z"
         fill={INK}
         className={cn("cg-motion-frame", "motion-safe:group-hover/cg:animate-cg-twinkle")}
-      />
-    </>
-  ),
-
-  /** Speed dial — FAB with an upward fan of actions */
-  fabs: (
-    <>
-      {[
-        [12, 40],
-        [18, 26],
-        [32, 20],
-        [46, 26],
-        [52, 40],
-      ].map(([cx, cy], i) => (
-        <circle
-          key={`${cx}-${cy}`}
-          cx={cx}
-          cy={cy}
-          r="4"
-          fill={SOFT}
-          className={cn(
-            "cg-motion",
-            i === 0 && "motion-safe:group-hover/cg:-translate-x-[2.5px]",
-            i === 1 &&
-              "motion-safe:group-hover/cg:-translate-x-[1.8px] motion-safe:group-hover/cg:-translate-y-[1.8px]",
-            i === 2 && "motion-safe:group-hover/cg:-translate-y-[2.5px]",
-            i === 3 &&
-              "motion-safe:group-hover/cg:translate-x-[1.8px] motion-safe:group-hover/cg:-translate-y-[1.8px]",
-            i === 4 && "motion-safe:group-hover/cg:translate-x-[2.5px]",
-          )}
-        />
-      ))}
-      <circle cx="32" cy="40" r="8" fill={INK} />
-      <path
-        d="M32 36 V44 M28 40 H36"
-        stroke={FAINT}
-        strokeWidth="2"
-        strokeLinecap={CAP}
-        className={cn("cg-motion", "motion-safe:group-hover/cg:rotate-45")}
       />
     </>
   ),

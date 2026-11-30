@@ -14,7 +14,7 @@ Guidelines for the SVG pictograms on `/components` — one tile per docs categor
 
 **When you need a new glyph**
 
-1. Add the category to `config/docs.ts` (`sidebarNav` + `href: "/docs/<slug>"`).
+1. Add the category to `componentCategories` in `lib/component-taxonomy.ts` (label and group).
 2. Add a category index MDX at `content/docs/<slug>/index.mdx`.
 3. Add an entry to `GLYPHS` in `category-glyphs.tsx` keyed by the **slug** (e.g. `"bento-grid"`, not `"Bento grid"`).
 4. Compose hover motion on animated parts in `category-glyphs.tsx` — Tailwind `motion-safe:group-hover/cg:*` by default (see Hover micro-interactions for CSS exceptions and keyframe loops).
@@ -129,7 +129,7 @@ className={cn(
 
 **`--animate-cg-ping`**, **`--animate-cg-bounce`**, **`--animate-cg-shimmer`**, **`--animate-cg-twinkle`** and their `@keyframes` live in **`styles/globals.css`** inside `@theme`. Do not move them into `category-glyphs.css` — that file is `@reference`-only and `@theme inline` there does not emit `animate-cg-*` utilities.
 
-Used on: `icon`, `skeleton`, `hero`, `feature-cards`.
+Used on: `hero`, `features`.
 
 ### 3. CSS scale/rotate exceptions
 

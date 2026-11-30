@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { PlusCircle } from "lucide-react";
-
-import Marquee from "@/animata/container/marquee";
 import FlippingCards, { getFlippingCardsAccent } from "@/animata/list/flipping-cards";
+import Marquee from "@/animata/motion/marquee";
 
 const demoItems = [
   {

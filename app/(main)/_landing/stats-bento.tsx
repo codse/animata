@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import type { CSSProperties } from "react";
-
-import AnimatedBorderTrail from "@/animata/container/animated-border-trail";
-import Marquee from "@/animata/container/marquee";
 import AvatarList from "@/animata/list/avatar-list";
+import AnimatedBorderTrail from "@/animata/motion/animated-border-trail";
+import Marquee from "@/animata/motion/marquee";
 import Counter, { Formatter } from "@/animata/text/counter";
 import Ticker from "@/animata/text/ticker";
 import TypingText from "@/animata/text/typing-text";

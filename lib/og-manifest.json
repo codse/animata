@@ -91,11 +91,11 @@
     "url": "https://assets.animata.design/og/button/status-button.v1.0ba11817a71d9211.png",
     "hash": "0ba11817a71d9211"
   },
-  "/docs/button/swipe-button": {
+  "/docs/inputs/swipe-button": {
     "url": "https://assets.animata.design/og/button/swipe-button.v1.562b7d0fb65f6052.png",
     "hash": "562b7d0fb65f6052"
   },
-  "/docs/button/toggle-switch": {
+  "/docs/inputs/toggle-switch": {
     "url": "https://assets.animata.design/og/button/toggle-switch.v1.9d9d22f3a651395d.png",
     "hash": "9d9d22f3a651395d"
   },
@@ -147,31 +147,31 @@
     "url": "https://assets.animata.design/og/card/swap-text-card.v1.e16bb7418e3c284f.png",
     "hash": "e16bb7418e3c284f"
   },
-  "/docs/container/animated-border-trail": {
+  "/docs/motion/animated-border-trail": {
     "url": "https://assets.animata.design/og/container/animated-border-trail.v1.d25c4546f118aea5.png",
     "hash": "d25c4546f118aea5"
   },
-  "/docs/container/announcement-ribbon": {
+  "/docs/motion/announcement-ribbon": {
     "url": "https://assets.animata.design/og/container/announcement-ribbon.v1.31cf1e6f77f7da70.png",
     "hash": "31cf1e6f77f7da70"
   },
-  "/docs/container/cursor-tracker": {
+  "/docs/cursor/cursor-tracker": {
     "url": "https://assets.animata.design/og/container/cursor-tracker.v1.f8c5a4cb430ea95c.png",
     "hash": "f8c5a4cb430ea95c"
   },
-  "/docs/container/marquee": {
+  "/docs/motion/marquee": {
     "url": "https://assets.animata.design/og/container/marquee.v1.7af90ca72ccc2511.png",
     "hash": "7af90ca72ccc2511"
   },
-  "/docs/container/sibling-focus-nav": {
+  "/docs/navigation/sibling-focus-nav": {
     "url": "https://assets.animata.design/og/container/sibling-focus-nav.v1.3992924871615978.png",
     "hash": "3992924871615978"
   },
-  "/docs/fabs/flower-menu": {
+  "/docs/navigation/flower-menu": {
     "url": "https://assets.animata.design/og/fabs/flower-menu.v1.084a4041231fff85.png",
     "hash": "084a4041231fff85"
   },
-  "/docs/fabs/speed-dial": {
+  "/docs/navigation/speed-dial": {
     "url": "https://assets.animata.design/og/fabs/speed-dial.v1.6a31866584b06d30.png",
     "hash": "6a31866584b06d30"
   },
@@ -199,7 +199,7 @@
     "url": "https://assets.animata.design/og/hero/hero-section-text-hover.v1.ed085490bd40a06d.png",
     "hash": "ed085490bd40a06d"
   },
-  "/docs/hero/product-features": {
+  "/docs/features/product-features": {
     "url": "https://assets.animata.design/og/hero/product-features.v1.4a30bf58a5b054c3.png",
     "hash": "4a30bf58a5b054c3"
   },
@@ -211,11 +211,11 @@
     "url": "https://assets.animata.design/og/hero/slack-intro.v1.431c1ea256f8b2bf.png",
     "hash": "431c1ea256f8b2bf"
   },
-  "/docs/icon/hover-interaction": {
+  "/docs/button/hover-interaction": {
     "url": "https://assets.animata.design/og/icon/hover-interaction.v1.5451e6751fc01dea.png",
     "hash": "5451e6751fc01dea"
   },
-  "/docs/icon/icon-ripple": {
+  "/docs/button/icon-ripple": {
     "url": "https://assets.animata.design/og/icon/icon-ripple.v1.4c09bdd797b66b00.png",
     "hash": "4c09bdd797b66b00"
   },
@@ -267,19 +267,19 @@
     "url": "https://assets.animata.design/og/list/transaction-list.v1.f3e358f4fb957e13.png",
     "hash": "f3e358f4fb957e13"
   },
-  "/docs/preloader/split-reveal": {
+  "/docs/loading/split-reveal": {
     "url": "https://assets.animata.design/og/preloader/split-reveal.v1.380bbb28fff03495.png",
     "hash": "380bbb28fff03495"
   },
-  "/docs/preloader/vertical-tiles": {
+  "/docs/loading/vertical-tiles": {
     "url": "https://assets.animata.design/og/preloader/vertical-tiles.v1.b2edf2a94cd951de.png",
     "hash": "b2edf2a94cd951de"
   },
-  "/docs/progress/animatedtimeline": {
+  "/docs/list/animatedtimeline": {
     "url": "https://assets.animata.design/og/progress/animatedtimeline.v1.86ed8a25f34ddf2c.png",
     "hash": "86ed8a25f34ddf2c"
   },
-  "/docs/progress/spinner": {
+  "/docs/loading/spinner": {
     "url": "https://assets.animata.design/og/progress/spinner.v1.ece1a027e121202f.png",
     "hash": "ece1a027e121202f"
   },
@@ -287,15 +287,15 @@
     "url": "https://assets.animata.design/og/scroll/stacked-sections.v1.3f0c72de6a796de6.png",
     "hash": "3f0c72de6a796de6"
   },
-  "/docs/tabs/fluid-tabs": {
+  "/docs/navigation/fluid-tabs": {
     "url": "https://assets.animata.design/og/tabs/fluid-tabs.v1.c21f86e5eb384729.png",
     "hash": "c21f86e5eb384729"
   },
-  "/docs/tabs/gooey-tabs": {
+  "/docs/navigation/gooey-tabs": {
     "url": "https://assets.animata.design/og/tabs/gooey-tabs.v1.36a1879e192f4eb7.png",
     "hash": "36a1879e192f4eb7"
   },
-  "/docs/tabs/shift-tabs": {
+  "/docs/navigation/shift-tabs": {
     "url": "https://assets.animata.design/og/tabs/shift-tabs.v1.1626ab53aebbe39a.png",
     "hash": "1626ab53aebbe39a"
   },

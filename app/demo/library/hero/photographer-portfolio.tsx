@@ -5,7 +5,7 @@ import { type CSSProperties, type ReactNode, type RefObject, useRef, useState } 
 
 import CardStack, { type CardStackItem, useCardStack } from "@/animata/card/card-stack";
 import TrailingImage from "@/animata/image/trailing-image";
-import SplitReveal from "@/animata/preloader/split-reveal";
+import SplitReveal from "@/animata/loading/split-reveal";
 import { MapPinIcon } from "@/components/ui/map-pin";
 import { SwitchCameraIcon } from "@/components/ui/switch-camera";
 import { cn } from "@/lib/utils";

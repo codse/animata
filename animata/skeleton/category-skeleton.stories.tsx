@@ -27,16 +27,16 @@ export const List: Story = {
   args: { variant: "list", className: "w-80" },
 };
 
-export const Icon: Story = {
-  args: { variant: "icon", className: "w-80" },
+export const Inputs: Story = {
+  args: { variant: "inputs", className: "w-80" },
 };
 
 export const Graphs: Story = {
   args: { variant: "graphs", className: "w-80" },
 };
 
-export const Skeleton: Story = {
-  args: { variant: "skeleton", className: "w-80" },
+export const Loading: Story = {
+  args: { variant: "loading", className: "w-80" },
 };
 
 export const Background: Story = {
@@ -49,4 +49,8 @@ export const Widget: Story = {
 
 export const Carousel: Story = {
   args: { variant: "carousel", className: "w-80" },
+};
+
+export const Cursor: Story = {
+  args: { variant: "cursor", className: "w-80" },
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import Marquee from "@/animata/container/marquee";
+import Marquee from "@/animata/motion/marquee";
 import BatteryLevel from "@/animata/widget/battery-level";
 import ClockWithPhoto from "@/animata/widget/clock-with-photo";
 import Cycling from "@/animata/widget/cycling";

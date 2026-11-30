@@ -70,14 +70,14 @@ Specific layouts, not three new "page types" in the catalog. The goal is taste, 
 
 New work (and serious reworks) should read like UI you'd write in your own codebase.
 
-Tabs are the obvious case. Gooey, Fluid, and Shift share the same compound shape: `List`, `Tab`, optional `Icon` / `Label`, instead of one component with a dozen boolean props. Keyboard and focus logic live in `animata/tabs/shared.ts` and ship with each tab install from the shadcn registry, so you're not pasting the same a11y block three times.
+Tabs are the obvious case. Gooey, Fluid, and Shift share the same compound shape: `List`, `Tab`, optional `Icon` / `Label`, instead of one component with a dozen boolean props. Keyboard and focus logic live in `animata/navigation/shared.ts` and ship with each tab install from the shadcn registry, so you're not pasting the same a11y block three times.
 
 <PreviewGrid>
   <PreviewGridItem title="Fluid Tabs">
-    <SingleComponentPreview name="tabs-fluid-tabs--primary" />
+    <SingleComponentPreview name="navigation-fluid-tabs--primary" />
   </PreviewGridItem>
   <PreviewGridItem title="Gooey Tabs">
-    <SingleComponentPreview name="tabs-gooey-tabs--primary" />
+    <SingleComponentPreview name="navigation-gooey-tabs--primary" />
   </PreviewGridItem>
 </PreviewGrid>
 
@@ -153,7 +153,7 @@ Fluid and Shift weren't renamed copies of old markup. They were rebuilt to match
 In April everything got a shadcn registry URL:
 
 ```bash
-npx shadcn add https://animata.design/r/tabs/fluid-tabs.json
+npx shadcn add https://animata.design/r/navigation/fluid-tabs.json
 ```
 
 In May we fixed tabs: installs need `shared.ts`, and for a bit the registry pointed at a dependency that wasn't there. Tab JSON bundles the helper now, with a `./shared` import that resolves after install.
@@ -169,11 +169,11 @@ Docs got the same treatment: Instrument Sans in the shell, inline code chips tha
     <h3>Boids Ecosystem</h3>
     <p>Canvas flock with cursor repulsion and reduced-motion fallback.</p>
   </ChangeLogEntry>
-  <ChangeLogEntry href="/docs/container/sibling-focus-nav">
+  <ChangeLogEntry href="/docs/navigation/sibling-focus-nav">
     <h3>Sibling Focus Nav</h3>
     <p>Dim sibling links until the active one is focused — pure CSS.</p>
   </ChangeLogEntry>
-  <ChangeLogEntry href="/docs/tabs/gooey-tabs">
+  <ChangeLogEntry href="/docs/navigation/gooey-tabs">
     <h3>Gooey Tabs</h3>
     <p>Icon tabs with one expanding label and SVG goo merge.</p>
   </ChangeLogEntry>

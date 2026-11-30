@@ -1,6 +1,6 @@
 ---
 title: November 2026
-description: A new site layout with a component sidebar, a gallery of every component, and a component page built around one preview stage. Added Halftone Image, Dither Image, CRT Screen, VHS Tape, Smear Image, Glass Image, Shattered Glass, Glass Bubble, Light Burst, Riso Print, Scatter Image, and ASCII Image.
+description: A new site layout with a component sidebar, a gallery of every component organized into components, effects, and sections, and a component page built around one preview stage. Added Halftone Image, Dither Image, CRT Screen, VHS Tape, Smear Image, Glass Image, Shattered Glass, Glass Bubble, Light Burst, Riso Print, Scatter Image, and ASCII Image.
 date: 2026-11-01
 ---
 
@@ -75,6 +75,9 @@ Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/imag
 - Rewrote the Resources intro and footer, and gave the page the same margins as the docs.
 - On wide windows, component, docs, and resources pages center in one 1140px frame: the breadcrumb bar, the content, and the pager line up with it instead of hugging the sidebar.
 - A gallery view with only a few components keeps its end note and sign-up at the bottom of the window instead of partway down.
+- Organized the library into three groups, each with its own categories, in the sidebar and the gallery. **Components** are the parts of an interface: buttons, inputs, cards, widgets, charts, lists, navigation, overlays, and loading states. **Effects** wrap text, images, and pages: text animations, images, backgrounds, scroll, cursor, and motion. **Sections** are page-width blocks: heroes, features, and bento grids.
+- Folded small categories into clearer ones. Tabs, floating action buttons, the dock, nav tabs, and sibling focus nav moved to [Navigation](/docs/navigation). Preloaders, the spinner, and skeletons moved to [Loading](/docs/loading). The toggle switch and swipe button moved to [Inputs](/docs/inputs), icon interactions to [Buttons](/docs/button), the timeline to [Lists](/docs/list), the cursor tracker to [Cursor](/docs/cursor), and the marquee, ribbon, and border trail to [Motion](/docs/motion). Product Features moved to [Features](/docs/features).
+- Every moved page, its Markdown copy, and its registry install URL redirect permanently to the new address, and so do the old category pages, so saved links and `npx shadcn add` commands keep working. Gallery links saved with an old category open its new one. New installs place files in the new category folder, such as `components/animata/navigation`.
 
 ## Docs
 

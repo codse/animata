@@ -23,7 +23,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import BoidsEcosystem from "@/animata/background/boids-ecosystem";
-import SiblingFocusNav from "@/animata/container/sibling-focus-nav";
+import SiblingFocusNav from "@/animata/navigation/sibling-focus-nav";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
@@ -210,7 +210,7 @@ export default function FooterWordmarkDemo() {
 <span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> { useEffect, useState } </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "react"</span><span style="color:#24292E">;</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> BoidsEcosystem </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/animata/background/boids-ecosystem"</span><span style="color:#24292E">;</span></span>
-<span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> SiblingFocusNav </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/animata/container/sibling-focus-nav"</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> SiblingFocusNav </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/animata/navigation/sibling-focus-nav"</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> { siteConfig } </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/config/site"</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> { cn } </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/lib/utils"</span><span style="color:#24292E">;</span></span>
 <span class="line"></span>
@@ -397,7 +397,7 @@ export default function FooterWordmarkDemo() {
 <span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> { useEffect, useState } </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "react"</span><span style="color:#E1E4E8">;</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> BoidsEcosystem </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/animata/background/boids-ecosystem"</span><span style="color:#E1E4E8">;</span></span>
-<span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> SiblingFocusNav </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/animata/container/sibling-focus-nav"</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> SiblingFocusNav </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/animata/navigation/sibling-focus-nav"</span><span style="color:#E1E4E8">;</span></span>
 <span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> { siteConfig } </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/config/site"</span><span style="color:#E1E4E8">;</span></span>
 <span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> { cn } </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/lib/utils"</span><span style="color:#E1E4E8">;</span></span>
 <span class="line"></span>
@@ -911,7 +911,7 @@ import { PlayIcon } from "lucide-react";
 import { IBM_Plex_Sans } from "next/font/google";
 import { useEffect, useState } from "react";
 
-import Marquee from "@/animata/container/marquee";
+import Marquee from "@/animata/motion/marquee";
 import WaveReveal from "@/animata/text/wave-reveal";
 import { cn } from "@/lib/utils";
 
@@ -1458,7 +1458,7 @@ export default function CinemaRow() {
 <span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> { IBM_Plex_Sans } </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "next/font/google"</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> { useEffect, useState } </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "react"</span><span style="color:#24292E">;</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> Marquee </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/animata/container/marquee"</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> Marquee </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/animata/motion/marquee"</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> WaveReveal </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/animata/text/wave-reveal"</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> { cn } </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/lib/utils"</span><span style="color:#24292E">;</span></span>
 <span class="line"></span>
@@ -2005,7 +2005,7 @@ export default function CinemaRow() {
 <span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> { IBM_Plex_Sans } </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "next/font/google"</span><span style="color:#E1E4E8">;</span></span>
 <span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> { useEffect, useState } </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "react"</span><span style="color:#E1E4E8">;</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> Marquee </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/animata/container/marquee"</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> Marquee </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/animata/motion/marquee"</span><span style="color:#E1E4E8">;</span></span>
 <span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> WaveReveal </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/animata/text/wave-reveal"</span><span style="color:#E1E4E8">;</span></span>
 <span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> { cn } </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/lib/utils"</span><span style="color:#E1E4E8">;</span></span>
 <span class="line"></span>
@@ -2560,7 +2560,7 @@ import { type CSSProperties, type ReactNode, type RefObject, useRef, useState } 
 
 import CardStack, { type CardStackItem, useCardStack } from "@/animata/card/card-stack";
 import TrailingImage from "@/animata/image/trailing-image";
-import SplitReveal from "@/animata/preloader/split-reveal";
+import SplitReveal from "@/animata/loading/split-reveal";
 import { MapPinIcon } from "@/components/ui/map-pin";
 import { SwitchCameraIcon } from "@/components/ui/switch-camera";
 import { cn } from "@/lib/utils";
@@ -2944,7 +2944,7 @@ export default function PhotographerPortfolio() {
 <span class="line"></span>
 <span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> CardStack, { </span><span style="color:#D73A49">type</span><span style="color:#24292E"> CardStackItem, useCardStack } </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/animata/card/card-stack"</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> TrailingImage </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/animata/image/trailing-image"</span><span style="color:#24292E">;</span></span>
-<span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> SplitReveal </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/animata/preloader/split-reveal"</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> SplitReveal </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/animata/loading/split-reveal"</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> { MapPinIcon } </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/components/ui/map-pin"</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> { SwitchCameraIcon } </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/components/ui/switch-camera"</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> { cn } </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/lib/utils"</span><span style="color:#24292E">;</span></span>
@@ -3328,7 +3328,7 @@ export default function PhotographerPortfolio() {
 <span class="line"></span>
 <span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> CardStack, { </span><span style="color:#F97583">type</span><span style="color:#E1E4E8"> CardStackItem, useCardStack } </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/animata/card/card-stack"</span><span style="color:#E1E4E8">;</span></span>
 <span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> TrailingImage </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/animata/image/trailing-image"</span><span style="color:#E1E4E8">;</span></span>
-<span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> SplitReveal </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/animata/preloader/split-reveal"</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> SplitReveal </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/animata/loading/split-reveal"</span><span style="color:#E1E4E8">;</span></span>
 <span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> { MapPinIcon } </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/components/ui/map-pin"</span><span style="color:#E1E4E8">;</span></span>
 <span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> { SwitchCameraIcon } </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/components/ui/switch-camera"</span><span style="color:#E1E4E8">;</span></span>
 <span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> { cn } </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/lib/utils"</span><span style="color:#E1E4E8">;</span></span>

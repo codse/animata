@@ -15,7 +15,7 @@ export default defineConfig({
         rules: ["react-doctor/no-danger"],
       },
       {
-        files: ["animata/feature-cards/content-scan.tsx", "app/demo/demo-source-panel.tsx"],
+        files: ["animata/features/content-scan.tsx", "app/demo/demo-source-panel.tsx"],
         rules: ["react-doctor/no-danger"],
       },
       {
@@ -39,7 +39,7 @@ export default defineConfig({
         rules: ["react-doctor/heading-has-content"],
       },
       {
-        files: ["animata/container/sibling-focus-nav.tsx", "components/mdx-base-components.tsx"],
+        files: ["animata/navigation/sibling-focus-nav.tsx", "components/mdx-base-components.tsx"],
         rules: ["react-doctor/anchor-has-content"],
       },
       {
@@ -106,7 +106,7 @@ export default defineConfig({
         files: [
           "components/in-view.tsx",
           "hooks/use-mouse-position.ts",
-          "animata/section/pricing.tsx",
+          "animata/pricing/pricing.tsx",
           "animata/scroll/stacked-sections.tsx",
           "animata/image/trailing-image.tsx",
         ],

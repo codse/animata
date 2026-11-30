@@ -268,7 +268,7 @@ function buildGuideItemListJsonLd(doc: PublishedDoc, description: string) {
       { name: "Duolingo Button", url: "/docs/button/duolingo" },
       { name: "Ripple Button", url: "/docs/button/ripple-button" },
       { name: "Shining Button", url: "/docs/button/shining-button" },
-      { name: "Swipe Button", url: "/docs/button/swipe-button" },
+      { name: "Swipe Button", url: "/docs/inputs/swipe-button" },
       { name: "Status Button", url: "/docs/button/status-button" },
       { name: "Animated Follow Button", url: "/docs/button/animated-follow-button" },
       { name: "Get Started Button", url: "/docs/button/get-started-button" },

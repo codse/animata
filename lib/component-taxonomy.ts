@@ -1,36 +1,73 @@
-/** Browse components by their source category. Every category is a section of one collection. */
-export const componentCollection = {
-  slug: "components",
-  title: "Components",
-  description:
-    "Animated React and Tailwind components. Open one to tune it live, then copy the code.",
-} as const;
+/**
+ * The catalog has three groups, each a set of categories. A category's slug is the folder its
+ * pages live in (/docs/{category}/{name}), so a group can change without changing any URL.
+ */
+export const componentGroups = [
+  {
+    slug: "components",
+    title: "Components",
+    description:
+      "Animated React and Tailwind parts to build an interface from: buttons, inputs, cards, navigation, and more.",
+  },
+  {
+    slug: "effects",
+    title: "Effects",
+    description:
+      "Motion you wrap around text, images, and pages: text animations, image effects, backgrounds, and scroll.",
+  },
+  {
+    slug: "sections",
+    title: "Sections",
+    description: "Page-width blocks for landing pages: heroes, features, bento grids, and pricing.",
+  },
+] as const;
 
-export const categoryLabels: Record<string, string> = {
-  accordion: "Accordions",
-  background: "Backgrounds",
-  "bento-grid": "Bento grids",
-  button: "Buttons",
-  card: "Cards",
-  carousel: "Carousels",
-  container: "Containers",
-  fabs: "Floating actions",
-  "feature-cards": "Feature cards",
-  graphs: "Charts",
-  hero: "Heroes",
-  icon: "Icons",
-  image: "Images",
-  layout: "Layout",
-  list: "Lists",
-  overlay: "Overlays",
-  preloader: "Loaders",
-  progress: "Progress",
-  scroll: "Scroll",
-  section: "Sections",
-  skeleton: "Skeletons",
-  tabs: "Tabs",
-  text: "Text animations",
-  widget: "Widgets",
+export type ComponentGroupSlug = (typeof componentGroups)[number]["slug"];
+
+/** Every category, with its label and group. Categories with no published pages stay hidden. */
+export const componentCategories: Record<string, { title: string; group: ComponentGroupSlug }> = {
+  button: { title: "Buttons", group: "components" },
+  inputs: { title: "Inputs", group: "components" },
+  card: { title: "Cards", group: "components" },
+  widget: { title: "Widgets", group: "components" },
+  graphs: { title: "Charts", group: "components" },
+  list: { title: "Lists", group: "components" },
+  navigation: { title: "Navigation", group: "components" },
+  overlay: { title: "Overlays", group: "components" },
+  loading: { title: "Loading", group: "components" },
+  carousel: { title: "Carousels", group: "components" },
+  text: { title: "Text animations", group: "effects" },
+  image: { title: "Images", group: "effects" },
+  background: { title: "Backgrounds", group: "effects" },
+  scroll: { title: "Scroll", group: "effects" },
+  cursor: { title: "Cursor", group: "effects" },
+  motion: { title: "Motion", group: "effects" },
+  hero: { title: "Heroes", group: "sections" },
+  features: { title: "Features", group: "sections" },
+  "bento-grid": { title: "Bento grids", group: "sections" },
+  pricing: { title: "Pricing", group: "sections" },
+  faq: { title: "FAQ", group: "sections" },
+};
+
+export const categoryLabels: Record<string, string> = Object.fromEntries(
+  Object.entries(componentCategories).map(([slug, { title }]) => [slug, title]),
+);
+
+/**
+ * Categories that were folded into others. Their pages redirect (public/_redirects); this map
+ * keeps old gallery links such as /components?section=tabs pointing at the new category.
+ */
+export const renamedCategories: Record<string, string> = {
+  accordion: "faq",
+  container: "motion",
+  fabs: "navigation",
+  "feature-cards": "features",
+  icon: "button",
+  preloader: "loading",
+  progress: "loading",
+  section: "pricing",
+  skeleton: "loading",
+  tabs: "navigation",
 };
 
 function categoryTitle(slug: string) {
@@ -39,15 +76,28 @@ function categoryTitle(slug: string) {
   );
 }
 
+function groupOf(category: string) {
+  const slug = componentCategories[category]?.group ?? "components";
+  return componentGroups.find((group) => group.slug === slug) ?? componentGroups[0];
+}
+
 export function getComponentPlacement(doc: { slug: string }) {
   const category = doc.slug.match(/^\/docs\/([^/]+)\/[^/]+/)?.[1];
   if (!category) {
     throw new Error(`Missing or invalid component category: ${doc.slug}`);
   }
+  const group = groupOf(category);
   return {
-    collection: componentCollection,
+    collection: { slug: group.slug, title: group.title, description: group.description },
     section: { slug: category, title: categoryTitle(category) },
   };
+}
+
+/** Gallery filters from a URL, with old category names and mismatched groups corrected. */
+export function resolveBrowseFilters(collection: string, section: string) {
+  const category = renamedCategories[section] ?? section;
+  if (!category || !componentCategories[category]) return { collection, section: category };
+  return { collection: componentCategories[category].group, section: category };
 }
 
 export function getCollectionHref(collection?: string, section?: string, base = "/components") {
@@ -79,39 +129,44 @@ export type LibraryCollection = {
   sections: LibrarySection[];
 };
 
-/** Only categories with components get a navigation row. */
+/** One row per group, in catalog order; only categories with components get a row. */
 export function getLibraryCollections(items: ClassifiedComponent[]): LibraryCollection[] {
-  if (!items.length) return [];
-  const sections = [...new Set(items.map((item) => item.section))]
-    .map((slug) => {
-      const matching = items.filter((item) => item.section === slug);
-      return {
-        slug,
-        title: categoryTitle(slug),
-        href: getCollectionHref(componentCollection.slug, slug),
-        count: matching.length,
-        // A to Z, so the sidebar list and Back and Next share one order.
-        items: matching
-          .map(({ title, href }) => ({ title, href }))
-          .sort((a, b) => a.title.localeCompare(b.title)),
-      };
-    })
-    .sort((a, b) => a.title.localeCompare(b.title));
-  return [
-    {
-      ...componentCollection,
-      href: getCollectionHref(componentCollection.slug),
-      count: items.length,
-      sections,
-    },
-  ];
+  return componentGroups.flatMap((group) => {
+    const inGroup = items.filter((item) => item.collection === group.slug);
+    if (!inGroup.length) return [];
+    const sections = [...new Set(inGroup.map((item) => item.section))]
+      .map((slug) => {
+        const matching = inGroup.filter((item) => item.section === slug);
+        return {
+          slug,
+          title: categoryTitle(slug),
+          href: getCollectionHref(group.slug, slug),
+          count: matching.length,
+          // A to Z, so the sidebar list and Back and Next share one order.
+          items: matching
+            .map(({ title, href }) => ({ title, href }))
+            .sort((a, b) => a.title.localeCompare(b.title)),
+        };
+      })
+      .sort((a, b) => a.title.localeCompare(b.title));
+    return [
+      {
+        slug: group.slug,
+        title: group.title,
+        description: group.description,
+        href: getCollectionHref(group.slug),
+        count: inGroup.length,
+        sections,
+      },
+    ];
+  });
 }
 
 /** Category index pages (/docs/text) open the gallery filtered to that category. */
 export const legacyCategoryViews: Record<string, { collection: string; section?: string }> =
   Object.fromEntries(
-    Object.keys(categoryLabels).map((slug) => [
+    Object.entries(componentCategories).map(([slug, { group }]) => [
       slug,
-      { collection: componentCollection.slug, section: slug },
+      { collection: group, section: slug },
     ]),
   );

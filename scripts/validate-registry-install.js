@@ -13,10 +13,10 @@ const INSTALL_FIXTURES = [
   {
     id: "simple",
     label: "modular preloader + bundled hooks",
-    item: "preloader/split-reveal.json",
+    item: "loading/split-reveal.json",
     expectFiles: [
-      "components/animata/preloader/split-reveal.tsx",
-      "components/animata/preloader/split-reveal.css",
+      "components/animata/loading/split-reveal.tsx",
+      "components/animata/loading/split-reveal.css",
       "hooks/use-lock-body.ts",
       "hooks/use-prefers-reduced-motion.ts",
     ],
@@ -42,8 +42,11 @@ const INSTALL_FIXTURES = [
   {
     id: "co-located-shared",
     label: "co-located helper rewritten to ./shared",
-    item: "tabs/fluid-tabs.json",
-    expectFiles: ["components/animata/tabs/fluid-tabs.tsx", "components/animata/tabs/shared.ts"],
+    item: "navigation/fluid-tabs.json",
+    expectFiles: [
+      "components/animata/navigation/fluid-tabs.tsx",
+      "components/animata/navigation/shared.ts",
+    ],
     expectDeps: ["lucide-react", "motion"],
   },
   {

@@ -1,6 +1,6 @@
 "use client";
 
-import Marquee from "@/animata/container/marquee";
+import Marquee from "@/animata/motion/marquee";
 import Counter, { Formatter } from "@/animata/text/counter";
 import { GitHubStarLink } from "@/components/github-star-link";
 import { useHomeStats } from "./home-stats";
