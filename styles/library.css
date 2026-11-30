@@ -2392,7 +2392,7 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
   right: 24px;
   bottom: 24px;
   z-index: var(--layer-toolbar);
-  width: 344px;
+  width: 368px;
   box-sizing: border-box;
   padding: 16px;
   border-radius: 22px;
@@ -2463,7 +2463,7 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
 .signup-toast-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "field submit" "later later";
+  grid-template-areas: "field submit";
   gap: 6px;
   margin-top: 14px;
 }
@@ -2511,6 +2511,7 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
   opacity: 0.6;
 }
 .signup-toast-later {
+  display: none;
   grid-area: later;
   justify-self: start;
   height: 28px;
@@ -2534,6 +2535,7 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
   flex-shrink: 0;
   width: 32px;
   height: 32px;
+  margin: -6px -6px 0 0;
   border-radius: 999px;
   color: hsl(var(--muted-foreground));
 }
@@ -2570,7 +2572,11 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
     margin: 0;
     font-size: 15px;
   }
+  .signup-toast-dismiss {
+    display: none;
+  }
   .signup-toast-later {
+    display: block;
     background: hsl(var(--shade));
     color: hsl(var(--foreground));
     font-weight: 500;

@@ -110,6 +110,15 @@ function SignupCard({ onDismiss, onClose }: { onDismiss: () => void; onClose: ()
               <h2>Get new components by email</h2>
               <p>One email when something ships. Unsubscribe anytime.</p>
             </div>
+            {/* Desktop closes from the corner; phones get Not now beside Subscribe instead. */}
+            <button
+              type="button"
+              className="signup-toast-close signup-toast-dismiss"
+              aria-label="Close"
+              onClick={onDismiss}
+            >
+              <X size={14} strokeWidth={2.25} aria-hidden="true" />
+            </button>
           </div>
           <form className="signup-toast-form" onSubmit={submit} noValidate>
             <label htmlFor="signup-toast-email" className="sr-only">
