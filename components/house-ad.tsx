@@ -4,11 +4,9 @@ import { Loader2 } from "lucide-react";
 import { type FormEvent, useId, useState } from "react";
 
 import { GitHubStarLink } from "@/components/github-star-link";
-import { GITHUB_STARS } from "@/config/github-stars";
+import { useGitHubStars } from "@/hooks/use-github-stars";
 import useNewsletterSubscription from "@/hooks/use-newsletter-subscription";
 import { isSubscribed, useSubscribed } from "@/lib/visitor";
-
-const STARS = GITHUB_STARS.toLocaleString("en-US");
 
 function StarIcon({ className }: { className?: string }) {
   return (
@@ -19,6 +17,7 @@ function StarIcon({ className }: { className?: string }) {
 }
 
 function StarAd({ source }: { source: string }) {
+  const stars = useGitHubStars().toLocaleString("en-US");
   return (
     <div className="house-ad" data-variant="star">
       <p className="house-ad-kicker">Open source, MIT</p>
@@ -33,7 +32,7 @@ function StarAd({ source }: { source: string }) {
           <StarIcon className="house-ad-star-icon" />
           Star on GitHub
         </span>
-        <span className="house-ad-star-count">{STARS}</span>
+        <span className="house-ad-star-count">{stars}</span>
       </GitHubStarLink>
     </div>
   );
