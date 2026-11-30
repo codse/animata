@@ -3,6 +3,7 @@
 import { Check, Loader2, X } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 
+import { Icons } from "@/components/icons";
 import useNewsletterSubscription from "@/hooks/use-newsletter-subscription";
 import { isSubscribed } from "@/lib/visitor";
 
@@ -106,7 +107,7 @@ function SignupCard({ onDismiss, onClose }: { onDismiss: () => void; onClose: ()
         <>
           <div className="signup-toast-row">
             <span className="signup-toast-mark" aria-hidden="true">
-              <span className="signup-toast-ring" />
+              <Icons.logo className="signup-toast-logo" />
             </span>
             <div className="signup-toast-copy">
               <h2>Get new components by email</h2>

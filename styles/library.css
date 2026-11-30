@@ -2424,18 +2424,9 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
   border-radius: 12px;
   background: hsl(var(--shade));
 }
-.signup-toast-ring {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: conic-gradient(#ffcc00, #e8664a, #8b7cf6, #5fb3a1, #ffcc00);
-  mask: radial-gradient(circle, transparent 7px, #000 7.5px);
-  animation: signup-toast-spin 3s linear infinite;
-}
-@keyframes signup-toast-spin {
-  to {
-    transform: rotate(360deg);
-  }
+.signup-toast-logo {
+  width: 28px;
+  height: 28px;
 }
 .signup-toast-done {
   background: hsl(158 40% 45% / 0.16);
@@ -2585,8 +2576,7 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .signup-toast,
-  .signup-toast-ring {
+  .signup-toast {
     animation: none;
   }
 }
