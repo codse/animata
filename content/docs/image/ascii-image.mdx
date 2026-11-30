@@ -95,7 +95,7 @@ The presets:
     Text alternative for the image.
   </PropsTable.Row>
   <PropsTable.Row prop="charset" type='"ascii" | "blocks" | "braille" | string' default='"ascii"'>
-    Characters to draw with. They are ordered by measured ink, so any order works.
+    Characters to draw with. They are ordered by measured ink, so any order works. Past 256 characters, 256 are kept, spread from lightest to densest.
   </PropsTable.Row>
   <PropsTable.Row prop="size" type="number" default="12">
     Cell height in CSS pixels. The width is the font's character width.

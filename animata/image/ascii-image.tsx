@@ -30,6 +30,7 @@ export interface AsciiImageProps
   /**
    * Characters to draw with: a preset, or your own string. They are ordered
    * by how much ink each one covers in the element's font, so any order works.
+   * Past 256 characters, 256 are kept, spread from lightest to densest.
    */
   charset?: AsciiCharset | (string & {});
   /** Cell height in CSS pixels. The width is the font's character width. */
@@ -42,6 +43,8 @@ export interface AsciiImageProps
 
 /** Entries in the tone lookup row. */
 const STEPS = 64;
+/** Glyph indices are stored in one byte each. */
+const MAX_GLYPHS = 256;
 
 /**
  * Paints one cell per character, sorted by measured ink, plus a lookup row
@@ -86,6 +89,15 @@ function atlasPainter(characters: string, size: number): ShaderTexturePainter {
       return { glyph, cover: ink / 255 / (width * height) };
     });
     measured.sort((a, b) => a.cover - b.cover);
+    // The lookup row stores glyph indices in single bytes, so keep at most
+    // 256 characters, spread evenly from lightest to densest.
+    if (measured.length > MAX_GLYPHS) {
+      const kept = Array.from(
+        { length: MAX_GLYPHS },
+        (_, i) => measured[Math.round((i * (measured.length - 1)) / (MAX_GLYPHS - 1))],
+      );
+      measured.splice(0, measured.length, ...kept);
+    }
     const densest = measured[measured.length - 1].cover || 1;
     const covers = measured.map((entry) => entry.cover / densest);
 
@@ -177,7 +189,7 @@ export default function AsciiImage({
   className,
   ...props
 }: AsciiImageProps) {
-  const characters = charset in CHARSETS ? CHARSETS[charset as AsciiCharset] : charset;
+  const characters = Object.hasOwn(CHARSETS, charset) ? CHARSETS[charset as AsciiCharset] : charset;
   const cellSize = Math.max(4, size);
   return (
     <ShaderSurface
