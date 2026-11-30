@@ -28,6 +28,14 @@ const ibmPlex = IBM_Plex_Sans({
   preload: false,
 });
 
+/** JSON that is safe inside an inline script: nothing in it can close the tag or end a line. */
+function scriptJson(value: unknown) {
+  return JSON.stringify(value).replace(
+    /[<>&/\u2028\u2029]/g,
+    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`,
+  );
+}
+
 /** Old gallery filters and the paths that replaced them, for the bootstrap script. */
 const legacyBrowsePaths = {
   s: Object.fromEntries(
@@ -135,7 +143,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
         <script
           // biome-ignore lint/security/noDangerouslySetInnerHtml: static, first-party bootstrap.
           dangerouslySetInnerHTML={{
-            __html: `(function(){var p=new URLSearchParams(location.search),m=${JSON.stringify(legacyBrowsePaths)},t=/^\\/(components\\/?)?$/.test(location.pathname)&&(m.s[p.get("section")]||m.c[p.get("collection")]);if(t){p.delete("section");p.delete("collection");var q=p.toString();location.replace(t+(q?"?"+q:""));return}if(/^\\/((components|effects|sections)(\\/[^/]+)?\\/?)?$/.test(location.pathname)&&/[?&](q|sort)=/.test(location.search))document.documentElement.dataset.browseQuery=""})();try{if(localStorage.getItem("animata:sidebar")==="collapsed")document.documentElement.dataset.sidebar="collapsed"}catch(e){}`,
+            __html: `(function(){var p=new URLSearchParams(location.search),m=${scriptJson(legacyBrowsePaths)},t=/^\\/(components\\/?)?$/.test(location.pathname)&&(m.s[p.get("section")]||m.c[p.get("collection")]);if(t){p.delete("section");p.delete("collection");var q=p.toString();location.replace(t+(q?"?"+q:""));return}if(/^\\/((components|effects|sections)(\\/[^/]+)?\\/?)?$/.test(location.pathname)&&/[?&](q|sort)=/.test(location.search))document.documentElement.dataset.browseQuery=""})();try{if(localStorage.getItem("animata:sidebar")==="collapsed")document.documentElement.dataset.sidebar="collapsed"}catch(e){}`,
           }}
         />
       </head>
