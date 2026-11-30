@@ -2245,7 +2245,8 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
 }
 
 /* Home: one row across the top in place of the sidebar, and the page runs full width. Phones keep
-   the menu bar and its drawer. */
+   the menu bar and its drawer. The row's content keeps to the page frame, so the wordmark and the
+   tools line up with the sections below on wide windows. */
 .home-bar {
   display: none;
 }
@@ -2257,43 +2258,129 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
     position: sticky;
     top: 0;
     z-index: var(--layer-mobile-header);
-    display: flex;
+    display: block;
+    background: hsl(var(--background) / 0.82);
+    backdrop-filter: blur(16px) saturate(1.4);
+  }
+  .home-bar-inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    column-gap: var(--space-lg);
     align-items: center;
-    gap: var(--space-xl);
-    height: 48px;
-    padding: 0 var(--gutter);
-    background: hsl(var(--background) / 0.85);
-    backdrop-filter: blur(12px);
+    height: 64px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 var(--space-2xl);
+  }
+  /* Too narrow to center the pill between equal sides: it takes the space that is left. */
+  @media (max-width: 1023px) {
+    .home-bar-inner {
+      grid-template-columns: auto 1fr auto;
+      padding: 0 var(--space-xl);
+    }
   }
   .home-bar .library-wordmark {
-    font-size: 22px;
+    justify-self: start;
+    font-size: 24px;
   }
+  /* The groups sit on a shade track; the hovered one lifts onto a raised pill. */
   .home-bar-links {
     display: flex;
-    gap: var(--space-xs);
+    justify-self: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    background: hsl(var(--shade));
   }
-  .home-bar-links a,
-  .home-bar-github {
+  .home-bar-links a {
     display: inline-flex;
     align-items: center;
     height: 32px;
-    padding: 0 10px;
-    border-radius: var(--radius-inner);
+    padding: 0 14px;
+    border-radius: 999px;
     font-size: 14px;
+    font-weight: 500;
     color: hsl(var(--muted-foreground));
     transition:
-      background-color 130ms,
-      color 130ms;
+      background-color 150ms,
+      color 150ms,
+      box-shadow 150ms;
   }
-  .home-bar-links a:hover,
-  .home-bar-github:hover {
-    background: hsl(var(--shade-hover));
+  .home-bar-links a:hover {
+    background: hsl(var(--raised));
     color: hsl(var(--foreground));
+    box-shadow: var(--elevation-raise);
+  }
+  .home-bar-links a:focus-visible,
+  .home-bar-github:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
   .home-bar-tools {
     display: flex;
     align-items: center;
-    gap: var(--space-xs);
-    margin-left: auto;
+    justify-self: end;
+    gap: var(--space-sm);
+  }
+  /* Search folds to its icon and shortcut; the palette it opens says the rest. */
+  .home-bar-search {
+    position: relative;
+  }
+  .home-bar-search > svg {
+    position: absolute;
+    z-index: 1;
+    top: 10px;
+    left: 12px;
+    color: hsl(var(--muted-foreground));
+    pointer-events: none;
+  }
+  .home-bar-search > button {
+    width: auto;
+    height: 36px;
+    max-height: none;
+    padding: 0 6px 0 36px;
+    border: 0;
+    border-radius: 999px;
+    background: hsl(var(--shade));
+  }
+  .home-bar-search > button:hover {
+    background: hsl(var(--shade-hover));
+  }
+  .home-bar-search > button > span {
+    display: none;
+  }
+  .home-bar-search kbd {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: hsl(var(--raised));
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: hsl(var(--muted-foreground));
+  }
+  .home-bar-tools > button {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+  }
+  /* The one solid control in the row. */
+  .home-bar-github {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: hsl(var(--foreground));
+    color: hsl(var(--background));
+    font-size: 14px;
+    font-weight: 600;
+    transition: opacity 150ms;
+  }
+  .home-bar-github:hover {
+    opacity: 0.88;
   }
 }

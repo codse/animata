@@ -106,31 +106,39 @@ function SidebarCategory({
   );
 }
 
-/** The home page leads with its hero, so it trades the sidebar for one row across the top. */
+/**
+ * The home page leads with its hero, so it trades the sidebar for one row across the top: the
+ * wordmark, the library's groups in a pill at the center, and the tools on the right.
+ */
 function HomeBar() {
   return (
     <header className="home-bar">
-      <Link
-        href="/"
-        aria-label="Animata home"
-        className={cn("library-wordmark", brandLabelClassName)}
-      >
-        animata<span className="brand-period">.</span>
-      </Link>
-      <nav aria-label="Library" className="home-bar-links">
-        {componentGroups.map((group) => (
-          <Link key={group.slug} href={group.href}>
-            {group.title}
-          </Link>
-        ))}
-        <Link href="/docs/setup">Docs</Link>
-      </nav>
-      <div className="home-bar-tools">
-        <CommandMenu />
-        <GitHubStarLink source="home_bar" className="home-bar-github">
-          <span className="sr-only">GitHub</span>
-        </GitHubStarLink>
-        <ModeToggle />
+      <div className="home-bar-inner">
+        <Link
+          href="/"
+          aria-label="Animata home"
+          className={cn("library-wordmark", brandLabelClassName)}
+        >
+          animata<span className="brand-period">.</span>
+        </Link>
+        <nav aria-label="Library" className="home-bar-links">
+          {componentGroups.map((group) => (
+            <Link key={group.slug} href={group.href}>
+              {group.title}
+            </Link>
+          ))}
+          <Link href="/docs/setup">Docs</Link>
+        </nav>
+        <div className="home-bar-tools">
+          <div className="home-bar-search">
+            <Search size={16} aria-hidden="true" />
+            <CommandMenu aria-label="Search components" />
+          </div>
+          <ModeToggle />
+          <GitHubStarLink source="home_bar" className="home-bar-github">
+            Star
+          </GitHubStarLink>
+        </div>
       </div>
     </header>
   );
