@@ -186,6 +186,15 @@
   --dial-surface-active: hsl(var(--shade-strong));
   --dial-surface-subtle: hsl(var(--background) / 0.6);
 }
+/* A long label gives way to its control: it ends in an ellipsis, and the toggle keeps its size. */
+.stage-panel .dialkit-labeled-control-label {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 /* A text prop is one row like the other controls: its name, then the value on one line ending in
    an ellipsis. Editing scrolls the line sideways; the row never changes height. A focused field
    rises like the other focused fields instead of DialKit's underline. */
