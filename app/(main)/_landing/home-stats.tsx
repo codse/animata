@@ -6,8 +6,6 @@ import { createContext, use } from "react";
 export type HomeStats = {
   componentCount: number;
   componentsFormatted: string;
-  githubStars: number;
-  githubStarsFormatted: string;
   componentsHref: string;
   categories: { label: string; href: string; count: number }[];
 };

@@ -3,6 +3,7 @@
 import Marquee from "@/animata/motion/marquee";
 import Counter, { Formatter } from "@/animata/text/counter";
 import { GitHubStarLink } from "@/components/github-star-link";
+import { useGitHubStars } from "@/hooks/use-github-stars";
 import { useHomeStats } from "./home-stats";
 
 // All 44 contributors
@@ -98,7 +99,8 @@ function Stat({ value, label, delay }: { value: number; label: string; delay: nu
 }
 
 export default function OpenSourceSection() {
-  const { githubStars, componentCount } = useHomeStats();
+  const { componentCount } = useHomeStats();
+  const githubStars = useGitHubStars();
   return (
     <section className="border-t border-border py-20 sm:py-24 lg:py-32">
       <SquircleClipDef />
