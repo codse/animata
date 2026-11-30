@@ -3,6 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   BookOpen,
+  ChevronRight,
   Compass,
   FileClock,
   Github,
@@ -24,7 +25,11 @@ import { LibraryBrowseLink as Link } from "@/components/library-transitions";
 import { ModeToggle } from "@/components/mode-toggle";
 import { useMounted } from "@/hooks/use-mounted";
 import { brandLabelClassName } from "@/lib/brand-label";
-import { type LibraryCollection, legacyCategoryViews } from "@/lib/component-taxonomy";
+import {
+  type LibraryCollection,
+  type LibrarySection,
+  legacyCategoryViews,
+} from "@/lib/component-taxonomy";
 import { toggleSidebar, useSidebarCollapsed } from "@/lib/sidebar-state";
 import { cn } from "@/lib/utils";
 
@@ -39,6 +44,64 @@ function getMobileSnapshot() {
 }
 function getServerSnapshot() {
   return false;
+}
+
+function SidebarCategory({
+  id,
+  category,
+  pathname,
+  selected,
+  open,
+  onToggle,
+}: {
+  id: string;
+  category: LibrarySection;
+  pathname: string;
+  selected: boolean;
+  open: boolean;
+  onToggle: (open: boolean) => void;
+}) {
+  return (
+    <div className="sidebar-category" data-open={open || undefined}>
+      <div className="sidebar-category-row">
+        <button
+          type="button"
+          className="sidebar-disclosure"
+          aria-expanded={open}
+          aria-controls={id}
+          aria-label={`${open ? "Hide" : "Show"} ${category.title}`}
+          onClick={() => onToggle(!open)}
+        >
+          <ChevronRight aria-hidden="true" />
+        </button>
+        <Link
+          href={category.href}
+          scroll={false}
+          className="sidebar-link"
+          aria-current={selected ? "page" : undefined}
+          onClick={() => onToggle(true)}
+        >
+          {category.title}
+          <span className="sidebar-count">{category.count}</span>
+        </Link>
+      </div>
+      <div className="sidebar-items" id={id} inert={!open}>
+        <ul>
+          {category.items.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                className="sidebar-item"
+                aria-current={pathname === item.href ? "page" : undefined}
+              >
+                {item.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
 }
 
 export function LibraryNavigation({ collections }: { collections: LibraryCollection[] }) {
@@ -64,6 +127,8 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
   const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const collapsed = useSidebarCollapsed();
+  // A category opens while it holds the page or is selected; a chevron click overrides that.
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
       if (event.key === "\\" && (event.metaKey || event.ctrlKey)) {
@@ -162,22 +227,24 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
           <div key={group.slug} className="sidebar-primary">
             {/* A plain label: Browse > Components already opens the whole gallery. */}
             <h2 className="sidebar-section-label">{group.title}</h2>
-            {group.sections.map((category) => (
-              <Link
-                key={category.slug}
-                href={category.href}
-                scroll={false}
-                className="sidebar-link"
-                aria-current={
-                  activeCollection === group.slug && activeSection === category.slug
-                    ? "page"
-                    : undefined
-                }
-              >
-                {category.title}
-                <span className="sidebar-count">{category.count}</span>
-              </Link>
-            ))}
+            {group.sections.map((category) => {
+              const key = `${group.slug}/${category.slug}`;
+              const holdsPage = category.items.some((item) => item.href === pathname);
+              // On a component page the component row takes the selection, not its category.
+              const selected =
+                !holdsPage && activeCollection === group.slug && activeSection === category.slug;
+              return (
+                <SidebarCategory
+                  key={key}
+                  id={`sidebar-${key.replace("/", "-")}`}
+                  category={category}
+                  pathname={pathname}
+                  selected={selected}
+                  open={openSections[key] ?? (holdsPage || selected)}
+                  onToggle={(open) => setOpenSections((sections) => ({ ...sections, [key]: open }))}
+                />
+              );
+            })}
           </div>
         ))}
         <div className="sidebar-primary">
