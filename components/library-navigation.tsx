@@ -198,9 +198,16 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
   // The drawer's list mounts after its portal does, so effects that need the element follow it.
   const [navigationElement, setNavigationElement] = useState<HTMLElement | null>(null);
   // One stable callback, so React attaches the list once instead of on every render.
+  // The desktop list and the drawer's can both be mounted while the drawer animates out, so a list
+  // that detaches clears the shared reference only if it still holds it.
   const attachNavigation = useCallback((element: HTMLElement | null) => {
+    if (!element) return;
     navigationRef.current = element;
     setNavigationElement(element);
+    return () => {
+      if (navigationRef.current === element) navigationRef.current = null;
+      setNavigationElement((current) => (current === element ? null : current));
+    };
   }, []);
   // The scrollbar's width where it takes room, so the list's right inset can give it back, and
   // which edges have more list behind them, so only those fade.
