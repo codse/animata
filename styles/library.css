@@ -538,7 +538,7 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   clip-path: inset(0 10px);
 }
 @media (max-width: 767px) {
-  .workbench-collection-crumb {
+  .workbench-crumbs .workbench-collection-crumb {
     display: none;
   }
 }
@@ -1391,10 +1391,37 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   line-height: var(--app-ui-label-line, 16px);
   font-weight: var(--app-ui-medium, 500);
 }
-.workbench-breadcrumb a {
+/* Earlier steps are muted links with a quiet chevron after each; the page itself is plain text in
+   the foreground color, and only it shortens when the row runs out of room. */
+.workbench-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.workbench-crumbs li {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
   color: hsl(var(--muted-foreground));
 }
-.workbench-breadcrumb a:hover {
+.workbench-crumbs li svg {
+  flex: none;
+  opacity: 0.5;
+}
+.workbench-crumbs li[aria-current="page"] {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: hsl(var(--foreground));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workbench-crumbs a {
+  transition: color 150ms ease;
+}
+.workbench-crumbs a:hover {
   color: hsl(var(--foreground));
 }
 .workbench-github {
@@ -1566,34 +1593,40 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   gap: var(--space-sm);
   margin-top: 24px;
 }
+/* A split button in one outline: the page copy, a hairline, then a chevron that opens the rest. */
 .copy-for-ai {
   display: flex;
-  align-items: center;
-  gap: 2px;
+  align-items: stretch;
+  height: 32px;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-inner);
   font-size: var(--app-ui-label-size, 13px);
   line-height: var(--app-ui-label-line, 16px);
-  color: hsl(var(--muted-foreground));
+  font-weight: var(--app-ui-medium, 500);
+  color: hsl(var(--foreground));
 }
 .copy-for-ai :is(button, a) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 32px;
-  padding: 0 8px;
-  border-radius: var(--radius-inner);
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
+  padding: 0 10px;
+  transition: background-color 150ms ease;
 }
-/* A split button: the page copy, then a chevron that opens the rest. */
+.copy-for-ai > button:first-child {
+  border-radius: calc(var(--radius-inner) - 1px) 0 0 calc(var(--radius-inner) - 1px);
+}
 .copy-for-ai .copy-for-ai-more {
-  width: 28px;
+  width: 30px;
   padding: 0;
   justify-content: center;
+  border-left: 1px solid hsl(var(--border));
+  border-radius: 0 calc(var(--radius-inner) - 1px) calc(var(--radius-inner) - 1px) 0;
+}
+.copy-for-ai :is(button, a) svg {
+  color: hsl(var(--muted-foreground));
 }
 .copy-for-ai :is(button, a):hover,
 .copy-for-ai .copy-for-ai-more[data-state="open"] {
-  color: hsl(var(--foreground));
   background: hsl(var(--shade-hover));
 }
 .copy-for-ai :is(button, a):focus-visible {
