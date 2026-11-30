@@ -1413,9 +1413,6 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
     outline: 2px solid hsl(var(--foreground));
     outline-offset: -2px;
   }
-  .collection-menu .copy-menu-item {
-    height: 44px;
-  }
   /* The breadcrumb sticks under the mobile header instead of sliding beneath it. */
   .library-main .workbench-breadcrumb {
     top: 56px;
@@ -1777,17 +1774,19 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   outline: 2px solid hsl(var(--foreground));
   outline-offset: 2px;
 }
+/* Copy page's menu: the same shade surface and 36px rows as the collection picker. Every row has a
+   16px icon in one column; the handoffs sit under a small "Open in" label. */
 .copy-menu {
   z-index: var(--layer-scrim);
-  min-width: 232px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 224px;
   padding: 4px;
-  border-radius: var(--radius-control);
-  background: hsl(var(--raised));
+  border-radius: 12px;
+  background: hsl(var(--shade));
   box-shadow: var(--elevation-float);
   color: hsl(var(--foreground));
-  font-size: var(--app-ui-label-size, 13px);
-  line-height: var(--app-ui-label-line, 16px);
-  font-weight: var(--app-ui-medium, 500);
   transform-origin: var(--radix-dropdown-menu-content-transform-origin);
   animation: copy-menu-in 140ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1801,16 +1800,22 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 32px;
+  height: 36px;
   padding: 0 10px;
-  border-radius: var(--radius-inner);
+  border-radius: 8px;
   outline: none;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: var(--app-ui-medium, 500);
   cursor: pointer;
   user-select: none;
+  transition: background-color 120ms;
 }
 .copy-menu-item svg {
   flex: none;
   color: hsl(var(--muted-foreground));
+  stroke-width: 1.75;
+  transition: color 120ms;
 }
 .copy-menu-item[data-highlighted] {
   background: hsl(var(--shade-hover));
@@ -1818,21 +1823,81 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .copy-menu-item[data-highlighted] svg {
   color: hsl(var(--foreground));
 }
-.copy-menu-icon {
-  flex: none;
-  width: 14px;
+.copy-menu-label {
+  padding: 10px 10px 4px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: var(--app-ui-medium, 500);
+  color: hsl(var(--muted-foreground));
 }
-.copy-menu .copy-menu-trail {
+/* The collection picker's menu: the shade track of a segmented control, the current collection a
+   raised pill on it, the rest muted until hovered. */
+.collection-menu {
+  z-index: var(--layer-scrim);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 208px;
+  padding: 4px;
+  border-radius: 12px;
+  background: hsl(var(--shade));
+  box-shadow: var(--elevation-float);
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+  animation: copy-menu-in 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.collection-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  outline: none;
+  color: hsl(var(--muted-foreground));
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: var(--app-ui-medium, 500);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+.collection-menu-item[data-highlighted] {
+  background: hsl(var(--shade-hover));
+  color: hsl(var(--foreground));
+}
+.collection-menu-item[aria-current] {
+  background: hsl(var(--raised));
+  box-shadow: var(--elevation-raise);
+  color: hsl(var(--foreground));
+}
+/* A finger's row on phones. */
+@media (max-width: 767px) {
+  .collection-menu-item {
+    height: 40px;
+  }
+}
+.collection-menu-count {
   margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
 }
-.copy-menu-separator {
-  height: 1px;
-  margin: 4px -4px;
-  background: hsl(var(--border));
+/* Radix moves focus with the pointer, so the ring shows only when the keyboard is driving. */
+.collection-menu[data-input="keyboard"] .collection-menu-item[data-highlighted],
+.copy-menu[data-input="keyboard"] .copy-menu-item[data-highlighted] {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: -2px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .copy-menu {
+  .copy-menu,
+  .collection-menu {
     animation: none;
+  }
+  .collection-menu-item {
+    transition: none;
   }
 }
 .workbench-tabs.t-tabs {
@@ -1960,12 +2025,13 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .library-sidebar-mobile .sidebar-colophon {
   min-height: 44px;
 }
-.library-mobile-bar > button {
+/* The menu button is a round 44px target; the collection picker beside it keeps its own shape. */
+.library-mobile-bar > button:last-child {
   min-width: 44px;
   min-height: 44px;
   border-radius: 50%;
 }
-.library-mobile-bar > button:active,
+.library-mobile-bar > button:last-child:active,
 .sidebar-dismiss:active {
   background: hsl(var(--shade-strong));
 }
