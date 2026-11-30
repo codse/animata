@@ -6,7 +6,7 @@ import { type FormEvent, useId, useState } from "react";
 import { GitHubStarLink } from "@/components/github-star-link";
 import { GITHUB_STARS } from "@/config/github-stars";
 import useNewsletterSubscription from "@/hooks/use-newsletter-subscription";
-import { isSubscribed } from "@/lib/visitor";
+import { isSubscribed, useSubscribed } from "@/lib/visitor";
 
 const STARS = GITHUB_STARS.toLocaleString("en-US");
 
@@ -39,12 +39,13 @@ function StarAd({ source }: { source: string }) {
   );
 }
 
-function EmailAd({ source }: { source: string }) {
+function EmailAd({ source, onSubmit }: { source: string; onSubmit: () => void }) {
   const { isLoading, error, success, addSubscriber, setEmail, email } =
     useNewsletterSubscription(source);
   const inputId = useId();
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    onSubmit();
     addSubscriber();
   };
   return (
@@ -97,11 +98,14 @@ function EmailAd({ source }: { source: string }) {
  */
 export function HouseAd({ source }: { source: string }) {
   // Only rendered on the client after the ad fails, so a random pick can't mismatch the server.
-  // A subscriber is never asked again; they get the star card.
+  // A subscriber is never asked again; they get the star card, and an email card already on screen
+  // turns into one when another form subscribes. The card that took the address keeps its answer.
   const [variant] = useState(() => (isSubscribed() || Math.random() < 0.5 ? "star" : "email"));
-  return variant === "star" ? (
+  const subscribed = useSubscribed();
+  const [submitted, setSubmitted] = useState(false);
+  return variant === "star" || (subscribed && !submitted) ? (
     <StarAd source={`${source}_star`} />
   ) : (
-    <EmailAd source={`${source}_email`} />
+    <EmailAd source={`${source}_email`} onSubmit={() => setSubmitted(true)} />
   );
 }

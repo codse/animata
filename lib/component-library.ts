@@ -68,9 +68,10 @@ export function getComponentLibrary(): LibraryComponent[] {
           collection: placement.collection.slug,
           section: placement.section.slug,
           story: getDocStory(doc.body),
-          // Missing from the map means it was added after the last sync: newest of all.
-          date:
-            (componentDates as Record<string, string>)[doc.slug] ?? doc.dateModified.slice(0, 10),
+          // The build fails when a published component is missing here, so this is never a guess.
+          // An edit must never make an old component look new, so there is no fallback to the
+          // page's modified day; a new page in development has no date until the sync runs.
+          date: (componentDates as Record<string, string>)[doc.slug] ?? "",
           featured: featuredOrder.includes(doc.slug) || doc.featured,
         };
       }),

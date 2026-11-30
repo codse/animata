@@ -33,7 +33,12 @@ export function ExitIntent() {
         return;
       }
     }
-    if (sessionStorage.getItem(SHOWN_KEY)) return;
+    try {
+      if (sessionStorage.getItem(SHOWN_KEY)) return;
+    } catch {
+      // Storage is blocked: skip the card rather than risk the layout.
+      return;
+    }
     const desktop = window.matchMedia("(min-width: 768px) and (pointer: fine)");
     let armed = false;
     const arm = window.setTimeout(() => {
@@ -43,7 +48,9 @@ export function ExitIntent() {
       if (!armed || !desktop.matches || event.clientY > 0) return;
       // Never stack over another dialog or menu the visitor has open.
       if (document.querySelector('[role="dialog"], [role="menu"]')) return;
-      sessionStorage.setItem(SHOWN_KEY, "1");
+      try {
+        sessionStorage.setItem(SHOWN_KEY, "1");
+      } catch {}
       document.documentElement.removeEventListener("mouseleave", leave);
       setVariant(VARIANTS[Math.floor(Math.random() * VARIANTS.length)]);
     };

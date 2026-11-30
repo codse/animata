@@ -41,11 +41,16 @@ export function SignupToast() {
 
   useEffect(() => {
     if (isSettled()) return;
-    let elapsed = Number(sessionStorage.getItem(ELAPSED_KEY)) || 0;
+    let elapsed = 0;
+    try {
+      elapsed = Number(sessionStorage.getItem(ELAPSED_KEY)) || 0;
+    } catch {}
     const timer = window.setInterval(() => {
       if (document.visibilityState !== "visible") return;
       elapsed += 1;
-      sessionStorage.setItem(ELAPSED_KEY, String(elapsed));
+      try {
+        sessionStorage.setItem(ELAPSED_KEY, String(elapsed));
+      } catch {}
       if (elapsed >= DELAY_SECONDS) {
         window.clearInterval(timer);
         if (!isSettled()) setOpen(true);

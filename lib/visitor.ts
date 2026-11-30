@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 /**
  * What this browser remembers about its visitor, kept in localStorage only: whether they
@@ -29,20 +29,34 @@ function write(storage: () => Storage, key: string, value: string) {
 const local = () => window.localStorage;
 const session = () => window.sessionStorage;
 
-/** Called by every sign-up form once an address is in, or was already. */
+const subscribers = new Set<() => void>();
+
+/** Called by every sign-up form once an address is in, or was already. Mounted forms hear it. */
 export function markSubscribed() {
   write(local, SUBSCRIBED_KEY, new Date().toISOString());
+  for (const notify of subscribers) notify();
+}
+
+/** Same-page forms through markSubscribed; other tabs through the storage event. */
+function onSubscribedChange(notify: () => void) {
+  subscribers.add(notify);
+  const fromOtherTab = (event: StorageEvent) => {
+    if (event.key === SUBSCRIBED_KEY) notify();
+  };
+  window.addEventListener("storage", fromOtherTab);
+  return () => {
+    subscribers.delete(notify);
+    window.removeEventListener("storage", fromOtherTab);
+  };
 }
 
 export function isSubscribed() {
   return read(local, SUBSCRIBED_KEY) !== null;
 }
 
-/** Whether this browser has subscribed; false on the server and the first render. */
+/** Whether this browser has subscribed, kept current while mounted; false on the server. */
 export function useSubscribed() {
-  const [subscribed, setSubscribed] = useState(false);
-  useEffect(() => setSubscribed(isSubscribed()), []);
-  return subscribed;
+  return useSyncExternalStore(onSubscribedChange, isSubscribed, () => false);
 }
 
 /**
