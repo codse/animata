@@ -2,6 +2,7 @@
 import { useState } from "react";
 
 import { trackEvent } from "@/lib/events";
+import { markSubscribed } from "@/lib/visitor";
 
 const plunkApiUrl = "https://next-api.useplunk.com/v1/track";
 const plunkApiKey = process.env.NEXT_PUBLIC_PLUNK_API_KEY;
@@ -58,6 +59,7 @@ export default function useNewsletterSubscription(source = "unknown") {
           name: "newsletter_subscribe",
           properties: { source },
         });
+        markSubscribed();
         setState({
           ...initialState,
           isLoading: false,
@@ -67,6 +69,8 @@ export default function useNewsletterSubscription(source = "unknown") {
       }
 
       if (response.status === 409) {
+        // Already on the list counts as subscribed, so the site stops asking.
+        markSubscribed();
         fail("This email is already subscribed.");
         return;
       }

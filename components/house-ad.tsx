@@ -6,6 +6,7 @@ import { type FormEvent, useId, useState } from "react";
 import { GitHubStarLink } from "@/components/github-star-link";
 import { GITHUB_STARS } from "@/config/github-stars";
 import useNewsletterSubscription from "@/hooks/use-newsletter-subscription";
+import { isSubscribed } from "@/lib/visitor";
 
 const STARS = GITHUB_STARS.toLocaleString("en-US");
 
@@ -96,7 +97,8 @@ function EmailAd({ source }: { source: string }) {
  */
 export function HouseAd({ source }: { source: string }) {
   // Only rendered on the client after the ad fails, so a random pick can't mismatch the server.
-  const [variant] = useState(() => (Math.random() < 0.5 ? "star" : "email"));
+  // A subscriber is never asked again; they get the star card.
+  const [variant] = useState(() => (isSubscribed() || Math.random() < 0.5 ? "star" : "email"));
   return variant === "star" ? (
     <StarAd source={`${source}_star`} />
   ) : (

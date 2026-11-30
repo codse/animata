@@ -4,15 +4,19 @@ import type { FormEvent } from "react";
 import { FooterSubscribe } from "@/components/footer-subscribe";
 import { PixelReveal } from "@/components/pixel-reveal";
 import useNewsletterSubscription from "@/hooks/use-newsletter-subscription";
+import { useSubscribed } from "@/lib/visitor";
 
 /** Sign-up at the end of the gallery, for readers who scrolled through every component. */
 export function GallerySubscribe() {
   const { isLoading, error, success, addSubscriber, setEmail, email } =
     useNewsletterSubscription("gallery_end");
+  // Someone who subscribed elsewhere isn't asked again; one who just signed up here sees it land.
+  const subscribed = useSubscribed();
   const submit = (event: FormEvent) => {
     event.preventDefault();
     addSubscriber();
   };
+  if (subscribed && !success) return null;
   return (
     <PixelReveal
       as="section"

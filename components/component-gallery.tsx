@@ -19,6 +19,7 @@ import {
 } from "@/components/library-transitions";
 import type { LibraryComponent } from "@/lib/component-library";
 import { getCollectionHref, type LibraryCollection } from "@/lib/component-taxonomy";
+import { isNewSince, usePreviousVisit } from "@/lib/visitor";
 
 const PAGE_SIZE = 24;
 
@@ -114,9 +115,12 @@ function GalleryEnd({ title }: { title: string }) {
 const GalleryTile = memo(function GalleryTile({
   item,
   showCategory,
+  isNew,
 }: {
   item: LibraryComponent;
   showCategory: boolean;
+  /** Added since the visitor's previous visit. */
+  isNew: boolean;
 }) {
   return (
     <li className="collection-item">
@@ -132,6 +136,11 @@ const GalleryTile = memo(function GalleryTile({
                 {item.title}
               </LibraryLink>
             </h2>
+            {isNew && (
+              <span className="collection-new">
+                <span className="sr-only">, </span>New
+              </span>
+            )}
           </div>
           {/* The same destination as the name, so it stays out of the tab order and the tree. */}
           <LibraryLink
@@ -185,11 +194,19 @@ const GalleryGrid = memo(function GalleryGrid({
   pending: boolean;
   showCategory: boolean;
 }) {
+  const previousVisit = usePreviousVisit();
   return (
     <ul className="collection-grid" data-pending={pending || undefined}>
       {/* The sponsor always takes the second place, whatever the filter or sort. */}
       {items.flatMap((item, index) => {
-        const tile = <GalleryTile key={item.href} item={item} showCategory={showCategory} />;
+        const tile = (
+          <GalleryTile
+            key={item.href}
+            item={item}
+            showCategory={showCategory}
+            isNew={isNewSince(item.date, previousVisit)}
+          />
+        );
         return index === 0 ? [tile, SPONSOR] : [tile];
       })}
     </ul>

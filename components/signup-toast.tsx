@@ -4,6 +4,7 @@ import { Check, Loader2, X } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 
 import useNewsletterSubscription from "@/hooks/use-newsletter-subscription";
+import { isSubscribed } from "@/lib/visitor";
 
 /** Seconds of the page in view before the card offers email updates. */
 const DELAY_SECONDS = 90;
@@ -12,11 +13,11 @@ const SNOOZE_MS = 30 * 24 * 60 * 60 * 1000;
 const STORAGE_KEY = "animata-signup-toast";
 const ELAPSED_KEY = "animata-signup-toast-elapsed";
 
-/** Subscribed, or dismissed within the snooze window. */
+/** Subscribed from any form, or dismissed within the snooze window. */
 function isSettled() {
+  if (isSubscribed()) return true;
   try {
     const value = localStorage.getItem(STORAGE_KEY);
-    if (value === "subscribed") return true;
     const dismissedAt = Number(value);
     return Number.isFinite(dismissedAt) && Date.now() - dismissedAt < SNOOZE_MS;
   } catch {
@@ -68,10 +69,6 @@ export function SignupToast() {
 function SignupCard({ onDismiss, onClose }: { onDismiss: () => void; onClose: () => void }) {
   const { isLoading, error, success, addSubscriber, setEmail, email } =
     useNewsletterSubscription("signup_toast");
-
-  useEffect(() => {
-    if (success) remember("subscribed");
-  }, [success]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();

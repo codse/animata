@@ -34,6 +34,7 @@ import {
 } from "@/lib/component-taxonomy";
 import { toggleSidebar, useSidebarCollapsed } from "@/lib/sidebar-state";
 import { cn } from "@/lib/utils";
+import { isNewSince, usePreviousVisit } from "@/lib/visitor";
 
 const mobileQuery = "(max-width: 767px)";
 function subscribeToViewport(onChange: () => void) {
@@ -55,6 +56,7 @@ function SidebarCategory({
   selected,
   open,
   onToggle,
+  previousVisit,
 }: {
   id: string;
   category: LibrarySection;
@@ -62,7 +64,10 @@ function SidebarCategory({
   selected: boolean;
   open: boolean;
   onToggle: (open: boolean) => void;
+  /** The visitor's previous visit; components added since are marked new. */
+  previousVisit: string | null;
 }) {
+  const hasNew = category.items.some((item) => isNewSince(item.date, previousVisit));
   return (
     <div className="sidebar-category" data-open={open || undefined}>
       <div className="sidebar-category-row">
@@ -84,6 +89,7 @@ function SidebarCategory({
           onClick={() => onToggle(true)}
         >
           {category.title}
+          {hasNew && <span className="sidebar-new-dot" title="New since your last visit" />}
           <span className="sidebar-count">{category.count}</span>
         </Link>
       </div>
@@ -97,6 +103,11 @@ function SidebarCategory({
                 aria-current={pathname === item.href ? "page" : undefined}
               >
                 {item.title}
+                {isNewSince(item.date, previousVisit) && (
+                  <span className="sidebar-new">
+                    <span className="sr-only">, </span>New
+                  </span>
+                )}
               </Link>
             </li>
           ))}
@@ -147,6 +158,8 @@ function HomeBar() {
 export function LibraryNavigation({ collections }: { collections: LibraryCollection[] }) {
   const pathname = usePathname().replace(/\/$/, "") || "/";
   const mounted = useMounted();
+  // Mounted on every page, so this also stamps the visit for next time.
+  const previousVisit = usePreviousVisit();
   const { collection: urlCollection, section: urlSection } = useGalleryFilters();
   // The static HTML has no query; highlight URL filters once hydrated.
   const collectionQuery = mounted ? urlCollection : "";
@@ -282,6 +295,7 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
                   selected={selected}
                   open={openSections[key] ?? (holdsPage || selected)}
                   onToggle={(open) => setOpenSections((sections) => ({ ...sections, [key]: open }))}
+                  previousVisit={previousVisit}
                 />
               );
             })}

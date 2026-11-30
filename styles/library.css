@@ -2965,3 +2965,39 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
     transform: translateY(var(--reel-end));
   }
 }
+
+/* New since the visitor's last visit: the brand yellow, the site's one highlight. A pill on gallery
+   tabs and sidebar rows, a dot beside a category that holds one. */
+.collection-new,
+.sidebar-new {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #ffcc00;
+  color: #141210;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.collection-new {
+  align-self: center;
+  margin-top: -10px;
+}
+.sidebar-new {
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+.sidebar-new-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: #ffcc00;
+}
