@@ -5,6 +5,7 @@ import React, { Suspense } from "react";
 
 import CarbonAds from "@/components/ads";
 import { GitHubStarLink } from "@/components/github-star-link";
+import { HouseAd } from "@/components/house-ad";
 import { cn } from "@/lib/utils";
 
 import ExitIntentModal from "./exit-intent-modal";
@@ -65,9 +66,10 @@ function Hero() {
           />
         </div>
 
-        {/* Carbon cover unit must stay above the fold per publisher docs */}
-        <div className="mt-8 flex justify-center">
-          <CarbonAds />
+        {/* Above the fold, in the same fixed box as the component pages, so the hero never
+            jumps when the ad loads, fails, or comes back a different size. */}
+        <div className="workbench-sponsor mx-auto mt-10 text-left">
+          <CarbonAds format="classic" fallback={<HouseAd source="home_house_ad" />} />
         </div>
       </div>
     </section>

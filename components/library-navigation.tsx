@@ -21,11 +21,17 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { DEMO_GROUPS, libraryDemoHref } from "@/app/demo/demos";
 import { CommandMenu } from "@/components/command-menu";
 import { useGalleryFilters } from "@/components/gallery-filters";
+import { GitHubStarLink } from "@/components/github-star-link";
 import { LibraryBrowseLink as Link } from "@/components/library-transitions";
 import { ModeToggle } from "@/components/mode-toggle";
 import { useMounted } from "@/hooks/use-mounted";
 import { brandLabelClassName } from "@/lib/brand-label";
-import { browseViews, type LibraryCollection, type LibrarySection } from "@/lib/component-taxonomy";
+import {
+  browseViews,
+  componentGroups,
+  type LibraryCollection,
+  type LibrarySection,
+} from "@/lib/component-taxonomy";
 import { toggleSidebar, useSidebarCollapsed } from "@/lib/sidebar-state";
 import { cn } from "@/lib/utils";
 
@@ -97,6 +103,36 @@ function SidebarCategory({
         </ul>
       </div>
     </div>
+  );
+}
+
+/** The home page leads with its hero, so it trades the sidebar for one row across the top. */
+function HomeBar() {
+  return (
+    <header className="home-bar">
+      <Link
+        href="/"
+        aria-label="Animata home"
+        className={cn("library-wordmark", brandLabelClassName)}
+      >
+        animata<span className="brand-period">.</span>
+      </Link>
+      <nav aria-label="Library" className="home-bar-links">
+        {componentGroups.map((group) => (
+          <Link key={group.slug} href={group.href}>
+            {group.title}
+          </Link>
+        ))}
+        <Link href="/docs/setup">Docs</Link>
+      </nav>
+      <div className="home-bar-tools">
+        <CommandMenu />
+        <GitHubStarLink source="home_bar" className="home-bar-github">
+          <span className="sr-only">GitHub</span>
+        </GitHubStarLink>
+        <ModeToggle />
+      </div>
+    </header>
   );
 }
 
@@ -310,10 +346,14 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
           </button>
         </Dialog.Trigger>
       </div>
-      {!isMobile && (
-        <aside id="library-navigation" className="library-sidebar">
-          {navigation}
-        </aside>
+      {pathname === "/" ? (
+        <HomeBar />
+      ) : (
+        !isMobile && (
+          <aside id="library-navigation" className="library-sidebar">
+            {navigation}
+          </aside>
+        )
       )}
       <AnimatePresence>
         {open && isMobile && (

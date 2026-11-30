@@ -2243,3 +2243,57 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
 .collection-results > .collection-end {
   margin-top: auto;
 }
+
+/* Home: one row across the top in place of the sidebar, and the page runs full width. Phones keep
+   the menu bar and its drawer. */
+.home-bar {
+  display: none;
+}
+@media (min-width: 768px) {
+  .library-shell:has(> .home-bar) .library-main {
+    margin-left: 0;
+  }
+  .home-bar {
+    position: sticky;
+    top: 0;
+    z-index: var(--layer-mobile-header);
+    display: flex;
+    align-items: center;
+    gap: var(--space-xl);
+    height: 48px;
+    padding: 0 var(--gutter);
+    background: hsl(var(--background) / 0.85);
+    backdrop-filter: blur(12px);
+  }
+  .home-bar .library-wordmark {
+    font-size: 22px;
+  }
+  .home-bar-links {
+    display: flex;
+    gap: var(--space-xs);
+  }
+  .home-bar-links a,
+  .home-bar-github {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: var(--radius-inner);
+    font-size: 14px;
+    color: hsl(var(--muted-foreground));
+    transition:
+      background-color 130ms,
+      color 130ms;
+  }
+  .home-bar-links a:hover,
+  .home-bar-github:hover {
+    background: hsl(var(--shade-hover));
+    color: hsl(var(--foreground));
+  }
+  .home-bar-tools {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-left: auto;
+  }
+}
