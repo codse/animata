@@ -1530,6 +1530,20 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .workbench-rail .house-ad {
   height: 360px;
 }
+/* Carbon styles its cover unit itself (image above copy in a narrow slot) and sets its theme on
+   the unit, so the rail overrides those variables to match the site's type and colors. Without
+   rich fields Carbon falls back to its responsive unit, a light card by default. */
+.workbench-rail #carbon-cover {
+  --carbon-font-family: var(--font-sans);
+  --carbon-font-size: 13px;
+}
+.workbench-rail #carbon-responsive {
+  --carbon-bg-primary: var(--preview-surface);
+  --carbon-bg-secondary: hsl(var(--muted));
+  --carbon-text-color: hsl(var(--foreground));
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
 .workbench-rail .ad-placeholder {
   height: 476px;
 }
