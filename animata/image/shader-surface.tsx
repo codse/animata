@@ -45,6 +45,21 @@ export interface ShaderState {
 }
 
 /**
+ * Paints an extra texture the shaders sample as a `sampler2D` uniform of the
+ * same name. It sizes and fills `canvas` itself, and may return uniforms it
+ * measured while painting, such as a cell size. It runs again when the
+ * element's classes or styles change (so a font class change repaints it),
+ * when fonts load, when the pixel ratio changes, and when `texturesKey`
+ * changes. Shaders read it with `texelFetch`; it has no mipmaps, and its rows
+ * run bottom-up like `gl_FragCoord`.
+ */
+export type ShaderTexturePainter = (
+  canvas: HTMLCanvasElement,
+  root: HTMLElement,
+  dpr: number,
+) => ShaderUniforms | undefined;
+
+/**
  * Draws one point per state texel instead of a full-screen pass, over the
  * paper color. `fragment` then shades each point and can read
  * `gl_PointCoord` and the vertex shader's outputs.
@@ -99,6 +114,10 @@ export interface ShaderSurfaceProps
   pointer?: boolean;
   state?: ShaderState;
   points?: ShaderPoints;
+  /** Extra textures by uniform name. */
+  textures?: Record<string, ShaderTexturePainter>;
+  /** Change it to repaint `textures`. */
+  texturesKey?: string;
   imgClassName?: string;
   onError?: (event: SyntheticEvent<HTMLImageElement | HTMLVideoElement>) => void;
 }
@@ -428,6 +447,7 @@ function render(
   output: CanvasRenderingContext2D,
   values: ShaderUniforms,
   points?: { state: WebGLTexture | null; count: number; paper: readonly number[] },
+  samplers: ReadonlyArray<readonly [string, WebGLTexture]> = [],
 ) {
   const { gl } = r;
   const { width, height } = output.canvas;
@@ -442,6 +462,12 @@ function render(
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.uniform1i(locate(r, program, "uImage"), 0);
   uploadUniforms(r, program, values);
+  samplers.forEach(([name, sampler], i) => {
+    gl.activeTexture(gl.TEXTURE2 + i);
+    gl.bindTexture(gl.TEXTURE_2D, sampler);
+    gl.uniform1i(locate(r, program, name), 2 + i);
+  });
+  gl.activeTexture(gl.TEXTURE0);
   if (points) {
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, points.state ?? r.rest);
@@ -662,7 +688,7 @@ function EffectCanvas({
   );
 }
 
-type Change = "uniforms" | "colors" | "source";
+type Change = "uniforms" | "colors" | "source" | "textures";
 
 interface DrawOptions {
   fragment: string;
@@ -678,6 +704,8 @@ interface DrawOptions {
   pointer?: boolean;
   state?: ShaderState;
   points?: ShaderPoints;
+  textures?: Record<string, ShaderTexturePainter>;
+  texturesKey?: string;
 }
 
 /**
@@ -700,8 +728,12 @@ function useShaderDraw(
     pointer = false,
     state,
     points,
+    textures,
+    texturesKey = "",
   }: DrawOptions,
 ) {
+  const texturesRef = useRef(textures);
+  const hasTextures = !!textures && Object.keys(textures).length > 0;
   const stateSizeRef = useRef(state?.size);
   const stateFragment = state?.fragment;
   const settleSeconds = state?.settle ?? 0;
@@ -783,8 +815,33 @@ function useShaderDraw(
       custom = resolveColors(root, colorsRef.current);
     };
 
+    // Painted textures: their canvases, GPU copies, and measured uniforms.
+    const textureCanvases = new Map<string, HTMLCanvasElement>();
+    const uploaded = new Map<string, WebGLTexture>();
+    let paintedUniforms: ShaderUniforms = {};
+    let paintedDpr = 0;
+    let texturesStale = true;
+
+    const paintTextures = () => {
+      paintedUniforms = {};
+      paintedDpr = dpr;
+      for (const [name, painter] of Object.entries(texturesRef.current ?? {})) {
+        const target = textureCanvases.get(name) ?? document.createElement("canvas");
+        textureCanvases.set(name, target);
+        Object.assign(paintedUniforms, painter(target, root, dpr));
+      }
+      texturesStale = true;
+    };
+
+    const releaseTextures = () => {
+      if (owner) for (const sampler of uploaded.values()) owner.gl.deleteTexture(sampler);
+      uploaded.clear();
+      texturesStale = true;
+    };
+
     const release = () => {
       dropState();
+      releaseTextures();
       if (owner && texture) owner.gl.deleteTexture(texture);
       owner = null;
       texture = null;
@@ -822,6 +879,14 @@ function useShaderDraw(
         if (!texture || !uploadTexture(r.gl, texture, el, mipmap)) return showPlain();
         stale = false;
       }
+      if (texturesStale) {
+        for (const [name, target] of textureCanvases) {
+          const sampler = uploaded.get(name) ?? r.gl.createTexture();
+          if (!sampler || !uploadTexture(r.gl, sampler, target, false)) return showPlain();
+          uploaded.set(name, sampler);
+        }
+        texturesStale = false;
+      }
 
       const still = prefersReducedMotion();
       const moving = timed && !still;
@@ -855,6 +920,7 @@ function useShaderDraw(
         uDelta: delta,
         uFrame: frameCount,
         ...uniformsRef.current,
+        ...paintedUniforms,
         ...custom,
       };
       const size = stateSizeRef.current?.(canvas.width, canvas.height, dpr) ?? [1, 1];
@@ -885,6 +951,7 @@ function useShaderDraw(
               paper,
             }
           : undefined,
+        [...uploaded],
       );
       dirty = false;
       show("ready");
@@ -938,6 +1005,10 @@ function useShaderDraw(
         Math.min(window.devicePixelRatio || 1, MAX_DPR, Math.sqrt(MAX_PIXELS / area)) * definition;
       const width = Math.max(1, Math.round(rect.width * dpr));
       const height = Math.max(1, Math.round(rect.height * dpr));
+      if (hasTextures && dpr !== paintedDpr) {
+        paintTextures();
+        if (canvas.width === width && canvas.height === height) return request();
+      }
       if (canvas.width === width && canvas.height === height) return;
       canvas.width = width;
       canvas.height = height;
@@ -973,12 +1044,18 @@ function useShaderDraw(
 
     const onTheme = () => {
       readColors();
+      if (hasTextures) paintTextures();
       if (source) repaint();
       else request();
+    };
+    const onFonts = () => {
+      paintTextures();
+      request();
     };
     refreshRef.current = (change) => {
       if (change === "colors") onTheme();
       else if (change === "source") onTheme();
+      else if (change === "textures") onFonts();
       else request();
     };
 
@@ -1019,7 +1096,12 @@ function useShaderDraw(
     }
     readColors();
     resize();
-    const unwatchFonts = source ? watchFonts(repaint) : () => {};
+    if (hasTextures && !paintedDpr) paintTextures();
+    const unwatchFonts = source
+      ? watchFonts(repaint)
+      : hasTextures
+        ? watchFonts(onFonts)
+        : () => {};
     if (source) repaint();
     else {
       el.addEventListener(video ? "loadeddata" : "load", onLoad);
@@ -1098,12 +1180,14 @@ function useShaderDraw(
     stateFragment,
     settleSeconds,
     pointsVertex,
+    hasTextures,
   ]);
 
   // Before the uniforms effect, so a draw it triggers sees the matching grid.
   useEffect(() => {
     paintRef.current = paint;
     stateSizeRef.current = state?.size;
+    texturesRef.current = textures;
   });
 
   useEffect(() => {
@@ -1119,6 +1203,13 @@ function useShaderDraw(
   useEffect(() => {
     if (paintKey !== undefined) refreshRef.current("source");
   }, [paintKey]);
+
+  const firstTexturesKey = useRef(texturesKey);
+  useEffect(() => {
+    if (texturesKey === firstTexturesKey.current) return;
+    firstTexturesKey.current = texturesKey;
+    refreshRef.current("textures");
+  }, [texturesKey]);
 
   return status;
 }
@@ -1137,6 +1228,8 @@ export default function ShaderSurface({
   pointer = false,
   state,
   points,
+  textures,
+  texturesKey,
   className,
   imgClassName,
   alt = "",
@@ -1160,6 +1253,8 @@ export default function ShaderSurface({
     pointer,
     state,
     points,
+    textures,
+    texturesKey,
   });
 
   useEffect(() => {
