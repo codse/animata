@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import TrailingImage from "@/animata/image/trailing-image";
+import TrailingImage from "@/animata/cursor/trailing-image";
 
 const meta = {
-  title: "Image/Trailing Image",
+  title: "Cursor/Trailing Image",
   component: TrailingImage,
   parameters: {
     layout: "centered",

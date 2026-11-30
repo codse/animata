@@ -4,7 +4,7 @@ import "@fontsource-variable/instrument-sans";
 import { type CSSProperties, type ReactNode, type RefObject, useRef, useState } from "react";
 
 import CardStack, { type CardStackItem, useCardStack } from "@/animata/card/card-stack";
-import TrailingImage from "@/animata/image/trailing-image";
+import TrailingImage from "@/animata/cursor/trailing-image";
 import SplitReveal from "@/animata/loading/split-reveal";
 import { MapPinIcon } from "@/components/ui/map-pin";
 import { SwitchCameraIcon } from "@/components/ui/switch-camera";

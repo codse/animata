@@ -79,6 +79,9 @@
 /docs/container/marquee /docs/motion/marquee 301
 /docs/container/marquee.md /docs/motion/marquee.md 301
 /r/container/marquee.json /r/motion/marquee.json 301
+/docs/image/trailing-image /docs/cursor/trailing-image 301
+/docs/image/trailing-image.md /docs/cursor/trailing-image.md 301
+/r/image/trailing-image.json /r/cursor/trailing-image.json 301
 
 # Categories that were folded into others.
 /docs/accordion /docs/faq 301

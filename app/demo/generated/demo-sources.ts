@@ -2559,7 +2559,7 @@ import "@fontsource-variable/instrument-sans";
 import { type CSSProperties, type ReactNode, type RefObject, useRef, useState } from "react";
 
 import CardStack, { type CardStackItem, useCardStack } from "@/animata/card/card-stack";
-import TrailingImage from "@/animata/image/trailing-image";
+import TrailingImage from "@/animata/cursor/trailing-image";
 import SplitReveal from "@/animata/loading/split-reveal";
 import { MapPinIcon } from "@/components/ui/map-pin";
 import { SwitchCameraIcon } from "@/components/ui/switch-camera";
@@ -2943,7 +2943,7 @@ export default function PhotographerPortfolio() {
 <span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> { </span><span style="color:#D73A49">type</span><span style="color:#24292E"> CSSProperties, </span><span style="color:#D73A49">type</span><span style="color:#24292E"> ReactNode, </span><span style="color:#D73A49">type</span><span style="color:#24292E"> RefObject, useRef, useState } </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "react"</span><span style="color:#24292E">;</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> CardStack, { </span><span style="color:#D73A49">type</span><span style="color:#24292E"> CardStackItem, useCardStack } </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/animata/card/card-stack"</span><span style="color:#24292E">;</span></span>
-<span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> TrailingImage </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/animata/image/trailing-image"</span><span style="color:#24292E">;</span></span>
+<span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> TrailingImage </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/animata/cursor/trailing-image"</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> SplitReveal </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/animata/loading/split-reveal"</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> { MapPinIcon } </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/components/ui/map-pin"</span><span style="color:#24292E">;</span></span>
 <span class="line"><span style="color:#D73A49">import</span><span style="color:#24292E"> { SwitchCameraIcon } </span><span style="color:#D73A49">from</span><span style="color:#032F62"> "@/components/ui/switch-camera"</span><span style="color:#24292E">;</span></span>
@@ -3327,7 +3327,7 @@ export default function PhotographerPortfolio() {
 <span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> { </span><span style="color:#F97583">type</span><span style="color:#E1E4E8"> CSSProperties, </span><span style="color:#F97583">type</span><span style="color:#E1E4E8"> ReactNode, </span><span style="color:#F97583">type</span><span style="color:#E1E4E8"> RefObject, useRef, useState } </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "react"</span><span style="color:#E1E4E8">;</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> CardStack, { </span><span style="color:#F97583">type</span><span style="color:#E1E4E8"> CardStackItem, useCardStack } </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/animata/card/card-stack"</span><span style="color:#E1E4E8">;</span></span>
-<span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> TrailingImage </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/animata/image/trailing-image"</span><span style="color:#E1E4E8">;</span></span>
+<span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> TrailingImage </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/animata/cursor/trailing-image"</span><span style="color:#E1E4E8">;</span></span>
 <span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> SplitReveal </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/animata/loading/split-reveal"</span><span style="color:#E1E4E8">;</span></span>
 <span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> { MapPinIcon } </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/components/ui/map-pin"</span><span style="color:#E1E4E8">;</span></span>
 <span class="line"><span style="color:#F97583">import</span><span style="color:#E1E4E8"> { SwitchCameraIcon } </span><span style="color:#F97583">from</span><span style="color:#9ECBFF"> "@/components/ui/switch-camera"</span><span style="color:#E1E4E8">;</span></span>

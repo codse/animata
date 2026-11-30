@@ -110,8 +110,8 @@ export const DEMO_REGISTRY = [
           "Portfolio deck — full-bleed 4:5 prints, forward-only carousel, autoplay after preload.",
       },
       {
-        docSlug: "image/trailing-image",
-        category: "Image",
+        docSlug: "cursor/trailing-image",
+        category: "Cursor",
         name: "Trailing Image",
         description: "Mouse trail of portfolio frames across the white field.",
       },

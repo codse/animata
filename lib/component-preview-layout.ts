@@ -42,7 +42,7 @@ const framing: Record<string, PreviewFraming> = {
   "/docs/image/tilted-cover": { size: [224, 280] },
   // The trail's photos are 176 by 224; at full size two of them fill a tile. The wide canvas
   // keeps the hover area across the tile once scaled.
-  "/docs/image/trailing-image": { size: [560, 384], maxScale: 0.6 },
+  "/docs/cursor/trailing-image": { size: [560, 384], maxScale: 0.6 },
   "/docs/widget/calorie-counter": { size: [512, 330] },
   "/docs/widget/reminder-widget": { size: [512, 330] },
   "/docs/hero/shape-shifter": { size: [400, 400] },

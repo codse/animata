@@ -8,7 +8,7 @@ const CATEGORY_META = {
   cursor: {
     title: "Cursor overview",
     description:
-      "Pointer effects, such as wrappers that track the cursor and react to where it moves.",
+      "Pointer effects, such as image trails that follow the mouse and wrappers that react to where it moves.",
   },
   faq: {
     title: "FAQ overview",

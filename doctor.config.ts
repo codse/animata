@@ -108,7 +108,7 @@ export default defineConfig({
           "hooks/use-mouse-position.ts",
           "animata/pricing/pricing.tsx",
           "animata/scroll/stacked-sections.tsx",
-          "animata/image/trailing-image.tsx",
+          "animata/cursor/trailing-image.tsx",
         ],
         rules: ["react-doctor/exhaustive-deps", "react-doctor/js-cache-property-access"],
       },

@@ -52,8 +52,8 @@ const INSTALL_FIXTURES = [
   {
     id: "bundled-hook",
     label: "bundled hook from @/hooks import",
-    item: "image/trailing-image.json",
-    expectFiles: ["components/animata/image/trailing-image.tsx", "hooks/use-mouse-position.ts"],
+    item: "cursor/trailing-image.json",
+    expectFiles: ["components/animata/cursor/trailing-image.tsx", "hooks/use-mouse-position.ts"],
     expectDeps: ["motion"],
   },
   {
