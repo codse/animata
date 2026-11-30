@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { DEMO_GROUPS, libraryDemoHref } from "@/app/demo/demos";
 import { CollectionMenu } from "@/components/collection-menu";
 import { CommandMenu } from "@/components/command-menu";
@@ -201,6 +201,47 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
   }, []);
   const previousPath = useRef(`${pathname}:${activeCollection}:${activeSection}`);
   const navigationRef = useRef<HTMLElement>(null);
+  // The drawer's list mounts after its portal does, so effects that need the element follow it.
+  const [navigationElement, setNavigationElement] = useState<HTMLElement | null>(null);
+  // One stable callback, so React attaches the list once instead of on every render.
+  // The desktop list and the drawer's can both be mounted while the drawer animates out, so a list
+  // that detaches clears the shared reference only if it still holds it.
+  const attachNavigation = useCallback((element: HTMLElement | null) => {
+    if (!element) return;
+    navigationRef.current = element;
+    setNavigationElement(element);
+    return () => {
+      if (navigationRef.current === element) navigationRef.current = null;
+      setNavigationElement((current) => (current === element ? null : current));
+    };
+  }, []);
+  // The scrollbar's width where it takes room, so the list's right inset can give it back, and
+  // which edges have more list behind them, so only those fade.
+  useEffect(() => {
+    const navigation = navigationElement;
+    if (!navigation) return;
+    const measure = () => {
+      navigation.style.setProperty(
+        "--sidebar-scrollbar",
+        `${navigation.offsetWidth - navigation.clientWidth}px`,
+      );
+      navigation.toggleAttribute("data-fade-start", navigation.scrollTop > 1);
+      navigation.toggleAttribute(
+        "data-fade-end",
+        navigation.scrollTop + navigation.clientHeight < navigation.scrollHeight - 1,
+      );
+    };
+    measure();
+    navigation.addEventListener("scroll", measure, { passive: true });
+    // Opening a category grows a child, not the list's own box.
+    const observer = new ResizeObserver(measure);
+    observer.observe(navigation);
+    for (const child of navigation.children) observer.observe(child);
+    return () => {
+      navigation.removeEventListener("scroll", measure);
+      observer.disconnect();
+    };
+  }, [navigationElement]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: Remeasure the active link after route or filter selection changes.
   useEffect(() => {
     if (isMobile && !open) return;
@@ -226,13 +267,20 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
   const navigation = (
     <>
       <div className="library-sidebar-brand">
-        <Link
-          href="/"
-          aria-label="Animata home"
-          className={cn("library-wordmark", brandLabelClassName)}
-        >
-          animata<span className="brand-period">.</span>
-        </Link>
+        {/* The drawer shows the mark, like the phone bar; the desktop sidebar keeps the wordmark. */}
+        {isMobile ? (
+          <Link href="/" aria-label="Animata home" className="library-drawer-logo">
+            <Icons.logo aria-hidden="true" />
+          </Link>
+        ) : (
+          <Link
+            href="/"
+            aria-label="Animata home"
+            className={cn("library-wordmark", brandLabelClassName)}
+          >
+            animata<span className="brand-period">.</span>
+          </Link>
+        )}
         {isMobile ? (
           <Dialog.Close className="sidebar-dismiss" aria-label="Close navigation">
             <X size={20} />
@@ -257,7 +305,7 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
       </div>
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: Native links support keyboard activation. */}
       <nav
-        ref={navigationRef}
+        ref={attachNavigation}
         aria-label="Library navigation"
         className="library-sidebar-nav"
         onClick={(event) => {
