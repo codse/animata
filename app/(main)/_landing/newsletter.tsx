@@ -9,18 +9,20 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import useNewsletterSubscription from "@/hooks/use-newsletter-subscription";
 import { cn } from "@/lib/utils";
+import { useSubscribed } from "@/lib/visitor";
+
+type Subscription = ReturnType<typeof useNewsletterSubscription>;
 
 function NewsletterInput({
   compact = false,
   brand = false,
-  source = "newsletter",
+  subscription,
 }: {
   compact?: boolean;
   brand?: boolean;
-  source?: string;
+  subscription: Subscription;
 }) {
-  const { isLoading, error, success, addSubscriber, setEmail, email } =
-    useNewsletterSubscription(source);
+  const { isLoading, error, success, addSubscriber, setEmail, email } = subscription;
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -93,6 +95,13 @@ export default function NewsletterSection({
   featured = false,
   source,
 }: NewsletterSectionProps) {
+  const subscription = useNewsletterSubscription(
+    source ?? (brand ? "footer" : featured ? "home" : "card"),
+  );
+  // Someone already on the list isn't asked again; a form they just used keeps its answer.
+  const subscribed = useSubscribed();
+  if (subscribed && !subscription.answered) return null;
+
   if (brand) {
     return (
       <div className="w-full md:max-w-none">
@@ -100,7 +109,7 @@ export default function NewsletterSection({
           New components when they ship.
         </p>
         <div className="mt-2">
-          <NewsletterInput brand source={source ?? "footer"} />
+          <NewsletterInput brand subscription={subscription} />
         </div>
       </div>
     );
@@ -120,7 +129,7 @@ export default function NewsletterSection({
             Starred the repo? Get one short email per release. No spam.
           </p>
           <div className="mt-6 text-left sm:text-center">
-            <NewsletterInput source={source ?? "home"} />
+            <NewsletterInput subscription={subscription} />
           </div>
         </div>
       </section>
@@ -157,7 +166,7 @@ export default function NewsletterSection({
         </CardDescription>
       </CardHeader>
       <CardContent className={cn("mx-4 mb-1 mt-6", compact && "mx-0 mb-0 mt-0 px-4 py-3")}>
-        <NewsletterInput compact={compact} source={source ?? "card"} />
+        <NewsletterInput compact={compact} subscription={subscription} />
       </CardContent>
     </Card>
   );

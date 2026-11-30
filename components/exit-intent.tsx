@@ -8,7 +8,7 @@ import { CategoryGlyph } from "@/animata/skeleton/category-glyphs";
 import { useLibraryItems } from "@/components/component-chrome";
 import { GitHubStarLink } from "@/components/github-star-link";
 import { LibraryLink as Link } from "@/components/library-transitions";
-import { GITHUB_STARS } from "@/config/github-stars";
+import { useGitHubStars } from "@/hooks/use-github-stars";
 
 const VARIANTS = ["slots", "stars", "bookmark", "reel"] as const;
 type Variant = (typeof VARIANTS)[number];
@@ -154,8 +154,9 @@ function SlotsCard({ onDone }: { onDone: () => void }) {
 /* Star counter: the count ticks up by one as the pointer reaches the button. */
 
 function StarsCard() {
-  const next = (GITHUB_STARS + 1).toLocaleString("en-US");
-  const now = GITHUB_STARS.toLocaleString("en-US");
+  const stars = useGitHubStars();
+  const next = (stars + 1).toLocaleString("en-US");
+  const now = stars.toLocaleString("en-US");
   // Shared digits stay put; only the ones that change roll.
   const shared = [...now].findIndex((digit, index) => digit !== next[index]);
   return (
