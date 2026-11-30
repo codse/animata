@@ -150,7 +150,10 @@ float layer(vec2 frag, int k) {
     float cell = uSize * uDpr;
     vec2 q = toScreen * p / cell;
     vec2 center = transpose(toScreen) * ((floor(q) + 0.5) * cell);
-    float radius = dotRadius(pow(separate(texture(uImage, imageUv(center)).rgb)[k], density));
+    float coverage = pow(separate(texture(uImage, imageUv(center)).rgb)[k], density);
+    // A dot of radius zero still antialiases to half coverage at its center.
+    if (coverage <= 0.0) return 0.0;
+    float radius = dotRadius(coverage);
     float aa = fwidth(q.x) * 0.5;
     return 1.0 - smoothstep(radius - aa, radius + aa, length(fract(q) - 0.5));
   }
@@ -174,7 +177,7 @@ void main() {
   vec4 spots[3] = vec4[3](uSpot0, uSpot1, uSpot2);
   for (int k = 0; k < 3; k++) {
     vec3 c = straight(spots[k]);
-    gEffect[k] = k < count ? (gDark ? c : 1.0 - c) : vec3(0.0);
+    gEffect[k] = k < count ? (gDark ? c : 1.0 - c) * spots[k].a : vec3(0.0);
   }
 
   vec3 f = gPaper;
