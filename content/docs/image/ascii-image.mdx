@@ -1,0 +1,120 @@
+---
+title: ASCII Image
+description: Draws a photo in text characters from the page's own monospace font, denser characters for darker tones, in one ink or in the photo's colors, drawn live by a WebGL2 shader.
+author: hari
+labels: ["new", "webgl"]
+---
+
+<ComponentPreview name="image-ascii-image--primary" />
+
+## Installation
+
+### CLI
+
+<RegistryInstall category="image" name="ascii-image" />
+
+The CLI installs `ascii-image.tsx` and the shared `shader-surface.tsx` it draws with.
+
+### Manual
+
+<Steps>
+
+<Step>Run the following command</Step>
+
+```bash
+mkdir -p animata/image && touch animata/image/shader-surface.tsx animata/image/ascii-image.tsx
+```
+
+<Step>Paste the code</Step>
+
+```jsx file=<rootDir>/animata/image/shader-surface.tsx
+
+```
+
+```jsx file=<rootDir>/animata/image/ascii-image.tsx
+
+```
+
+</Steps>
+
+## Usage
+
+```tsx
+import AsciiImage from "@/animata/image/ascii-image";
+
+<AsciiImage src="/portrait.jpg" alt="Portrait" className="aspect-[4/5] w-96" />
+```
+
+Characters use the element's font, text color, and background, so Tailwind classes restyle them. Pass a preset or your own characters, in any order:
+
+```tsx
+<AsciiImage
+  src="/portrait.jpg"
+  alt="Portrait"
+  charset=" ·•●"
+  size={10}
+  className="aspect-[4/5] w-96 bg-black font-mono text-green-400"
+/>
+```
+
+`color="source"` colors each character with its cell's color from the photo.
+
+## How it works
+
+The picture is split into cells, `size` CSS pixels tall and one character wide in the element's font. Each cell takes the photo's average color over its area, from the image's mip chain, and that tone picks a character.
+
+The characters are drawn once into an atlas in the element's computed font, at the screen's pixel ratio. Each one is measured for how much of its cell it actually inks, and the atlas is sorted by that measurement. So the order you pass characters in doesn't matter, and the same string reads correctly in any monospace font. The densest character stands for the darkest tone.
+
+A tone usually falls between two characters. The cell picks one or the other with a 4×4 ordered dither across cells, weighted by where the tone falls between them. Across an area, the average ink matches the photo's tone, even with only a few characters. With `blocks`, flat greys come out within 1% of their true coverage.
+
+Tones follow the theme: in dark mode, light text on a dark background puts the densest characters on the brightest parts of the photo, so the picture never turns into a negative.
+
+The presets:
+
+- `ascii`: ` .:-=+*#%@`
+- `blocks`: ` ░▒▓█`
+- `braille`: dot patterns from empty to full.
+
+### Accessibility and performance
+
+- The original `<img>` stays in the page with its text alternative and sets the component's size. The characters are drawn on a canvas, not added as text, so screen readers read the alt text only once.
+- While the image loads, the frame shows a soft pulse, and the effect fades in once its first frame is drawn.
+- Without WebGL2, or when the image fails to load, the original `<img>` shows instead.
+- Images from another origin need CORS headers for the effect. Without them, the image loads again without `crossOrigin` and shows unchanged.
+- The atlas is rebuilt when the element's classes or styles change (for example a new font class), when web fonts finish loading, when the pixel ratio changes, and when `charset` or `size` changes. Nothing animates.
+- Every instance on the page shares one WebGL2 context, and draws only near the viewport.
+- The `<img>` loads lazily. For an image above the fold, pass `loading="eager"`.
+
+## Props
+
+<PropsTable>
+  <PropsTable.Row prop="src" type="string">
+    Image to draw. Same-origin, or served with CORS headers for the effect to apply.
+  </PropsTable.Row>
+  <PropsTable.Row prop="alt" type="string">
+    Text alternative for the image.
+  </PropsTable.Row>
+  <PropsTable.Row prop="charset" type='"ascii" | "blocks" | "braille" | string' default='"ascii"'>
+    Characters to draw with. They are ordered by measured ink, so any order works. Past 256 characters, 256 are kept, spread from lightest to densest.
+  </PropsTable.Row>
+  <PropsTable.Row prop="size" type="number" default="12">
+    Cell height in CSS pixels. The width is the font's character width.
+  </PropsTable.Row>
+  <PropsTable.Row prop="color" type='"ink" | "source"' default='"ink"'>
+    Characters in the text color, or in each cell's color from the photo.
+  </PropsTable.Row>
+  <PropsTable.Row prop="contrast" type="number" default="1">
+    Tone contrast around mid-grey. 1 keeps the photo's tones.
+  </PropsTable.Row>
+  <PropsTable.Row prop="className" type="string">
+    Classes on the root. Set size and aspect ratio here. `font-*` sets the typeface, `text-*` the characters, and `bg-*` the background.
+  </PropsTable.Row>
+</PropsTable>
+
+## Changelog
+
+- **2026-11-30** — Added. A photo drawn in characters from the element's own monospace font, ordered by measured ink and dithered between neighbors so tones hold, in one ink or the photo's colors. The shared shader surface gained painted textures: canvases an effect draws itself and samples, repainted when fonts or classes change.
+
+## Credits
+
+Built by [hari](https://github.com/hari)
