@@ -52,6 +52,11 @@ export function ComponentChromeProvider({
   return <ChromeContext value={items}>{children}</ChromeContext>;
 }
 
+/** Every published component in sidebar order, for chrome that lists or picks from them. */
+export function useLibraryItems() {
+  return use(ChromeContext);
+}
+
 function useCurrent() {
   const items = use(ChromeContext);
   const pathname = usePathname().replace(/\/$/, "");

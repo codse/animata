@@ -7,6 +7,7 @@ import {
   ComponentPagerBar,
   ComponentTopBar,
 } from "@/components/component-chrome";
+import { ExitIntent } from "@/components/exit-intent";
 import { LibraryNavigation } from "@/components/library-navigation";
 import { LibraryRoute } from "@/components/library-transitions";
 import { SignupToast } from "@/components/signup-toast";
@@ -40,6 +41,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
             <LibraryRoute>{children}</LibraryRoute>
             <ComponentPagerBar />
           </div>
+          <ExitIntent />
         </ComponentChromeProvider>
         <SignupToast />
       </div>
