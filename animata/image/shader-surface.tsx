@@ -52,7 +52,8 @@ export interface ShaderState {
 export interface ShaderPoints {
   /**
    * GLSL ES 3.0 vertex body. It sees the same uniforms and helpers as a
-   * fragment, plus `uState` and `uStateRes`, and sets `gl_Position` and
+   * fragment, plus `uState`, `uStateRes` and `uStateLive` (0 while there is
+   * no state, when every value should be read as zero), and sets `gl_Position` and
    * `gl_PointSize` for instance `gl_InstanceID`.
    */
   vertex: string;
@@ -133,6 +134,7 @@ uniform vec2 uPointerVelocity;
 uniform float uPointerStrength;
 uniform highp sampler2D uState;
 uniform vec2 uStateRes;
+uniform float uStateLive;
 uniform float uDelta;
 uniform float uFrame;
 out vec4 outColor;
@@ -723,7 +725,9 @@ function useShaderDraw(
     const image = el instanceof HTMLImageElement ? el : null;
     const source = el instanceof HTMLCanvasElement ? el : null;
     const timed = USES_TIME.test(fragment);
-    const mipmap = USES_LOD.test(fragment);
+    const mipmap = [fragment, pointsVertex, stateFragment].some(
+      (source) => source !== undefined && USES_LOD.test(source),
+    );
     let owner: Renderer | null = null;
     let texture: WebGLTexture | null = null;
     let decoded = false;
@@ -859,12 +863,15 @@ function useShaderDraw(
         targets ??= createState(r.gl, size[0], size[1]);
         if (targets) {
           values.uStateRes = [targets.width, targets.height];
+          values.uStateLive = 1;
           step(r, stepper, texture, targets, values);
           frameCount++;
         }
       }
       pointerPrev = pointerAt;
       values.uStateRes = [size[0], size[1]];
+      // Without state there is nothing to fetch: shaders read zeros instead.
+      values.uStateLive = targets ? 1 : 0;
       render(
         r,
         program,
@@ -1093,6 +1100,12 @@ function useShaderDraw(
     pointsVertex,
   ]);
 
+  // Before the uniforms effect, so a draw it triggers sees the matching grid.
+  useEffect(() => {
+    paintRef.current = paint;
+    stateSizeRef.current = state?.size;
+  });
+
   useEffect(() => {
     uniformsRef.current = JSON.parse(uniformsKey) as ShaderUniforms;
     refreshRef.current("uniforms");
@@ -1102,11 +1115,6 @@ function useShaderDraw(
     colorsRef.current = JSON.parse(colorsKey) as ShaderColors;
     refreshRef.current("colors");
   }, [colorsKey]);
-
-  useEffect(() => {
-    paintRef.current = paint;
-    stateSizeRef.current = state?.size;
-  });
 
   useEffect(() => {
     if (paintKey !== undefined) refreshRef.current("source");

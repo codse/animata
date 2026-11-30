@@ -114,7 +114,8 @@ void main() {
   int columns = int(uStateRes.x + 0.5);
   ivec2 cell = ivec2(gl_InstanceID % columns, gl_InstanceID / columns);
   vec2 rest = home(cell);
-  vec2 position = rest + texelFetch(uState, cell, 0).xy;
+  vec2 offset = uStateLive > 0.5 ? texelFetch(uState, cell, 0).xy : vec2(0.0);
+  vec2 position = rest + offset;
   gl_Position = vec4(position / uRes * 2.0 - 1.0, 0.0, 1.0);
   vSize = cellSize() * 0.9;
   vCenter = position;
