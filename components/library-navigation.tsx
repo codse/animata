@@ -346,15 +346,16 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
           </button>
         </Dialog.Trigger>
       </div>
-      {pathname === "/" ? (
-        <HomeBar />
-      ) : (
-        !isMobile && (
+      {/* Desktop only: phones use the menu bar and drawer, and a second search menu on the home
+          page would also answer the shortcut there. */}
+      {!isMobile &&
+        (pathname === "/" ? (
+          <HomeBar />
+        ) : (
           <aside id="library-navigation" className="library-sidebar">
             {navigation}
           </aside>
-        )
-      )}
+        ))}
       <AnimatePresence>
         {open && isMobile && (
           <Dialog.Portal forceMount>
