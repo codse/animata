@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, type ReactNode, use, useEffect, useMemo } from "react";
 import { ComponentPager } from "@/components/component-pager";
@@ -65,15 +66,17 @@ export function ComponentTopBar() {
   if (!item) return null;
   return (
     <nav className="workbench-breadcrumb" aria-label="Component breadcrumb">
-      <div className="flex min-w-0 items-center gap-3">
-        <Link href={item.collectionHref} className="workbench-collection-crumb">
-          {item.collectionTitle}
-        </Link>
-        <span className="workbench-collection-crumb opacity-40">/</span>
-        <Link href={item.categoryHref}>{item.categoryTitle}</Link>
-        <span className="opacity-40">/</span>
-        <span className="truncate text-foreground">{item.title}</span>
-      </div>
+      <ol className="workbench-crumbs">
+        <li className="workbench-collection-crumb">
+          <Link href={item.collectionHref}>{item.collectionTitle}</Link>
+          <ChevronRight size={14} aria-hidden />
+        </li>
+        <li>
+          <Link href={item.categoryHref}>{item.categoryTitle}</Link>
+          <ChevronRight size={14} aria-hidden />
+        </li>
+        <li aria-current="page">{item.title}</li>
+      </ol>
       <GitHubStarLink source="component-bar" className="workbench-github">
         GitHub
       </GitHubStarLink>
