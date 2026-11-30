@@ -249,6 +249,33 @@ function prefersReducedMotion() {
   return reduceMotion;
 }
 
+const ratioWatchers = new Set<() => void>();
+let ratioQuery: MediaQueryList | undefined;
+
+/** One media query for the page, re-armed at each new pixel ratio. */
+function armRatioQuery() {
+  ratioQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+  ratioQuery.addEventListener("change", onRatioChange, { once: true });
+}
+
+function onRatioChange() {
+  armRatioQuery();
+  for (const watch of ratioWatchers) watch();
+}
+
+/** Calls `watch` when the screen's pixel ratio changes, even if the element's size does not. */
+function watchPixelRatio(watch: () => void) {
+  if (!ratioWatchers.size) armRatioQuery();
+  ratioWatchers.add(watch);
+  return () => {
+    ratioWatchers.delete(watch);
+    if (!ratioWatchers.size) {
+      ratioQuery?.removeEventListener("change", onRatioChange);
+      ratioQuery = undefined;
+    }
+  };
+}
+
 function compile(gl: WebGL2RenderingContext, type: number, source: string) {
   const shader = gl.createShader(type);
   if (!shader) return null;
@@ -511,13 +538,18 @@ function uploadTexture(
   texture: WebGLTexture | null,
   el: MediaElement,
   mipmap: boolean,
+  /** Upload at exact size or fail, for textures shaders address texel by texel. */
+  exact = false,
 ) {
   gl.getError();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
   // Painted canvases have soft transparent edges, so keep their colors premultiplied.
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, el instanceof HTMLCanvasElement);
-  const source = fitTexture(gl, el);
+  const limit = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
+  const [width, height] = mediaSize(el);
+  if (exact && Math.max(width, height) > limit) return false;
+  const source = exact ? el : fitTexture(gl, el);
   if (!source) return false;
   try {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
@@ -746,6 +778,14 @@ function useShaderDraw(
   const uniformsKey = JSON.stringify(uniforms);
   const colorsKey = JSON.stringify(colors);
 
+  // First of all the effects, so the setup and uniforms effects below see
+  // this render's painter, grid size, and textures.
+  useEffect(() => {
+    paintRef.current = paint;
+    stateSizeRef.current = state?.size;
+    texturesRef.current = textures;
+  });
+
   useEffect(() => {
     const root = rootRef.current;
     const el: MediaElement | null = mediaRef ? mediaRef.current : document.createElement("canvas");
@@ -882,7 +922,7 @@ function useShaderDraw(
       if (texturesStale) {
         for (const [name, target] of textureCanvases) {
           const sampler = uploaded.get(name) ?? r.gl.createTexture();
-          if (!sampler || !uploadTexture(r.gl, sampler, target, false)) return showPlain();
+          if (!sampler || !uploadTexture(r.gl, sampler, target, false, true)) return showPlain();
           uploaded.set(name, sampler);
         }
         texturesStale = false;
@@ -1139,6 +1179,7 @@ function useShaderDraw(
     }
     surfaces.add(request);
     motionWatchers.add(request);
+    const unwatchRatio = hasTextures ? watchPixelRatio(resize) : () => {};
     const unwatch = watch(root, resize, onVisible, onTheme);
     const sourceEl = source ? sourceRef?.current : null;
     const unwatchSource =
@@ -1162,6 +1203,7 @@ function useShaderDraw(
       root.removeEventListener("pointercancel", onPointerLeave);
       surfaces.delete(request);
       motionWatchers.delete(request);
+      unwatchRatio();
       unwatchFonts();
       unwatch();
       unwatchSource();
@@ -1182,13 +1224,6 @@ function useShaderDraw(
     pointsVertex,
     hasTextures,
   ]);
-
-  // Before the uniforms effect, so a draw it triggers sees the matching grid.
-  useEffect(() => {
-    paintRef.current = paint;
-    stateSizeRef.current = state?.size;
-    texturesRef.current = textures;
-  });
 
   useEffect(() => {
     uniformsRef.current = JSON.parse(uniformsKey) as ShaderUniforms;
