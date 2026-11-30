@@ -127,13 +127,15 @@ type ClassifiedComponent = {
   title: string;
   collection: string;
   section: string;
+  /** The day it was added, so the sidebar can mark what is new since a visitor's last visit. */
+  date?: string;
 };
 export type LibrarySection = {
   slug: string;
   title: string;
   href: string;
   count: number;
-  items: { title: string; href: string }[];
+  items: { title: string; href: string; date?: string }[];
 };
 export type LibraryCollection = {
   slug: string;
@@ -159,7 +161,7 @@ export function getLibraryCollections(items: ClassifiedComponent[]): LibraryColl
           count: matching.length,
           // A to Z, so the sidebar list and Back and Next share one order.
           items: matching
-            .map(({ title, href }) => ({ title, href }))
+            .map(({ title, href, date }) => ({ title, href, ...(date ? { date } : {}) }))
             .sort((a, b) => a.title.localeCompare(b.title)),
         };
       })

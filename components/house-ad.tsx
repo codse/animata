@@ -6,6 +6,7 @@ import { type FormEvent, useId, useState } from "react";
 import { GitHubStarLink } from "@/components/github-star-link";
 import { GITHUB_STARS } from "@/config/github-stars";
 import useNewsletterSubscription from "@/hooks/use-newsletter-subscription";
+import { isSubscribed, useSubscribed } from "@/lib/visitor";
 
 const STARS = GITHUB_STARS.toLocaleString("en-US");
 
@@ -38,9 +39,13 @@ function StarAd({ source }: { source: string }) {
   );
 }
 
-function EmailAd({ source }: { source: string }) {
-  const { isLoading, error, success, addSubscriber, setEmail, email } =
-    useNewsletterSubscription(source);
+function EmailAd({ source, onAnswered }: { source: string; onAnswered: () => void }) {
+  // The card hears the answer in the same update that marks the visitor subscribed, so it keeps
+  // this form on screen to show it instead of swapping to the star card.
+  const { isLoading, error, success, addSubscriber, setEmail, email } = useNewsletterSubscription(
+    source,
+    onAnswered,
+  );
   const inputId = useId();
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -96,10 +101,15 @@ function EmailAd({ source }: { source: string }) {
  */
 export function HouseAd({ source }: { source: string }) {
   // Only rendered on the client after the ad fails, so a random pick can't mismatch the server.
-  const [variant] = useState(() => (Math.random() < 0.5 ? "star" : "email"));
-  return variant === "star" ? (
+  // A subscriber is never asked again; they get the star card, and an email card already on screen
+  // turns into one when another form subscribes. The card that took the address keeps its answer.
+  const [variant] = useState(() => (isSubscribed() || Math.random() < 0.5 ? "star" : "email"));
+  const subscribed = useSubscribed();
+  // Set once this card's own form gets an answer (subscribed, or already), so it keeps showing it.
+  const [answered, setAnswered] = useState(false);
+  return variant === "star" || (subscribed && !answered) ? (
     <StarAd source={`${source}_star`} />
   ) : (
-    <EmailAd source={`${source}_email`} />
+    <EmailAd source={`${source}_email`} onAnswered={() => setAnswered(true)} />
   );
 }

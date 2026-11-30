@@ -2,35 +2,43 @@
 import { useState } from "react";
 
 import { trackEvent } from "@/lib/events";
+import { markSubscribed } from "@/lib/visitor";
 
 const plunkApiUrl = "https://next-api.useplunk.com/v1/track";
 const plunkApiKey = process.env.NEXT_PUBLIC_PLUNK_API_KEY;
 
-export default function useNewsletterSubscription(source = "unknown") {
+export default function useNewsletterSubscription(
+  source = "unknown",
+  /** Called as the address is recorded, in the same update, before shared state retires forms. */
+  onAnswered?: () => void,
+) {
   const initialState = {
     email: "",
     isLoading: false,
     error: "",
     success: false,
+    /** The service said this address is already on the list. */
+    alreadySubscribed: false,
   };
   const [state, setState] = useState(initialState);
 
   const setEmail = (email: string) => {
-    setState({ ...state, email });
+    // Editing the address clears the last error, so a fixed address no longer reads as invalid.
+    setState((current) => ({ ...current, email, error: "" }));
   };
+
+  // Failures keep whatever the field holds now, including edits made while the request ran.
+  const fail = (error: string) => setState((current) => ({ ...current, isLoading: false, error }));
 
   const addSubscriber = async () => {
     // Validate email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(state.email)) {
-      setState({
-        ...state,
-        error: "Please enter a valid email address.",
-      });
+      setState((current) => ({ ...current, error: "Enter a valid email address." }));
       return;
     }
 
-    setState({ ...state, isLoading: true });
+    setState((current) => ({ ...current, isLoading: true, error: "" }));
 
     const options = {
       method: "POST",
@@ -57,6 +65,8 @@ export default function useNewsletterSubscription(source = "unknown") {
           name: "newsletter_subscribe",
           properties: { source },
         });
+        onAnswered?.();
+        markSubscribed();
         setState({
           ...initialState,
           isLoading: false,
@@ -66,25 +76,26 @@ export default function useNewsletterSubscription(source = "unknown") {
       }
 
       if (response.status === 409) {
-        setState({
-          ...initialState,
-          error: "You are already subscribed!",
-        });
+        // Already on the list counts as subscribed, so the site stops asking.
+        onAnswered?.();
+        markSubscribed();
+        setState((current) => ({
+          ...current,
+          isLoading: false,
+          alreadySubscribed: true,
+          error: "This email is already subscribed.",
+        }));
         return;
       }
 
-      const errorData = await response.json();
-      setState({
-        ...initialState,
-        error: errorData.error?.message || errorData.message || "An unknown error occurred",
-      });
-    } catch (error) {
-      setState({
-        ...initialState,
-        error: (error as Error).message,
-      });
+      fail("Couldn't subscribe. Try again.");
+    } catch {
+      fail("Couldn't subscribe. Check your connection and try again.");
     }
   };
 
-  return { ...state, addSubscriber, setEmail };
+  // This form got its own answer about the address: subscribed now, or already. A failed or
+  // invalid attempt is not an answer, so another form subscribing still retires this one.
+  const answered = state.success || state.alreadySubscribed;
+  return { ...state, answered, addSubscriber, setEmail };
 }

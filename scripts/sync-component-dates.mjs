@@ -2,6 +2,7 @@
 // File times are useless for this: a fresh checkout stamps every file with the clone time.
 // Existing entries are kept, so the script only fills in components added since the last run.
 // Usage: node ./scripts/sync-component-dates.mjs
+//        node ./scripts/sync-component-dates.mjs --check   (the build: fail if a published one is missing)
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -10,6 +11,8 @@ const OUT = "config/component-dates.json";
 const SKIP = new Set(["changelog", "contributing", "guides"]);
 
 const dates = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : {};
+const check = process.argv.includes("--check");
+const missing = [];
 
 for (const category of fs.readdirSync("content/docs", { withFileTypes: true })) {
   if (!category.isDirectory() || SKIP.has(category.name)) continue;
@@ -18,6 +21,11 @@ for (const category of fs.readdirSync("content/docs", { withFileTypes: true })) 
     if (!file.endsWith(".mdx") || file === "index.mdx") continue;
     const slug = `/docs/${category.name}/${file.replace(/\.mdx$/, "")}`;
     if (dates[slug]) continue;
+    if (check) {
+      const source = fs.readFileSync(path.join(dir, file), "utf8");
+      if (!/^published:\s*false\s*$/m.test(source)) missing.push(slug);
+      continue;
+    }
     const log = execFileSync(
       "git",
       ["log", "--follow", "--diff-filter=A", "--format=%as", "--", path.join(dir, file)],
@@ -26,6 +34,18 @@ for (const category of fs.readdirSync("content/docs", { withFileTypes: true })) 
     // Not committed yet: it is the newest component there is.
     dates[slug] = log.split("\n").at(-1) || new Date().toISOString().slice(0, 10);
   }
+}
+
+if (check) {
+  if (missing.length) {
+    console.error(
+      `No added date for ${missing.length} published component(s):\n  ${missing.join("\n  ")}\n` +
+        "Run `pnpm sync:component-dates` and commit config/component-dates.json.",
+    );
+    process.exit(1);
+  }
+  console.log("Every published component has an added date.");
+  process.exit(0);
 }
 
 const sorted = Object.fromEntries(Object.entries(dates).sort(([a], [b]) => a.localeCompare(b)));

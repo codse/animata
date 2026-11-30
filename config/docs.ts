@@ -26,7 +26,6 @@ const createLinks = (category: string) => {
               title: doc.title,
               sortId: doc.title,
               href: doc.slug,
-              label: doc.labels?.includes("new") ? "new" : undefined,
               items: [],
             },
           ]

@@ -22,14 +22,21 @@ import { DEMO_GROUPS, libraryDemoHref } from "@/app/demo/demos";
 import { CollectionMenu } from "@/components/collection-menu";
 import { CommandMenu } from "@/components/command-menu";
 import { useGalleryFilters } from "@/components/gallery-filters";
+import { GitHubStarLink } from "@/components/github-star-link";
 import { Icons } from "@/components/icons";
 import { LibraryBrowseLink as Link } from "@/components/library-transitions";
 import { ModeToggle } from "@/components/mode-toggle";
 import { useMounted } from "@/hooks/use-mounted";
 import { brandLabelClassName } from "@/lib/brand-label";
-import { browseViews, type LibraryCollection, type LibrarySection } from "@/lib/component-taxonomy";
+import {
+  browseViews,
+  componentGroups,
+  type LibraryCollection,
+  type LibrarySection,
+} from "@/lib/component-taxonomy";
 import { toggleSidebar, useSidebarCollapsed } from "@/lib/sidebar-state";
 import { cn } from "@/lib/utils";
+import { isNewSince, useNewSince } from "@/lib/visitor";
 
 const mobileQuery = "(max-width: 767px)";
 function subscribeToViewport(onChange: () => void) {
@@ -51,6 +58,7 @@ function SidebarCategory({
   selected,
   open,
   onToggle,
+  newSince,
 }: {
   id: string;
   category: LibrarySection;
@@ -58,7 +66,10 @@ function SidebarCategory({
   selected: boolean;
   open: boolean;
   onToggle: (open: boolean) => void;
+  /** The New cutoff: components added after this day are marked new. */
+  newSince: string | null;
 }) {
+  const hasNew = category.items.some((item) => isNewSince(item.date, newSince));
   return (
     <div className="sidebar-category" data-open={open || undefined}>
       <div className="sidebar-category-row">
@@ -80,6 +91,7 @@ function SidebarCategory({
           onClick={() => onToggle(true)}
         >
           {category.title}
+          {hasNew && <span className="sidebar-new-dot" title="New since your last visit" />}
           <span className="sidebar-count">{category.count}</span>
         </Link>
       </div>
@@ -93,6 +105,11 @@ function SidebarCategory({
                 aria-current={pathname === item.href ? "page" : undefined}
               >
                 {item.title}
+                {isNewSince(item.date, newSince) && (
+                  <span className="sidebar-new">
+                    <span className="sr-only">, </span>New
+                  </span>
+                )}
               </Link>
             </li>
           ))}
@@ -102,9 +119,49 @@ function SidebarCategory({
   );
 }
 
+/**
+ * The home page leads with its hero, so it trades the sidebar for one row across the top: the
+ * wordmark, the library's groups in a pill at the center, and the tools on the right.
+ */
+function HomeBar() {
+  return (
+    <header className="home-bar">
+      <div className="home-bar-inner">
+        <Link
+          href="/"
+          aria-label="Animata home"
+          className={cn("library-wordmark", brandLabelClassName)}
+        >
+          animata<span className="brand-period">.</span>
+        </Link>
+        <nav aria-label="Library" className="home-bar-links">
+          {componentGroups.map((group) => (
+            <Link key={group.slug} href={group.href}>
+              {group.title}
+            </Link>
+          ))}
+          <Link href="/docs/setup">Docs</Link>
+        </nav>
+        <div className="home-bar-tools">
+          <div className="home-bar-search">
+            <Search size={16} aria-hidden="true" />
+            <CommandMenu aria-label="Search components" />
+          </div>
+          <ModeToggle />
+          <GitHubStarLink source="home_bar" className="home-bar-github">
+            Star
+          </GitHubStarLink>
+        </div>
+      </div>
+    </header>
+  );
+}
+
 export function LibraryNavigation({ collections }: { collections: LibraryCollection[] }) {
   const pathname = usePathname().replace(/\/$/, "") || "/";
   const mounted = useMounted();
+  // Mounted on every page, so this also stamps the visit for next time.
+  const newSince = useNewSince();
   const { collection: urlCollection, section: urlSection, sort: sortQuery } = useGalleryFilters();
   // The static HTML has no query; highlight URL filters once hydrated.
   const collectionQuery = mounted ? urlCollection : "";
@@ -244,6 +301,7 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
                   selected={selected}
                   open={openSections[key] ?? (holdsPage || selected)}
                   onToggle={(open) => setOpenSections((sections) => ({ ...sections, [key]: open }))}
+                  newSince={newSince}
                 />
               );
             })}
@@ -326,11 +384,16 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
           </button>
         </Dialog.Trigger>
       </header>
-      {!isMobile && (
-        <aside id="library-navigation" className="library-sidebar">
-          {navigation}
-        </aside>
-      )}
+      {/* Desktop only: phones use the menu bar and drawer, and a second search menu on the home
+          page would also answer the shortcut there. */}
+      {!isMobile &&
+        (pathname === "/" ? (
+          <HomeBar />
+        ) : (
+          <aside id="library-navigation" className="library-sidebar">
+            {navigation}
+          </aside>
+        ))}
       <AnimatePresence>
         {open && isMobile && (
           <Dialog.Portal forceMount>
