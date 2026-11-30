@@ -1,0 +1,123 @@
+---
+title: Scatter Image
+description: Builds a photo from small squares or dots that the pointer blows away like wind through sand and that spring back into the picture, simulated live by a WebGL2 shader.
+author: hari
+labels: ["new", "webgl"]
+---
+
+<ComponentPreview name="image-scatter-image--primary" />
+
+## Installation
+
+### CLI
+
+<RegistryInstall category="image" name="scatter-image" />
+
+The CLI installs `scatter-image.tsx` and the shared `shader-surface.tsx` it draws with.
+
+### Manual
+
+<Steps>
+
+<Step>Run the following command</Step>
+
+```bash
+mkdir -p animata/image && touch animata/image/shader-surface.tsx animata/image/scatter-image.tsx
+```
+
+<Step>Paste the code</Step>
+
+```jsx file=<rootDir>/animata/image/shader-surface.tsx
+
+```
+
+```jsx file=<rootDir>/animata/image/scatter-image.tsx
+
+```
+
+</Steps>
+
+## Usage
+
+```tsx
+import ScatterImage from "@/animata/image/scatter-image";
+
+<ScatterImage src="/portrait.jpg" alt="Portrait" className="aspect-[4/5] w-96" />
+```
+
+Move the pointer across the picture to blow particles away. Bigger, looser grains drift further and take longer to come home:
+
+```tsx
+<ScatterImage
+  src="/portrait.jpg"
+  alt="Portrait"
+  gap={5}
+  radius={140}
+  force={1.8}
+  spring={0.03}
+  shape="round"
+  className="aspect-[4/5] w-96 bg-black"
+/>
+```
+
+## How it works
+
+The picture is split into blocks `gap` CSS pixels wide. Each block becomes one particle, a square or dot in the block's average color, drawn 90% of the block's size so a fine line of background shows between them. Particles are drawn with antialiased edges from their exact positions, so they slide smoothly instead of stepping a pixel at a time. Past about 120,000 particles the gap grows on its own.
+
+Every particle's offset from home and its velocity live in a float texture, one texel per particle, and a shader steps all of them each frame:
+
+- A spring pulls each particle home. It is damped to 0.55 of critical damping, so particles follow the pointer with a slight give and settle without wobbling.
+- Only motion disturbs the particles. The path the pointer swept since the last frame leaves a wake with a soft round falloff over `radius`, and particles in it are blown outward and along the stroke.
+- The push grows with the square root of the pointer's speed, smoothed over a few frames, so a slow stroke still moves particles and a fast one throws them. Below about 40 pixels a second nothing moves, so hand tremor and single-pixel steps don't make the picture shimmer. When the pointer stops, the particles drift home even while it rests over the picture.
+- Each particle responds a little differently in strength and direction, so neighbors part ways like grains instead of moving as one sheet. Pushes scale with the spring's stiffness, so `radius` and `force` set how far particles part and `spring` only sets how quickly.
+- A particle never strays more than three radii, which bounds how long the picture takes to rebuild.
+
+All the particles then draw in one instanced call over the background color.
+
+### Accessibility and performance
+
+- The original `<img>` stays in the page with its text alternative and sets the component's size.
+- While the image loads, the frame shows a soft pulse, and the effect fades in once its first frame is drawn.
+- Without WebGL2, or when the image fails to load, the original `<img>` shows instead. Without float render targets, the particles show but stay still.
+- At rest nothing animates. The simulation runs only while the pointer moves and for about 1.2 seconds after, at the default spring and radius. Once the pointer leaves and the particles are home, the simulation's memory is freed and every particle is exactly in place.
+- Reduced motion turns the simulation off: the picture stays still as particles.
+- Every instance on the page shares one WebGL2 context and one animation clock. The state for one instance at the cap is about 2 MB, held only while it moves.
+- On touch screens, a horizontal drag scatters particles and a vertical swipe scrolls the page.
+- The `<img>` loads lazily. For an image above the fold, pass `loading="eager"`.
+
+## Props
+
+<PropsTable>
+  <PropsTable.Row prop="src" type="string">
+    Image to scatter. Same-origin, or served with CORS headers for the effect to apply.
+  </PropsTable.Row>
+  <PropsTable.Row prop="alt" type="string">
+    Text alternative for the image.
+  </PropsTable.Row>
+  <PropsTable.Row prop="gap" type="number" default="4">
+    Particle spacing in CSS pixels. Grows on its own past about 120,000 particles.
+  </PropsTable.Row>
+  <PropsTable.Row prop="radius" type="number" default="80">
+    How far from the pointer particles are pushed, in CSS pixels.
+  </PropsTable.Row>
+  <PropsTable.Row prop="force" type="number" default="1">
+    Strength of the push.
+  </PropsTable.Row>
+  <PropsTable.Row prop="spring" type="number" default="0.08">
+    Stiffness of the spring that pulls particles home, from 0.01 to 0.5. Lower drifts further and settles slower.
+  </PropsTable.Row>
+  <PropsTable.Row prop="shape" type='"square" | "round"' default='"square"'>
+    Particle shape.
+  </PropsTable.Row>
+  <PropsTable.Row prop="className" type="string">
+    Classes on the root. Set size and aspect ratio here. `bg-*` sets the color behind the particles.
+  </PropsTable.Row>
+</PropsTable>
+
+## Changelog
+
+- **2026-11-30** — Added. A photo built from squares or dots that the pointer's strokes blow away like wind through sand, gently for slow strokes and far for fast ones, and that spring back into place when it stops. The shared shader surface gained opt-in pointer tracking, a state texture stepped between frames, and instanced points, and existing effects draw the same pixels as before.
+
+## Credits
+
+Built by [hari](https://github.com/hari)
