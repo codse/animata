@@ -21,6 +21,44 @@ export type ShaderMedia = "image" | "video";
 /** Paints the texture a `ShaderCanvas` samples, at the surface's size in device pixels. */
 export type ShaderPainter = (context: CanvasRenderingContext2D, dpr: number) => void;
 
+/**
+ * Memory that carries from one frame to the next, stepped while the pointer
+ * stirs the surface. Each texel holds four floats.
+ */
+export interface ShaderState {
+  /**
+   * GLSL ES 3.0 body that writes a texel's next value to `outColor`. On top of
+   * the usual prelude it can read `uState` (the previous values, through
+   * `texelFetch`), `uStateRes`, `uDelta` (seconds since the last step, at most
+   * 1/30) and `uFrame`. `gl_FragCoord` is in texels.
+   */
+  fragment: string;
+  /** Texture size in texels, from the surface's size in device pixels. */
+  size: (width: number, height: number, dpr: number) => readonly [number, number];
+  /**
+   * Seconds without pointer movement after which stepping stops. A pointer
+   * still over the element holds the state where it settled. Once the pointer
+   * has left, the state is dropped, so every texel reads zero again and the
+   * picture is exactly at rest. Set it long enough for the motion to die away.
+   */
+  settle: number;
+}
+
+/**
+ * Draws one point per state texel instead of a full-screen pass, over the
+ * paper color. `fragment` then shades each point and can read
+ * `gl_PointCoord` and the vertex shader's outputs.
+ */
+export interface ShaderPoints {
+  /**
+   * GLSL ES 3.0 vertex body. It sees the same uniforms and helpers as a
+   * fragment, plus `uState`, `uStateRes` and `uStateLive` (0 while there is
+   * no state, when every value should be read as zero), and sets `gl_Position` and
+   * `gl_PointSize` for instance `gl_InstanceID`.
+   */
+  vertex: string;
+}
+
 export interface ShaderSurfaceProps
   extends Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "crossOrigin" | "onError"> {
   src: string;
@@ -50,6 +88,17 @@ export interface ShaderSurfaceProps
   intro?: number;
   /** Sample a still image or a muted looping video. */
   media?: ShaderMedia;
+  /**
+   * Track the pointer over the element. Shaders get `uPointer` (device px,
+   * origin bottom-left, like `gl_FragCoord`), `uPointerPrev` (its value at the
+   * last state step), `uPointerVelocity` (device px per second, smoothed over
+   * a few frames so it falls to zero soon after the pointer stops) and
+   * `uPointerStrength`, which eases to 1 while the pointer is over the element
+   * and back to 0 after it leaves.
+   */
+  pointer?: boolean;
+  state?: ShaderState;
+  points?: ShaderPoints;
   imgClassName?: string;
   onError?: (event: SyntheticEvent<HTMLImageElement | HTMLVideoElement>) => void;
 }
@@ -79,6 +128,15 @@ uniform float uMotion;
 uniform float uIntro;
 uniform vec4 uInk;
 uniform vec4 uPaper;
+uniform vec2 uPointer;
+uniform vec2 uPointerPrev;
+uniform vec2 uPointerVelocity;
+uniform float uPointerStrength;
+uniform highp sampler2D uState;
+uniform vec2 uStateRes;
+uniform float uStateLive;
+uniform float uDelta;
+uniform float uFrame;
 out vec4 outColor;
 float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 float inkAmount(vec3 c, float contrast) {
@@ -96,6 +154,9 @@ vec2 imageUv(vec2 frag) {
   return (frag / uRes - 0.5) * scale + 0.5;
 }
 `;
+
+/** The fragment prelude, minus its output, for point vertex shaders. */
+const VERTEX_PRELUDE = PRELUDE.replace("out vec4 outColor;\n", "");
 
 interface Program {
   program: WebGLProgram;
@@ -117,6 +178,10 @@ interface Renderer {
   programs: Map<string, Program | null>;
   /** KHR_parallel_shader_compile, when the browser has it. */
   parallel: { COMPLETION_STATUS_KHR: number } | null;
+  /** Whether float textures can be drawn into, which state needs. */
+  floats: boolean;
+  /** One texel of zeros, bound as `uState` while a surface has no state. */
+  rest: WebGLTexture | null;
 }
 
 type MediaElement = HTMLImageElement | HTMLVideoElement | HTMLCanvasElement;
@@ -178,8 +243,8 @@ function compile(gl: WebGL2RenderingContext, type: number, source: string) {
  * driver, which takes long enough on first visit to freeze a page of effects, so the status is
  * read later in `settle`.
  */
-function link(gl: WebGL2RenderingContext, fragment: string): Program | null {
-  const vs = compile(gl, gl.VERTEX_SHADER, VERTEX);
+function link(gl: WebGL2RenderingContext, fragment: string, vertex?: string): Program | null {
+  const vs = compile(gl, gl.VERTEX_SHADER, vertex ? VERTEX_PRELUDE + vertex : VERTEX);
   const fs = compile(gl, gl.FRAGMENT_SHADER, PRELUDE + fragment);
   const program = gl.createProgram();
   if (!vs || !fs || !program) return null;
@@ -192,7 +257,7 @@ function link(gl: WebGL2RenderingContext, fragment: string): Program | null {
 }
 
 /** Whether a program has finished linking, and whether it linked. */
-function settle(r: Renderer, fragment: string, p: Program): Program | null {
+function settle(r: Renderer, key: string, p: Program): Program | null {
   if (!p.pending) return p;
   const { gl, parallel } = r;
   if (parallel && !gl.getProgramParameter(p.program, parallel.COMPLETION_STATUS_KHR)) return p;
@@ -207,7 +272,7 @@ function settle(r: Renderer, fragment: string, p: Program): Program | null {
   }
   console.error(gl.getProgramInfoLog(p.program));
   gl.deleteProgram(p.program);
-  r.programs.set(fragment, null);
+  r.programs.set(key, null);
   return null;
 }
 
@@ -216,7 +281,14 @@ function getRenderer() {
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl2", { antialias: false, premultipliedAlpha: true });
   renderer = gl
-    ? { gl, canvas, programs: new Map(), parallel: gl.getExtension("KHR_parallel_shader_compile") }
+    ? {
+        gl,
+        canvas,
+        programs: new Map(),
+        parallel: gl.getExtension("KHR_parallel_shader_compile"),
+        floats: !!gl.getExtension("EXT_color_buffer_float"),
+        rest: zeroTexture(gl),
+      }
     : null;
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
@@ -228,10 +300,96 @@ function getRenderer() {
   return renderer;
 }
 
-function getProgram(r: Renderer, fragment: string) {
-  if (!r.programs.has(fragment)) r.programs.set(fragment, link(r.gl, fragment));
-  const program = r.programs.get(fragment);
-  return program ? settle(r, fragment, program) : null;
+function getProgram(r: Renderer, fragment: string, vertex?: string) {
+  const key = vertex ? `${vertex}\n//\n${fragment}` : fragment;
+  if (!r.programs.has(key)) r.programs.set(key, link(r.gl, fragment, vertex));
+  const program = r.programs.get(key);
+  return program ? settle(r, key, program) : null;
+}
+
+function zeroTexture(gl: WebGL2RenderingContext) {
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  return texture;
+}
+
+/** Two float textures a state pass reads from one of and writes into the other. */
+interface StateTargets {
+  width: number;
+  height: number;
+  textures: [WebGLTexture, WebGLTexture];
+  framebuffers: [WebGLFramebuffer, WebGLFramebuffer];
+  /** Which texture holds the current values. */
+  current: 0 | 1;
+}
+
+function createState(gl: WebGL2RenderingContext, width: number, height: number) {
+  const textures: WebGLTexture[] = [];
+  const framebuffers: WebGLFramebuffer[] = [];
+  for (let i = 0; i < 2; i++) {
+    const texture = gl.createTexture();
+    const framebuffer = gl.createFramebuffer();
+    if (!texture || !framebuffer) return null;
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, width, height, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    textures.push(texture);
+    framebuffers.push(framebuffer);
+  }
+  const complete = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const targets: StateTargets = {
+    width,
+    height,
+    textures: textures as [WebGLTexture, WebGLTexture],
+    framebuffers: framebuffers as [WebGLFramebuffer, WebGLFramebuffer],
+    current: 0,
+  };
+  if (!complete) {
+    deleteState(gl, targets);
+    return null;
+  }
+  return targets;
+}
+
+function deleteState(gl: WebGL2RenderingContext, targets: StateTargets) {
+  for (const texture of targets.textures) gl.deleteTexture(texture);
+  for (const framebuffer of targets.framebuffers) gl.deleteFramebuffer(framebuffer);
+}
+
+/** Runs the state fragment once, from the current texture into the other. */
+function step(
+  r: Renderer,
+  program: Program,
+  texture: WebGLTexture | null,
+  targets: StateTargets,
+  values: ShaderUniforms,
+) {
+  const { gl } = r;
+  const next = targets.current === 0 ? 1 : 0;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, targets.framebuffers[next]);
+  gl.viewport(0, 0, targets.width, targets.height);
+  // biome-ignore lint/correctness/useHookAtTopLevel: WebGL API, not a React hook
+  gl.useProgram(program.program);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, targets.textures[targets.current]);
+  gl.uniform1i(locate(r, program, "uImage"), 0);
+  gl.uniform1i(locate(r, program, "uState"), 1);
+  uploadUniforms(r, program, values);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.activeTexture(gl.TEXTURE0);
+  targets.current = next;
 }
 
 function locate(r: Renderer, p: Program, name: string) {
@@ -269,6 +427,7 @@ function render(
   texture: WebGLTexture | null,
   output: CanvasRenderingContext2D,
   values: ShaderUniforms,
+  points?: { state: WebGLTexture | null; count: number; paper: readonly number[] },
 ) {
   const { gl } = r;
   const { width, height } = output.canvas;
@@ -283,7 +442,19 @@ function render(
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.uniform1i(locate(r, program, "uImage"), 0);
   uploadUniforms(r, program, values);
-  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (points) {
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, points.state ?? r.rest);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1i(locate(r, program, "uState"), 1);
+    const [red, green, blue, alpha] = points.paper;
+    gl.clearColor(red, green, blue, alpha);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.drawArraysInstanced(gl.POINTS, 0, 1, points.count);
+    gl.disable(gl.BLEND);
+  } else gl.drawArrays(gl.TRIANGLES, 0, 3);
   output.clearRect(0, 0, width, height);
   output.drawImage(r.canvas, 0, r.canvas.height - height, width, height, 0, 0, width, height);
 }
@@ -504,6 +675,9 @@ interface DrawOptions {
   paintKey?: string;
   /** The element `paint` draws. Its text color sets `uInk`, and a change in its size repaints. */
   sourceRef?: RefObject<HTMLElement | null>;
+  pointer?: boolean;
+  state?: ShaderState;
+  points?: ShaderPoints;
 }
 
 /**
@@ -514,8 +688,24 @@ function useShaderDraw(
   rootRef: RefObject<HTMLDivElement | null>,
   canvasRef: RefObject<HTMLCanvasElement | null>,
   mediaRef: RefObject<HTMLImageElement | HTMLVideoElement | null> | null,
-  { fragment, uniforms, colors, intro, detail = 1, paint, paintKey = "", sourceRef }: DrawOptions,
+  {
+    fragment,
+    uniforms,
+    colors,
+    intro,
+    detail = 1,
+    paint,
+    paintKey = "",
+    sourceRef,
+    pointer = false,
+    state,
+    points,
+  }: DrawOptions,
 ) {
+  const stateSizeRef = useRef(state?.size);
+  const stateFragment = state?.fragment;
+  const settleSeconds = state?.settle ?? 0;
+  const pointsVertex = points?.vertex;
   const uniformsRef = useRef(uniforms);
   const colorsRef = useRef(colors);
   const paintRef = useRef(paint);
@@ -535,7 +725,9 @@ function useShaderDraw(
     const image = el instanceof HTMLImageElement ? el : null;
     const source = el instanceof HTMLCanvasElement ? el : null;
     const timed = USES_TIME.test(fragment);
-    const mipmap = USES_LOD.test(fragment);
+    const mipmap = [fragment, pointsVertex, stateFragment].some(
+      (source) => source !== undefined && USES_LOD.test(source),
+    );
     let owner: Renderer | null = null;
     let texture: WebGLTexture | null = null;
     let decoded = false;
@@ -553,6 +745,31 @@ function useShaderDraw(
     let stopFrame: (() => void) | null = null;
     let retry = 0;
 
+    // Pointer, in device pixels from the bottom-left.
+    let pointerAt = [0, 0];
+    let pointerPrev = [0, 0];
+    let pointerInside = false;
+    let pointerStrength = 0;
+    let pointerVelocity = [0, 0];
+    let lastMove = -Infinity;
+    let lastStep = 0;
+    let frameCount = 0;
+    let targets: StateTargets | null = null;
+
+    const dropState = () => {
+      if (owner && targets) deleteState(owner.gl, targets);
+      targets = null;
+    };
+
+    /** Whether the state should step this frame: recently stirred, and allowed to move. */
+    const stirring = () =>
+      !!stateFragment &&
+      visible &&
+      decoded &&
+      !blocked &&
+      !prefersReducedMotion() &&
+      performance.now() - lastMove < settleSeconds * 1000;
+
     const show = (next: Status) => {
       if (shown === next) return;
       shown = next;
@@ -567,6 +784,7 @@ function useShaderDraw(
     };
 
     const release = () => {
+      dropState();
       if (owner && texture) owner.gl.deleteTexture(texture);
       owner = null;
       texture = null;
@@ -583,9 +801,10 @@ function useShaderDraw(
     const draw = () => {
       if (blocked || (video && video.readyState < 2)) return;
       const r = getRenderer();
-      const program = r && getProgram(r, fragment);
-      if (!r || !program) return showPlain();
-      if (program.pending) {
+      const program = r && getProgram(r, fragment, pointsVertex);
+      const stepper = r && stateFragment ? getProgram(r, stateFragment) : null;
+      if (!r || !program || (stateFragment && !stepper)) return showPlain();
+      if (program.pending || stepper?.pending) {
         // Still compiling: try again next frame unless a running loop will. One retry at a time.
         if (!stopFrame && !retry)
           retry = requestAnimationFrame(() => {
@@ -609,7 +828,18 @@ function useShaderDraw(
       const now = performance.now();
       if (introStart < 0) introStart = now;
       const progress = introDone || still ? 1 : Math.min(1, (now - introStart) / (intro * 1000));
-      render(r, program, texture, output, {
+      const delta = Math.min(1 / 30, Math.max(0, clock - lastStep));
+      lastStep = clock;
+      pointerStrength += ((pointerInside ? 1 : 0) - pointerStrength) * (1 - Math.exp(-delta * 16));
+      if (delta > 0) {
+        // Pointer events and frames do not line up, so smooth the speed rather
+        // than flicker between a stroke and a frame with no event.
+        const follow = 1 - Math.exp(-delta * 10);
+        pointerVelocity = pointerVelocity.map(
+          (v, i) => v + ((pointerAt[i] - pointerPrev[i]) / delta - v) * follow,
+        );
+      }
+      const values: ShaderUniforms = {
         uRes: [canvas.width, canvas.height],
         uImageRes: mediaSize(el),
         uDpr: dpr,
@@ -618,9 +848,44 @@ function useShaderDraw(
         uIntro: progress,
         uInk: ink,
         uPaper: paper,
+        uPointer: pointerAt,
+        uPointerPrev: pointerPrev,
+        uPointerVelocity: pointerVelocity,
+        uPointerStrength: pointerStrength,
+        uDelta: delta,
+        uFrame: frameCount,
         ...uniformsRef.current,
         ...custom,
-      });
+      };
+      const size = stateSizeRef.current?.(canvas.width, canvas.height, dpr) ?? [1, 1];
+      if (targets && (targets.width !== size[0] || targets.height !== size[1])) dropState();
+      if (stepper && r.floats && stirring() && delta > 0) {
+        targets ??= createState(r.gl, size[0], size[1]);
+        if (targets) {
+          values.uStateRes = [targets.width, targets.height];
+          values.uStateLive = 1;
+          step(r, stepper, texture, targets, values);
+          frameCount++;
+        }
+      }
+      pointerPrev = pointerAt;
+      values.uStateRes = [size[0], size[1]];
+      // Without state there is nothing to fetch: shaders read zeros instead.
+      values.uStateLive = targets ? 1 : 0;
+      render(
+        r,
+        program,
+        texture,
+        output,
+        values,
+        pointsVertex
+          ? {
+              state: targets ? targets.textures[targets.current] : null,
+              count: size[0] * size[1],
+              paper,
+            }
+          : undefined,
+      );
       dirty = false;
       show("ready");
       if (progress === 1 && !introDone) {
@@ -635,15 +900,27 @@ function useShaderDraw(
         if (visible && !still) void video.play().catch(() => {});
         else video.pause();
       }
-      const loop = (timed || video || !introDone) && visible && decoded && !blocked && !still;
+      const loop =
+        ((timed || video || !introDone) && visible && decoded && !blocked && !still) || stirring();
+      // A pointer resting on the element holds the state where it settled.
+      // Otherwise, once settled, scrolled away, or with motion off, drop it
+      // so every particle is exactly at rest.
+      const holding = pointerInside && visible && !prefersReducedMotion();
+      if (!stirring() && !holding && targets) {
+        dropState();
+        dirty = true;
+      }
       if (loop && !stopFrame) {
+        lastStep = clock = performance.now() / 1000;
         stopFrame = watchFrame(() => {
           if (video) stale = true;
           draw();
+          if (stateFragment && !stirring()) syncPlayback();
         });
       } else if (!loop && stopFrame) {
         stopFrame();
         stopFrame = null;
+        if (dirty && visible && decoded && !blocked) draw();
       }
     };
 
@@ -736,7 +1013,10 @@ function useShaderDraw(
     if (!r) show("plain");
     // Start compiling now, so the program is ready by the time the image has loaded. Without
     // background compiling, the first draw compiles it instead, so off-screen surfaces never wait.
-    else if (r.parallel) getProgram(r, fragment);
+    else if (r.parallel) {
+      getProgram(r, fragment, pointsVertex);
+      if (stateFragment) getProgram(r, stateFragment);
+    }
     readColors();
     resize();
     const unwatchFonts = source ? watchFonts(repaint) : () => {};
@@ -748,6 +1028,32 @@ function useShaderDraw(
       if ((image?.complete && !image.naturalWidth) || video?.error)
         el.dispatchEvent(new Event("error"));
       else if (image?.complete || (video && video.readyState >= 2)) onLoad();
+    }
+    const toDevice = (event: PointerEvent) => {
+      const rect = root.getBoundingClientRect();
+      return [(event.clientX - rect.left) * dpr, (rect.bottom - event.clientY) * dpr];
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      const at = toDevice(event);
+      if (!pointerInside) pointerPrev = at;
+      pointerInside = true;
+      pointerAt = at;
+      lastMove = performance.now();
+      if (!stopFrame) syncPlayback();
+    };
+    const onPointerLeave = () => {
+      if (!pointerInside) return;
+      pointerInside = false;
+      pointerPrev = pointerAt;
+      // Keep stepping while the particles find their way home.
+      lastMove = performance.now();
+      if (!stopFrame) syncPlayback();
+    };
+    if (pointer) {
+      root.addEventListener("pointermove", onPointerMove);
+      root.addEventListener("pointerdown", onPointerMove);
+      root.addEventListener("pointerleave", onPointerLeave);
+      root.addEventListener("pointercancel", onPointerLeave);
     }
     surfaces.add(request);
     motionWatchers.add(request);
@@ -768,6 +1074,10 @@ function useShaderDraw(
       video?.pause();
       el.removeEventListener(video ? "loadeddata" : "load", onLoad);
       el.removeEventListener("error", onFail);
+      root.removeEventListener("pointermove", onPointerMove);
+      root.removeEventListener("pointerdown", onPointerMove);
+      root.removeEventListener("pointerleave", onPointerLeave);
+      root.removeEventListener("pointercancel", onPointerLeave);
       surfaces.delete(request);
       motionWatchers.delete(request);
       unwatchFonts();
@@ -776,7 +1086,25 @@ function useShaderDraw(
       release();
       setStatus("loading");
     };
-  }, [fragment, rootRef, canvasRef, mediaRef, intro, detail, sourceRef]);
+  }, [
+    fragment,
+    rootRef,
+    canvasRef,
+    mediaRef,
+    intro,
+    detail,
+    sourceRef,
+    pointer,
+    stateFragment,
+    settleSeconds,
+    pointsVertex,
+  ]);
+
+  // Before the uniforms effect, so a draw it triggers sees the matching grid.
+  useEffect(() => {
+    paintRef.current = paint;
+    stateSizeRef.current = state?.size;
+  });
 
   useEffect(() => {
     uniformsRef.current = JSON.parse(uniformsKey) as ShaderUniforms;
@@ -787,10 +1115,6 @@ function useShaderDraw(
     colorsRef.current = JSON.parse(colorsKey) as ShaderColors;
     refreshRef.current("colors");
   }, [colorsKey]);
-
-  useEffect(() => {
-    paintRef.current = paint;
-  });
 
   useEffect(() => {
     if (paintKey !== undefined) refreshRef.current("source");
@@ -810,6 +1134,9 @@ export default function ShaderSurface({
   colors = NO_COLORS,
   intro = 0,
   media = "image",
+  pointer = false,
+  state,
+  points,
   className,
   imgClassName,
   alt = "",
@@ -830,6 +1157,9 @@ export default function ShaderSurface({
     uniforms,
     colors,
     intro,
+    pointer,
+    state,
+    points,
   });
 
   useEffect(() => {
@@ -852,7 +1182,7 @@ export default function ShaderSurface({
     <div
       ref={rootRef}
       aria-busy={status === "loading" || undefined}
-      className={cn("relative overflow-hidden", className)}
+      className={cn("relative overflow-hidden", pointer && "touch-pan-y", className)}
     >
       {isVideo ? (
         <video
