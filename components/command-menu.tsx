@@ -45,7 +45,8 @@ export function CommandMenu(props: ComponentPropsWithoutRef<typeof Button>) {
       <Button
         variant="outline"
         className={cn(
-          "relative h-8 max-h-8 justify-start gap-2 rounded-lg border border-border bg-[hsl(var(--surface-alt))] px-3 text-sm font-normal text-muted-foreground shadow-none transition-colors hover:bg-[hsl(var(--surface-alt))] hover:text-foreground sm:w-48 sm:px-4",
+          // A field, not a button: it does not shrink when pressed.
+          "relative h-8 max-h-8 justify-start gap-2 rounded-lg border border-border bg-[hsl(var(--surface-alt))] px-3 text-sm font-normal text-muted-foreground shadow-none transition-colors hover:bg-[hsl(var(--surface-alt))] hover:text-foreground sm:w-48 sm:px-4 [&:active:not(:focus-visible)]:scale-100",
         )}
         onPointerEnter={warm}
         onFocus={warm}
@@ -56,7 +57,10 @@ export function CommandMenu(props: ComponentPropsWithoutRef<typeof Button>) {
         {...props}
       >
         <span className="inline-flex flex-1">Search components</span>
-        <kbd className="pointer-events-none hidden shrink-0 select-none sm:flex">⌘K</kbd>
+        <kbd className="pointer-events-none hidden shrink-0 select-none sm:flex">
+          <span>⌘</span>
+          <span>K</span>
+        </kbd>
       </Button>
       {mounted ? <CommandPalette open={open} setOpen={setOpen} /> : null}
     </>

@@ -176,6 +176,19 @@ export function ComponentStage({
   const phoneScale = useFitScale(canvas, [PHONE_WIDTH, 0], view === "phone");
   useSlowPlayback(viewport, slow);
 
+  // A label cut short by its row shows its full name on hover.
+  const titleCutLabels = useCallback((body: HTMLDivElement | null) => {
+    if (!body) return;
+    const update = () => {
+      for (const label of body.querySelectorAll<HTMLElement>(".dialkit-labeled-control-label")) {
+        if (label.scrollWidth > label.clientWidth) label.title = label.textContent ?? "";
+        else label.removeAttribute("title");
+      }
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(body);
+    return () => observer.disconnect();
+  }, []);
   const replay = useCallback(() => setRevision((value) => value + 1), []);
   // Copy code copies the component's source; a playground's usage snippet is the fallback.
   const copyCode = () => details?.source ?? getCode?.();
@@ -304,7 +317,9 @@ export function ComponentStage({
             <h2>Props</h2>
             {footerAction && <div className="stage-panel-action">{footerAction}</div>}
           </header>
-          <div className="stage-panel-body">{panel}</div>
+          <div ref={titleCutLabels} className="stage-panel-body">
+            {panel}
+          </div>
         </aside>
       )}
       {unCopied !== undefined && (

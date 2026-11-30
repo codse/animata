@@ -185,7 +185,8 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
   height: var(--app-ui-button-height, 32px);
   max-height: none;
   gap: 8px;
-  padding: 0 8px 0 32px;
+  /* The shortcut badge sits 6px in from the right, the same as from the top and bottom. */
+  padding: 0 6px 0 32px;
   border: 0;
   box-shadow: none;
   border-radius: var(--radius-inner);
@@ -206,8 +207,11 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
   outline-offset: 2px;
 }
 .sidebar-search kbd {
-  padding: 0 4px;
-  border-radius: 4px;
+  align-items: center;
+  gap: 2px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 5px;
   background: hsl(var(--shade));
   font-family: var(--font-mono);
   font-size: 11px;
