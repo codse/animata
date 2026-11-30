@@ -2243,3 +2243,751 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
 .collection-results > .collection-end {
   margin-top: auto;
 }
+
+/* Home: one row across the top in place of the sidebar, and the page runs full width. Phones keep
+   the menu bar and its drawer. The row's content keeps to the page frame, so the wordmark and the
+   tools line up with the sections below on wide windows. */
+.home-bar {
+  display: none;
+}
+@media (min-width: 768px) {
+  .library-shell:has(> .home-bar) .library-main {
+    margin-left: 0;
+  }
+  .home-bar {
+    position: sticky;
+    top: 0;
+    z-index: var(--layer-mobile-header);
+    display: block;
+    background: hsl(var(--background) / 0.82);
+    backdrop-filter: blur(16px) saturate(1.4);
+  }
+  .home-bar-inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    column-gap: var(--space-lg);
+    align-items: center;
+    height: 64px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 var(--space-2xl);
+  }
+  /* Too narrow to center the pill between equal sides: it takes the space that is left. */
+  @media (max-width: 1023px) {
+    .home-bar-inner {
+      grid-template-columns: auto 1fr auto;
+      padding: 0 var(--space-xl);
+    }
+  }
+  .home-bar .library-wordmark {
+    justify-self: start;
+    font-size: 24px;
+  }
+  /* The groups sit on a shade track; the hovered one lifts onto a raised pill. */
+  .home-bar-links {
+    display: flex;
+    justify-self: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    background: hsl(var(--shade));
+  }
+  .home-bar-links a {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    color: hsl(var(--muted-foreground));
+    transition:
+      background-color 150ms,
+      color 150ms,
+      box-shadow 150ms;
+  }
+  .home-bar-links a:hover {
+    background: hsl(var(--raised));
+    color: hsl(var(--foreground));
+    box-shadow: var(--elevation-raise);
+  }
+  .home-bar-links a:focus-visible,
+  .home-bar-github:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+  .home-bar-tools {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    gap: var(--space-sm);
+  }
+  /* Search folds to its icon and shortcut; the palette it opens says the rest. */
+  .home-bar-search {
+    position: relative;
+  }
+  .home-bar-search > svg {
+    position: absolute;
+    z-index: 1;
+    top: 10px;
+    left: 12px;
+    color: hsl(var(--muted-foreground));
+    pointer-events: none;
+  }
+  .home-bar-search > button {
+    width: auto;
+    height: 36px;
+    max-height: none;
+    padding: 0 6px 0 36px;
+    border: 0;
+    border-radius: 999px;
+    background: hsl(var(--shade));
+  }
+  .home-bar-search > button:hover {
+    background: hsl(var(--shade-hover));
+  }
+  .home-bar-search > button > span {
+    display: none;
+  }
+  .home-bar-search kbd {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: hsl(var(--raised));
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: hsl(var(--muted-foreground));
+  }
+  .home-bar-tools > button {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+  }
+  /* The one solid control in the row. */
+  .home-bar-github {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: hsl(var(--foreground));
+    color: hsl(var(--background));
+    font-size: 14px;
+    font-weight: 600;
+    transition: opacity 150ms;
+  }
+  .home-bar-github:hover {
+    opacity: 0.88;
+  }
+}
+
+/* Email updates: a card in the corner that never blocks the page. It rises in once, sits above
+   the component pager where there is one, and on phones spans the width with two even buttons. */
+.signup-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: var(--layer-toolbar);
+  width: 368px;
+  box-sizing: border-box;
+  padding: 16px;
+  border-radius: 22px;
+  background: hsl(var(--raised));
+  color: hsl(var(--foreground));
+  box-shadow: var(--elevation-float);
+  animation: signup-toast-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.library-shell:has(.component-pager) .signup-toast {
+  bottom: 84px;
+}
+@keyframes signup-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+}
+.signup-toast-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.signup-toast-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: hsl(var(--shade));
+}
+.signup-toast-logo {
+  width: 28px;
+  height: 28px;
+}
+.signup-toast-done {
+  background: hsl(158 40% 45% / 0.16);
+  color: hsl(158 45% 38%);
+}
+.dark .signup-toast-done {
+  color: hsl(162 40% 60%);
+}
+.signup-toast-copy {
+  flex: 1;
+  min-width: 0;
+}
+.signup-toast-copy h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.signup-toast-copy p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: hsl(var(--muted-foreground));
+}
+.signup-toast-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "field submit";
+  gap: 6px;
+  margin-top: 14px;
+}
+.signup-toast-form input {
+  grid-area: field;
+  height: 40px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: hsl(var(--shade));
+  color: hsl(var(--foreground));
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+.signup-toast-form input::placeholder {
+  color: hsl(var(--muted-foreground));
+}
+.signup-toast-form input:focus-visible,
+.signup-toast button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+.signup-toast-submit {
+  grid-area: submit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 96px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  font-size: 14px;
+  font-weight: 600;
+  transition: opacity 150ms;
+}
+.signup-toast-submit:hover {
+  opacity: 0.88;
+}
+.signup-toast-submit:disabled {
+  opacity: 0.6;
+}
+.signup-toast-later {
+  display: none;
+  grid-area: later;
+  justify-self: start;
+  height: 28px;
+  margin-top: 2px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: hsl(var(--muted-foreground));
+  transition:
+    background-color 130ms,
+    color 130ms;
+}
+.signup-toast-later:hover,
+.signup-toast-close:hover {
+  background: hsl(var(--shade));
+  color: hsl(var(--foreground));
+}
+.signup-toast-close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  margin: -6px -6px 0 0;
+  border-radius: 999px;
+  color: hsl(var(--muted-foreground));
+}
+.signup-toast-error {
+  margin: 8px 0 0 14px;
+  font-size: 13px;
+  color: hsl(0 70% 50%);
+}
+@media (max-width: 767px) {
+  .signup-toast {
+    right: 12px;
+    left: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    width: auto;
+    border-radius: 24px;
+  }
+  /* The pager's 8px top padding, 48px step and bottom padding (which grows with the safe
+     area), plus the 12px gap the card keeps elsewhere. */
+  .library-shell:has(.component-pager) .signup-toast {
+    bottom: calc(68px + max(8px, env(safe-area-inset-bottom, 0px)));
+  }
+  .signup-toast-form {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "field field" "later submit";
+    gap: 8px;
+  }
+  /* 16px keeps phones from zooming into the field. */
+  .signup-toast-form input {
+    height: 46px;
+    font-size: 16px;
+  }
+  .signup-toast-submit,
+  .signup-toast-later {
+    justify-self: stretch;
+    height: 46px;
+    margin: 0;
+    font-size: 15px;
+  }
+  .signup-toast-dismiss {
+    display: none;
+  }
+  .signup-toast-later {
+    display: block;
+    background: hsl(var(--shade));
+    color: hsl(var(--foreground));
+    font-weight: 500;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signup-toast {
+    animation: none;
+  }
+}
+
+/* Exit intent: one card, once a session, when a desktop pointer leaves for the tabs. It portals
+   outside the library shell, so it uses the site's global tokens. Every variant shares the frame,
+   the close button and the two button styles. */
+.exit-intent-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(3px);
+  animation: exit-intent-fade 200ms ease-out both;
+}
+.exit-intent {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 50;
+  width: min(420px, calc(100vw - 32px));
+  overflow: hidden;
+  border-radius: 26px;
+  background: hsl(var(--surface-card));
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans);
+  box-shadow:
+    0 0 0 1px hsl(var(--foreground) / 0.08),
+    0 30px 60px -20px rgb(0 0 0 / 0.55);
+  transform: translate(-50%, -50%);
+  animation: exit-intent-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes exit-intent-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes exit-intent-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.96);
+  }
+}
+.exit-intent-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  color: hsl(var(--muted-foreground));
+  transition:
+    background-color 130ms,
+    color 130ms;
+}
+.exit-intent-close:hover {
+  background: hsl(var(--foreground) / 0.08);
+  color: hsl(var(--foreground));
+}
+/* Over the reel's tiles the close button needs its own ground. */
+.exit-intent:has(.exit-reel) .exit-intent-close {
+  background: hsl(var(--surface-card) / 0.85);
+}
+.exit-intent-body {
+  padding: 28px 22px 22px;
+}
+.exit-intent-centered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.exit-intent-display {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.exit-intent-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.exit-intent-text {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 21px;
+  color: hsl(var(--muted-foreground));
+}
+.exit-intent-meta {
+  margin: 8px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: hsl(var(--muted-foreground));
+}
+.exit-intent-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  margin-top: 20px;
+}
+.exit-intent-actions-single {
+  grid-template-columns: 1fr;
+}
+.exit-intent-primary,
+.exit-intent-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    opacity 150ms,
+    background-color 150ms;
+}
+.exit-intent-primary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+.exit-intent-primary:hover {
+  opacity: 0.88;
+}
+.exit-intent-secondary {
+  background: hsl(var(--foreground) / 0.08);
+  color: hsl(var(--foreground));
+  font-weight: 500;
+}
+.exit-intent-secondary:hover {
+  background: hsl(var(--foreground) / 0.12);
+}
+.exit-intent :is(a, button):focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+
+/* Slots: the reel lands its last row in the highlighted window. */
+.exit-slots {
+  position: relative;
+  width: 100%;
+  height: 132px;
+  margin-top: 20px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: hsl(var(--foreground) / 0.05);
+  mask: linear-gradient(transparent, #000 28%, #000 72%, transparent);
+}
+.exit-slots-window {
+  position: absolute;
+  inset: 44px 12px auto;
+  height: 44px;
+  border-radius: 10px;
+  background: rgb(255 204 0 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(255 204 0 / 0.5);
+}
+.exit-slots-reel {
+  padding-top: 44px;
+  animation: exit-slots-spin 1.8s cubic-bezier(0.15, 0.7, 0.2, 1) both;
+}
+@keyframes exit-slots-spin {
+  to {
+    transform: translateY(var(--reel-end));
+  }
+}
+.exit-slots-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 24px;
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Stars: the icon fills and the last digits roll up by one when the pointer reaches the card's
+   button, or at once when the button takes keyboard focus. */
+.exit-stars-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  color: #ffcc00;
+}
+.exit-stars-icon svg {
+  fill: transparent;
+  transition: fill 250ms 120ms;
+}
+.exit-stars-burst {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #ffcc00;
+  opacity: 0;
+}
+.exit-stars-count {
+  display: flex;
+  margin: 12px 0 10px;
+  font-family: var(--font-display);
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.exit-stars-roll {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+}
+.exit-stars-roll > span {
+  display: flex;
+  flex-direction: column;
+  transition: transform 450ms cubic-bezier(0.6, 0, 0.3, 1);
+}
+.exit-stars-next {
+  color: #c99a00;
+}
+.dark .exit-stars-next {
+  color: #ffcc00;
+}
+.exit-stars:has(.exit-intent-primary:is(:hover, :focus-visible)) {
+  .exit-stars-roll > span {
+    transform: translateY(-1em);
+  }
+  .exit-stars-icon svg {
+    fill: currentColor;
+  }
+  .exit-stars-burst {
+    animation: exit-stars-burst 600ms ease-out;
+  }
+}
+@keyframes exit-stars-burst {
+  from {
+    opacity: 1;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+/* Bookmark: the shortcut presses itself in a loop. */
+.exit-bookmark-keys {
+  display: flex;
+  gap: 10px;
+  margin: 4px 0 24px;
+}
+.exit-bookmark-keys kbd {
+  display: grid;
+  place-items: center;
+  min-width: 58px;
+  height: 58px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: hsl(var(--foreground) / 0.08);
+  box-shadow: 0 5px 0 hsl(var(--foreground) / 0.14);
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: 600;
+  animation: exit-bookmark-press 3.2s infinite;
+}
+.exit-bookmark-keys kbd + kbd {
+  animation-delay: 0.12s;
+}
+.exit-bookmark-keys .exit-bookmark-wide {
+  font-size: 18px;
+}
+@keyframes exit-bookmark-press {
+  0%,
+  30%,
+  60%,
+  100% {
+    transform: none;
+    box-shadow: 0 5px 0 hsl(var(--foreground) / 0.14);
+  }
+  38%,
+  52% {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 hsl(var(--foreground) / 0.14);
+  }
+}
+
+/* Reel: category glyphs scroll under the card's top edge. */
+.exit-reel {
+  padding-top: 22px;
+  overflow: hidden;
+  mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.exit-reel-track {
+  display: flex;
+  gap: 10px;
+  width: max-content;
+  animation: exit-reel-scroll 40s linear infinite;
+}
+.exit-reel:hover .exit-reel-track {
+  animation-play-state: paused;
+}
+@keyframes exit-reel-scroll {
+  to {
+    transform: translateX(calc(-50% - 5px));
+  }
+}
+.exit-reel-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 132px;
+  height: 116px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  padding: 10px 12px 12px;
+  border-radius: 16px;
+  background: hsl(var(--foreground) / 0.05);
+  font-size: 12px;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+}
+.exit-reel-glyph {
+  --cg-ink: #76756f;
+  --cg-faint: #e3e3e3;
+  --cg-soft: color-mix(in oklab, var(--cg-ink) 50%, transparent);
+  align-self: center;
+  width: 64px;
+  height: 64px;
+}
+.dark .exit-reel-glyph {
+  --cg-ink: #e3e3e3;
+  --cg-faint: #76756f;
+}
+.exit-reel-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 20px;
+}
+.exit-reel-footer > div {
+  flex: 1;
+  min-width: 0;
+}
+.exit-reel-footer .exit-intent-text {
+  margin-top: 2px;
+  font-size: 14px;
+}
+.exit-reel-footer .exit-intent-primary {
+  height: 44px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .exit-intent,
+  .exit-intent-scrim,
+  .exit-slots-reel,
+  .exit-bookmark-keys kbd,
+  .exit-reel-track {
+    animation: none;
+  }
+  .exit-slots-reel {
+    transform: translateY(var(--reel-end));
+  }
+}
+
+/* New since the visitor's last visit: the brand yellow, the site's one highlight. A pill on gallery
+   tabs and sidebar rows, a dot beside a category that holds one. */
+.collection-new,
+.sidebar-new {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #ffcc00;
+  color: #141210;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.collection-new {
+  align-self: center;
+  margin-top: -10px;
+}
+.sidebar-new {
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+.sidebar-new-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: #ffcc00;
+}

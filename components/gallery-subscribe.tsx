@@ -4,15 +4,20 @@ import type { FormEvent } from "react";
 import { FooterSubscribe } from "@/components/footer-subscribe";
 import { PixelReveal } from "@/components/pixel-reveal";
 import useNewsletterSubscription from "@/hooks/use-newsletter-subscription";
+import { useSubscribed } from "@/lib/visitor";
 
 /** Sign-up at the end of the gallery, for readers who scrolled through every component. */
 export function GallerySubscribe() {
-  const { isLoading, error, success, addSubscriber, setEmail, email } =
+  const { isLoading, error, success, answered, addSubscriber, setEmail, email } =
     useNewsletterSubscription("gallery_end");
+  // Someone who subscribed elsewhere isn't asked again, even while this form is on screen; someone
+  // who used this form keeps its answer, whether that is success or "already subscribed".
+  const subscribed = useSubscribed();
   const submit = (event: FormEvent) => {
     event.preventDefault();
     addSubscriber();
   };
+  if (subscribed && !answered) return null;
   return (
     <PixelReveal
       as="section"
