@@ -194,6 +194,35 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
   }, []);
   const previousPath = useRef(`${pathname}:${activeCollection}:${activeSection}`);
   const navigationRef = useRef<HTMLElement>(null);
+  // The drawer's list mounts after its portal does, so effects that need the element follow it.
+  const [navigationElement, setNavigationElement] = useState<HTMLElement | null>(null);
+  // The scrollbar's width where it takes room, so the list's right inset can give it back, and
+  // which edges have more list behind them, so only those fade.
+  useEffect(() => {
+    const navigation = navigationElement;
+    if (!navigation) return;
+    const measure = () => {
+      navigation.style.setProperty(
+        "--sidebar-scrollbar",
+        `${navigation.offsetWidth - navigation.clientWidth}px`,
+      );
+      navigation.toggleAttribute("data-fade-start", navigation.scrollTop > 1);
+      navigation.toggleAttribute(
+        "data-fade-end",
+        navigation.scrollTop + navigation.clientHeight < navigation.scrollHeight - 1,
+      );
+    };
+    measure();
+    navigation.addEventListener("scroll", measure, { passive: true });
+    // Opening a category grows a child, not the list's own box.
+    const observer = new ResizeObserver(measure);
+    observer.observe(navigation);
+    for (const child of navigation.children) observer.observe(child);
+    return () => {
+      navigation.removeEventListener("scroll", measure);
+      observer.disconnect();
+    };
+  }, [navigationElement]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: Remeasure the active link after route or filter selection changes.
   useEffect(() => {
     if (isMobile && !open) return;
@@ -250,7 +279,10 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
       </div>
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: Native links support keyboard activation. */}
       <nav
-        ref={navigationRef}
+        ref={(element) => {
+          navigationRef.current = element;
+          setNavigationElement(element);
+        }}
         aria-label="Library navigation"
         className="library-sidebar-nav"
         onClick={(event) => {

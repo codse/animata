@@ -218,12 +218,61 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
   line-height: 16px;
   color: hsl(var(--muted-foreground));
 }
+/* The list scrolls edge to edge: it spans the sidebar's full width with the 12px inset inside it,
+   so the scrollbar runs along the sidebar's edge. Where the scrollbar takes room (Windows, or any
+   browser drawing the styled bar), the right inset gives that room back, measured in
+   --sidebar-scrollbar, so the counts line up with the rows above and below. */
 .library-sidebar-nav {
   flex: 1;
   min-height: 0;
+  /* The list fades out at an edge only while there is more of it behind that edge. */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--fade-start, 0px),
+    #000 calc(100% - var(--fade-end, 0px)),
+    transparent
+  );
+  margin-inline: -12px;
+  padding-inline: 12px max(0px, calc(12px - var(--sidebar-scrollbar, 0px)));
   overflow-y: auto;
-  scrollbar-width: thin;
   overscroll-behavior: contain;
+}
+.library-sidebar-nav[data-fade-start] {
+  --fade-start: 24px;
+}
+.library-sidebar-nav[data-fade-end] {
+  --fade-end: 24px;
+}
+/* A slim rounded thumb on a clear track: faint at rest, firmer while the pointer is over the
+   sidebar, firmest on the thumb. Chromium and Safari draw these parts; Firefox takes the
+   standard properties below instead. */
+.library-sidebar-nav::-webkit-scrollbar {
+  width: 10px;
+}
+.library-sidebar-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+.library-sidebar-nav::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background: hsl(var(--foreground) / 0.12) padding-box;
+}
+.library-sidebar:hover .library-sidebar-nav::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--foreground) / 0.22);
+}
+.library-sidebar-nav::-webkit-scrollbar-thumb:hover {
+  border-width: 2px;
+  background-color: hsl(var(--foreground) / 0.36);
+}
+.library-sidebar-nav::-webkit-scrollbar-button {
+  display: none;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .library-sidebar-nav {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--foreground) / 0.2) transparent;
+  }
 }
 .sidebar-primary {
   margin-bottom: 24px;
@@ -1933,28 +1982,34 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   inset: 0 auto 0 0;
   z-index: var(--layer-drawer);
   height: 100dvh;
-  padding-top: max(24px, env(safe-area-inset-top));
+  padding-top: max(12px, env(safe-area-inset-top));
   padding-bottom: max(12px, env(safe-area-inset-bottom));
   box-shadow: 12px 0 50px #00000014;
 }
+/* The drawer's head on one rhythm: the 44px logo row, 8px, a 40px search field, 16px, the list. */
 .library-sidebar-mobile .library-sidebar-brand {
   justify-content: space-between;
   /* Room for the 44px close button. */
   height: 44px;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
+.library-sidebar-mobile .sidebar-search {
+  margin-bottom: 16px;
+}
+/* The X sits 8px in from the search field's edge, like the wordmark on the left. */
 .sidebar-dismiss {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
+  margin-right: -4px;
   border-radius: 50%;
 }
 .library-sidebar-mobile .sidebar-search > button {
-  height: var(--app-ui-button-height, 32px);
+  height: 40px;
 }
 .library-sidebar-mobile .sidebar-search > svg {
-  top: 9px;
+  top: 12px;
 }
 .library-sidebar-nav {
   overscroll-behavior: contain;
@@ -1963,6 +2018,8 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   min-height: 44px;
 }
 .library-mobile-bar > button {
+  display: grid;
+  place-items: center;
   min-width: 44px;
   min-height: 44px;
   border-radius: 50%;
