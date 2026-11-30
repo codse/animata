@@ -1986,12 +1986,22 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   padding-bottom: max(12px, env(safe-area-inset-bottom));
   box-shadow: 12px 0 50px #00000014;
 }
-/* The drawer's head on one rhythm: the 44px logo row, 8px, a 40px search field, 16px, the list. */
+/* The drawer's head on one rhythm: the 44px logo row, 4px, a 40px search field, 16px, the list. */
 .library-sidebar-mobile .library-sidebar-brand {
   justify-content: space-between;
   /* Room for the 44px close button. */
   height: 44px;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
+}
+.library-drawer-logo {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 44px;
+}
+.library-drawer-logo svg {
+  width: 28px;
+  height: 28px;
 }
 .library-sidebar-mobile .sidebar-search {
   margin-bottom: 16px;

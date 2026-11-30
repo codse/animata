@@ -22,6 +22,7 @@ import { DEMO_GROUPS, libraryDemoHref } from "@/app/demo/demos";
 import { CommandMenu } from "@/components/command-menu";
 import { useGalleryFilters } from "@/components/gallery-filters";
 import { GitHubStarLink } from "@/components/github-star-link";
+import { Icons } from "@/components/icons";
 import { LibraryBrowseLink as Link } from "@/components/library-transitions";
 import { ModeToggle } from "@/components/mode-toggle";
 import { useMounted } from "@/hooks/use-mounted";
@@ -248,13 +249,20 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
   const navigation = (
     <>
       <div className="library-sidebar-brand">
-        <Link
-          href="/"
-          aria-label="Animata home"
-          className={cn("library-wordmark", brandLabelClassName)}
-        >
-          animata<span className="brand-period">.</span>
-        </Link>
+        {/* The drawer shows the mark, like the phone bar; the desktop sidebar keeps the wordmark. */}
+        {isMobile ? (
+          <Link href="/" aria-label="Animata home" className="library-drawer-logo">
+            <Icons.logo aria-hidden="true" />
+          </Link>
+        ) : (
+          <Link
+            href="/"
+            aria-label="Animata home"
+            className={cn("library-wordmark", brandLabelClassName)}
+          >
+            animata<span className="brand-period">.</span>
+          </Link>
+        )}
         {isMobile ? (
           <Dialog.Close className="sidebar-dismiss" aria-label="Close navigation">
             <X size={20} />
