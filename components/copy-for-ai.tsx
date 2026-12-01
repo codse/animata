@@ -1,8 +1,9 @@
 "use client";
 
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { ArrowUpRight, Check, ChevronDown, Code2, Copy, FileText, Terminal } from "lucide-react";
+import { Check, ChevronDown, Code2, Copy, FileText, Terminal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { ChatGPTIcon, ClaudeIcon, V0Icon } from "@/components/ai-brand-icons";
 import { siteConfig } from "@/config/site";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || siteConfig.url).replace(/\/$/, "");
@@ -45,6 +46,8 @@ export function CopyForAI({
 }) {
   const [state, setState] = useState<CopyState>({ status: "idle" });
   const [container, setContainer] = useState<HTMLElement | null>(null);
+  // Radix moves focus with the pointer, so the menu draws a focus ring only while keys drive it.
+  const [input, setInput] = useState<"pointer" | "keyboard">("pointer");
   const root = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -55,10 +58,19 @@ export function CopyForAI({
   const install = `npx shadcn@latest add ${registryUrl}`;
   const prompt = `Read ${SITE_URL}${markdownHref} and help me use the ${title} component from Animata in my project.`;
   const handoffs = [
-    { label: "Open in ChatGPT", href: `https://chatgpt.com/?q=${encodeURIComponent(prompt)}` },
-    { label: "Open in Claude", href: `https://claude.ai/new?q=${encodeURIComponent(prompt)}` },
     {
-      label: "Open in v0",
+      label: "ChatGPT",
+      icon: ChatGPTIcon,
+      href: `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`,
+    },
+    {
+      label: "Claude",
+      icon: ClaudeIcon,
+      href: `https://claude.ai/new?q=${encodeURIComponent(prompt)}`,
+    },
+    {
+      label: "v0",
+      icon: V0Icon,
       href: `https://v0.dev/chat/api/open?url=${encodeURIComponent(registryUrl)}`,
     },
   ];
@@ -94,38 +106,55 @@ export function CopyForAI({
         <span role="status">{message}</span>
       </button>
       <Menu.Root modal={false}>
-        <Menu.Trigger className="copy-for-ai-more" aria-label="More copy options">
+        <Menu.Trigger
+          className="copy-for-ai-more"
+          aria-label="More copy options"
+          onPointerDown={() => setInput("pointer")}
+          onKeyDown={() => setInput("keyboard")}
+        >
           <ChevronDown size={14} aria-hidden />
         </Menu.Trigger>
         <Menu.Portal container={container}>
-          <Menu.Content className="copy-menu" align="end" sideOffset={6}>
+          <Menu.Content
+            className="copy-menu"
+            data-input={input}
+            align="end"
+            sideOffset={6}
+            onKeyDown={() => setInput("keyboard")}
+            onPointerMove={() => setInput("pointer")}
+          >
             <Menu.Item className="copy-menu-item" asChild>
               <a href={markdownHref} target="_blank" rel="noreferrer">
-                <FileText size={14} aria-hidden />
+                <FileText size={16} aria-hidden />
                 View as Markdown
-                <ArrowUpRight size={12} aria-hidden className="copy-menu-trail" />
               </a>
             </Menu.Item>
             <Menu.Item className="copy-menu-item" onSelect={() => copy("install command", install)}>
-              <Terminal size={14} aria-hidden />
+              <Terminal size={16} aria-hidden />
               Copy install command
             </Menu.Item>
             {sourceCode && (
               <Menu.Item className="copy-menu-item" onSelect={() => copy("source", sourceCode)}>
-                <Code2 size={14} aria-hidden />
+                <Code2 size={16} aria-hidden />
                 Copy component source
               </Menu.Item>
             )}
-            <Menu.Separator className="copy-menu-separator" />
-            {handoffs.map((item) => (
-              <Menu.Item key={item.label} className="copy-menu-item" asChild>
-                <a href={item.href} target="_blank" rel="noreferrer">
-                  <span className="copy-menu-icon" aria-hidden />
-                  {item.label}
-                  <ArrowUpRight size={12} aria-hidden className="copy-menu-trail" />
-                </a>
-              </Menu.Item>
-            ))}
+            <Menu.Group>
+              <Menu.Label className="copy-menu-label">Open in</Menu.Label>
+              {handoffs.map((item) => (
+                <Menu.Item key={item.label} className="copy-menu-item" asChild>
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`Open in ${item.label}`}
+                  >
+                    <item.icon />
+                    {item.label}
+                  </a>
+                </Menu.Item>
+              ))}
+            </Menu.Group>
           </Menu.Content>
         </Menu.Portal>
       </Menu.Root>

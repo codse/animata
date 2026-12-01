@@ -486,16 +486,17 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
 html[data-browse-query] .collection {
   visibility: hidden;
 }
-/* The title, its count and the tools share one 48px row, centered on the wordmark's row. */
+/* The title, its count and the tools share one 48px row, centered on the wordmark's row. The
+   title is a label for the view, not a page heading: it stays a step under the card names' weight. */
 .collection-title {
   display: flex;
   flex-shrink: 0;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 18px;
   font-weight: 500;
-  line-height: 32px;
+  line-height: 24px;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
@@ -515,6 +516,31 @@ html[data-browse-query] .collection {
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   color: hsl(var(--muted-foreground));
+}
+/* The title as the collection picker (sidebar collapsed): the title's type, a muted chevron. */
+.collection-title-menu {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  margin-left: -8px;
+  padding: 0 8px;
+  border-radius: var(--radius-control);
+  font: inherit;
+  letter-spacing: inherit;
+  color: hsl(var(--foreground));
+  transition: background-color 130ms;
+}
+.collection-title-menu svg {
+  color: hsl(var(--muted-foreground));
+}
+.collection-title-menu:hover,
+.collection-title-menu[data-state="open"] {
+  background: hsl(var(--shade-hover));
+}
+.collection-title-menu:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: -2px;
 }
 /* With the sidebar on screen it lists the categories, so the row does not repeat them as tabs. */
 @media (min-width: 768px) {
@@ -540,9 +566,6 @@ html[data-browse-query] .collection {
   height: 32px;
   margin-left: auto;
 }
-.collection-filter-stack:has(> .collection-toolbar) + .collection-tools {
-  margin-top: var(--space-xs);
-}
 .collection-tools::before {
   content: "";
   width: 1px;
@@ -551,41 +574,9 @@ html[data-browse-query] .collection {
   background: hsl(var(--border));
 }
 
-/* Sort shows every option at once: a raised pill slides between them on the shade track. */
-.collection-sort-segments.t-tabs {
-  flex-shrink: 0;
-  gap: 0;
-  height: 32px;
-  padding: 2px;
-  border-radius: var(--radius-control);
-  background: hsl(var(--shade));
-}
-.collection-sort-segments .t-tab {
-  height: 28px;
-  padding: 0 10px;
-  border-radius: calc(var(--radius-control) - 2px);
-  font-size: 13px;
-  line-height: 16px;
-  font-weight: var(--app-ui-medium, 500);
-  color: hsl(var(--muted-foreground));
-}
-.collection-sort-segments .t-tab:hover,
-.collection-sort-segments .t-tab[aria-pressed="true"] {
-  color: hsl(var(--foreground));
-}
-.collection-sort-segments .t-tab:focus-visible {
-  outline: 2px solid hsl(var(--foreground));
-  outline-offset: -2px;
-}
-.collection-sort-segments .t-tabs-pill {
-  top: 2px;
-  height: 28px;
-  border-radius: calc(var(--radius-control) - 2px);
-  background: hsl(var(--raised));
-  box-shadow: var(--elevation-raise);
-}
+/* Sort is one quiet picker: an icon, the current order and a chevron; the options are the
+   browser's own list. */
 .collection-sort {
-  display: none;
   position: relative;
   flex-shrink: 0;
   color: hsl(var(--muted-foreground));
@@ -626,6 +617,23 @@ html[data-browse-query] .collection {
 .collection-sort > svg:last-of-type {
   right: 8px;
 }
+/* The selected tab's count shows only on phones, where the title is hidden. */
+/* The selected tab's count (phones, where the title is hidden): the same token as the title's. */
+.t-tab-count {
+  display: none;
+  align-items: center;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: hsl(var(--shade));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+}
 .collection-subsection-reveal {
   /* Clip the height reveal only; the row bleeds 10px past each side so labels align. */
   overflow-x: visible;
@@ -641,8 +649,8 @@ html[data-browse-query] .collection {
   top: 0;
   z-index: var(--layer-toolbar);
   height: 48px;
-  /* The grid starts 8px under the row, stuck or not; the row is plain canvas, no edge. */
-  margin-bottom: var(--space-sm);
+  /* The grid starts 16px under the row, stuck or not; the row is plain canvas, no edge. */
+  margin-bottom: var(--space-lg);
   background: hsl(var(--background));
 }
 /* Tabs sit on a hairline, their baseline rather than a scroll effect, so the grid keeps a
@@ -651,31 +659,34 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   margin-bottom: var(--space-lg);
   box-shadow: inset 0 -1px 0 hsl(var(--border));
 }
-/* Collapsed, the row also holds the group pills and their category tabs: like phones, the
-   title and sort share the first line and the tabs run full width under them. */
+/* Collapsed, the header is two 48px rows: the title, now the collection picker, with its count
+   and sort; then the category tabs, the only tabs on the page. */
 @media (min-width: 768px) {
-  html[data-sidebar="collapsed"] .collection-filter-bars:has(.collection-toolbar) {
+  html[data-sidebar="collapsed"] .collection-filter-bars:has(.collection-subsections) {
     flex-wrap: wrap;
     height: auto;
-    column-gap: var(--space-sm);
+    gap: 0 var(--space-sm);
   }
   html[data-sidebar="collapsed"]
-    .collection-filter-bars:has(.collection-toolbar)
+    .collection-filter-bars:has(.collection-subsections)
     .collection-title {
     flex: 1;
     min-height: 48px;
-    align-items: center;
   }
-  html[data-sidebar="collapsed"]
-    .collection-filter-bars:has(.collection-toolbar)
-    .collection-filter-stack {
+  html[data-sidebar="collapsed"] .collection-filter-stack {
     order: 3;
     flex-basis: 100%;
   }
+  html[data-sidebar="collapsed"] .collection-tools::before {
+    display: none;
+  }
   html[data-sidebar="collapsed"]
-    .collection-filter-stack:has(> .collection-toolbar)
-    + .collection-tools {
-    margin-top: 0;
+    .collection-title:has(.collection-title-menu)
+    .collection-title-text {
+    display: none;
+  }
+  html[data-sidebar="collapsed"] .collection-title-menu {
+    display: inline-flex;
   }
 }
 @media (max-width: 767px) {
@@ -683,13 +694,6 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
     margin-bottom: var(--space-lg);
     box-shadow: inset 0 -1px 0 hsl(var(--border));
   }
-}
-.collection-toolbar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-xs) 0 var(--space-md);
-  background: hsl(var(--background));
 }
 .collection-subsections.t-tabs {
   display: flex;
@@ -742,21 +746,8 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
     display: none;
   }
 }
-.collection-categories {
-  position: relative;
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: var(--space-sm);
-  min-width: 0;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  scroll-padding-inline: 8px;
-  padding-inline: var(--space-md);
-}
-/* Set by the gallery while chips are hidden past that edge. */
-:is(.collection-categories, .collection-subsections) {
+/* Set by the gallery while tabs are hidden past that edge. */
+.collection-subsections {
   mask-image: linear-gradient(
     to right,
     transparent,
@@ -765,42 +756,11 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
     transparent
   );
 }
-:is(.collection-categories, .collection-subsections)[data-fade-start] {
+.collection-subsections[data-fade-start] {
   --fade-start: 32px;
 }
-:is(.collection-categories, .collection-subsections)[data-fade-end] {
+.collection-subsections[data-fade-end] {
   --fade-end: 32px;
-}
-.collection-categories::-webkit-scrollbar {
-  display: none;
-}
-.collection-categories a {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 12px;
-  border-radius: var(--app-ui-button-radius, 10px);
-  font-size: var(--app-ui-label-size, 13px);
-  color: hsl(var(--muted-foreground));
-  background: hsl(var(--shade));
-  transition:
-    color 130ms,
-    background 130ms;
-  line-height: var(--app-ui-label-line, 16px);
-  font-weight: var(--app-ui-medium, 500);
-}
-.collection-categories a:hover {
-  color: hsl(var(--foreground));
-  background: hsl(var(--shade-hover));
-}
-.collection-categories a[aria-current] {
-  color: hsl(var(--background));
-  background: hsl(var(--foreground));
-}
-.collection-categories a:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: -3px;
 }
 .collection-grid {
   display: grid;
@@ -1453,50 +1413,90 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   .library-sidebar:not(.library-sidebar-mobile) {
     display: none;
   }
+  /* The phone bar: the logo, the gallery's collection picker, then the menu. */
   .library-mobile-bar {
     position: sticky;
     top: 0;
     z-index: var(--layer-mobile-header);
     display: flex;
     height: 56px;
-    padding: 0 16px;
+    padding: 0 8px 0 16px;
     align-items: center;
-    justify-content: space-between;
+    gap: 8px;
     background: hsl(var(--background));
   }
-  .library-mobile-bar .library-wordmark {
-    font-size: 22px;
+  .library-mobile-bar > button:last-child {
+    margin-left: auto;
+  }
+  .library-mobile-logo {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 44px;
+  }
+  .library-mobile-logo svg {
+    width: 28px;
+    height: 28px;
+  }
+  .mobile-collection-trigger {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 44px;
+    padding: 0 8px;
+    border-radius: var(--radius-control);
+    color: hsl(var(--foreground));
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: var(--app-ui-medium, 500);
+    transition: background-color 130ms;
+  }
+  .mobile-collection-trigger svg {
+    color: hsl(var(--muted-foreground));
+  }
+  .mobile-collection-trigger:hover,
+  .mobile-collection-trigger[data-state="open"] {
+    background: hsl(var(--shade-hover));
+  }
+  .mobile-collection-trigger:focus-visible {
+    outline: 2px solid hsl(var(--foreground));
+    outline-offset: -2px;
   }
   /* The breadcrumb sticks under the mobile header instead of sliding beneath it. */
   .library-main .workbench-breadcrumb {
     top: 56px;
   }
   .collection {
-    padding: 8px 16px 24px;
+    padding: 0 16px 24px;
   }
-  /* Phones: the title and tools on one row, the tabs on the next. */
+  /* Phones: the bar names the collection, so the gallery header is one row of category tabs,
+     the count on the selected one, and sort. The title stays for screen readers. */
   .collection-filter-bars {
-    flex-wrap: wrap;
     height: auto;
     column-gap: var(--space-sm);
   }
   .collection-title {
     flex: 1;
-    min-height: 48px;
+    min-height: 44px;
     align-items: center;
   }
-  .collection-filter-stack {
-    order: 3;
-    flex-basis: 100%;
+  .collection-filter-bars:has(.collection-subsections) .collection-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .collection-subsections.t-tabs,
+  .collection-subsections .t-tab {
+    height: 44px;
+  }
+  .t-tab-count {
+    display: inline-flex;
   }
   .collection-filter-bars {
     position: sticky;
-  }
-  .collection-sort-segments.t-tabs {
-    display: none;
-  }
-  .collection-sort {
-    display: block;
   }
   .collection-tools {
     gap: 0;
@@ -1527,11 +1527,6 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   .collection-sort > svg:last-of-type {
     display: none;
   }
-  .collection-toolbar {
-    top: 56px;
-    gap: 8px;
-  }
-  .collection-categories a,
   .collection-sort select {
     min-height: 44px;
   }
@@ -1542,7 +1537,7 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   .collection-go svg,
   .collection-category,
   .sidebar-link,
-  .collection-categories a {
+  .collection-title-menu {
     transition: none;
   }
 }
@@ -1828,17 +1823,19 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   outline: 2px solid hsl(var(--foreground));
   outline-offset: 2px;
 }
+/* Copy page's menu: the same shade surface and 36px rows as the collection picker. Every row has a
+   16px icon in one column; the handoffs sit under a small "Open in" label. */
 .copy-menu {
   z-index: var(--layer-scrim);
-  min-width: 232px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 224px;
   padding: 4px;
-  border-radius: var(--radius-control);
-  background: hsl(var(--raised));
+  border-radius: 12px;
+  background: hsl(var(--shade));
   box-shadow: var(--elevation-float);
   color: hsl(var(--foreground));
-  font-size: var(--app-ui-label-size, 13px);
-  line-height: var(--app-ui-label-line, 16px);
-  font-weight: var(--app-ui-medium, 500);
   transform-origin: var(--radix-dropdown-menu-content-transform-origin);
   animation: copy-menu-in 140ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1852,16 +1849,22 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 32px;
+  height: 36px;
   padding: 0 10px;
-  border-radius: var(--radius-inner);
+  border-radius: 8px;
   outline: none;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: var(--app-ui-medium, 500);
   cursor: pointer;
   user-select: none;
+  transition: background-color 120ms;
 }
 .copy-menu-item svg {
   flex: none;
   color: hsl(var(--muted-foreground));
+  stroke-width: 1.75;
+  transition: color 120ms;
 }
 .copy-menu-item[data-highlighted] {
   background: hsl(var(--shade-hover));
@@ -1869,21 +1872,81 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .copy-menu-item[data-highlighted] svg {
   color: hsl(var(--foreground));
 }
-.copy-menu-icon {
-  flex: none;
-  width: 14px;
+.copy-menu-label {
+  padding: 10px 10px 4px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: var(--app-ui-medium, 500);
+  color: hsl(var(--muted-foreground));
 }
-.copy-menu .copy-menu-trail {
+/* The collection picker's menu: the shade track of a segmented control, the current collection a
+   raised pill on it, the rest muted until hovered. */
+.collection-menu {
+  z-index: var(--layer-scrim);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 208px;
+  padding: 4px;
+  border-radius: 12px;
+  background: hsl(var(--shade));
+  box-shadow: var(--elevation-float);
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+  animation: copy-menu-in 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.collection-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  outline: none;
+  color: hsl(var(--muted-foreground));
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: var(--app-ui-medium, 500);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+.collection-menu-item[data-highlighted] {
+  background: hsl(var(--shade-hover));
+  color: hsl(var(--foreground));
+}
+.collection-menu-item[aria-current] {
+  background: hsl(var(--raised));
+  box-shadow: var(--elevation-raise);
+  color: hsl(var(--foreground));
+}
+/* A finger's row on phones. */
+@media (max-width: 767px) {
+  .collection-menu-item {
+    height: 40px;
+  }
+}
+.collection-menu-count {
   margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
 }
-.copy-menu-separator {
-  height: 1px;
-  margin: 4px -4px;
-  background: hsl(var(--border));
+/* Radix moves focus with the pointer, so the ring shows only when the keyboard is driving. */
+.collection-menu[data-input="keyboard"] .collection-menu-item[data-highlighted],
+.copy-menu[data-input="keyboard"] .copy-menu-item[data-highlighted] {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: -2px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .copy-menu {
+  .copy-menu,
+  .collection-menu {
     animation: none;
+  }
+  .collection-menu-item {
+    transition: none;
   }
 }
 .workbench-tabs.t-tabs {
@@ -2027,14 +2090,15 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .library-sidebar-mobile .sidebar-colophon {
   min-height: 44px;
 }
-.library-mobile-bar > button {
+/* The menu button is a round 44px target; the collection picker beside it keeps its own shape. */
+.library-mobile-bar > button:last-child {
   display: grid;
   place-items: center;
   min-width: 44px;
   min-height: 44px;
   border-radius: 50%;
 }
-.library-mobile-bar > button:active,
+.library-mobile-bar > button:last-child:active,
 .sidebar-dismiss:active {
   background: hsl(var(--shade-strong));
 }
@@ -2216,30 +2280,7 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   height: 40px;
 }
 
-.collection-categories.t-tabs {
-  --tabs-pill-bg: hsl(var(--foreground));
-  --tabs-text-muted: hsl(var(--muted-foreground));
-  --tabs-text-active: hsl(var(--foreground));
-  background: transparent;
-  border-radius: 0;
-  display: flex;
-  padding-block: 3px;
-}
-.collection-categories .t-tabs-pill {
-  height: 32px;
-}
-.collection-categories .t-tab[aria-current] {
-  background: transparent;
-  color: hsl(var(--background));
-}
-.collection-categories .t-tab {
-  height: 32px;
-}
 @media (max-width: 767px) {
-  .collection-categories .t-tabs-pill,
-  .collection-categories .t-tab {
-    height: 44px;
-  }
   .workbench-tabs .t-tab,
   .workbench-tabs .t-tabs-pill {
     height: 44px;
