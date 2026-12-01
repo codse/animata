@@ -42,6 +42,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -785,6 +786,13 @@ async function main() {
   });
   const results = new Map(todo.map((item) => [item.story, { item, files: [] }]));
   const failed = [];
+  // New takes are encoded into a staging folder and only move into previews/ once every theme
+  // succeeded, so a take that fails halfway (even a --force re-film under the same hash) never
+  // touches the earlier take's files.
+  const STAGE = join(OUT_DIR, "staging");
+  rmSync(STAGE, { recursive: true, force: true });
+  mkdirSync(join(STAGE, "previews"), { recursive: true });
+  mkdirSync(join(OUT_DIR, "previews"), { recursive: true });
   try {
     for (const theme of THEMES) {
       const queue = [...todo];
@@ -798,15 +806,17 @@ async function main() {
             const moving = take.moving && !item.plan?.still;
             const poster = join(OUT_DIR, keyFor(item.story, theme, item.hash, "webp"));
             const video = join(OUT_DIR, keyFor(item.story, theme, item.hash, "mp4"));
-            mkdirSync(join(OUT_DIR, "previews"), { recursive: true });
+            const staged = {
+              poster: join(STAGE, keyFor(item.story, theme, item.hash, "webp")),
+              video: join(STAGE, keyFor(item.story, theme, item.hash, "mp4")),
+            };
             // A loop's poster is a frame with the pointer at rest on the demo, or the middle frame;
             // a still is the settled last frame.
             const at = cursor ? 0.4 : 0.5;
             const still = moving ? frames[Math.floor(frames.length * at)] : frames.at(-1);
-            await encodePoster(still.png, poster);
-            if (moving) await encodeVideo(frames, video);
-            else rmSync(video, { force: true });
-            result.files.push({ theme, poster, video, moving });
+            await encodePoster(still.png, staged.poster);
+            if (moving) await encodeVideo(frames, staged.video);
+            result.files.push({ theme, poster, video, moving, staged });
             console.log(
               `${theme} ${item.story} ${moving ? (cursor ? "loop+cursor" : "loop") : "still"}`,
             );
@@ -831,7 +841,7 @@ async function main() {
       await contactSheet(
         theme,
         [...results.values()].flatMap((r) =>
-          r.files.filter((f) => f.theme === theme).map((f) => f.poster),
+          r.files.filter((f) => f.theme === theme).map((f) => f.staged.poster),
         ),
       );
     }
@@ -847,11 +857,15 @@ async function main() {
   const run = previous ?? { full: !ONLY, items: {} };
   for (const { item, files } of results.values()) {
     if (files.length !== THEMES.length) continue;
-    // Every theme of the new take is encoded, so the earlier take's files go now. A take that
-    // failed in any theme leaves the earlier one, files and run entry, in place.
+    // Every theme of the new take is encoded, so the earlier take's files (any hash) go now and the
+    // staged ones take their place. A take that failed in any theme leaves the earlier one, files
+    // and run entry, in place.
     for (const name of readdirSync(join(OUT_DIR, "previews")))
-      if (name.startsWith(`${item.story}.`) && !name.includes(`.${item.hash}.`))
-        rmSync(join(OUT_DIR, "previews", name));
+      if (name.startsWith(`${item.story}.`)) rmSync(join(OUT_DIR, "previews", name));
+    for (const f of files) {
+      renameSync(f.staged.poster, f.poster);
+      if (f.moving) renameSync(f.staged.video, f.video);
+    }
     // The manifest has one video flag for both themes, so a take that moved in only one theme
     // ships as a still rather than pointing the other theme at a video that does not exist.
     const video = files.every((f) => f.moving);
@@ -867,6 +881,7 @@ async function main() {
       })),
     };
   }
+  rmSync(STAGE, { recursive: true, force: true });
   writeFileSync(RUN, `${JSON.stringify(run, null, 2)}\n`);
   writeReview(run, failed);
   console.log(`\nReview: ${join(OUT_DIR, "review.html")}`);
