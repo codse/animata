@@ -8,7 +8,7 @@ Made the component gallery scroll smoothly on slower devices, fixed and refreshe
 
 ## Gallery
 
-Gallery tiles now play a short recorded loop of each component, in the page's light or dark mode, instead of running every component live at once. Components that respond to the pointer are recorded with a drawn cursor hovering, clicking, dragging, or scrolling through the demo. Every preview has the same 5:4 frame, and components with their own backdrop fill it edge to edge. Pointing at a tile swaps in the live component, so it can still be tried in place. A tile without a recording stays live, as before.
+Gallery tiles now play a short recorded loop of each component, in the page's light or dark mode, instead of running every component live at once. Components that respond to the pointer are recorded with a drawn cursor hovering, clicking, dragging, or scrolling through the demo. Every preview has the same 5:4 frame, and components with their own backdrop fill it edge to edge. The live, interactive version of each component is on its docs page, and the gallery loads no component code for recorded tiles. A tile without a recording stays live, as before.
 
 Live tiles now start one at a time while the page is idle, wait for scrolling to settle, run only while on screen, and download their code a screen ahead. On a slowed-down CPU, scrolling the gallery went from about 5 frames per second to 35 to 50 with live tiles alone.
 
