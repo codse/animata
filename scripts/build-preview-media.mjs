@@ -348,6 +348,12 @@ function releaseAnimations(page) {
  */
 async function filmTile(page, story, plan) {
   const tile = page.locator(`.example-frame[data-preview="${story}"]`).first();
+  // The gallery loads 24 tiles at a time as it scrolls; keep loading until this one is there.
+  for (let i = 0; i < 60 && !(await tile.count()); i++) {
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(500);
+  }
+  if (!(await tile.count())) throw new Error("tile not in the gallery");
   await page.mouse.move(0, 0);
   await page.evaluate((s) => {
     document
