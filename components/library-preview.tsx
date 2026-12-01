@@ -275,9 +275,13 @@ export const LibraryPreview = memo(function LibraryPreview({
       const canvas = canvasRef.current;
       // The first measurement only frames the opening moment: text mid-entrance is still offset
       // or scaled, which would pull the frame off center. Settled samples replace it.
-      const measured = canvas && measureContent(canvas);
-      box = samples === 0 ? (measured ?? box) : union(box, measured);
-      setContent(box);
+      // A pointer on the example can open tooltips and menus; framing those would shift the
+      // example under the pointer, so the frame holds while it is hovered.
+      if (!canvas?.matches(":hover")) {
+        const measured = canvas && measureContent(canvas);
+        box = samples === 0 ? (measured ?? box) : union(box, measured);
+        setContent(box);
+      }
       if (++samples < 3) later(settle, 900);
     };
     const first = () => {
@@ -298,9 +302,10 @@ export const LibraryPreview = memo(function LibraryPreview({
     };
   }, [live, edgeToEdge]);
 
-  // Surfaces cover the whole tile body. Everything else shares one inner margin and is never
-  // enlarged past its real size.
-  const fit = edgeToEdge ? 1 : PREVIEW_FILL;
+  // Surfaces cover the whole tile body, with a hair of overscan so a scaled edge never leaves a
+  // light seam at the tile's rounded corners. Everything else shares one inner margin and is
+  // never enlarged past its real size.
+  const fit = edgeToEdge ? 1.01 : PREVIEW_FILL;
   const box = content ?? { x: 0, y: 0, width, height };
   const scale = !frame
     ? 0.7

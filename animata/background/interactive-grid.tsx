@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
+
+import "./interactive-grid.css";
 
 function useGridLayout() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -62,6 +64,8 @@ const size = 24; // h-6
 const boxClassName =
   "absolute h-6 w-6 rounded-md bg-transparent p-px border border-gray-400/30 border-box group/cell ";
 
+type Pulse = { x: number; y: number; id: number };
+
 function Grid() {
   const {
     layout: { vertical, horizontal },
@@ -69,72 +73,41 @@ function Grid() {
   } = useGridLayout();
 
   const squares = useMemo(() => plotSquares(horizontal, vertical, size), [horizontal, vertical]);
-  const [active, setActive] = useState(0);
-  const timerRef = useRef<NodeJS.Timeout>(undefined);
-
-  const onActivate = useCallback(() => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-    }
-
-    const set = () => {
-      const next = squares[Math.floor(Math.random() * squares.length) % squares.length];
-      setActive(next.x + next.y);
-    };
-
-    set();
-
-    const cycleCount = 5;
-    let count = 0;
-    timerRef.current = setInterval(() => {
-      if (count === cycleCount) {
-        clearInterval(timerRef.current);
-        setActive(0);
-        return;
-      }
-
-      set();
-      count++;
-    }, 1000);
-  }, [squares]);
+  // The last square clicked: it stays lit, and a ripple runs out from it across the grid.
+  const [pulse, setPulse] = useState<Pulse | null>(null);
 
   const cells = useMemo(() => {
     return squares.map(({ x, y }, i) => {
-      let xPos = x;
-      if (i % 2) {
-        // Mirror the grid horizontally (50% of the time)
-        xPos = horizontal - x - size;
-      }
-
-      const shouldHighlight = active - x === x || active - y === y;
+      // Mirror every other square, so the grid spreads across the whole width.
+      const xPos = i % 2 ? horizontal - x - size : x;
+      const origin = pulse?.x === xPos && pulse.y === y;
+      const distance = pulse ? Math.hypot(xPos - pulse.x, y - pulse.y) : 0;
       return (
         <button
           type="button"
-          aria-label="Highlight grid path"
+          aria-label="Send a ripple from this square"
+          aria-pressed={origin}
           key={`${x}-${y}`}
-          style={{
-            transform: `translate(${xPos}px, ${y}px)`,
-          }}
-          onMouseEnter={onActivate}
-          onFocus={onActivate}
+          style={{ transform: `translate(${xPos}px, ${y}px)` }}
+          onClick={() => setPulse({ x: xPos, y, id: (pulse?.id ?? 0) + 1 })}
           className={boxClassName}
         >
           <div
-            style={{
-              transitionDelay: active ? `${x + y}ms` : "0ms",
-            }}
+            // A new key restarts the ripple on every click, even on the same square.
+            key={pulse && !origin ? pulse.id : undefined}
+            style={
+              pulse && !origin ? { animationDelay: `${Math.round(distance * 1.6)}ms` } : undefined
+            }
             className={cn(
-              "h-full w-full scale-90 rounded-sm bg-gray-400/30 opacity-0 transition-all duration-700",
-              {
-                "scale-100 opacity-100": shouldHighlight,
-                "group-hover/cell:scale-100 group-hover/cell:opacity-100": !shouldHighlight,
-              },
+              "h-full w-full scale-90 rounded-sm bg-gray-400/30 opacity-0 transition-[opacity,scale] duration-300 group-hover/cell:scale-100 group-hover/cell:opacity-100",
+              origin && "scale-100 bg-indigo-500/70 opacity-100 dark:bg-indigo-300/70",
+              pulse && !origin && "interactive-grid-ripple bg-indigo-500/50 dark:bg-indigo-300/50",
             )}
           />
         </button>
       );
     });
-  }, [squares, horizontal, active, onActivate]);
+  }, [squares, horizontal, pulse]);
 
   return (
     <div

@@ -1,14 +1,23 @@
 "use client";
 
-import { motion, useInView, useMotionValue, useSpring } from "motion/react";
+import {
+  animate,
+  motion,
+  useInView,
+  useMotionValue,
+  useTransform,
+  useVelocity,
+} from "motion/react";
 import { useCallback, useLayoutEffect, useRef } from "react";
 
 import { cn } from "@/lib/utils";
 
-function Number({
+// Each reel spins through this many full turns before it lands, like a slot machine.
+const TURNS = 2;
+
+function Reel({
   value,
   index,
-  total,
   delay,
   className,
   getHeight,
@@ -18,16 +27,14 @@ function Number({
   index: number;
   getHeight: () => number;
   className?: string;
-  total: number;
   delay?: number;
   isInView: boolean;
 }) {
-  const numberRef = useRef<HTMLDivElement>(null);
-  const motionValue = useMotionValue(0);
-  const springValue = useSpring(motionValue, {
-    stiffness: 150 - index * 2,
-    damping: 15,
-  });
+  const y = useMotionValue(0);
+  // Fast-spinning digits smear; the blur fades as the reel slows into place.
+  const velocity = useVelocity(y);
+  const filter = useTransform(velocity, (v) => `blur(${Math.min(Math.abs(v) / 900, 2.5)}px)`);
+  const landed = useRef<number | null>(null);
 
   const isRaw = String(+value) !== value;
 
@@ -37,24 +44,26 @@ function Number({
     const height = getHeight();
     if (!height) return;
 
-    const target = -height * +value;
-
-    // Correct digit on first paint — avoid the "0,000+" trust flash.
+    const digit = +value;
+    // Without a delay the number shows at once, so there is no wrong-number flash.
     if (!delay) {
-      motionValue.jump(target);
+      y.jump(-height * digit);
+      landed.current = digit;
       return;
     }
 
-    motionValue.jump(0);
-    const timer = setTimeout(
-      () => {
-        springValue.set(target);
-      },
-      (total - index) * Math.floor(Math.random() * delay),
-    );
-
-    return () => clearTimeout(timer);
-  }, [value, isRaw, isInView, springValue, motionValue, getHeight, index, total, delay]);
+    // Start from the digit on show (0 on first spin), and land TURNS turns later.
+    y.jump(-height * (landed.current ?? 0));
+    landed.current = digit;
+    const controls = animate(y, -height * (TURNS * 10 + digit), {
+      delay: delay / 1000,
+      // Left to right, each reel spins a little longer, so they stop one after another.
+      duration: 1.1 + index * 0.16,
+      // Quick start, long slow-down, and a slight overshoot as the reel catches.
+      ease: [0.12, 0.7, 0.2, 1.03],
+    });
+    return () => controls.stop();
+  }, [value, isRaw, isInView, y, getHeight, index, delay]);
 
   if (isRaw) {
     return <span>{value}</span>;
@@ -66,16 +75,12 @@ function Number({
   }
 
   return (
-    <motion.div
-      ref={numberRef}
-      style={{
-        translateY: springValue,
-      }}
-    >
-      {Array.from({ length: 10 }).map((_, i) => (
-        <motion.div className={className} key={i}>
-          {i}
-        </motion.div>
+    <motion.div style={{ y, filter }}>
+      {Array.from({ length: (TURNS + 1) * 10 }).map((_, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: the strip is a fixed sequence of digits
+        <div className={className} key={i}>
+          {i % 10}
+        </div>
       ))}
     </motion.div>
   );
@@ -108,12 +113,11 @@ export default function Ticker({
     >
       <div className="absolute inset-0 flex min-w-fit">
         {parts.map((part, index) => (
-          <Number
+          <Reel
             getHeight={getHeight}
             index={index}
             key={index}
             value={part}
-            total={parts.length}
             className={numberClassName}
             delay={delay}
             isInView={isInView}

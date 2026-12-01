@@ -49,7 +49,7 @@ export default function ClockWithPhoto({ className }: { className?: string }) {
       <img
         src={absoluteUrl("/jumping-man.png")}
         alt="Portrait"
-        className="absolute left-0 top-0 z-20 mt-2 h-48 w-44 p-2 transition-[transform,opacity] duration-500 group-hover/clock:translate-x-full group-hover/clock:opacity-0"
+        className="absolute left-0 top-0 z-20 mt-2 h-48 w-44 p-2 transition-[translate,opacity] duration-500 ease-out group-hover/clock:-translate-x-full group-hover/clock:opacity-0"
       />
       <div className="absolute right-4 top-0 z-10 flex h-full w-fit flex-col items-center justify-center text-[96px] font-semibold leading-none tabular-nums tracking-tighter text-white transition-[right] duration-500 group-hover/clock:right-1/4">
         <div className="flex">

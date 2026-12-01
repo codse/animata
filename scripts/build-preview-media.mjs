@@ -100,7 +100,9 @@ const ONLY = args
 
 // Bump to film everything again, e.g. after changing the tile size or the encoding.
 const RECORDING_VERSION = "6";
-const THEMES = ["light", "dark"];
+const THEMES = process.env.PREVIEW_THEMES
+  ? process.env.PREVIEW_THEMES.split(",")
+  : ["light", "dark"];
 const VIEWPORT = { width: 1440, height: 900 };
 // Tiles are filmed 400px wide at 2x. The preview area is 5:4 (styles/library.css), so every
 // recording is 800x640 and fits every tile exactly, at any width.
@@ -195,6 +197,20 @@ async function openGallery(browser, port, theme) {
       };
       mark();
       document.addEventListener("readystatechange", mark);
+      // Page time is paused and stepped, but the document timeline keeps real time. An animation
+      // whose start is set in page time (as motion does to sync its WAAPI animations) would look
+      // long finished and vanish in one frame, so set its progress from page time instead.
+      const startTime = Object.getOwnPropertyDescriptor(Animation.prototype, "startTime");
+      Object.defineProperty(Animation.prototype, "startTime", {
+        configurable: true,
+        get() {
+          return startTime.get.call(this);
+        },
+        set(value) {
+          if (value === null) startTime.set.call(this, value);
+          else this.currentTime = Math.max(0, performance.now() - value);
+        },
+      });
     },
     { mode: theme },
   );

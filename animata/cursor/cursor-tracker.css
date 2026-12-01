@@ -1,0 +1,39 @@
+@layer components {
+  /* Leaving: the label fades, the pill folds into a dot, then the dot drops away with a spring. */
+  .cursor-tracker-pill {
+    clip-path: inset(0 calc(50% - 1rem) round 999px);
+    scale: 0;
+    transition:
+      clip-path 220ms cubic-bezier(0.4, 0, 0.2, 1),
+      scale 280ms cubic-bezier(0.36, 0, 0.66, -0.56) 160ms;
+  }
+
+  .cursor-tracker-label {
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+  }
+
+  /* Entering: a dot springs up under the cursor, then unfurls into the label. */
+  .group\/cursor:hover .cursor-tracker-pill {
+    clip-path: inset(0 0 round 999px);
+    scale: 1;
+    transition:
+      scale 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      clip-path 420ms cubic-bezier(0.22, 1, 0.36, 1) 140ms;
+  }
+
+  .group\/cursor:hover .cursor-tracker-label {
+    opacity: 1;
+    transition: opacity 240ms ease-out 260ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor-tracker-pill,
+    .cursor-tracker-label,
+    .group\/cursor:hover .cursor-tracker-pill,
+    .group\/cursor:hover .cursor-tracker-label {
+      transition-duration: 0.01ms;
+      transition-delay: 0ms;
+    }
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Armchair } from "lucide-react";
+import { Armchair, Plane } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -50,11 +50,7 @@ export default function FlightWidget({ className }: { className?: string }) {
             <div className="text-[15px] font-semibold leading-none tracking-widest text-red-700">
               AIR CANADA
             </div>
-            <img
-              src="https://seeklogo.com/images/A/air-canada-logo-A0180CCDB8-seeklogo.com.png"
-              className="size-6 mix-blend-multiply"
-              alt="Air Canada logo"
-            />
+            <Plane className="size-5 rotate-90 text-red-700" fill="currentColor" aria-hidden />
           </div>
         </div>
 

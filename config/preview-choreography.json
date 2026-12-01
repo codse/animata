@@ -438,15 +438,15 @@
   "hero-hero-section-text-hover--primary": {
     "steps": [
       {
-        "to": [0.62, 0.42],
+        "to": [0.55, 0.53],
         "ms": 800
       },
       {
         "wait": 1400
       },
       {
-        "to": [0.55, 0.53],
-        "ms": 500
+        "to": [0.64, 0.42],
+        "ms": 550
       },
       {
         "wait": 1400
@@ -470,25 +470,7 @@
     "cursor": false
   },
   "image-disclose-image--primary": {
-    "steps": [
-      {
-        "to": [0.5, 0.5],
-        "ms": 900
-      },
-      {
-        "wait": 1800
-      },
-      {
-        "wait": 300
-      },
-      {
-        "to": [1.12, 1.08],
-        "ms": 700
-      },
-      {
-        "wait": 300
-      }
-    ]
+    "cursor": false
   },
   "image-dither-image--primary": {
     "cursor": false
@@ -559,7 +541,7 @@
   "inputs-toggle-switch--primary": {
     "steps": [
       {
-        "to": [0.43, 0.45],
+        "to": [0.48, 0.5],
         "ms": 800
       },
       {
@@ -572,7 +554,7 @@
         "wait": 900
       },
       {
-        "to": [0.43, 0.45],
+        "to": [0.48, 0.5],
         "ms": 300
       },
       {
@@ -703,42 +685,42 @@
   "list-menu-animation--primary": {
     "steps": [
       {
-        "to": [0.2, 0.12],
+        "to": [0.32, 0.12],
         "ms": 700
       },
       {
         "wait": 300
       },
       {
-        "to": [0.2, 0.26],
+        "to": [0.32, 0.26],
         "ms": 350
       },
       {
         "wait": 300
       },
       {
-        "to": [0.2, 0.41],
+        "to": [0.32, 0.41],
         "ms": 350
       },
       {
         "wait": 300
       },
       {
-        "to": [0.2, 0.56],
+        "to": [0.32, 0.56],
         "ms": 350
       },
       {
         "wait": 300
       },
       {
-        "to": [0.2, 0.71],
+        "to": [0.32, 0.71],
         "ms": 350
       },
       {
         "wait": 300
       },
       {
-        "to": [0.2, 0.86],
+        "to": [0.32, 0.86],
         "ms": 350
       },
       {
@@ -1128,7 +1110,7 @@
       },
       {
         "scroll": 900,
-        "ms": 2200
+        "ms": 1200
       },
       {
         "wait": 500
@@ -1156,7 +1138,7 @@
       },
       {
         "scroll": 600,
-        "ms": 1800
+        "ms": 1000
       },
       {
         "wait": 500
@@ -1184,7 +1166,7 @@
       },
       {
         "scroll": 900,
-        "ms": 2400
+        "ms": 1300
       },
       {
         "wait": 500
@@ -1476,6 +1458,114 @@
       },
       {
         "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "text-text-explode-imessage--primary": {
+    "cursor": false
+  },
+  "background-diagonal-lines--primary": {
+    "cursor": false
+  },
+  "background-dot--primary": {
+    "cursor": false
+  },
+  "background-grid--primary": {
+    "cursor": false
+  },
+  "background-zigzag--primary": {
+    "cursor": false
+  },
+  "image-glass-image--primary": {
+    "cursor": false
+  },
+  "image-riso-print--primary": {
+    "cursor": false
+  },
+  "widget-score-board--primary": {
+    "cursor": false
+  },
+  "widget-sleep-tracker--primary": {
+    "cursor": false
+  },
+  "widget-storage-status--primary": {
+    "cursor": false
+  },
+  "text-cycle-text--primary": {
+    "cursor": false
+  },
+  "text-gibberish-text--primary": {
+    "cursor": false
+  },
+  "text-ticker--primary": {
+    "cursor": false
+  },
+  "widget-storage-widget--primary": {
+    "steps": [
+      {
+        "to": [0.36, 0.5],
+        "ms": 800
+      },
+      {
+        "wait": 900
+      },
+      {
+        "to": [0.49, 0.52],
+        "ms": 450
+      },
+      {
+        "wait": 900
+      },
+      {
+        "to": [0.56, 0.48],
+        "ms": 400
+      },
+      {
+        "wait": 900
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "background-interactive-grid--primary": {
+    "steps": [
+      {
+        "to": "button:nth-of-type(15)",
+        "ms": 800
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 1600
+      },
+      {
+        "to": "button:nth-of-type(10)",
+        "ms": 600
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 1600
       },
       {
         "to": [1.12, 1.08],
