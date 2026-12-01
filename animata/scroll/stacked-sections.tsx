@@ -85,18 +85,23 @@ export default function StackedSections({
     const scroller = getScrollParent(deck);
     let frame = 0;
 
+    // Screen distances divided by the deck's on-screen scale, so the math stays in layout pixels
+    // when an ancestor is transformed (a scaled preview, a zoomed canvas).
+    let ratio = 1;
+    const topOf = (card: HTMLElement, containerTop: number) =>
+      (card.getBoundingClientRect().top - containerTop) / ratio;
+
     const isNextCardPinned = (cardIndex: number, containerTop: number) => {
       const nextCard = cardRefs.current[cardIndex + 1];
       if (!nextCard) {
         return false;
       }
-      return (
-        nextCard.getBoundingClientRect().top - containerTop <= (cardIndex + 1) * stackOffset + 1
-      );
+      return topOf(nextCard, containerTop) <= (cardIndex + 1) * stackOffset + 1;
     };
 
     const update = () => {
       frame = 0;
+      ratio = deck.offsetWidth > 0 ? deck.getBoundingClientRect().width / deck.offsetWidth : 1;
       const containerTop = scroller ? scroller.getBoundingClientRect().top : 0;
 
       for (let i = 0; i < total; i++) {
@@ -124,7 +129,7 @@ export default function StackedSections({
         }
 
         const pinnedTop = (i + 1) * stackOffset;
-        const offset = nextCard.getBoundingClientRect().top - containerTop - pinnedTop;
+        const offset = topOf(nextCard, containerTop) - pinnedTop;
         const rowH = card.offsetHeight > 0 ? card.offsetHeight : 1;
         const distance = Math.max(rowH - pinnedTop, 1);
         const progress = clamp(1 - offset / distance, 0, 1);

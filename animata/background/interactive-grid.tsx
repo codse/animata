@@ -11,22 +11,23 @@ function useGridLayout() {
   const [layout, setLayout] = useState({ vertical: 0, horizontal: 0 });
 
   useLayoutEffect(() => {
+    const container = containerRef.current;
+    if (!container) {
+      return;
+    }
+    // Layout size, not on-screen size, so a scaled ancestor does not shrink the grid.
     const updateLayout = () => {
-      const rect = containerRef.current?.getBoundingClientRect();
-      if (!rect) {
-        return;
-      }
       setLayout({
-        vertical: Math.floor(rect.height),
-        horizontal: Math.floor(rect.width),
+        vertical: container.clientHeight,
+        horizontal: container.clientWidth,
       });
     };
 
     updateLayout();
 
-    // Can be debounced if needed
-    window.addEventListener("resize", updateLayout);
-    return () => window.removeEventListener("resize", updateLayout);
+    const observer = new ResizeObserver(updateLayout);
+    observer.observe(container);
+    return () => observer.disconnect();
   }, []);
 
   return {

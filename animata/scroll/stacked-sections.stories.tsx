@@ -85,7 +85,7 @@ export const Primary: Story = {
         display.className,
         sans.variable,
         sans.className,
-        "w-full full-content overflow-y-auto bg-[#e8e4dc] text-[#1a1a1a] dark:bg-[#0f0f0f] dark:text-[#f4f0e8]",
+        "w-full full-content overflow-y-auto text-[#1a1a1a] dark:text-[#f4f0e8]",
       )}
       style={{ height: "min(720px, 100svh)" }}
     >
@@ -97,7 +97,7 @@ export const Primary: Story = {
       >
         Scroll
       </p>
-      <div className="mx-auto w-full max-w-md px-4">
+      <div className="w-full px-4">
         <StackedSections {...args}>
           <Pane label="01" title="First" tone="light" />
           <Pane label="02" title="Second" tone="dark" />
