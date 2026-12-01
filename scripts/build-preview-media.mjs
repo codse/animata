@@ -24,6 +24,7 @@
 //   pnpm previews:build --upload [--skip=a,b]      # upload what passed + update the manifest
 //   git add lib/preview-media.json
 //
+//   pnpm previews:review                           # mark each take "Looks good" or note a fix
 //   pnpm previews:build --check                    # list components whose take is out of date
 //   pnpm previews:build --prune                    # after deploying, delete takes the site dropped
 //
@@ -89,6 +90,10 @@ const UPLOAD = args.includes("--upload");
 const CHECK = args.includes("--check");
 const WRITE_STALE = args.includes("--write-stale");
 const PRUNE = args.includes("--prune");
+// Upload every take in the run, not only those marked "Looks good" on the review page.
+const ALL = args.includes("--all");
+// Verdicts from the review page (pnpm previews:review).
+const NOTES = join(ROOT, ".preview-review", "notes.json");
 const NO_UPLOAD = args.includes("--no-upload");
 const SKIP = args
   .find((a) => a.startsWith("--skip="))
@@ -849,9 +854,18 @@ async function upload() {
   const run = readJSON(RUN);
   const manifest = existsSync(MANIFEST) ? readJSON(MANIFEST) : {};
   const superseded = existsSync(SUPERSEDED) ? readJSON(SUPERSEDED) : [];
+  // Only takes marked "Looks good" on the review page, on that exact take, go up.
+  const notes = existsSync(NOTES) ? readJSON(NOTES) : null;
+  const approved = (story, entry) =>
+    ALL || !notes || (notes[story]?.status === "ok" && notes[story]?.hash === entry.hash);
   let count = 0;
+  const held = [];
   for (const [story, entry] of Object.entries(run.items)) {
     if (SKIP?.includes(story)) continue;
+    if (!approved(story, entry)) {
+      held.push(story);
+      continue;
+    }
     if (!NO_UPLOAD) {
       for (const { poster, video } of entry.files) {
         await uploadToR2(poster, join(OUT_DIR, poster), "image/webp");
@@ -879,6 +893,8 @@ async function upload() {
   );
   writeFileSync(MANIFEST, `${JSON.stringify(sorted, null, 2)}\n`);
   console.log(`${NO_UPLOAD ? "recorded" : "uploaded"} ${count} components; wrote ${MANIFEST}`);
+  if (held.length)
+    console.log(`${held.length} not yet marked "Looks good" were held back: ${held.join(", ")}`);
   if (superseded.length)
     console.log(
       `${superseded.length} earlier takes stay in the bucket; once this manifest is deployed, run pnpm previews:build --prune`,
