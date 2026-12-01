@@ -172,6 +172,11 @@ function collectItems() {
   return [...items.values()];
 }
 
+// A take's hash covers the story's source files and its choreography. A fix that changes a take
+// from elsewhere (the tile's framing in lib/component-preview-layout.ts, gallery CSS, or this
+// recorder) does not change it, and an unchanged hash keeps the old file name, which browsers and
+// the CDN cache for a year. So with such a fix, add or raise "rev" in that story's choreography
+// entry; with a recorder change that alters every take, raise RECORDING_VERSION instead.
 function hashItem(item) {
   const h = createHash("sha256");
   h.update(`${RECORDING_VERSION}|${item.story}|${TILE_WIDTH}@${SCALE}`);

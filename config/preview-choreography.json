@@ -1175,7 +1175,8 @@
       {
         "wait": 300
       }
-    ]
+    ],
+    "rev": 2
   },
   "text-jumping-text-instagram--primary": {
     "cursor": false
@@ -1235,7 +1236,8 @@
     ]
   },
   "text-wave-reveal--primary": {
-    "cursor": false
+    "cursor": false,
+    "rev": 2
   },
   "widget-alarm-clock--weekday-routine": {
     "cursor": false
@@ -1599,5 +1601,8 @@
         "wait": 300
       }
     ]
+  },
+  "text-glitch-text--primary": {
+    "rev": 2
   }
 }
