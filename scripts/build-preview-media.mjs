@@ -25,7 +25,8 @@
 //   git add lib/preview-media.json
 //
 // Upload BEFORE deploying the manifest: an entry is used even if its files 404. Flags: --force
-// (film unchanged components too), --only=a,b (match story or slug), --upload --no-upload (write
+// (film unchanged components too), --only=a,b (match story or slug), --jobs=N (tiles filmed at
+// once; default a third of the CPU cores, up to 4), --upload --no-upload (write
 // the manifest only, after syncing ./.preview-out/previews to the bucket by hand).
 // Config: R2_BUCKET (default "animata") from .env / shell, like og:build. To try recordings
 // before uploading, serve ./.preview-out and build with NEXT_PUBLIC_PREVIEW_MEDIA_BASE pointing at it.
@@ -42,7 +43,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -83,6 +84,14 @@ const SKIP = args
   .split(",")
   .filter(Boolean);
 const FORCE = args.includes("--force");
+// Tiles film in parallel, each worker in its own gallery page. Frames are stepped on a paused
+// clock, so a busy machine films slower but never changes a take.
+const JOBS = Math.max(
+  1,
+  Number(args.find((a) => a.startsWith("--jobs="))?.slice(7)) ||
+    Math.min(4, Math.floor(availableParallelism() / 3)) ||
+    1,
+);
 const ONLY = args
   .find((a) => a.startsWith("--only="))
   ?.slice(7)
@@ -719,34 +728,47 @@ async function main() {
   const failed = [];
   try {
     for (const theme of THEMES) {
-      const { context, page } = await openGallery(browser, port, theme);
-      for (const item of todo) {
-        const result = results.get(item.story);
-        try {
-          const take = await filmTile(page, item.story, item.plan);
-          const { frames, cursor } = take;
-          // `"still": true` asks for the settled image only, for demos with nothing to show in motion.
-          const moving = take.moving && !item.plan?.still;
-          const poster = join(OUT_DIR, keyFor(item.story, theme, item.hash, "webp"));
-          const video = join(OUT_DIR, keyFor(item.story, theme, item.hash, "mp4"));
-          mkdirSync(join(OUT_DIR, "previews"), { recursive: true });
-          // A loop's poster is a frame with the pointer at rest on the demo, or the middle frame;
-          // a still is the settled last frame.
-          const at = cursor ? 0.4 : 0.5;
-          const still = moving ? frames[Math.floor(frames.length * at)] : frames.at(-1);
-          await encodePoster(still.png, poster);
-          if (moving) await encodeVideo(frames, video);
-          result.moving ||= moving;
-          result.files.push({ theme, poster, video });
-          console.log(
-            `${theme} ${item.story} ${moving ? (cursor ? "loop+cursor" : "loop") : "still"}`,
-          );
-        } catch (error) {
-          failed.push(item.story);
-          console.error(`fail ${theme} ${item.story}: ${error.message}`);
+      const queue = [...todo];
+      const filmNext = async (page) => {
+        for (let item = queue.shift(); item; item = queue.shift()) {
+          const result = results.get(item.story);
+          try {
+            const take = await filmTile(page, item.story, item.plan);
+            const { frames, cursor } = take;
+            // `"still": true` asks for the settled image only, for demos with nothing to show in motion.
+            const moving = take.moving && !item.plan?.still;
+            const poster = join(OUT_DIR, keyFor(item.story, theme, item.hash, "webp"));
+            const video = join(OUT_DIR, keyFor(item.story, theme, item.hash, "mp4"));
+            mkdirSync(join(OUT_DIR, "previews"), { recursive: true });
+            // A loop's poster is a frame with the pointer at rest on the demo, or the middle frame;
+            // a still is the settled last frame.
+            const at = cursor ? 0.4 : 0.5;
+            const still = moving ? frames[Math.floor(frames.length * at)] : frames.at(-1);
+            await encodePoster(still.png, poster);
+            if (moving) await encodeVideo(frames, video);
+            result.moving ||= moving;
+            result.files.push({ theme, poster, video });
+            console.log(
+              `${theme} ${item.story} ${moving ? (cursor ? "loop+cursor" : "loop") : "still"}`,
+            );
+          } catch (error) {
+            failed.push(item.story);
+            console.error(`fail ${theme} ${item.story}: ${error.message}`);
+          }
         }
-      }
-      await context.close();
+      };
+      const workers = Math.min(JOBS, todo.length);
+      console.log(`${theme}: filming with ${workers} worker${workers === 1 ? "" : "s"}`);
+      await Promise.all(
+        Array.from({ length: workers }, async () => {
+          const { context, page } = await openGallery(browser, port, theme);
+          try {
+            await filmNext(page);
+          } finally {
+            await context.close();
+          }
+        }),
+      );
       await contactSheet(
         theme,
         [...results.values()].flatMap((r) =>

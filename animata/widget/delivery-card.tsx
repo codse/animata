@@ -24,6 +24,8 @@ export default function DeliveryCard({
   simulateProgress = false,
 }: DeliveryCardProps) {
   const [demoProgress, setDemoProgress] = useState(0);
+  // The bar starts empty and the truck drives out to the current progress.
+  const [arrived, setArrived] = useState(false);
   const simulateRef = useRef(simulateProgress);
 
   if (simulateProgress !== simulateRef.current) {
@@ -37,6 +39,11 @@ export default function DeliveryCard({
   const clamped = Math.min(100, Math.max(0, displayProgress));
   const status = clamped <= 0 ? "Processing" : clamped >= 100 ? "Delivered" : "In transit";
   const headline = clamped >= 100 ? "Arrived" : "Arrives today";
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setArrived(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   useEffect(() => {
     if (!simulateProgress) return;
@@ -83,8 +90,8 @@ export default function DeliveryCard({
         <div className="absolute left-0 top-1/2 size-3 -translate-y-1/2 rounded-full bg-amber-400 dark:bg-amber-300" />
         <div className="absolute right-0 top-1/2 z-10 size-3 -translate-y-1/2 rounded-full bg-zinc-600 dark:bg-zinc-700" />
         <div
-          className="relative h-0.5 bg-amber-400 transition-[width] duration-500 ease-in-out dark:bg-amber-300"
-          style={{ width: `${clamped}%` }}
+          className="relative h-0.5 bg-amber-400 transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none dark:bg-amber-300"
+          style={{ width: `${arrived ? clamped : 0}%` }}
         >
           <TruckIcon className="absolute right-0 top-1/2 z-50 size-8 -translate-y-1/2 translate-x-1/2 rounded-full bg-amber-400 p-1.5 text-amber-950 dark:bg-amber-300 dark:text-amber-950" />
         </div>
