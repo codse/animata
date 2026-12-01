@@ -1,5 +1,14 @@
+import { existsSync, readFileSync } from "node:fs";
+
+// Gallery previews whose component changed since they were filmed (pnpm previews:build --check
+// --write-stale, run during the build). Those tiles show live instead of an out-of-date loop.
+const stalePreviews = existsSync(".preview-stale.json")
+  ? JSON.parse(readFileSync(".preview-stale.json", "utf8"))
+  : [];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: { NEXT_PUBLIC_PREVIEW_STALE: stalePreviews.join(",") },
   output: process.env.NODE_ENV === "production" ? "export" : undefined,
   reactStrictMode: true,
   allowedDevOrigins: process.env.ALLOWED_DEV_ORIGINS?.split(",") ?? [],

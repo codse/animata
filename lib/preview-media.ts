@@ -15,9 +15,13 @@ const PUBLIC_BASE =
 
 const entries = manifest as unknown as Record<string, PreviewMediaEntry>;
 
+// Components that changed since their take was filmed (set at build time by next.config.mjs).
+// They show live, so the gallery never shows an out-of-date loop.
+const stale = new Set(process.env.NEXT_PUBLIC_PREVIEW_STALE?.split(",").filter(Boolean));
+
 export function getPreviewMedia(story: string) {
   const entry = entries[story];
-  if (!entry) return null;
+  if (!entry || stale.has(story)) return null;
   const url = (theme: PreviewTheme, ext: string) =>
     `${PUBLIC_BASE}/${previewMediaKey(story, theme, entry.hash, ext)}`;
   return {

@@ -24,6 +24,9 @@
 //   pnpm previews:build --upload [--skip=a,b]      # upload what passed + update the manifest
 //   git add lib/preview-media.json
 //
+//   pnpm previews:build --check                    # list components whose take is out of date
+//   pnpm previews:build --prune                    # after deploying, delete takes the site dropped
+//
 // Upload BEFORE deploying the manifest: an entry is used even if its files 404. Flags: --force
 // (film unchanged components too), --only=a,b (match story or slug), --jobs=N (tiles filmed at
 // once; default a third of the CPU cores, up to 4), --upload --no-upload (write
@@ -59,6 +62,12 @@ const DOCS_JSON = join(ROOT, ".velite", "docs.json");
 const MANIFEST = join(ROOT, "lib", "preview-media.json");
 const OUT_DIR = join(ROOT, ".preview-out");
 const RUN = join(OUT_DIR, "run.json");
+// Takes an upload replaced. They stay in the bucket until the site that stops using them is
+// deployed; `--prune` deletes them then.
+const SUPERSEDED = join(OUT_DIR, "superseded.json");
+// Components whose code changed since their take was filmed, written by `--check --write-stale`
+// during the site build. The gallery shows those live instead of an out-of-date loop.
+const STALE = join(ROOT, ".preview-stale.json");
 
 for (const file of [".env.local", ".env"]) {
   const p = join(ROOT, file);
@@ -77,6 +86,9 @@ const WRANGLER = existsSync(join(ROOT, "node_modules", ".bin", "wrangler"))
 
 const args = process.argv.slice(2);
 const UPLOAD = args.includes("--upload");
+const CHECK = args.includes("--check");
+const WRITE_STALE = args.includes("--write-stale");
+const PRUNE = args.includes("--prune");
 const NO_UPLOAD = args.includes("--no-upload");
 const SKIP = args
   .find((a) => a.startsWith("--skip="))
@@ -836,6 +848,7 @@ async function upload() {
   if (!existsSync(RUN)) throw new Error("Nothing to upload. Run `pnpm previews:build` first.");
   const run = readJSON(RUN);
   const manifest = existsSync(MANIFEST) ? readJSON(MANIFEST) : {};
+  const superseded = existsSync(SUPERSEDED) ? readJSON(SUPERSEDED) : [];
   let count = 0;
   for (const [story, entry] of Object.entries(run.items)) {
     if (SKIP?.includes(story)) continue;
@@ -845,19 +858,88 @@ async function upload() {
         if (entry.video) await uploadToR2(video, join(OUT_DIR, video), "video/mp4");
       }
     }
+    const old = manifest[story];
+    if (old && old.hash !== entry.hash) superseded.push({ story, ...old });
     manifest[story] = { hash: entry.hash, video: entry.video };
     count++;
   }
   // A full run drops components that are no longer published.
   if (run.full) {
     const published = new Set(collectItems().map((i) => i.story));
-    for (const story of Object.keys(manifest)) if (!published.has(story)) delete manifest[story];
+    for (const story of Object.keys(manifest))
+      if (!published.has(story)) {
+        superseded.push({ story, ...manifest[story] });
+        delete manifest[story];
+      }
   }
+  if (!NO_UPLOAD && superseded.length)
+    writeFileSync(SUPERSEDED, `${JSON.stringify(superseded, null, 2)}\n`);
   const sorted = Object.fromEntries(
     Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)),
   );
   writeFileSync(MANIFEST, `${JSON.stringify(sorted, null, 2)}\n`);
   console.log(`${NO_UPLOAD ? "recorded" : "uploaded"} ${count} components; wrote ${MANIFEST}`);
+  if (superseded.length)
+    console.log(
+      `${superseded.length} earlier takes stay in the bucket; once this manifest is deployed, run pnpm previews:build --prune`,
+    );
+}
+
+/**
+ * Compare every published component with the manifest. Stale ones changed since their take
+ * was filmed; missing ones were never filmed. Both show live in the gallery until filmed.
+ */
+function check() {
+  if (!existsSync(DOCS_JSON)) throw new Error("No .velite/docs.json. Run `pnpm velite` first.");
+  const manifest = existsSync(MANIFEST) ? readJSON(MANIFEST) : {};
+  const plans = existsSync(CHOREOGRAPHY) ? readJSON(CHOREOGRAPHY) : {};
+  const stale = [];
+  const missing = [];
+  for (const item of collectItems()) {
+    const entry = manifest[item.story];
+    if (!entry) missing.push(item.story);
+    else if (entry.hash !== hashItem({ ...item, plan: plans[item.story] })) stale.push(item.story);
+  }
+  if (WRITE_STALE) writeFileSync(STALE, `${JSON.stringify(stale.sort())}\n`);
+  const annotate = process.env.GITHUB_ACTIONS === "true";
+  for (const story of stale)
+    console.log(
+      annotate
+        ? `::warning title=Preview out of date::${story} changed since its gallery preview was filmed; it shows live until filmed again (pnpm previews:build --only=${story}).`
+        : `stale    ${story}`,
+    );
+  if (!annotate) for (const story of missing) console.log(`missing  ${story}`);
+  console.log(
+    `${stale.length} out of date, ${missing.length} not filmed. Film them with pnpm previews:build.`,
+  );
+}
+
+/** Delete takes from the bucket that the deployed manifest no longer uses. */
+async function prune() {
+  if (!existsSync(SUPERSEDED)) {
+    console.log("Nothing to prune.");
+    return;
+  }
+  const manifest = existsSync(MANIFEST) ? readJSON(MANIFEST) : {};
+  const used = new Set(Object.entries(manifest).map(([story, e]) => `${story}.${e.hash}`));
+  let count = 0;
+  for (const { story, hash, video } of readJSON(SUPERSEDED)) {
+    // A rollback can bring an old take back; never delete one the manifest uses.
+    if (used.has(`${story}.${hash}`)) continue;
+    for (const theme of ["light", "dark"]) {
+      for (const ext of video ? ["webp", "mp4"] : ["webp"])
+        await pexec(WRANGLER, [
+          "r2",
+          "object",
+          "delete",
+          "--remote",
+          `${BUCKET}/${keyFor(story, theme, hash, ext)}`,
+        ]).catch(() => {});
+    }
+    count++;
+  }
+  rmSync(SUPERSEDED);
+  console.log(`pruned ${count} earlier takes`);
 }
 
 const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -925,7 +1007,9 @@ document.addEventListener("change", update);
   );
 }
 
-(UPLOAD ? upload() : main()).catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+(CHECK ? Promise.resolve().then(check) : PRUNE ? prune() : UPLOAD ? upload() : main()).catch(
+  (error) => {
+    console.error(error);
+    process.exit(1);
+  },
+);
