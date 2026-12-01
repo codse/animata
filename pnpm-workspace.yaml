@@ -15,3 +15,18 @@ allowBuilds:
   protobufjs: true
   sharp: true
   workerd: true
+
+# Security patches for transitive dependencies whose parents still pin
+# vulnerable versions. Drop an entry once the parent ships the fix.
+overrides:
+  "@babel/core@<7.29.1": "^7.29.1"
+  "@babel/plugin-transform-modules-systemjs@<7.29.4": "^7.29.4"
+  "baseline-browser-mapping@<2.11.0": "^2.11.0"
+  "fflate@<0.4.9": "^0.4.9"
+  "fork-ts-checker-webpack-plugin>minimatch": "^11.0.1"
+  "pbkdf2@<3.1.7": "^3.1.7"
+  "postcss-selector-parser@>=6 <6.1.5": "^6.1.5"
+  "postcss-selector-parser@>=7 <7.1.6": "^7.1.6"
+  "qs@<6.16.1": "^6.16.1"
+  "sharp@<0.35.5": "^0.35.5"
+  "source-map-js@<1.2.2": "^1.2.2"

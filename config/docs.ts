@@ -69,6 +69,7 @@ const sidebarNav: SidebarNavItem[] = [
         title: "Changelog",
         href: "/docs/changelog",
         items: [
+          { title: "December 2026", href: "/docs/changelog/2026-12", items: [] },
           { title: "November 2026", href: "/docs/changelog/2026-11", items: [] },
           { title: "October 2026", href: "/docs/changelog/2026-10", items: [] },
           { title: "September 2026", href: "/docs/changelog/2026-09", items: [] },
