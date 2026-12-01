@@ -143,6 +143,25 @@ class PreviewBoundary extends Component<{ children: ReactNode }, { failed: boole
 
 /** How long a tile stays live after the pointer leaves, so passing back over it is instant. */
 const LIVE_LINGER_MS = 1500;
+// A pointer has to rest on a recorded tile this long before its live example mounts, so a
+// pointer sweeping across the grid does not mount every tile it passes.
+const HOVER_INTENT_MS = 150;
+
+/**
+ * Whether this visitor gets loops at all: not with a data saver or on a very slow connection,
+ * where the poster stands in. Read once, on the client.
+ */
+function wantsLoops() {
+  const connection = (
+    navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+  ).connection;
+  return !connection?.saveData && !/(^|-)2g$/.test(connection?.effectiveType ?? "");
+}
+
+/** Whether the device has a real hover. Touch screens keep the loop; a tap opens the docs. */
+function canHover() {
+  return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+}
 
 /**
  * Set by the preview recorder, which films the live examples themselves. Read on the client only.
@@ -171,6 +190,9 @@ export const LibraryPreview = memo(function LibraryPreview({
   const { resolvedTheme } = useTheme();
   const theme: PreviewTheme = resolvedTheme === "dark" ? "dark" : "light";
   const [hovered, setHovered] = useState(false);
+  const intent = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [loops, setLoops] = useState(true);
+  useEffect(() => setLoops(wantsLoops()), []);
   const [recorded, setRecorded] = useState(Boolean(media));
   // Whether the live example is mounted. It follows `wantLive` through the idle queue.
   const [live, setLive] = useState(false);
@@ -207,9 +229,12 @@ export const LibraryPreview = memo(function LibraryPreview({
   // A tile with no recording yet is live whenever it is on screen.
   const wantLive = recorded ? hovered && near : near;
 
+  // A tile with no recording mounts its example as soon as it is near, so its code loads a
+  // screen ahead. A recorded tile only needs the code under the pointer.
   useEffect(() => {
-    if (ahead) preloadStory(item.story);
-  }, [ahead, item.story]);
+    if (ahead && !recorded) preloadStory(item.story);
+  }, [ahead, recorded, item.story]);
+  useEffect(() => () => clearTimeout(intent.current), []);
 
   useEffect(() => {
     if (wantLive === live) return;
@@ -328,11 +353,19 @@ export const LibraryPreview = memo(function LibraryPreview({
       data-preview={item.story}
       style={surface ? { background: surface } : undefined}
       aria-hidden="true"
-      onPointerEnter={() => setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
+      onPointerEnter={() => {
+        if (!recorded || !canHover()) return;
+        // The code starts loading at once; the example mounts if the pointer stays.
+        preloadStory(item.story);
+        intent.current = setTimeout(() => setHovered(true), HOVER_INTENT_MS);
+      }}
+      onPointerLeave={() => {
+        clearTimeout(intent.current);
+        setHovered(false);
+      }}
     >
       {showMedia &&
-        (media.video && !reduceMotion ? (
+        (media.video && !reduceMotion && loops ? (
           <video
             key={theme}
             className="example-media"
