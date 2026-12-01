@@ -2082,10 +2082,10 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 /* Phone-width pages: the preview follows the title, and the sponsor sits under it, before the
    Guide tabs, so the component is the first thing on screen. */
 @container page (max-width: 500px) {
-  .workbench-header {
+  .workbench-panels > .workbench-header {
     display: contents;
   }
-  .workbench-sponsor {
+  .workbench-panels .workbench-sponsor {
     order: 1;
   }
   .workbench-information {
