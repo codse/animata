@@ -4,7 +4,8 @@
 // and stepped 1/60s per capture, so every frame is real however slow the machine. A component
 // that moves on its own is filmed as it plays. One that moves only under the pointer is filmed
 // with a drawn cursor playing a choreography: by default it glides to the first control, rests,
-// and leaves; config/preview-choreography.json can script moves and clicks per story. Previews
+// and leaves; config/preview-choreography.json can script moves, clicks, drags, scrolls and
+// typing per story (see timeline() for the steps). Previews
 // are 5:4, so every recording is 800x640 and fits its tile exactly.
 //
 // The gallery plays the recording and swaps in the live component under the pointer. A
@@ -282,26 +283,60 @@ async function showCursor(page, visible) {
 }
 
 /**
- * Turn a choreography into a timeline in page time: pointer glides, presses and releases.
- * Targets are resolved up front, so each frame only has to look up where the pointer is.
+ * Turn a choreography into a timeline in page time. Targets are resolved up front, so each frame
+ * only has to look up where the pointer is, whether it is pressed, how far the wheel has turned,
+ * and which keys are due. Steps, in order:
+ *   { "to": [x, y] | "selector", "ms": 700 }   glide there (tile fractions, or an element's center)
+ *   { "wait": 400 }                           rest
+ *   { "click": true }                         press and release where the pointer is
+ *   { "drag": [x, y] | "selector", "ms": 700 } press, glide there, release
+ *   { "scroll": 240, "ms": 900 }              turn the wheel by that many pixels (negative: up)
+ *   { "type": "hello", "ms": 90 }             type the text, one key every `ms`
+ *   { "key": "Enter" }                        press one key
+ * Drag and click press with the pointer; scroll and keys go to what is under it or focused.
  */
 async function timeline(tile, box, steps, start) {
   const moves = [];
   const presses = [];
+  const wheels = [];
+  const keys = [];
   let t = 0;
   let from = start;
+  const glide = async (target, ms) => {
+    const to = await resolvePoint(tile, box, target);
+    moves.push({ from, to, t0: t, t1: t + ms });
+    from = to;
+    t += ms;
+  };
   for (const step of steps) {
     if (step.wait) t += step.wait;
-    if (step.to) {
-      const to = await resolvePoint(tile, box, step.to);
-      const ms = step.ms ?? 700;
-      moves.push({ from, to, t0: t, t1: t + ms });
-      from = to;
-      t += ms;
-    }
+    if (step.to) await glide(step.to, step.ms ?? 700);
     if (step.click) {
       presses.push({ down: t, up: t + 110 });
       t += 110;
+    }
+    if (step.drag) {
+      const down = t;
+      t += 120;
+      await glide(step.drag, step.ms ?? 700);
+      t += 80;
+      presses.push({ down, up: t });
+    }
+    if (step.scroll) {
+      const ms = step.ms ?? 900;
+      wheels.push({ dy: step.scroll, t0: t, t1: t + ms });
+      t += ms;
+    }
+    if (step.type) {
+      const ms = step.ms ?? 90;
+      for (const char of step.type) {
+        keys.push({ at: t, text: char });
+        t += ms;
+      }
+    }
+    if (step.key) {
+      keys.push({ at: t, key: step.key });
+      t += 120;
     }
   }
   const pointAt = (time) => {
@@ -317,7 +352,16 @@ async function timeline(tile, box, steps, start) {
     return point;
   };
   const pressedAt = (time) => presses.some((p) => time >= p.down && time < p.up);
-  return { duration: t, pointAt, pressedAt };
+  // How far the wheel has turned by this time, eased like a trackpad flick.
+  const wheelAt = (time) =>
+    wheels.reduce(
+      (sum, w) =>
+        time < w.t0 ? sum : sum + w.dy * ease(Math.min(1, (time - w.t0) / (w.t1 - w.t0))),
+      0,
+    );
+  // Keys due after `after` and up to `time`.
+  const keysIn = (after, time) => keys.filter((k) => k.at > after && k.at <= time);
+  return { duration: t, pointAt, pressedAt, wheelAt, keysIn };
 }
 
 /**
@@ -422,6 +466,8 @@ async function filmTile(page, story, plan) {
   // Let React commit the fresh mount before the first frame.
   await page.waitForTimeout(80);
   let pressed = false;
+  let wheeled = 0;
+  const pageY = await page.evaluate(() => window.scrollY);
   // A component that moves on its own plays for RECORD_MS. One that waits for the pointer plays
   // its entrance until it settles, then the pointer's choreography.
   let entranceEnd = script ? null : 0;
@@ -443,6 +489,15 @@ async function filmTile(page, story, plan) {
         const press = script.pressedAt(local);
         if (press !== pressed) await (press ? page.mouse.down() : page.mouse.up());
         pressed = press;
+        const turned = Math.round(script.wheelAt(local));
+        if (turned !== wheeled) {
+          await page.mouse.wheel(0, turned - wheeled);
+          wheeled = turned;
+          // A wheel over something that cannot scroll moves the gallery; keep the tile in place.
+          await page.evaluate((y) => window.scrollY !== y && window.scrollTo(0, y), pageY);
+        }
+        for (const key of script.keysIn(local - FRAME_MS, local))
+          await (key.text ? page.keyboard.type(key.text) : page.keyboard.press(key.key));
       }
       await holdAnimations(page, time);
       const png = await shoot();
@@ -558,7 +613,11 @@ async function main() {
   const server = await startSiteServer(OUT_SITE);
   const port = previewServerPort(server);
   // CHROMIUM_PATH points at a browser other than the one Playwright installed.
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || undefined,
+    // A wheel turn lands at once, so each frame shows exactly where the scroll should be.
+    args: ["--disable-smooth-scrolling"],
+  });
   const results = new Map(todo.map((item) => [item.story, { item, moving: false, files: [] }]));
   const failed = [];
   try {
