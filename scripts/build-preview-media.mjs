@@ -5,7 +5,8 @@
 // that moves on its own is filmed as it plays. One that moves only under the pointer is filmed
 // with a drawn cursor playing a choreography: by default it glides to the first control, rests,
 // and leaves; config/preview-choreography.json can script moves, clicks, drags, scrolls and
-// typing per story (see timeline() for the steps). Previews
+// typing per story (see timeline() for the steps), turn the pointer off ("cursor": false), or
+// keep only the settled image ("still": true). Previews
 // are 5:4, so every recording is 800x640 and fits its tile exactly.
 //
 // The gallery plays the recording and swaps in the live component under the pointer. A
@@ -437,7 +438,7 @@ async function filmTile(page, story, plan) {
 
   const hash = (f) => createHash("md5").update(f).digest("hex");
   let steps = plan?.steps ?? null;
-  if (!steps && plan?.cursor !== false) {
+  if (!steps && plan?.cursor !== false && !plan?.still) {
     const probe = new Set();
     for (let i = 0; i < 6; i++) {
       probe.add(hash(await shoot()));
@@ -521,7 +522,7 @@ async function filmTile(page, story, plan) {
   await page.mouse.move(0, 0);
   const unique = new Set(frames.map((f) => hash(f.png)));
   // A settling entrance can fool the probe; if nothing moved after all, use the pointer.
-  if (unique.size <= 2 && !steps && plan?.cursor !== false && !plan?.retried)
+  if (unique.size <= 2 && !steps && plan?.cursor !== false && !plan?.still && !plan?.retried)
     return filmTile(page, story, { ...plan, steps: await defaultSteps(tile), retried: true });
   if (process.env.PREVIEW_DEBUG_DIR) {
     mkdirSync(process.env.PREVIEW_DEBUG_DIR, { recursive: true });
@@ -626,7 +627,10 @@ async function main() {
       for (const item of todo) {
         const result = results.get(item.story);
         try {
-          const { frames, moving, cursor } = await filmTile(page, item.story, item.plan);
+          const take = await filmTile(page, item.story, item.plan);
+          const { frames, cursor } = take;
+          // `"still": true` asks for the settled image only, for demos with nothing to show in motion.
+          const moving = take.moving && !item.plan?.still;
           const poster = join(OUT_DIR, keyFor(item.story, theme, item.hash, "webp"));
           const video = join(OUT_DIR, keyFor(item.story, theme, item.hash, "mp4"));
           mkdirSync(join(OUT_DIR, "previews"), { recursive: true });
@@ -635,7 +639,7 @@ async function main() {
           const at = cursor ? 0.4 : 0.5;
           const still = moving ? frames[Math.floor(frames.length * at)] : frames.at(-1);
           await encodePoster(still.png, poster);
-          await encodeVideo(frames, video);
+          if (moving) await encodeVideo(frames, video);
           result.moving ||= moving;
           result.files.push({ theme, poster, video });
           console.log(
