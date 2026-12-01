@@ -65,8 +65,12 @@ export default function ReminderWidget({
       {/* Rows keep a 44px tap area; the last row's spare height reaches into the bottom padding,
           so the gap under the last checkbox matches the tile's padding. */}
       <ul className="mt-3 grid min-h-0 flex-1 auto-rows-min grid-cols-2 content-start gap-x-3 gap-y-0.5 overflow-y-auto">
-        {rows.map((item) => (
-          <li key={item.id}>
+        {rows.map((item, index) => (
+          <li
+            key={item.id}
+            className="animate-in fade-in slide-in-from-bottom-1 fill-mode-both duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none"
+            style={{ animationDelay: `${100 + index * 60}ms` }}
+          >
             <button
               type="button"
               role="checkbox"

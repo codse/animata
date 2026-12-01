@@ -1262,41 +1262,7 @@
     "cursor": false
   },
   "widget-alarm-clock--weekday-routine": {
-    "steps": [
-      {
-        "to": "li:nth-child(2) label",
-        "ms": 800
-      },
-      {
-        "wait": 250
-      },
-      {
-        "click": true
-      },
-      {
-        "wait": 1100
-      },
-      {
-        "to": "li:nth-child(1) label",
-        "ms": 500
-      },
-      {
-        "wait": 250
-      },
-      {
-        "click": true
-      },
-      {
-        "wait": 1100
-      },
-      {
-        "to": [1.12, 1.08],
-        "ms": 700
-      },
-      {
-        "wait": 300
-      }
-    ]
+    "cursor": false
   },
   "widget-battery--primary": {
     "cursor": false
@@ -1411,54 +1377,7 @@
     "still": true
   },
   "widget-reminder-widget--primary": {
-    "steps": [
-      {
-        "to": "li:nth-child(1) [role=checkbox] span",
-        "ms": 800
-      },
-      {
-        "wait": 200
-      },
-      {
-        "click": true
-      },
-      {
-        "wait": 500
-      },
-      {
-        "to": "li:nth-child(4) [role=checkbox] span",
-        "ms": 550
-      },
-      {
-        "wait": 200
-      },
-      {
-        "click": true
-      },
-      {
-        "wait": 500
-      },
-      {
-        "to": "li:nth-child(5) [role=checkbox] span",
-        "ms": 500
-      },
-      {
-        "wait": 200
-      },
-      {
-        "click": true
-      },
-      {
-        "wait": 900
-      },
-      {
-        "to": [1.12, 1.08],
-        "ms": 700
-      },
-      {
-        "wait": 300
-      }
-    ]
+    "cursor": false
   },
   "widget-shopping-list--primary": {
     "steps": [

@@ -53,10 +53,14 @@ export default function AlarmClock({
       </div>
 
       <ul className="mt-3 flex flex-col gap-4">
-        {visible.map((alarm) => {
+        {visible.map((alarm, index) => {
           const on = enabledIds.has(alarm.id);
           return (
-            <li className="flex items-start justify-between gap-3" key={alarm.id}>
+            <li
+              className="flex items-start justify-between gap-3 animate-in fade-in slide-in-from-bottom-2 fill-mode-both duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none"
+              style={{ animationDelay: `${120 + index * 90}ms` }}
+              key={alarm.id}
+            >
               <div className="min-w-0 pt-0.5">
                 <p
                   className={cn(
