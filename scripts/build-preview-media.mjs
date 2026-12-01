@@ -81,7 +81,7 @@ const ONLY = args
   .filter(Boolean);
 
 // Bump to film everything again, e.g. after changing the tile size or the encoding.
-const RECORDING_VERSION = "3";
+const RECORDING_VERSION = "4";
 const THEMES = ["light", "dark"];
 const VIEWPORT = { width: 1440, height: 900 };
 // Tiles are filmed 400px wide at 2x. The preview area is 5:4 (styles/library.css), so every
@@ -90,11 +90,11 @@ const TILE_WIDTH = 400;
 const SCALE = 2;
 const SETTLE_MS = 1200;
 const RECORD_MS = 3500;
-// Screenshots arrive at 15 to 25 a second, unevenly. Filming runs the page at quarter speed (its
-// clock, timers, animation frames and CSS/WAAPI animations), so the same captures land four
-// times as close together in the page's time and the loop plays back smoothly at 60fps.
-const SLOW = 4;
+// Filming is frame by frame: the page's clock (timers, animation frames, Date and
+// performance.now, via Playwright's clock) and every CSS/WAAPI animation are paused, then moved
+// forward exactly one frame before each capture. Every frame is real however slow the machine.
 const FPS = 60;
+const FRAME_MS = 1000 / FPS;
 const CHOREOGRAPHY = join(ROOT, "config", "preview-choreography.json");
 
 const readJSON = (p) => JSON.parse(readFileSync(p, "utf8"));
@@ -174,44 +174,19 @@ async function openGallery(browser, port, theme) {
       };
       mark();
       document.addEventListener("readystatechange", mark);
-      // A slowable clock: page time runs at 1/k of real time while filming.
-      let k = 1;
-      const realNow = performance.now.bind(performance);
-      let realBase = realNow();
-      let pageBase = realBase;
-      const pageTime = (real) => pageBase + (real - realBase) / k;
-      const dateOffset = Date.now() - realNow();
-      performance.now = () => pageTime(realNow());
-      Date.now = () => Math.round(pageTime(realNow()) + dateOffset);
-      const raf = window.requestAnimationFrame.bind(window);
-      window.requestAnimationFrame = (callback) => raf((time) => callback(pageTime(time)));
-      const setT = window.setTimeout.bind(window);
-      const setI = window.setInterval.bind(window);
-      window.setTimeout = (fn, ms, ...rest) => setT(fn, (ms || 0) * k, ...rest);
-      window.setInterval = (fn, ms, ...rest) => setI(fn, (ms || 0) * k, ...rest);
-      window.__previewSlow = (next) => {
-        const now = realNow();
-        pageBase = pageTime(now);
-        realBase = now;
-        k = next;
-      };
     },
     { mode: theme },
   );
+  await context.clock.install();
   const page = await context.newPage();
-  const cdp = await context.newCDPSession(page);
-  await cdp.send("Animation.enable");
-  page.slow = async (k) => {
-    await page.evaluate((next) => window.__previewSlow(next), k);
-    await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 / k });
-  };
   await page.goto(`http://127.0.0.1:${port}/components`, { waitUntil: "load" });
   // Every tile at the filming width. The preview area is 5:4, so the height follows.
   await page.addStyleTag({
     content: `.collection-grid{grid-template-columns:repeat(auto-fill,${TILE_WIDTH}px)!important}
       #preview-cursor{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;
       width:22px;height:22px;transform-origin:3px 2px;transition:scale 120ms ease-out}
-      #preview-cursor[data-down]{scale:.82}`,
+      #preview-cursor[data-down]{scale:.82}
+      html[data-filming] .example-frame:not([data-filming]) .example-canvas{display:none}`,
   });
   await page.mouse.move(0, 0);
   let count = 0;
@@ -290,30 +265,75 @@ async function showCursor(page, visible) {
   }, visible);
 }
 
-/** Play a choreography with the mouse, in page time (real time stretched by SLOW). */
-async function perform(page, tile, box, steps, position) {
+/**
+ * Turn a choreography into a timeline in page time: pointer glides, presses and releases.
+ * Targets are resolved up front, so each frame only has to look up where the pointer is.
+ */
+async function timeline(tile, box, steps, start) {
+  const moves = [];
+  const presses = [];
+  let t = 0;
+  let from = start;
   for (const step of steps) {
-    if (step.wait) await page.waitForTimeout(step.wait * SLOW);
+    if (step.wait) t += step.wait;
     if (step.to) {
-      const [x1, y1] = await resolvePoint(tile, box, step.to);
-      const [x0, y0] = position;
-      const ms = (step.ms ?? 700) * SLOW;
-      const start = Date.now();
-      for (let t = 0; t < 1; t = Math.min(1, (Date.now() - start) / ms)) {
-        const k = ease(t);
-        await page.mouse.move(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k);
-        await page.waitForTimeout(12);
-      }
-      await page.mouse.move(x1, y1);
-      position[0] = x1;
-      position[1] = y1;
+      const to = await resolvePoint(tile, box, step.to);
+      const ms = step.ms ?? 700;
+      moves.push({ from, to, t0: t, t1: t + ms });
+      from = to;
+      t += ms;
     }
     if (step.click) {
-      await page.mouse.down();
-      await page.waitForTimeout(110 * SLOW);
-      await page.mouse.up();
+      presses.push({ down: t, up: t + 110 });
+      t += 110;
     }
   }
+  const pointAt = (time) => {
+    let point = start;
+    for (const move of moves) {
+      if (time < move.t0) break;
+      const k = ease(Math.min(1, (time - move.t0) / (move.t1 - move.t0)));
+      point = [
+        move.from[0] + (move.to[0] - move.from[0]) * k,
+        move.from[1] + (move.to[1] - move.from[1]) * k,
+      ];
+    }
+    return point;
+  };
+  const pressedAt = (time) => presses.some((p) => time >= p.down && time < p.up);
+  return { duration: t, pointAt, pressedAt };
+}
+
+/**
+ * Hold every CSS and WAAPI animation at the page's current time. Style is flushed first, so a
+ * transition that the last pointer event started exists before it is held. Animations already
+ * running when filming starts keep their progress; ones that start during filming start at zero,
+ * since they were created in this frame.
+ */
+function holdAnimations(page, time) {
+  return page.evaluate(
+    ({ now, first }) => {
+      document.body.getBoundingClientRect();
+      for (const animation of document.getAnimations()) {
+        if (animation.__filmStart === undefined) {
+          animation.__filmStart = first ? now - (animation.currentTime ?? 0) : now;
+          animation.pause();
+        }
+        animation.currentTime = now - animation.__filmStart;
+      }
+    },
+    { now: time, first: time === 0 },
+  );
+}
+
+function releaseAnimations(page) {
+  return page.evaluate(() => {
+    for (const animation of document.getAnimations()) {
+      if (animation.__filmStart === undefined) continue;
+      animation.__filmStart = undefined;
+      animation.play();
+    }
+  });
 }
 
 /**
@@ -349,36 +369,57 @@ async function filmTile(page, story, plan) {
   }
 
   const frames = [];
-  let done = false;
-  const capture = async () => {
-    const start = Date.now();
-    while (!done) {
-      const at = (Date.now() - start) / SLOW;
-      frames.push({ png: await tile.screenshot({ type: "png" }), at });
-    }
-  };
-  await page.slow(SLOW);
-  if (steps) {
-    const position = await resolvePoint(tile, box, OUTSIDE);
+  const start = await resolvePoint(tile, box, OUTSIDE);
+  const script = steps ? await timeline(tile, box, steps, start) : null;
+  const duration = script ? script.duration : RECORD_MS;
+  await page.evaluate((s) => {
+    document.documentElement.dataset.filming = s;
+    document.querySelector(`.example-frame[data-preview="${s}"]`).dataset.filming = "";
+  }, story);
+  if (script) {
     await showCursor(page, true);
-    await page.mouse.move(...position);
-    const filming = capture();
-    await perform(page, tile, box, steps, position);
-    done = true;
-    await filming;
-    await showCursor(page, false);
-  } else {
-    const filming = capture();
-    await page.waitForTimeout(RECORD_MS * SLOW);
-    done = true;
-    await filming;
+    await page.mouse.move(...start);
   }
-  await page.slow(1);
+  // A moment ahead, since page time keeps running until the pause lands.
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 200);
+  let pressed = false;
+  try {
+    for (let f = 0; f * FRAME_MS <= duration; f++) {
+      const time = f * FRAME_MS;
+      if (f > 0) await page.clock.runFor(FRAME_MS);
+      if (script) {
+        await page.mouse.move(...script.pointAt(time));
+        const press = script.pressedAt(time);
+        if (press !== pressed) await (press ? page.mouse.down() : page.mouse.up());
+        pressed = press;
+      }
+      await holdAnimations(page, time);
+      frames.push({ png: await tile.screenshot({ type: "png", animations: "allow" }), at: time });
+    }
+  } finally {
+    await releaseAnimations(page);
+    await page.clock.resume();
+    await showCursor(page, false);
+    await page.evaluate(() => {
+      delete document.documentElement.dataset.filming;
+      for (const el of document.querySelectorAll(".example-frame[data-filming]"))
+        delete el.dataset.filming;
+    });
+  }
   await page.mouse.move(0, 0);
   const unique = new Set(frames.map((f) => hash(f.png)));
   // A settling entrance can fool the probe; if nothing moved after all, use the pointer.
   if (unique.size <= 2 && !steps && plan?.cursor !== false && !plan?.retried)
     return filmTile(page, story, { ...plan, steps: await defaultSteps(tile), retried: true });
+  if (process.env.PREVIEW_DEBUG_DIR) {
+    mkdirSync(process.env.PREVIEW_DEBUG_DIR, { recursive: true });
+    for (const [i, { png }] of frames.entries())
+      writeFileSync(join(process.env.PREVIEW_DEBUG_DIR, `${String(i).padStart(4, "0")}.png`), png);
+  }
+  if (process.env.PREVIEW_DEBUG)
+    console.log(
+      `  ${frames.length} frames, ${unique.size} distinct, ${frames.at(-1)?.at.toFixed(0)}ms page time`,
+    );
   return { frames, moving: unique.size > 2, cursor: Boolean(steps) };
 }
 
@@ -395,23 +436,16 @@ async function encodePoster(png, file) {
   }
 }
 
-/** Encode timed frames, holding each for as long as it was on screen, as a 24fps loop. */
+/** Encode frames captured one per 1/60s of page time as a 60fps loop. */
 async function encodeVideo(frames, file) {
   const dir = mkdtempSync(join(tmpdir(), "preview-"));
   try {
-    const list = [];
-    for (const [i, { png, at }] of frames.entries()) {
-      const name = `f${String(i).padStart(4, "0")}.png`;
-      writeFileSync(join(dir, name), png);
-      const next = frames[i + 1]?.at ?? at + 1000 / FPS;
-      list.push(`file '${name}'`, `duration ${((next - at) / 1000).toFixed(4)}`);
-    }
-    list.push(`file 'f${String(frames.length - 1).padStart(4, "0")}.png'`);
-    writeFileSync(join(dir, "list.txt"), list.join("\n"));
+    for (const [i, { png }] of frames.entries())
+      writeFileSync(join(dir, `f${String(i).padStart(4, "0")}.png`), png);
     await pexec("ffmpeg", [
-      ...["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", join(dir, "list.txt")],
-      ...["-vf", `fps=${FPS},scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p`],
-      ...["-c:v", "libx264", "-crf", "28", "-preset", "slow", "-movflags", "+faststart", "-an"],
+      ...["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", join(dir, "f%04d.png")],
+      ...["-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p"],
+      ...["-c:v", "libx264", "-crf", "26", "-preset", "slow", "-movflags", "+faststart", "-an"],
       file,
     ]);
   } finally {
