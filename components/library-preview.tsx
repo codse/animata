@@ -273,7 +273,10 @@ export const LibraryPreview = memo(function LibraryPreview({
     };
     const settle = () => {
       const canvas = canvasRef.current;
-      if (canvas) box = union(box, measureContent(canvas));
+      // The first measurement only frames the opening moment: text mid-entrance is still offset
+      // or scaled, which would pull the frame off center. Settled samples replace it.
+      const measured = canvas && measureContent(canvas);
+      box = samples === 0 ? (measured ?? box) : union(box, measured);
       setContent(box);
       if (++samples < 3) later(settle, 900);
     };

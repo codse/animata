@@ -45,11 +45,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Lucien-style footer row — opacity mode on a dark gradient. */
+/** Footer row — opacity mode on a dark gradient. */
 export const Primary: Story = {
   render: () => (
     <FooterGradientFrame>
-      <SiblingFocusNav aria-label="Footer links" className="flex-wrap">
+      <SiblingFocusNav aria-label="Footer links" className="flex-wrap gap-y-3">
         {FOOTER_LINKS.map((label) => (
           <SiblingFocusNav.Link key={label} href="#" className={footerLinkClassName}>
             <ArrowRight

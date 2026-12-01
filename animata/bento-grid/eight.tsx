@@ -66,7 +66,7 @@ function FeatureOne() {
       <div className="font-bold text-yellow-700">Highly rated</div>
       <div className="mt-auto flex justify-end">
         <div className="text-4xl font-black text-black/60 md:text-7xl">
-          <Ticker value="4.8" />
+          <Ticker value="4.8" delay={300} />
         </div>{" "}
         <sup className="text-xl text-yellow-700">★</sup>
       </div>
@@ -89,7 +89,7 @@ function FeatureTwo() {
 
 function FeatureThree() {
   return (
-    <BentoCard className="flex flex-col bg-orange-300">
+    <BentoCard className="flex flex-col bg-orange-300 text-orange-950">
       <Bot className="size-8 md:size-12" />
       <strong className="mt-1 inline-block text-sm">Integrated AI</strong>
 
@@ -108,7 +108,7 @@ function FeatureFour() {
     <BentoCard className="flex items-center gap-4 bg-lime-300 sm:col-span-2 md:flex-row-reverse">
       <div className="text-2xl font-black text-lime-800">Generate progress report</div>
       <div className="relative max-h-32 shrink-0 overflow-hidden">
-        <Report className="w-40 overflow-hidden border-none shadow-none hover:shadow-none" />
+        <Report className="w-40 overflow-hidden border-none bg-white text-zinc-900 dark:bg-white shadow-none hover:shadow-none [&_.bg-muted]:bg-zinc-200 [&_.border-b]:border-zinc-200" />
       </div>
     </BentoCard>
   );
@@ -124,7 +124,7 @@ function FeatureFive() {
 
 function FeatureSix() {
   return (
-    <BentoCard className="bg-green-200">
+    <BentoCard className="flex flex-col justify-center bg-green-200 text-green-950">
       <BarChart
         items={[
           {
@@ -149,7 +149,7 @@ function FeatureSix() {
 
 function FeatureSeven() {
   return (
-    <BentoCard className="flex flex-col gap-2 bg-rose-300">
+    <BentoCard className="flex flex-col justify-center gap-2 bg-rose-300">
       <div className="w-full -rotate-1 rounded-full border-rose-400 bg-rose-400 py-2 text-center font-semibold text-white md:-rotate-3">
         Javascript
       </div>
@@ -165,8 +165,8 @@ function FeatureSeven() {
 
 function FeatureEight() {
   return (
-    <BentoCard className="relative flex flex-col bg-blue-200 sm:col-span-2">
-      <WideCard />
+    <BentoCard className="relative flex flex-col bg-blue-200 text-blue-950 sm:col-span-2">
+      <WideCard className="bg-white text-zinc-900 dark:bg-white [&_.bg-muted]:bg-zinc-200" />
       <div className="mt-4">
         <div className="text-lg font-black text-blue-800">Daily reminders</div>
         <p className="text-sm">Our daily reminder helps you keep focused on your goals.</p>

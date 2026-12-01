@@ -219,6 +219,7 @@ export function CardStackProfileCard({
         src={item.image}
         alt={`Portrait of ${item.title}`}
         maskId={item.maskId}
+        aspect="fill"
       />
 
       {showMetrics || footerTrailing ? (

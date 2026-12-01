@@ -33,7 +33,7 @@ type Story = StoryObj<typeof meta>;
 export const Primary: Story = {
   render: (args) => (
     <>
-      <p className="flex full-content items-center justify-center bg-zinc-100 max-w-md text-center text-balance leading-loose text-lg tracking-tight text-zinc-900 px-6 py-12">
+      <p className="full-content flex items-center justify-center bg-zinc-100 px-6 py-12 text-center text-lg leading-loose tracking-tight text-balance text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
         Page content mounts normally. SplitReveal covers it until images load.
       </p>
       <SplitReveal {...args}>
@@ -47,8 +47,8 @@ export const Primary: Story = {
     </>
   ),
   args: {
-    backgroundColor: "#fff",
-    foregroundColor: "#000",
+    backgroundColor: "hsl(var(--background))",
+    foregroundColor: "hsl(var(--foreground))",
     revealDuration: 0.85,
     holdMs: 240,
     lockScroll: false,

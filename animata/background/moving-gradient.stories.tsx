@@ -20,7 +20,7 @@ export const Primary: Story = {
     animated: true,
     className: "rounded-xl shadow-md",
     children: (
-      <div className="w-64 p-4">
+      <div className="w-80 p-5">
         <h4 className="text-md mb-2 flex flex-row items-center gap-2 font-bold text-orange-500">
           <BadgeAlert />
           <span>Priority notifications</span>

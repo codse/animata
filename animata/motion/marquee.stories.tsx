@@ -68,7 +68,7 @@ export const Primary: Story = {
 
   render: (args) => (
     <div className="full-content relative flex h-full max-h-96 min-h-72 w-full min-w-72 items-center justify-center overflow-hidden rounded-xl bg-background">
-      <Marquee {...args}>
+      <Marquee {...args} className="items-center">
         <Content />
       </Marquee>
     </div>

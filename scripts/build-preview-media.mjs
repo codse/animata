@@ -5,8 +5,9 @@
 // that moves on its own is filmed as it plays. One that moves only under the pointer is filmed
 // with a drawn cursor playing a choreography: by default it glides to the first control, rests,
 // and leaves; config/preview-choreography.json can script moves, clicks, drags, scrolls and
-// typing per story (see timeline() for the steps), turn the pointer off ("cursor": false), or
-// keep only the settled image ("still": true). Previews
+// typing per story (see timeline() for the steps), turn the pointer off ("cursor": false), keep
+// only the settled image ("still": true), or film a self-moving loop for longer ("ms": 10000, one
+// full cycle, so the loop is seamless). Previews
 // are 5:4, so every recording is 800x640 and fits its tile exactly.
 //
 // The gallery plays the recording and swaps in the live component under the pointer. A
@@ -38,6 +39,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -186,6 +188,20 @@ async function openGallery(browser, port, theme) {
       document.addEventListener("readystatechange", mark);
     },
     { mode: theme },
+  );
+  // Examples link some images by absolute URL (lib/utils absoluteUrl), which points at the live
+  // site or a dev server. Serve those from the export, so recordings never depend on either.
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
+  const siteOrigins = [appUrl, "https://animata.design", "http://localhost:3000"].filter(Boolean);
+  await context.route(
+    (url) => siteOrigins.some((origin) => url.href.startsWith(`${origin}/`)),
+    async (route) => {
+      const path = decodeURIComponent(new URL(route.request().url()).pathname);
+      const file = join(OUT_SITE, path);
+      if (file.startsWith(OUT_SITE) && existsSync(file) && statSync(file).isFile())
+        return route.fulfill({ path: file });
+      return route.continue();
+    },
   );
   await context.clock.install();
   const page = await context.newPage();
@@ -481,7 +497,7 @@ async function filmTile(page, story, plan) {
         (still * FRAME_MS >= ENTRANCE_SETTLED_MS || time >= ENTRANCE_MAX_MS)
       )
         entranceEnd = time;
-      const end = script ? (entranceEnd ?? Infinity) + script.duration : RECORD_MS;
+      const end = script ? (entranceEnd ?? Infinity) + script.duration : (plan?.ms ?? RECORD_MS);
       if (time > end) break;
       if (f > 0) await page.clock.runFor(FRAME_MS);
       if (script && entranceEnd !== null) {

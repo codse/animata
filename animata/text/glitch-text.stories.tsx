@@ -18,7 +18,7 @@ export const Primary: Story = {
     className: "font-(family-name:--font-mono) text-8xl font-bold tracking-tight text-white",
   },
   render: (args) => (
-    <div className="full-content w-full text-center bg-[#030380] px-12 py-16">
+    <div className="full-content flex w-full items-center justify-center bg-[#030380] px-12 py-16 text-center">
       <GlitchText {...args} />
     </div>
   ),

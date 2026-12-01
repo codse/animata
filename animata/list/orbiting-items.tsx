@@ -90,7 +90,7 @@ export default function OrbitingItems({
     >
       <div
         className={cn(
-          "absolute inset-0 h-full w-full items-center [background:radial-gradient(125%_125%_at_50%_10%,#030637_30%,#10439F_100%)]",
+          "absolute inset-0 h-full w-full items-center [background:radial-gradient(125%_125%_at_50%_10%,#eef2ff_30%,#c7d2fe_100%)] dark:[background:radial-gradient(125%_125%_at_50%_10%,#030637_30%,#10439F_100%)]",
           backgroundClassName,
         )}
       />
@@ -103,12 +103,12 @@ export default function OrbitingItems({
           className,
         )}
       >
-        <div className="absolute h-full w-full rounded-full border-2 border-muted-foreground" />
+        <div className="absolute h-full w-full rounded-full border-2 border-indigo-900/25 dark:border-muted-foreground" />
         {items.map((item, index) => {
           return (
             <div
               key={index}
-              className="absolute flex h-12 w-12 items-center justify-center rounded-full bg-muted"
+              className="absolute flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-sm dark:bg-muted dark:shadow-none"
               style={calculateItemStyle({
                 index,
                 radius,
@@ -122,7 +122,7 @@ export default function OrbitingItems({
 
         <div
           className={cn(
-            "absolute h-1/2 w-1/2 rounded-full border-2 border-muted-foreground/50",
+            "absolute h-1/2 w-1/2 rounded-full border-2 border-indigo-900/15 dark:border-muted-foreground/50",
             reverse,
           )}
         />

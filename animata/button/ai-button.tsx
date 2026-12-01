@@ -1,7 +1,7 @@
 import type { ISourceOptions } from "@tsparticles/engine";
 import Particles, { initParticlesEngine } from "@tsparticles/react";
 import { Sparkle } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { loadFull } from "tsparticles";
 
 import { cn } from "@/lib/utils";
@@ -52,9 +52,10 @@ const options: ISourceOptions = {
     reduceDuplicates: true,
     move: {
       enable: true,
+      // Positions are percentages of the particle canvas around the button.
       center: {
-        x: 120,
-        y: 45,
+        x: 50,
+        y: 50,
       },
     },
   },
@@ -84,8 +85,8 @@ const options: ISourceOptions = {
         },
       },
       position: {
-        x: 110,
-        y: 45,
+        x: 50,
+        y: 50,
       },
     },
   ],
@@ -100,9 +101,11 @@ const options: ISourceOptions = {
         quantity: 5,
         delay: 0.5,
       },
+      // Stars appear anywhere around the button and drift in toward its middle.
+      size: { width: 100, height: 100 },
       position: {
-        x: 110,
-        y: 45,
+        x: 50,
+        y: 50,
       },
     },
   ],
@@ -120,10 +123,8 @@ export default function AiButton() {
     });
   }, []);
 
-  const modifiedOptions = useMemo(() => {
-    options.autoPlay = isHovering;
-    return options;
-  }, [isHovering]);
+  const id = useId();
+  const modifiedOptions = useMemo(() => ({ ...options, autoPlay: isHovering }), [isHovering]);
 
   return (
     <button
@@ -159,7 +160,7 @@ export default function AiButton() {
       </div>
       {!!particleState && (
         <Particles
-          id="whatever"
+          id={`ai-button-${id}`}
           className={cn(
             "pointer-events-none absolute -inset-4 z-0 opacity-0 transition-opacity",
             particleState === "ready" && "group-hover/ai:opacity-100",

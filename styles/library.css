@@ -839,7 +839,15 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   object-fit: cover;
   pointer-events: none;
 }
-/* Let self-contained widgets provide the tile surface. */
+/* Let self-contained widgets provide the tile surface: the example's outer box covers the whole
+   tile, so its background reaches every edge, while what sits inside it keeps its own size. */
+.example-frame[data-edge-to-edge] .example-canvas > * {
+  align-self: stretch;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+}
 .example-frame[data-edge-to-edge] .example-canvas > div {
   border-radius: 0;
   box-shadow: none;

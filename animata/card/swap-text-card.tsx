@@ -20,7 +20,7 @@ export default function SwapTextCard({ initialText, finalText }: FlipTextCardPro
           initialText={initialText}
           finalText={finalText}
           disableClick
-          className="-mb-7 hidden min-h-20 w-3/4 transition-all duration-200 group-hover/swap:mb-0 md:flex md:flex-col"
+          className="-mb-7 hidden min-h-28 w-full transition-all duration-200 group-hover/swap:mb-0 md:flex md:flex-col"
           initialTextClassName="text-lg leading-tight group-hover/swap:opacity-0 h-full duration-200 font-semibold text-foreground"
           finalTextClassName="text-[15px] h-full duration-200 font-normal text-muted-foreground"
         />

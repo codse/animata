@@ -66,8 +66,12 @@ export default function BarChart({ items, className, height: providedHeight }: B
             title={item.label}
           >
             <div
-              style={{ height: barHeight }}
-              className={cn("transition-all duration-200", item.className)}
+              // Bars rise one after another, left to right.
+              style={{ height: barHeight, transitionDelay: `${index * 35}ms` }}
+              className={cn(
+                "transition-[height] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                item.className,
+              )}
             />
           </div>
         );

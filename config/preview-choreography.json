@@ -231,7 +231,7 @@
   "card-card-spread--primary": {
     "steps": [
       {
-        "to": [0.5, 0.06],
+        "to": "label",
         "ms": 800
       },
       {
@@ -241,20 +241,27 @@
         "click": true
       },
       {
-        "wait": 1800
+        "wait": 1600
       },
       {
-        "to": [0.5, 0.06],
-        "ms": 300
+        "to": [0.5, 0.62],
+        "ms": 600
       },
       {
-        "wait": 250
+        "wait": 500
+      },
+      {
+        "to": "label",
+        "ms": 600
+      },
+      {
+        "wait": 200
       },
       {
         "click": true
       },
       {
-        "wait": 1400
+        "wait": 1200
       },
       {
         "wait": 300
@@ -382,15 +389,18 @@
   "hero-hero-section-text-hover--primary": {
     "steps": [
       {
-        "to": [0.35, 0.4],
+        "to": [0.5, 0.47],
         "ms": 800
       },
       {
-        "to": [0.65, 0.4],
-        "ms": 1400
+        "wait": 1400
       },
       {
-        "wait": 300
+        "to": [0.5, 0.56],
+        "ms": 500
+      },
+      {
+        "wait": 1400
       },
       {
         "wait": 300
@@ -766,6 +776,10 @@
   },
   "loading-wide-card--primary": {
     "still": true
+  },
+  "motion-marquee--primary": {
+    "cursor": false,
+    "ms": 10000
   },
   "navigation-flower-menu--primary": {
     "steps": [

@@ -151,6 +151,12 @@ float bayer4(ivec2 p) {
   return (float(v) + 0.5) / 16.0;
 }
 
+// Intro: the picture develops from the top down as uIntro runs from 0 to 1.
+float develop(vec2 frag) {
+  float y = 1.0 - frag.y / uRes.y;
+  return smoothstep(y, y + 0.35, uIntro * 1.35);
+}
+
 void main() {
   vec2 frag = gl_FragCoord.xy;
   // Rows run down from the top edge, like text.
@@ -165,7 +171,7 @@ void main() {
   float texelsPerPx = max(uImageRes.x * scale.x / uRes.x, uImageRes.y * scale.y / uRes.y);
   float lod = max(0.0, log2(texelsPerPx * max(uCell.x, uCell.y)));
   vec3 source = textureLod(uImage, imageUv(center), lod).rgb;
-  float cover = inkAmount(source, uContrast);
+  float cover = inkAmount(source, uContrast) * develop(center);
 
   vec4 entry = texelFetch(uAtlas, ivec2(int(round(cover * ${STEPS - 1}.0)), 0), 0);
   int low = int(round(entry.r * 255.0));
@@ -186,6 +192,7 @@ export default function AsciiImage({
   size = 12,
   color = "ink",
   contrast = 1,
+  intro = 1.2,
   className,
   ...props
 }: AsciiImageProps) {
@@ -196,6 +203,7 @@ export default function AsciiImage({
   return (
     <ShaderSurface
       {...props}
+      intro={intro}
       fragment={FRAGMENT}
       uniforms={{ uColor: COLORS[color], uContrast: Math.max(0, contrast) }}
       textures={{ uAtlas: atlasPainter(characters, cellSize) }}

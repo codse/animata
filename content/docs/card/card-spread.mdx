@@ -1,15 +1,15 @@
 ---
 title: Card Spread
-description: A stacked deck of widget cards with a hover peek and a throw-on-spread animation — layout-first, CSS-only.
+description: A stacked deck of cards with a hover peek that throws open into a fan — CSS-only.
 author: sudhashrestha
 labels: ["requires interaction", "click", "hover"]
 ---
 
 <ComponentPreview name="card-card-spread--primary" />
 
-Four related cards share one compact stack until someone asks to see more. Hover the deck and the tiles fan slightly; hit **Spread cards** and they throw into a row. Good for dashboards, widget galleries, or anywhere you want several `w-48` tiles without eating horizontal space up front.
+Four related cards share one compact pile until someone asks to see more. Hover the deck and the pile loosens; hit **Spread cards** and the cards throw out into a fan. Good for dashboards, widget galleries, or anywhere you want several cards without eating horizontal space up front.
 
-The demo wires up Notes, Shopping List, and a couple of note variants. Swap in your own card components as long as they keep the same footprint.
+The demo uses four small note cards. Swap in your own content as long as each card keeps a similar size.
 
 ## Installation
 
@@ -42,22 +42,22 @@ mkdir -p components/animata/card && touch components/animata/card/card-spread.ts
 
 ## How it works
 
-The cards always sit in a four-column row at `w-48` each. On narrow viewports the stage scrolls horizontally instead of reflowing into fewer columns. That's their real spread position. In the deck state, each card is shifted toward the center of that row so they pile on top of each other — outer cards travel farther, so the throw opens from the middle.
+Every card sits at the bottom center of the stage, and only `transform` moves them. Each card's position comes from three custom properties, `--x`, `--y` and `--r`, which the CSS sets per `:nth-child`: a slight tilt for the stacked deck, a stronger one for the hover peek, and a shift plus rotation for the fan. Outer cards travel farthest, so the throw opens from the middle.
 
-Click **Spread cards** and those shifts animate back to zero. The cards land in the grid slots they already occupy. Spread uses a quick throw with a slight overshoot (`--ease-throw`); stacking back up uses a gentler ease-out (`--ease-gather`). Only `transform` is animated — nothing about the container width changes, which keeps the motion smooth across browsers.
+Spreading uses a quick throw with a slight overshoot (`--ease-throw`); stacking back up uses a gentler ease-out (`--ease-gather`). The stage never changes size, which keeps the motion smooth.
 
-Hover is separate. While the deck is stacked, moving over the stage gives each card a small rotate nudge on an outer wrapper. That peek does not run once the row is spread, so it never competes with the throw.
-
-State is a checkbox behind the toggle label — no React state, no click handler on the cards themselves. When spread, the tiles underneath stay interactive (checkboxes, links, and so on).
+State is a checkbox behind the toggle label, so there is no React state and no click handler on the cards themselves.
 
 ## Customization
 
-Swap the card components in the `cards` array. Keep them at `w-48` unless you also update the grid gap and the per-card `translate3d(calc(...))` deck offsets in the CSS. The stage uses `overflow-x-auto` — adjust padding or scroll-snap there if you want a different narrow-screen feel.
+Edit the `cards` array to change the content. To change the fan, adjust `--fan-x`, `--fan-y` and `--fan-r` on each `:nth-child` in `card-spread.css`; `--deck-r` and `--peek-r` set the stacked tilt and the hover peek. Adding or removing cards means adding or removing a matching `:nth-child` block.
 
-To change the throw character, edit `--ease-throw` and `--ease-gather` in `card-spread.css`. Per-card spread tilt and deck hover peek are set per `:nth-child` in the same file.
-
-Adding or removing cards means updating both the array and the matching CSS rules for deck offset, z-index, and rotation.
+To change the throw character, edit `--ease-throw` and `--ease-gather`.
 
 ## Credits
 
 Built by [sudha](https://github.com/sudhashrestha)
+
+## Changelog
+
+- **2026-12**: Redesigned as a self-contained deck of four note cards that throws open into a fan. It no longer depends on the widget components.

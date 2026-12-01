@@ -29,8 +29,8 @@ const framing: Record<string, PreviewFraming> = {
   "/docs/list/avatar-list": { size: [384, 176] },
   "/docs/list/flipping-cards": { size: [648, 536] },
   "/docs/list/menu-animation": { size: [440, 440] },
-  "/docs/list/orbiting-items": { size: [384, 384] },
-  "/docs/list/orbiting-items-3-d": { size: [736, 512] },
+  "/docs/list/orbiting-items": { size: [480, 384], edgeToEdge: true },
+  "/docs/list/orbiting-items-3-d": { size: [640, 512], edgeToEdge: true },
   "/docs/list/reveal-image": { size: [448, 480] },
   "/docs/list/transaction-list": { size: [348, 400] },
   "/docs/text/bold-copy": { size: [220, 150] },
@@ -56,8 +56,16 @@ const framing: Record<string, PreviewFraming> = {
   "/docs/motion/animated-border-trail": { size: [400, 220] },
   "/docs/motion/announcement-ribbon": { size: [500, 180] },
   "/docs/cursor/cursor-tracker": { size: [300, 330] },
-  "/docs/motion/marquee": { size: [480, 256], offsetY: 48 },
-  "/docs/navigation/sibling-focus-nav": { size: [440, 300] },
+  "/docs/motion/marquee": { size: [480, 384], edgeToEdge: true },
+  // Edge to edge: the example's own backdrop covers the tile and its content keeps its size.
+  // Each canvas is 5:4 like the tile.
+  "/docs/navigation/sibling-focus-nav": { size: [480, 384], edgeToEdge: true },
+  "/docs/text/glitch-text": { size: [560, 448], edgeToEdge: true },
+  "/docs/text/light-burst": { size: [640, 512], edgeToEdge: true },
+  "/docs/loading/split-reveal": { size: [480, 384], edgeToEdge: true },
+  "/docs/loading/vertical-tiles": { size: [560, 448], edgeToEdge: true },
+  "/docs/image/vhs-tape": { size: [560, 448], edgeToEdge: true },
+  "/docs/hero/hero-section-text-hover": { size: [440, 352], edgeToEdge: true },
 };
 const categorySizes: Record<string, [number, number]> = {
   button: [300, 180],

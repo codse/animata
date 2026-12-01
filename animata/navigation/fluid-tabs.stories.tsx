@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { Inbox, Landmark, PieChart } from "lucide-react";
+import { Inbox, Landmark, PieChart, Wallet } from "lucide-react";
 
 import FluidTabs from "@/animata/navigation/fluid-tabs";
 
@@ -27,6 +27,9 @@ export const Primary: Story = {
     <FluidTabs defaultActiveIndex={2}>
       <FluidTabs.List aria-label="Fluid tabs">
         <FluidTabs.Tab>
+          <FluidTabs.Icon>
+            <Wallet aria-hidden />
+          </FluidTabs.Icon>
           <FluidTabs.Label>Accounts</FluidTabs.Label>
         </FluidTabs.Tab>
         <FluidTabs.Tab>

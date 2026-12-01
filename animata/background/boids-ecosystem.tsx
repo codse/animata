@@ -9,6 +9,7 @@ export interface BoidAgent {
   y: number;
   vx: number;
   vy: number;
+  /** The agent's resolved color, as the canvas draws it. */
   color: string;
 }
 
@@ -27,7 +28,12 @@ export interface BoidAttractor {
 
 interface BoidsEcosystemProps {
   count?: number;
+  /**
+   * Canvas color behind the flock. Any CSS color works, including `var()`, so one value can follow
+   * the theme; it is read again when the page's theme changes.
+   */
   background?: string;
+  /** Agent colors, any CSS color, resolved like `background`. */
   palette?: string[];
   cursorRadius?: number;
   /** Force points the flock is drawn toward. Read live, safe to mutate by ref. */
@@ -66,6 +72,8 @@ export default function BoidsEcosystem({
   // don't tear down the simulation.
   const liveRef = useRef({ background, palette, cursorRadius, attractors, agentShape });
   liveRef.current = { background, palette, cursorRadius, attractors, agentShape };
+  const resolveRef = useRef<() => void>(undefined);
+  const paletteKey = palette.join("|");
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -89,18 +97,46 @@ export default function BoidsEcosystem({
     const w = () => canvas.width / dpr;
     const h = () => canvas.height / dpr;
 
-    const initialPalette = liveRef.current.palette;
+    // Colors are CSS values, resolved against the canvas so `var()` and theme classes apply.
+    const colors = { background: "", palette: [] as string[] };
+    const shades: number[] = [];
+    const resolve = () => {
+      const probe = document.createElement("span");
+      probe.style.display = "none";
+      (canvas.parentElement ?? canvas).append(probe);
+      const read = (value: string) => {
+        probe.style.color = "";
+        probe.style.color = value;
+        return probe.style.color ? getComputedStyle(probe).color : value;
+      };
+      colors.background = read(liveRef.current.background);
+      colors.palette = liveRef.current.palette.map(read);
+      probe.remove();
+      agents.forEach((agent, i) => {
+        agent.color = colors.palette[shades[i] % colors.palette.length] ?? agent.color;
+      });
+    };
+
+    const paletteSize = Math.max(liveRef.current.palette.length, 1);
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
       const s = 0.6 + Math.random() * 0.6;
+      shades.push(Math.floor(Math.random() * paletteSize));
       agents.push({
         x: Math.random() * w(),
         y: Math.random() * h(),
         vx: Math.cos(a) * s,
         vy: Math.sin(a) * s,
-        color: initialPalette[Math.floor(Math.random() * initialPalette.length)],
+        color: "",
       });
     }
+    resolve();
+    resolveRef.current = resolve;
+    const themeObserver = new MutationObserver(resolve);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "style", "data-theme"],
+    });
     if (agentsRef) agentsRef.current = agents;
 
     const perception = 36;
@@ -108,11 +144,13 @@ export default function BoidsEcosystem({
 
     let raf = 0;
     const step = () => {
-      const { background: bg, cursorRadius: cr, attractors: atts } = liveRef.current;
+      const { cursorRadius: cr, attractors: atts } = liveRef.current;
       const W = w();
       const H = h();
 
-      ctx.fillStyle = `${bg}dd`;
+      // A translucent wash each frame leaves short trails behind the flock.
+      ctx.globalAlpha = 0.87;
+      ctx.fillStyle = colors.background;
       ctx.fillRect(0, 0, W, H);
 
       for (const a of agents) {
@@ -236,12 +274,17 @@ export default function BoidsEcosystem({
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      themeObserver.disconnect();
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onPageLeave);
       window.removeEventListener("blur", onPageLeave);
       if (agentsRef) agentsRef.current = null;
     };
   }, [count, agentsRef]);
+
+  // New colors apply to the running flock.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-resolve when the colors change
+  useEffect(() => resolveRef.current?.(), [background, paletteKey]);
 
   return (
     <div className={cn("relative h-full w-full overflow-hidden rounded-lg", className)}>

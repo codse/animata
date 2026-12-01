@@ -112,7 +112,7 @@ function OrbitingItem({
 
   return (
     <div
-      className="absolute flex h-20 w-20 items-center justify-center rounded-full border border-white/10 bg-white/5 shadow-lg shadow-purple-500/20 backdrop-blur-xl transition-transform duration-500 ease-out"
+      className="absolute flex h-20 w-20 items-center justify-center rounded-full border border-violet-950/10 bg-white/70 shadow-lg shadow-purple-500/15 backdrop-blur-xl dark:border-white/10 dark:bg-white/5 dark:shadow-purple-500/20 transition-transform duration-500 ease-out"
       style={{
         left: `${50 + xTilted}%`,
         top: `${50 + yTilted}%`,
@@ -147,7 +147,7 @@ export default function OrbitingItems3D({
     >
       <div
         className={cn(
-          "absolute inset-0 -z-10 h-full w-full items-center bg-linear-to-br from-slate-950 via-purple-950 to-slate-900",
+          "absolute inset-0 -z-10 h-full w-full items-center bg-linear-to-br from-violet-50 via-purple-100 to-slate-100 dark:from-slate-950 dark:via-purple-950 dark:to-slate-900",
           backgroundClassName,
         )}
       />

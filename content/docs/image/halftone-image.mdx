@@ -106,10 +106,14 @@ Edges are antialiased with `fwidth`, so the screen stays crisp at any size. The 
   <PropsTable.Row prop="className" type="string">
     Classes on the root. Set size and aspect ratio here, `text-*` for ink, and `bg-*` for paper.
   </PropsTable.Row>
+  <PropsTable.Row prop="intro" type="number" default="1.2">
+    Seconds the picture takes to develop from the top down on first view. `0` skips it. Reduced motion skips it too.
+  </PropsTable.Row>
 </PropsTable>
 
 ## Changelog
 
+- **2026-12**: New `intro`: the picture develops from the top down on first view, over 1.2 s by default; 0 turns it off.
 - **2026-11-29** — Fixed a stall while the effect starts. The shader now compiles in the background, and the effect draws once it is ready.
 - **2026-11-29** — Updated the example to a twisted vase, whose gradients show the screen's full tonal range.
 - **2026-11-29** — Fixed a flash of the plain image before the effect. The frame now shows a soft pulse while the image loads, and the effect fades in once drawn.

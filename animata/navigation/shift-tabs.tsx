@@ -179,9 +179,7 @@ function ShiftTabsTab({
         tabFocusClass("rounded-md"),
         "transition-colors duration-200",
         "active:scale-[0.97] motion-reduce:active:scale-100",
-        isSelected
-          ? "relative bg-foreground after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-b-md after:bg-accent"
-          : "bg-transparent hover:bg-foreground",
+        isSelected ? "bg-transparent" : "bg-transparent hover:bg-foreground",
         className,
       )}
       {...props}

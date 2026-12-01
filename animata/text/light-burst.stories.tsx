@@ -21,7 +21,7 @@ export const Primary: Story = {
   args: {
     text: "Animata",
     className:
-      "h-[28rem] w-[min(960px,94vw)] rounded-lg bg-zinc-950 font-display text-7xl font-bold text-white sm:text-8xl",
+      "h-[28rem] w-[min(960px,94vw)] rounded-lg bg-zinc-100 font-display text-7xl font-bold text-zinc-950 sm:text-8xl dark:bg-zinc-950 dark:text-white",
   },
 };
 

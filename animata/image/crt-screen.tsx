@@ -26,6 +26,8 @@ export interface CrtScreenProps
   lineHeight?: number;
   /** Still image or looping video. */
   media?: ShaderMedia;
+  /** Seconds the tube takes to power on, opening from a bright line. 0 skips it. */
+  intro?: number;
 }
 
 const FRAGMENT = `
@@ -113,6 +115,10 @@ vec3 phosphor(vec2 frag) {
   return stripes * slot;
 }
 
+float soft2() {
+  return 4.0 / uRes.y;
+}
+
 float roundedBox(vec2 p, float radius) {
   vec2 q = abs(p) - (1.0 - radius);
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
@@ -148,11 +154,18 @@ void main() {
 
   rgb *= 1.0 + uMotion * 0.015 * sin(uTime * 50.0);
   float roll = fract(q.y + uTime * 0.08 * uMotion);
-  float band = uMotion * exp(-((roll - 0.5) / 0.09) * ((roll - 0.5) / 0.09)) * 0.06;
+  float band = uMotion * exp(-((roll - 0.5) / 0.09) * ((roll - 0.5) / 0.09)) * 0.12;
   rgb *= 1.0 + band;
   vec3 tint = toLinear(tintColor());
   float tinted = smoothstep(0.02, 0.2, (max(tint.r, max(tint.g, tint.b)) - min(tint.r, min(tint.g, tint.b))));
   rgb = mix(rgb, vec3(luma(rgb)), tinted) * tint;
+
+  // Power-on: the picture opens from a bright line across the middle, then settles.
+  float on = 1.0 - pow(1.0 - uIntro, 3.0);
+  float open = smoothstep(0.0, 0.55, on);
+  float lineGlow = 1.0 - smoothstep(0.0, 0.18, on);
+  float shown = 1.0 - smoothstep(open - soft2(), open + soft2(), abs(c.y));
+  rgb = rgb * shown * (1.0 + 2.5 * (1.0 - on)) + vec3(0.9, 0.95, 1.0) * lineGlow * exp(-abs(c.y) * 40.0);
 
   float radius = 0.05 + uCurvature * 0.6;
   float soft = 3.0 / min(uRes.x, uRes.y);
@@ -178,6 +191,7 @@ export default function CrtScreen({
   glow = 0.35,
   lineHeight = 3,
   media = "image",
+  intro = 1.1,
   className,
   ...props
 }: CrtScreenProps) {
@@ -185,6 +199,7 @@ export default function CrtScreen({
     <ShaderSurface
       {...props}
       media={media}
+      intro={intro}
       fragment={FRAGMENT}
       uniforms={{
         uMask: MASKS[mask],

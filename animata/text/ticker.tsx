@@ -95,7 +95,9 @@ export default function Ticker({
   const parts = String(value).trim().split("");
   const divRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(divRef, { once: true });
-  const getHeight = useCallback(() => divRef.current?.getBoundingClientRect().height ?? 0, []);
+  // Layout height, not the on-screen box: inside a scaled parent the box shrinks, but the digit
+  // strip still moves in unscaled pixels, so a scaled height would stop it between digits.
+  const getHeight = useCallback(() => divRef.current?.offsetHeight ?? 0, []);
 
   return (
     <div

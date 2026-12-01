@@ -159,14 +159,21 @@ export default function InteractiveGrid({
 }) {
   return (
     <div
-      className={cn("storybook-fix relative h-full w-full overflow-hidden rounded-xl", className)}
-      style={{
-        backgroundImage:
-          "linear-gradient(123deg, transparent 0%, transparent 36%,rgba(17, 17, 57,0.02) 36%, rgba(17, 17, 87,0.02) 56%,transparent 56%, transparent 100%),linear-gradient(251deg, transparent 0%, transparent 68%,rgba(3, 3, 3,0.02) 68%, rgba(3, 3, 93,0.02) 99%,transparent 99%, transparent 100%),linear-gradient(135deg, rgb(200,215,255),rgb(205,215,255))",
-      }}
+      className={cn(
+        "storybook-fix relative h-full w-full overflow-hidden rounded-xl bg-linear-135 from-[rgb(200,215,255)] to-[rgb(214,222,255)] dark:from-[rgb(16,20,44)] dark:to-[rgb(26,30,64)]",
+        className,
+      )}
     >
       <Grid />
-      <div className={cn("relative mx-auto h-full w-fit", contentClassName)}>{children}</div>
+      <div
+        className={cn(
+          // The wrapper spans the grid, so it lets the pointer through; its children still take it.
+          "pointer-events-none relative flex h-full items-center justify-center *:pointer-events-auto",
+          contentClassName,
+        )}
+      >
+        {children}
+      </div>
     </div>
   );
 }
