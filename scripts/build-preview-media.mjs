@@ -366,6 +366,9 @@ async function filmTile(page, story, plan) {
     .catch(() => {});
   await page.waitForTimeout(SETTLE_MS);
   const box = await tile.boundingBox();
+  // Capture the tile's area of the page directly. A locator screenshot first waits for the
+  // element to be stable, which can time out on a constantly moving or paused-clock page.
+  const shoot = () => page.screenshot({ type: "png", clip: box, animations: "allow" });
   if (!box) throw new Error("tile not on the page");
 
   const hash = (f) => createHash("md5").update(f).digest("hex");
@@ -373,7 +376,7 @@ async function filmTile(page, story, plan) {
   if (!steps && plan?.cursor !== false) {
     const probe = new Set();
     for (let i = 0; i < 6; i++) {
-      probe.add(hash(await tile.screenshot({ type: "png" })));
+      probe.add(hash(await shoot()));
       await page.waitForTimeout(100);
     }
     if (probe.size <= 2) steps = await defaultSteps(tile);
@@ -405,7 +408,7 @@ async function filmTile(page, story, plan) {
         pressed = press;
       }
       await holdAnimations(page, time);
-      frames.push({ png: await tile.screenshot({ type: "png", animations: "allow" }), at: time });
+      frames.push({ png: await shoot(), at: time });
     }
   } finally {
     await releaseAnimations(page);
