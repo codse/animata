@@ -762,6 +762,18 @@ async function main() {
     .filter((item) => FORCE || manifest[item.story]?.hash !== item.hash);
   console.log(`${todo.length} of ${items.length} components to film`);
 
+  // The hash covers the sources on disk, but the browser films ./out. A source edited after the
+  // last build would be filmed from the old export under the new hash, so stop and ask for a build.
+  const built = join(OUT_SITE, "index.html");
+  if (todo.length && existsSync(built)) {
+    const exportedAt = statSync(built).mtimeMs;
+    const newer = todo.filter((item) => item.files.some((f) => statSync(f).mtimeMs > exportedAt));
+    if (newer.length)
+      throw new Error(
+        `Changed since the last build: ${newer.map((i) => i.story).join(", ")}. Run \`pnpm build\` first.`,
+      );
+  }
+
   const server = await startSiteServer(OUT_SITE);
   const port = previewServerPort(server);
   // CHROMIUM_PATH points at a browser other than the one Playwright installed.
