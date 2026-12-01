@@ -240,22 +240,27 @@ function counts() {
 }
 // Only the stories edited here are sent, so two open tabs never overwrite each other's notes.
 const dirty = new Set();
+let sending = Promise.resolve();
 function save(story) {
   dirty.add(story);
   const el = document.getElementById("count");
   el.textContent = "saving…";
   clearTimeout(timer);
-  timer = setTimeout(async () => {
-    const used = (n) => n.status || n.previous || n.fix || n.how || n.issues.length || n.record.length;
-    const sent = [...dirty];
-    const changes = Object.fromEntries(sent.map((s) => [s, used(notes[s]) ? notes[s] : null]));
-    dirty.clear();
-    // A failed save keeps those stories queued, so the next save sends them again.
-    const ok = await fetch("/api/notes", { method: "PATCH", body: JSON.stringify(changes) })
-      .then((r) => r.ok, () => false);
-    if (!ok) for (const s of sent) dirty.add(s);
-    el.textContent = ok ? "saved · " + counts() : "save failed";
-  }, 400);
+  // One save at a time, so an older note can never land after a newer one.
+  timer = setTimeout(() => (sending = sending.then(flush)), 400);
+}
+async function flush() {
+  if (!dirty.size) return;
+  const el = document.getElementById("count");
+  const used = (n) => n.status || n.previous || n.fix || n.how || n.issues.length || n.record.length;
+  const sent = [...dirty];
+  const changes = Object.fromEntries(sent.map((s) => [s, used(notes[s]) ? notes[s] : null]));
+  dirty.clear();
+  // A failed save keeps those stories queued, so the next save sends them again.
+  const ok = await fetch("/api/notes", { method: "PATCH", body: JSON.stringify(changes) })
+    .then((r) => r.ok, () => false);
+  if (!ok) for (const s of sent) dirty.add(s);
+  el.textContent = ok ? "saved · " + counts() : "save failed";
 }
 function tile(t, theme) {
   if (!t) return '<figure><div class="none">' + theme + ": not filmed</div></figure>";
