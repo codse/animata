@@ -765,7 +765,8 @@ async function main() {
   // The hash covers the sources on disk, but the browser films ./out. A source edited after the
   // last build would be filmed from the old export under the new hash, so stop and ask for a build.
   const built = join(OUT_SITE, "index.html");
-  if (todo.length && existsSync(built)) {
+  if (todo.length) {
+    if (!existsSync(built)) throw new Error("No exported site in ./out. Run `pnpm build` first.");
     const exportedAt = statSync(built).mtimeMs;
     const newer = todo.filter((item) => item.files.some((f) => statSync(f).mtimeMs > exportedAt));
     if (newer.length)
