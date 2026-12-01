@@ -55,6 +55,11 @@ function storyIdToPath(name: string): string {
   return `${idPart.slice(0, first)}/${idPart.slice(first + 1)}`;
 }
 
+/** Start downloading a story's code ahead of time, so mounting it later never waits on the network. */
+export function preloadStory(name: string) {
+  publishedStoryLoaders[storyIdToPath(name)]?.().catch(() => {});
+}
+
 // Props that shouldn't appear in the editor
 // DialKit loads on component pages only; gallery tiles and MDX previews never pull it in.
 const StoryDials = dynamic(() => import("@/components/playground/story-dials"), {

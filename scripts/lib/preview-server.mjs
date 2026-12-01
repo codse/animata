@@ -86,3 +86,27 @@ export function startPreviewServer(previewDir) {
 export function previewServerPort(server) {
   return server.address().port;
 }
+
+/** Static server for the exported site (`out/`). Pages resolve as `/path`, `/path.html` or
+ * `/path/index.html`, the way the host serves them. */
+export function startSiteServer(outDir) {
+  const root = realpathSync(resolve(outDir));
+  return new Promise((resolvePromise) => {
+    const server = createServer((req, res) => {
+      const urlPath = parseRequestPath(req);
+      const filePath =
+        urlPath &&
+        [urlPath, `${urlPath}.html`, `${urlPath.replace(/\/$/, "")}/index.html`]
+          .map((candidate) => resolveUnderRoot(root, candidate))
+          .find((candidate) => candidate && extname(candidate));
+      if (!filePath) {
+        res.writeHead(404);
+        res.end("not found");
+        return;
+      }
+      res.writeHead(200, { "content-type": MIME[extname(filePath)] || "application/octet-stream" });
+      createReadStream(filePath).pipe(res);
+    });
+    server.listen(0, "127.0.0.1", () => resolvePromise(server));
+  });
+}

@@ -1,10 +1,16 @@
 ---
 title: December 2026
-description: Security patches across the toolchain, with Wrangler 4 and zod 4.
+description: Smoother gallery scrolling with recorded tile previews, and security patches across the toolchain.
 date: 2026-12-01
 ---
 
-Patched most of the known vulnerabilities in the project's dependencies. Four advisories in local development tooling remain until upstream fixes ship. No component changes.
+Made the component gallery scroll smoothly on slower devices, and patched most of the known vulnerabilities in the project's dependencies. Four advisories in local development tooling remain until upstream fixes ship. No component changes.
+
+## Gallery
+
+Gallery tiles now play a short recorded loop of each component, in the page's light or dark mode, instead of running every component live at once. Components that move only on hover or click show a still. Pointing at a tile swaps in the live component, so hover and cursor demos can still be tried in place. A tile without a recording stays live, as before.
+
+Live tiles now start one at a time while the page is idle, wait for scrolling to settle, run only while on screen, and download their code a screen ahead. On a slowed-down CPU, scrolling the gallery went from about 5 frames per second to 35 to 50 with live tiles alone.
 
 ## Dependency upgrades
 

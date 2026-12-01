@@ -1,0 +1,15 @@
+{
+  "navigation-gooey-tabs--primary": {
+    "steps": [
+      { "to": [0.3, 0.5], "ms": 900 },
+      { "wait": 300 },
+      { "click": true },
+      { "wait": 900 },
+      { "to": [0.7, 0.5], "ms": 700 },
+      { "click": true },
+      { "wait": 900 },
+      { "to": [1.12, 1.08], "ms": 800 },
+      { "wait": 300 }
+    ]
+  }
+}

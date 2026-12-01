@@ -20,6 +20,7 @@
     "og:fonts:sync": "node ./scripts/sync-og-fonts.mjs",
     "og:migrate": "node ./scripts/build-og-images.mjs --migrate-from-flat",
     "og:upload": "node ./scripts/upload-og-r2.mjs",
+    "previews:build": "node ./scripts/build-preview-media.mjs",
     "animata:new": "node ./scripts/create-new.js",
     "registry:build": "node ./scripts/build-registry.js && node ./scripts/build-docs-markdown.js && node ./scripts/build-llms-txt.js",
     "shadcn:add": "npx shadcn@latest add",

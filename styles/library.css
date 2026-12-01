@@ -789,15 +789,14 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   position: relative;
   display: flex;
   flex-direction: column;
-  aspect-ratio: 1;
   isolation: isolate;
   transition: --folder 160ms ease-out;
 }
-/* The preview fills the body and sits at its center. */
+/* The preview fills the body and sits at its center. Every preview has the same 5:4 shape at every
+   width, so recorded previews fit their tile exactly. */
 .collection-stage {
   position: relative;
-  flex: 1;
-  min-height: 0;
+  aspect-ratio: 5 / 4;
   overflow: hidden;
   background: var(--folder);
   border-radius: 0 16px 16px;
@@ -829,6 +828,16 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 }
 .example-canvas[data-framed] {
   opacity: 1;
+}
+/* A recorded preview fills the tile the way the live example is framed in it. It sits under the
+   canvas, which covers it once the live example has framed itself. */
+.example-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
 }
 /* Let self-contained widgets provide the tile surface. */
 .example-frame[data-edge-to-edge] .example-canvas > div {
