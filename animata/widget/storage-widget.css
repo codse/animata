@@ -5,7 +5,20 @@
       scale 200ms ease-out;
   }
 
+  /* Each cell's hover area reaches halfway into the gaps around it, so moving across the grid
+     goes from cell to cell without passing through a gap that would drop the highlight. */
+  div.storage-widget-cell {
+    position: relative;
+  }
+
+  div.storage-widget-cell::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+  }
+
   div.storage-widget-cell:hover {
+    z-index: 1;
     scale: 1.5;
   }
 
