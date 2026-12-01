@@ -86,7 +86,7 @@ const ONLY = args
   .filter(Boolean);
 
 // Bump to film everything again, e.g. after changing the tile size or the encoding.
-const RECORDING_VERSION = "5";
+const RECORDING_VERSION = "6";
 const THEMES = ["light", "dark"];
 const VIEWPORT = { width: 1440, height: 900 };
 // Tiles are filmed 400px wide at 2x. The preview area is 5:4 (styles/library.css), so every
@@ -94,7 +94,10 @@ const VIEWPORT = { width: 1440, height: 900 };
 const TILE_WIDTH = 400;
 const SCALE = 2;
 const SETTLE_MS = 1200;
-const RECORD_MS = 3500;
+const RECORD_MS = 4000;
+// An entrance counts as finished once nothing has changed for this long, or at the cap.
+const ENTRANCE_SETTLED_MS = 400;
+const ENTRANCE_MAX_MS = 4000;
 // Filming is frame by frame: the page's clock (timers, animation frames, Date and
 // performance.now, via Playwright's clock) and every CSS/WAAPI animation are paused, then moved
 // forward exactly one frame before each capture. Every frame is real however slow the machine.
@@ -210,28 +213,36 @@ const OUTSIDE = [1.12, 1.08];
 
 /**
  * The default pass for a component that only moves when pointed at: glide in from the corner to
- * the first control (or the center), rest, drift a little, and leave the way it came. Starting
- * and ending outside the tile makes the loop seamless.
+ * the first control (or the center), press it if it is a button, tab or toggle, rest, drift a
+ * little, and leave. Every take starts from a fresh mount, so a press never carries into the
+ * next loop.
  */
 async function defaultSteps(tile) {
-  const target = await tile.evaluate((frame) => {
+  const { target, clickable } = await tile.evaluate((frame) => {
     const box = frame.getBoundingClientRect();
     const control = frame.querySelector(
-      ".example-canvas :is(button, a[href], input, textarea, select, [role=button], [role=tab])",
+      ".example-canvas :is(button, a[href], input, textarea, select, summary, [role=button], [role=tab], [role=switch], [role=checkbox])",
     );
     const rect = control?.getBoundingClientRect();
-    if (!rect || rect.width < 1) return [0.5, 0.5];
-    return [
-      (rect.left + rect.width / 2 - box.left) / box.width,
-      (rect.top + rect.height / 2 - box.top) / box.height,
-    ];
+    if (!rect || rect.width < 1) return { target: [0.5, 0.5], clickable: false };
+    return {
+      target: [
+        (rect.left + rect.width / 2 - box.left) / box.width,
+        (rect.top + rect.height / 2 - box.top) / box.height,
+      ],
+      // Text fields and links only get a hover; buttons, tabs and toggles get pressed.
+      clickable: control.matches(
+        "button, summary, [role=button], [role=tab], [role=switch], [role=checkbox]",
+      ),
+    };
   });
   const [x, y] = target;
   return [
     { to: target, ms: 900 },
-    { wait: 1100 },
-    { to: [x + 0.08, y - 0.05], ms: 600 },
     { wait: 500 },
+    ...(clickable ? [{ click: true }, { wait: 1100 }] : [{ wait: 600 }]),
+    { to: [x + 0.08, y - 0.05], ms: 600 },
+    { wait: 400 },
     { to: OUTSIDE, ms: 800 },
     { wait: 400 },
   ];
@@ -324,10 +335,18 @@ function holdAnimations(page, time) {
           animation.__filmStart = first ? now - (animation.currentTime ?? 0) : now;
           animation.pause();
         }
-        animation.currentTime = now - animation.__filmStart;
+        if (animation.__filmDone) continue;
+        const at = now - animation.__filmStart;
+        const end = animation.effect?.getComputedTiming().endTime;
+        // A held animation never finishes by itself, and code awaiting `finished` would stall.
+        if (typeof end === "number" && Number.isFinite(end) && at >= end) {
+          animation.__filmDone = true;
+          animation.finish();
+        } else animation.currentTime = at;
       }
     },
-    { now: time, first: time === 0 },
+    // Every take starts from a fresh mount, so every animation found is new.
+    { now: time, first: false },
   );
 }
 
@@ -336,6 +355,7 @@ function releaseAnimations(page) {
     for (const animation of document.getAnimations()) {
       if (animation.__filmStart === undefined) continue;
       animation.__filmStart = undefined;
+      if (animation.__filmDone) continue;
       animation.play();
     }
   });
@@ -385,7 +405,6 @@ async function filmTile(page, story, plan) {
   const frames = [];
   const start = await resolvePoint(tile, box, OUTSIDE);
   const script = steps ? await timeline(tile, box, steps, start) : null;
-  const duration = script ? script.duration : RECORD_MS;
   await page.evaluate((s) => {
     document.documentElement.dataset.filming = s;
     document.querySelector(`.example-frame[data-preview="${s}"]`).dataset.filming = "";
@@ -396,24 +415,48 @@ async function filmTile(page, story, plan) {
   }
   // A moment ahead, since page time keeps running until the pause lands.
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 200);
+  // Start the example over, so the take opens on its entrance.
+  await page.evaluate((s) => {
+    window.dispatchEvent(new CustomEvent("preview:remount", { detail: s }));
+  }, story);
+  // Let React commit the fresh mount before the first frame.
+  await page.waitForTimeout(80);
   let pressed = false;
+  // A component that moves on its own plays for RECORD_MS. One that waits for the pointer plays
+  // its entrance until it settles, then the pointer's choreography.
+  let entranceEnd = script ? null : 0;
+  let still = 0;
   try {
-    for (let f = 0; f * FRAME_MS <= duration; f++) {
+    for (let f = 0; ; f++) {
       const time = f * FRAME_MS;
+      if (
+        entranceEnd === null &&
+        (still * FRAME_MS >= ENTRANCE_SETTLED_MS || time >= ENTRANCE_MAX_MS)
+      )
+        entranceEnd = time;
+      const end = script ? (entranceEnd ?? Infinity) + script.duration : RECORD_MS;
+      if (time > end) break;
       if (f > 0) await page.clock.runFor(FRAME_MS);
-      if (script) {
-        await page.mouse.move(...script.pointAt(time));
-        const press = script.pressedAt(time);
+      if (script && entranceEnd !== null) {
+        const local = time - entranceEnd;
+        await page.mouse.move(...script.pointAt(local));
+        const press = script.pressedAt(local);
         if (press !== pressed) await (press ? page.mouse.down() : page.mouse.up());
         pressed = press;
       }
       await holdAnimations(page, time);
-      frames.push({ png: await shoot(), at: time });
+      const png = await shoot();
+      const previous = frames.at(-1)?.png;
+      still = previous && Buffer.compare(previous, png) === 0 ? still + 1 : 0;
+      frames.push({ png, at: time });
     }
   } finally {
+    if (pressed) await page.mouse.up();
     await releaseAnimations(page);
     await page.clock.resume();
     await showCursor(page, false);
+    // Close anything a press opened, such as a menu or dialog, before the next tile.
+    await page.keyboard.press("Escape");
     await page.evaluate(() => {
       delete document.documentElement.dataset.filming;
       for (const el of document.querySelectorAll(".example-frame[data-filming]"))

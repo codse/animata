@@ -191,6 +191,18 @@ export const LibraryPreview = memo(function LibraryPreview({
     if (media && forceLive()) setRecorded(false);
   }, [media]);
 
+  // The recorder remounts an example to film its entrance from the first frame. The tile keeps
+  // its framing, so only the example starts over.
+  const [take, setTake] = useState(0);
+  useEffect(() => {
+    if (!forceLive()) return;
+    const remount = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === item.story) setTake((n) => n + 1);
+    };
+    window.addEventListener("preview:remount", remount);
+    return () => window.removeEventListener("preview:remount", remount);
+  }, [item.story]);
+
   // A recorded tile plays its loop and turns live under the pointer, so it can be tried in place.
   // A tile with no recording yet is live whenever it is on screen.
   const wantLive = recorded ? hovered && near : near;
@@ -343,7 +355,7 @@ export const LibraryPreview = memo(function LibraryPreview({
             transform: `translate(-50%, -50%) translate(${shiftX}px, ${shiftY}px) scale(${scale})`,
           }}
         >
-          <PreviewBoundary key={item.story}>
+          <PreviewBoundary key={`${item.story}:${take}`}>
             <StoryRenderer name={item.story} showOtherStories={false} canvasOnly />
           </PreviewBoundary>
         </div>
