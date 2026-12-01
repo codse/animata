@@ -546,6 +546,22 @@ async function filmTile(page, story, plan) {
   }, story);
   // Let React commit the fresh mount before the first frame.
   await page.waitForTimeout(80);
+  // The remount loads the example's images again; film once they are decoded, or the first
+  // frames (and the poster) show empty boxes. Page time is paused, so nothing plays meanwhile.
+  await Promise.race([
+    page
+      .evaluate(
+        (s) =>
+          Promise.all(
+            [...document.querySelectorAll(`.example-frame[data-preview="${s}"] img`)].map((img) =>
+              img.complete && img.naturalWidth ? null : img.decode().catch(() => {}),
+            ),
+          ),
+        story,
+      )
+      .catch(() => {}),
+    new Promise((resolve) => setTimeout(resolve, 8000)),
+  ]);
   let pressed = false;
   let wheeled = 0;
   const pageY = await page.evaluate(() => window.scrollY);
