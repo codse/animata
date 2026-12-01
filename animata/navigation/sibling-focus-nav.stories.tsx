@@ -49,7 +49,7 @@ type Story = StoryObj<typeof meta>;
 export const Primary: Story = {
   render: () => (
     <FooterGradientFrame>
-      <SiblingFocusNav aria-label="Footer links" className="flex-wrap gap-y-3">
+      <SiblingFocusNav aria-label="Footer links" className="flex-wrap gap-y-5">
         {FOOTER_LINKS.map((label) => (
           <SiblingFocusNav.Link key={label} href="#" className={footerLinkClassName}>
             <ArrowRight

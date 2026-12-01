@@ -162,7 +162,7 @@ export default function AiButton() {
         <Particles
           id={`ai-button-${id}`}
           className={cn(
-            "pointer-events-none absolute -inset-4 z-0 opacity-0 transition-opacity",
+            "pointer-events-none absolute -inset-x-12 -inset-y-10 z-0 opacity-0 transition-opacity",
             particleState === "ready" && "group-hover/ai:opacity-100",
           )}
           particlesLoaded={async () => {

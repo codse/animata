@@ -40,9 +40,9 @@ const framing: Record<string, PreviewFraming> = {
   "/docs/card/card-stack": { size: [350, 496] },
   "/docs/card/case-study-card": { size: [320, 424] },
   "/docs/image/tilted-cover": { size: [224, 280] },
-  // The trail's photos are 176 by 224; at full size two of them fill a tile. The wide canvas
-  // keeps the hover area across the tile once scaled.
-  "/docs/cursor/trailing-image": { size: [560, 384], maxScale: 0.6 },
+  // The trail's photos are 176 by 224; at full size two of them fill a tile. Edge to edge, the
+  // trail runs across the whole tile instead of a smaller box inside it.
+  "/docs/cursor/trailing-image": { size: [600, 480], edgeToEdge: true },
   "/docs/widget/calorie-counter": { size: [512, 330] },
   "/docs/widget/reminder-widget": { size: [512, 330] },
   "/docs/hero/shape-shifter": { size: [400, 400] },
@@ -66,6 +66,8 @@ const framing: Record<string, PreviewFraming> = {
   "/docs/loading/vertical-tiles": { size: [560, 448], edgeToEdge: true },
   "/docs/image/vhs-tape": { size: [560, 448], edgeToEdge: true },
   "/docs/hero/hero-section-text-hover": { size: [440, 352], edgeToEdge: true },
+  // Room around the button for the hover stars.
+  "/docs/button/ai-button": { size: [360, 288] },
 };
 const categorySizes: Record<string, [number, number]> = {
   button: [300, 180],

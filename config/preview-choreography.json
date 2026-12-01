@@ -386,17 +386,66 @@
       }
     ]
   },
+  "cursor-trailing-image--primary": {
+    "steps": [
+      {
+        "to": [0.25, 0.35],
+        "ms": 700
+      },
+      {
+        "to": [0.75, 0.3],
+        "ms": 900
+      },
+      {
+        "to": [0.7, 0.7],
+        "ms": 800
+      },
+      {
+        "to": [0.3, 0.68],
+        "ms": 900
+      },
+      {
+        "to": [0.5, 0.45],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "graphs-bar-chart--primary": {
+    "cursor": false
+  },
+  "graphs-donut-chart--primary": {
+    "cursor": false
+  },
+  "graphs-gauge-chart--primary": {
+    "cursor": false
+  },
+  "graphs-progress--primary": {
+    "cursor": false
+  },
+  "graphs-ring-chart--primary": {
+    "cursor": false
+  },
   "hero-hero-section-text-hover--primary": {
     "steps": [
       {
-        "to": [0.5, 0.47],
+        "to": [0.62, 0.42],
         "ms": 800
       },
       {
         "wait": 1400
       },
       {
-        "to": [0.5, 0.56],
+        "to": [0.55, 0.53],
         "ms": 500
       },
       {
@@ -414,38 +463,11 @@
       }
     ]
   },
+  "image-ascii-image--primary": {
+    "cursor": false
+  },
   "image-crt-screen--primary": {
-    "steps": [
-      {
-        "to": [0.25, 0.45],
-        "ms": 800
-      },
-      {
-        "to": [0.75, 0.4],
-        "ms": 1400
-      },
-      {
-        "to": [0.4, 0.65],
-        "ms": 1100
-      },
-      {
-        "to": [0.6, 0.5],
-        "ms": 700
-      },
-      {
-        "wait": 300
-      },
-      {
-        "wait": 300
-      },
-      {
-        "to": [1.12, 1.08],
-        "ms": 700
-      },
-      {
-        "wait": 300
-      }
-    ]
+    "cursor": false
   },
   "image-disclose-image--primary": {
     "steps": [
@@ -467,6 +489,9 @@
         "wait": 300
       }
     ]
+  },
+  "image-dither-image--primary": {
+    "cursor": false
   },
   "image-glass-bubble--primary": {
     "steps": [
@@ -500,6 +525,9 @@
         "wait": 300
       }
     ]
+  },
+  "image-halftone-image--primary": {
+    "cursor": false
   },
   "image-shattered-glass--primary": {
     "steps": [
@@ -594,6 +622,41 @@
       },
       {
         "wait": 500
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "list-avatar-list--primary": {
+    "steps": [
+      {
+        "to": [0.21, 0.55],
+        "ms": 800
+      },
+      {
+        "wait": 500
+      },
+      {
+        "to": [0.33, 0.55],
+        "ms": 450
+      },
+      {
+        "wait": 500
+      },
+      {
+        "to": [0.44, 0.55],
+        "ms": 450
+      },
+      {
+        "wait": 600
       },
       {
         "wait": 300
@@ -824,7 +887,7 @@
   "navigation-fluid-tabs--primary": {
     "steps": [
       {
-        "to": [0.5, 0.5],
+        "to": [0.23, 0.5],
         "ms": 800
       },
       {
@@ -837,7 +900,7 @@
         "wait": 900
       },
       {
-        "to": [0.78, 0.5],
+        "to": [0.52, 0.5],
         "ms": 600
       },
       {
@@ -850,8 +913,8 @@
         "wait": 900
       },
       {
-        "to": [0.22, 0.5],
-        "ms": 700
+        "to": [0.79, 0.5],
+        "ms": 600
       },
       {
         "wait": 250
@@ -1027,10 +1090,17 @@
         "click": true
       },
       {
-        "wait": 1800
+        "wait": 1600
       },
       {
-        "key": "Escape"
+        "to": [0.29, 0.75],
+        "ms": 700
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
       },
       {
         "wait": 900

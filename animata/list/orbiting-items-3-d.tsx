@@ -8,7 +8,7 @@ export const CenterIcon = (
   <Icons.logo
     className="center z-1 h-32 w-32 animate-float rounded-full bg-linear-to-br from-violet-500 via-purple-500 to-indigo-600 p-8 shadow-lg"
     style={{
-      boxShadow: "0 0 40px 15px rgba(139, 92, 246, 0.4), 0 0 80px 30px rgba(99, 102, 241, 0.2)",
+      boxShadow: "0 0 32px 4px rgba(139, 92, 246, 0.35)",
     }}
   />
 );
@@ -112,7 +112,7 @@ function OrbitingItem({
 
   return (
     <div
-      className="absolute flex h-20 w-20 items-center justify-center rounded-full border border-violet-950/10 bg-white/70 shadow-lg shadow-purple-500/15 backdrop-blur-xl dark:border-white/10 dark:bg-white/5 dark:shadow-purple-500/20 transition-transform duration-500 ease-out"
+      className="absolute flex h-20 w-20 items-center justify-center rounded-full border border-violet-950/10 bg-white/80 backdrop-blur-xl transition-transform duration-500 ease-out dark:border-white/10 dark:bg-white/[0.06]"
       style={{
         left: `${50 + xTilted}%`,
         top: `${50 + yTilted}%`,
@@ -147,7 +147,7 @@ export default function OrbitingItems3D({
     >
       <div
         className={cn(
-          "absolute inset-0 -z-10 h-full w-full items-center bg-linear-to-br from-violet-50 via-purple-100 to-slate-100 dark:from-slate-950 dark:via-purple-950 dark:to-slate-900",
+          "absolute inset-0 -z-10 h-full w-full items-center bg-linear-to-b from-violet-100 via-violet-50 to-white dark:from-[#1a1033] dark:via-[#120b24] dark:to-[#0a0714]",
           backgroundClassName,
         )}
       />

@@ -227,7 +227,40 @@ async function openGallery(browser, port, theme) {
 }
 
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+// A hand moves fast early and slows into its target, landing slightly past it on long moves.
+const reach = (t, overshoot) => {
+  const k = 1 - (1 - t) ** 3;
+  return k + overshoot * Math.sin(Math.PI * k) * k * k;
+};
+// "Outside the tile" in a choreography: the pointer enters and leaves from off the tile. Each
+// story gets its own entry and exit edges, so the gallery's cursors don't all come from one corner.
 const OUTSIDE = [1.12, 1.08];
+const isOutside = ([x, y]) => x < -0.04 || x > 1.04 || y < -0.04 || y > 1.04;
+
+/** A small seeded random source, so a story's pointer moves the same way every take. */
+function seeded(text) {
+  let a = 0;
+  for (const char of text) a = (Math.imul(a ^ char.charCodeAt(0), 2654435761) >>> 0) + 1;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A point just off one edge of the tile, in tile fractions. */
+function offEdge(random, edge) {
+  const along = 0.2 + random() * 0.6;
+  const out = 1.1 + random() * 0.06;
+  return [
+    [-(out - 1), along],
+    [out, along],
+    [along, out],
+    [0.55 + random() * 0.5, out],
+  ][edge];
+}
 
 /**
  * The default pass for a component that only moves when pointed at: glide in from the corner to
@@ -312,7 +345,7 @@ async function showCursor(page, visible) {
  *   { "key": "Enter" }                        press one key
  * Drag and click press with the pointer; scroll and keys go to what is under it or focused.
  */
-async function timeline(tile, box, steps, start) {
+async function timeline(tile, box, steps, start, random, exit) {
   const moves = [];
   const presses = [];
   const wheels = [];
@@ -320,17 +353,33 @@ async function timeline(tile, box, steps, start) {
   let t = 0;
   let from = start;
   const glide = async (target, ms) => {
-    const to = await resolvePoint(tile, box, target);
-    moves.push({ from, to, t0: t, t1: t + ms });
+    const to = await resolvePoint(
+      tile,
+      box,
+      Array.isArray(target) && isOutside(target) ? exit : target,
+    );
+    // Hands travel in slight arcs, never ruler-straight, and take a little more or less time.
+    const dx = to[0] - from[0];
+    const dy = to[1] - from[1];
+    const length = Math.hypot(dx, dy);
+    const bend = (random() < 0.5 ? -1 : 1) * (0.06 + random() * 0.12) * length;
+    const control = [
+      from[0] + dx / 2 + (-dy / (length || 1)) * bend,
+      from[1] + dy / 2 + (dx / (length || 1)) * bend,
+    ];
+    const overshoot = length > 140 ? 0.02 + random() * 0.03 : 0;
+    const time = Math.round(ms * (0.88 + random() * 0.24));
+    moves.push({ from, to, control, overshoot, t0: t, t1: t + time });
     from = to;
-    t += ms;
+    t += time;
   };
   for (const step of steps) {
     if (step.wait) t += step.wait;
     if (step.to) await glide(step.to, step.ms ?? 700);
     if (step.click) {
-      presses.push({ down: t, up: t + 110 });
-      t += 110;
+      const hold = 85 + Math.round(random() * 60);
+      presses.push({ down: t, up: t + hold });
+      t += hold;
     }
     if (step.drag) {
       const down = t;
@@ -356,17 +405,27 @@ async function timeline(tile, box, steps, start) {
       t += 120;
     }
   }
+  // A resting hand is never perfectly still: a slow drift of about a pixel.
+  const phase = [random() * 6.28, random() * 6.28, random() * 6.28];
+  const drift = (time) => [
+    0.7 * Math.sin(time / 610 + phase[0]) + 0.3 * Math.sin(time / 230 + phase[1]),
+    0.6 * Math.sin(time / 540 + phase[2]) + 0.3 * Math.sin(time / 190 + phase[0]),
+  ];
   const pointAt = (time) => {
     let point = start;
     for (const move of moves) {
       if (time < move.t0) break;
-      const k = ease(Math.min(1, (time - move.t0) / (move.t1 - move.t0)));
+      const p = Math.min(1, (time - move.t0) / (move.t1 - move.t0));
+      const k = reach(p, move.overshoot);
+      // Quadratic curve through the arc's control point, extended past 1 for the overshoot.
+      const b = (a, c, z) => (1 - k) * (1 - k) * a + 2 * (1 - k) * k * c + k * k * z;
       point = [
-        move.from[0] + (move.to[0] - move.from[0]) * k,
-        move.from[1] + (move.to[1] - move.from[1]) * k,
+        b(move.from[0], move.control[0], move.to[0]),
+        b(move.from[1], move.control[1], move.to[1]),
       ];
     }
-    return point;
+    const [jx, jy] = drift(time);
+    return [point[0] + jx, point[1] + jy];
   };
   const pressedAt = (time) => presses.some((p) => time >= p.down && time < p.up);
   // How far the wheel has turned by this time, eased like a trackpad flick.
@@ -464,8 +523,13 @@ async function filmTile(page, story, plan) {
   }
 
   const frames = [];
-  const start = await resolvePoint(tile, box, OUTSIDE);
-  const script = steps ? await timeline(tile, box, steps, start) : null;
+  // Each story enters from its own edge and leaves by another, the same way every take.
+  const random = seeded(story);
+  const entryEdge = [0, 1, 2, 3, 3, 1][Math.floor(random() * 6)];
+  const exitEdge = (entryEdge + 1 + Math.floor(random() * 3)) % 4;
+  const start = await resolvePoint(tile, box, offEdge(random, entryEdge));
+  const exit = offEdge(random, exitEdge);
+  const script = steps ? await timeline(tile, box, steps, start, random, exit) : null;
   await page.evaluate((s) => {
     document.documentElement.dataset.filming = s;
     document.querySelector(`.example-frame[data-preview="${s}"]`).dataset.filming = "";
