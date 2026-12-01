@@ -20,11 +20,10 @@
 //
 //   pnpm build                                     # exports the site to ./out
 //   pnpm previews:build [--only=<story|slug>,...]  # film changed components into ./.preview-out
-//   open .preview-out/review.html                  # check every loop and poster; tick bad ones
-//   pnpm previews:build --upload [--skip=a,b]      # upload what passed + update the manifest
+//   pnpm previews:review                           # mark each take "Looks good" or note a fix
+//   pnpm previews:build --upload [--skip=a,b]      # upload takes marked "Looks good" + update the manifest
 //   git add lib/preview-media.json
 //
-//   pnpm previews:review                           # mark each take "Looks good" or note a fix
 //   pnpm previews:build --check                    # list components whose take is out of date
 //   pnpm previews:build --prune                    # after deploying, delete takes the site dropped
 //
@@ -771,7 +770,7 @@ async function main() {
     // A wheel turn lands at once, so each frame shows exactly where the scroll should be.
     args: ["--disable-smooth-scrolling"],
   });
-  const results = new Map(todo.map((item) => [item.story, { item, moving: false, files: [] }]));
+  const results = new Map(todo.map((item) => [item.story, { item, files: [] }]));
   const failed = [];
   try {
     for (const theme of THEMES) {
@@ -787,19 +786,20 @@ async function main() {
             const poster = join(OUT_DIR, keyFor(item.story, theme, item.hash, "webp"));
             const video = join(OUT_DIR, keyFor(item.story, theme, item.hash, "mp4"));
             mkdirSync(join(OUT_DIR, "previews"), { recursive: true });
-            // A re-filmed story replaces its earlier take, so review and upload only see this one.
-            const prefix = `${item.story}.${theme}.`;
-            for (const name of readdirSync(join(OUT_DIR, "previews")))
-              if (name.startsWith(prefix) && !name.startsWith(`${prefix}${item.hash}.`))
-                rmSync(join(OUT_DIR, "previews", name));
             // A loop's poster is a frame with the pointer at rest on the demo, or the middle frame;
             // a still is the settled last frame.
             const at = cursor ? 0.4 : 0.5;
             const still = moving ? frames[Math.floor(frames.length * at)] : frames.at(-1);
             await encodePoster(still.png, poster);
             if (moving) await encodeVideo(frames, video);
-            result.moving ||= moving;
-            result.files.push({ theme, poster, video });
+            else rmSync(video, { force: true });
+            // A re-filmed story replaces its earlier take once the new one is encoded, so review and
+            // upload only see this one and a failed take leaves the earlier one in place.
+            const prefix = `${item.story}.${theme}.`;
+            for (const name of readdirSync(join(OUT_DIR, "previews")))
+              if (name.startsWith(prefix) && !name.startsWith(`${prefix}${item.hash}.`))
+                rmSync(join(OUT_DIR, "previews", name));
+            result.files.push({ theme, poster, video, moving });
             console.log(
               `${theme} ${item.story} ${moving ? (cursor ? "loop+cursor" : "loop") : "still"}`,
             );
@@ -838,22 +838,30 @@ async function main() {
   // of the review and the upload list.
   const previous = ONLY && existsSync(RUN) ? readJSON(RUN) : null;
   const run = previous ?? { full: !ONLY, items: {} };
-  for (const { item, moving, files } of results.values()) {
+  for (const { item, files } of results.values()) {
     if (files.length !== THEMES.length) continue;
+    // The manifest has one video flag for both themes, so a take that moved in only one theme
+    // ships as a still rather than pointing the other theme at a video that does not exist.
+    const video = files.every((f) => f.moving);
+    if (!video && files.some((f) => f.moving))
+      console.warn(`${item.story} moved in only one theme; using posters only`);
     run.items[item.story] = {
       hash: item.hash,
-      video: moving,
-      files: files.map(({ theme, poster, video }) => ({
+      video,
+      files: files.map(({ theme, poster, video: mp4 }) => ({
         theme,
         poster: poster.slice(OUT_DIR.length + 1),
-        video: video.slice(OUT_DIR.length + 1),
+        video: mp4.slice(OUT_DIR.length + 1),
       })),
     };
   }
   writeFileSync(RUN, `${JSON.stringify(run, null, 2)}\n`);
   writeReview(run, failed);
   console.log(`\nReview: ${join(OUT_DIR, "review.html")}`);
-  console.log("Then upload what passed: pnpm previews:build --upload [--skip=<story,...>]");
+  console.log(
+    "Mark each take on the review page (pnpm previews:review), then upload the good ones:",
+  );
+  console.log("  pnpm previews:build --upload [--skip=<story,...>]");
   if (failed.length) {
     console.error(
       `\n${new Set(failed).size} failed. Re-run with --only=${[...new Set(failed)].join(",")}`,
@@ -868,14 +876,23 @@ async function upload() {
   const run = readJSON(RUN);
   const manifest = existsSync(MANIFEST) ? readJSON(MANIFEST) : {};
   const superseded = existsSync(SUPERSEDED) ? readJSON(SUPERSEDED) : [];
-  // Only takes marked "Looks good" on the review page, on that exact take, go up.
-  const notes = existsSync(NOTES) ? readJSON(NOTES) : null;
+  // Only takes marked "Looks good" on the review page, on that exact take, go up. With no notes
+  // yet, nothing is approved.
+  const notes = existsSync(NOTES) ? readJSON(NOTES) : {};
   const approved = (story, entry) =>
-    ALL || !notes || (notes[story]?.status === "ok" && notes[story]?.hash === entry.hash);
+    ALL || (notes[story]?.status === "ok" && notes[story].hash === entry.hash);
+  // The manifest serves both themes, so a take filmed in one theme only cannot go up.
+  const complete = (entry) =>
+    ["light", "dark"].every((t) => entry.files.some((f) => f.theme === t));
   let count = 0;
   const held = [];
+  const partial = [];
   for (const [story, entry] of Object.entries(run.items)) {
     if (SKIP?.includes(story)) continue;
+    if (!complete(entry)) {
+      partial.push(story);
+      continue;
+    }
     if (!approved(story, entry)) {
       held.push(story);
       continue;
@@ -909,6 +926,8 @@ async function upload() {
   console.log(`${NO_UPLOAD ? "recorded" : "uploaded"} ${count} components; wrote ${MANIFEST}`);
   if (held.length)
     console.log(`${held.length} not yet marked "Looks good" were held back: ${held.join(", ")}`);
+  if (partial.length)
+    console.log(`${partial.length} filmed in one theme only were held back: ${partial.join(", ")}`);
   if (superseded.length)
     console.log(
       `${superseded.length} earlier takes stay in the bucket; once this manifest is deployed, run pnpm previews:build --prune`,
@@ -953,23 +972,35 @@ async function prune() {
   const manifest = existsSync(MANIFEST) ? readJSON(MANIFEST) : {};
   const used = new Set(Object.entries(manifest).map(([story, e]) => `${story}.${e.hash}`));
   let count = 0;
-  for (const { story, hash, video } of readJSON(SUPERSEDED)) {
+  const left = [];
+  for (const entry of readJSON(SUPERSEDED)) {
+    const { story, hash, video } = entry;
     // A rollback can bring an old take back; never delete one the manifest uses.
     if (used.has(`${story}.${hash}`)) continue;
+    let ok = true;
     for (const theme of ["light", "dark"]) {
-      for (const ext of video ? ["webp", "mp4"] : ["webp"])
-        await pexec(WRANGLER, [
-          "r2",
-          "object",
-          "delete",
-          "--remote",
-          `${BUCKET}/${keyFor(story, theme, hash, ext)}`,
-        ]).catch(() => {});
+      for (const ext of video ? ["webp", "mp4"] : ["webp"]) {
+        const key = `${BUCKET}/${keyFor(story, theme, hash, ext)}`;
+        try {
+          await pexec(WRANGLER, ["r2", "object", "delete", "--remote", key]);
+        } catch (error) {
+          // Already gone counts as deleted; anything else stays queued for the next prune.
+          if (/not ?found|NoSuchKey|404/i.test(`${error.message}${error.stderr ?? ""}`)) continue;
+          ok = false;
+          console.error(`could not delete ${key}: ${error.message}`);
+        }
+      }
     }
-    count++;
+    if (ok) count++;
+    else left.push(entry);
   }
-  rmSync(SUPERSEDED);
+  if (left.length) writeFileSync(SUPERSEDED, `${JSON.stringify(left, null, 2)}\n`);
+  else rmSync(SUPERSEDED);
   console.log(`pruned ${count} earlier takes`);
+  if (left.length) {
+    console.error(`${left.length} could not be deleted; run --prune again to retry them`);
+    process.exitCode = 1;
+  }
 }
 
 const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

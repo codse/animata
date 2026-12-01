@@ -118,14 +118,20 @@ const server = createServer((req, res) => {
   }
   if (url.pathname === "/api/takes") return json(res, takes());
   if (url.pathname === "/api/notes" && req.method === "GET") return json(res, currentNotes());
-  if (url.pathname === "/api/notes" && req.method === "PUT") {
+  if (url.pathname === "/api/notes" && req.method === "PATCH") {
     let body = "";
     req.on("data", (chunk) => {
       body += chunk;
     });
     req.on("end", () => {
       try {
-        save(JSON.parse(body));
+        // Merge per story into what is on disk; null clears a story's note.
+        const notes = readJSON(NOTES, {});
+        for (const [story, note] of Object.entries(JSON.parse(body))) {
+          if (note) notes[story] = note;
+          else delete notes[story];
+        }
+        save(notes);
         res.writeHead(204).end();
       } catch {
         res.writeHead(400).end();
@@ -232,13 +238,18 @@ function counts() {
   const n = (v) => s.filter((x) => x === v).length;
   return n("ok") + " good · " + n("refreshed") + " refreshed · " + n("fix") + " need work · " + n("") + " not reviewed";
 }
-function save() {
+// Only the stories edited here are sent, so two open tabs never overwrite each other's notes.
+const dirty = new Set();
+function save(story) {
+  dirty.add(story);
   const el = document.getElementById("count");
   el.textContent = "saving…";
   clearTimeout(timer);
   timer = setTimeout(async () => {
-    const keep = Object.fromEntries(Object.entries(notes).filter(([, n]) => n.status || n.previous || n.fix || n.how || n.issues.length || n.record.length));
-    const r = await fetch("/api/notes", { method: "PUT", body: JSON.stringify(keep) });
+    const used = (n) => n.status || n.previous || n.fix || n.how || n.issues.length || n.record.length;
+    const changes = Object.fromEntries([...dirty].map((s) => [s, used(notes[s]) ? notes[s] : null]));
+    dirty.clear();
+    const r = await fetch("/api/notes", { method: "PATCH", body: JSON.stringify(changes) });
     el.textContent = r.ok ? "saved · " + counts() : "save failed";
   }, 400);
 }
@@ -292,11 +303,11 @@ function render() {
     for (const r of card.querySelectorAll(".status input")) {
       r.name = "s-" + t.story;
       r.checked = r.value === n.status;
-      r.onchange = () => { n.status = r.value; stamp(); card.dataset.status = r.value; save(); };
+      r.onchange = () => { n.status = r.value; stamp(); card.dataset.status = r.value; save(t.story); };
     }
     // Clicking Looks good again confirms a refreshed take.
     card.querySelector(".status input[value=ok]").parentElement.onclick = () => {
-      if (refreshed(t)) { stamp(); card.querySelector(".tag.warn")?.remove(); save(); }
+      if (refreshed(t)) { stamp(); card.querySelector(".tag.warn")?.remove(); save(t.story); }
     };
     for (const [key, options] of [["issues", ISSUES], ["record", RECORD]]) {
       const box = card.querySelector("[data-key=" + key + "]");
@@ -305,7 +316,7 @@ function render() {
         l.innerHTML = '<input type="checkbox"> ' + label;
         const c = l.firstChild;
         c.checked = n[key].includes(value);
-        c.onchange = () => { n[key] = c.checked ? [...n[key], value] : n[key].filter((x) => x !== value); save(); };
+        c.onchange = () => { n[key] = c.checked ? [...n[key], value] : n[key].filter((x) => x !== value); save(t.story); };
         box.append(l);
       }
     }
@@ -314,7 +325,7 @@ function render() {
       area.oninput = () => {
         n[area.dataset.key] = area.value;
         if (!n.status) { n.status = "fix"; stamp(); card.dataset.status = "fix"; card.querySelector("input[value=fix]").checked = true; }
-        save();
+        save(t.story);
       };
     }
     grid.append(card);
