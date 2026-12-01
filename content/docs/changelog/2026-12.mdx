@@ -1,0 +1,15 @@
+---
+title: December 2026
+description: Security patches across the toolchain, with Wrangler 4 and zod 4.
+date: 2026-12-01
+---
+
+Patched the known vulnerabilities in the project's dependencies. No component changes.
+
+## Dependency upgrades
+
+**Wrangler 4** replaced Wrangler 3 for deploys and OG image uploads. Wrangler 4 writes R2 objects to local storage unless told otherwise, so the OG upload scripts now pass `--remote` to keep uploading to the bucket.
+
+**zod 4** replaced zod 3. No site or component code imports it directly.
+
+Storybook, PostHog, Next.js, Tailwind, Velite, and commitlint moved to their latest patched releases within their existing ranges, and pnpm overrides now pin patched versions of transitive packages such as `sharp`, `postcss-selector-parser`, and `qs` until their parents pick up the fixes.
