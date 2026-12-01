@@ -1,4 +1,7 @@
+"use client";
+
 import { HardDriveIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -27,6 +30,12 @@ export default function StorageStatus({
 }: StorageStatusProps) {
   const used = items.reduce((acc, item) => acc + item.value, 0);
   const free = Math.max(0, total - used);
+  // The bars start empty and fill in one after another when the widget appears.
+  const [filled, setFilled] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setFilled(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   return (
     <div
@@ -48,14 +57,17 @@ export default function StorageStatus({
       </p>
 
       <div className="mt-3 flex h-6 w-full shrink-0 gap-1">
-        {items.map((item) => (
+        {items.map((item, index) => (
           <div
             key={item.label}
             className={cn(
-              "h-full rounded-md transition-all group-hover/storage:opacity-90",
+              "h-full rounded-md transition-[width,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/storage:opacity-90 motion-reduce:transition-none",
               item.color,
             )}
-            style={{ width: `${(item.value / total) * 100}%` }}
+            style={{
+              width: filled ? `${(item.value / total) * 100}%` : "0%",
+              transitionDelay: `${120 + index * 120}ms`,
+            }}
           />
         ))}
         {free > 0 && <div className="h-full min-w-1 flex-1 rounded-md bg-muted" />}
