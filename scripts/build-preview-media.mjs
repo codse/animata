@@ -740,6 +740,11 @@ async function main() {
             const poster = join(OUT_DIR, keyFor(item.story, theme, item.hash, "webp"));
             const video = join(OUT_DIR, keyFor(item.story, theme, item.hash, "mp4"));
             mkdirSync(join(OUT_DIR, "previews"), { recursive: true });
+            // A re-filmed story replaces its earlier take, so review and upload only see this one.
+            const prefix = `${item.story}.${theme}.`;
+            for (const name of readdirSync(join(OUT_DIR, "previews")))
+              if (name.startsWith(prefix) && !name.startsWith(`${prefix}${item.hash}.`))
+                rmSync(join(OUT_DIR, "previews", name));
             // A loop's poster is a frame with the pointer at rest on the demo, or the middle frame;
             // a still is the settled last frame.
             const at = cursor ? 0.4 : 0.5;
