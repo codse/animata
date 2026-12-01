@@ -806,12 +806,6 @@ async function main() {
             await encodePoster(still.png, poster);
             if (moving) await encodeVideo(frames, video);
             else rmSync(video, { force: true });
-            // A re-filmed story replaces its earlier take once the new one is encoded, so review and
-            // upload only see this one and a failed take leaves the earlier one in place.
-            const prefix = `${item.story}.${theme}.`;
-            for (const name of readdirSync(join(OUT_DIR, "previews")))
-              if (name.startsWith(prefix) && !name.startsWith(`${prefix}${item.hash}.`))
-                rmSync(join(OUT_DIR, "previews", name));
             result.files.push({ theme, poster, video, moving });
             console.log(
               `${theme} ${item.story} ${moving ? (cursor ? "loop+cursor" : "loop") : "still"}`,
@@ -853,6 +847,11 @@ async function main() {
   const run = previous ?? { full: !ONLY, items: {} };
   for (const { item, files } of results.values()) {
     if (files.length !== THEMES.length) continue;
+    // Every theme of the new take is encoded, so the earlier take's files go now. A take that
+    // failed in any theme leaves the earlier one, files and run entry, in place.
+    for (const name of readdirSync(join(OUT_DIR, "previews")))
+      if (name.startsWith(`${item.story}.`) && !name.includes(`.${item.hash}.`))
+        rmSync(join(OUT_DIR, "previews", name));
     // The manifest has one video flag for both themes, so a take that moved in only one theme
     // ships as a still rather than pointing the other theme at a video that does not exist.
     const video = files.every((f) => f.moving);
