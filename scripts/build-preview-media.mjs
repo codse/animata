@@ -555,7 +555,10 @@ async function main() {
   }
 
   for (const story of new Set(failed)) results.delete(story);
-  const run = { full: !ONLY, items: {} };
+  // A run limited with --only adds to the last run, so re-filming a few components keeps the rest
+  // of the review and the upload list.
+  const previous = ONLY && existsSync(RUN) ? readJSON(RUN) : null;
+  const run = previous ?? { full: !ONLY, items: {} };
   for (const { item, moving, files } of results.values()) {
     if (files.length !== THEMES.length) continue;
     run.items[item.story] = {
