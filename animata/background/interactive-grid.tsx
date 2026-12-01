@@ -36,29 +36,65 @@ function useGridLayout() {
   };
 }
 
-function plotSquares(width: number, height: number, size: number): { x: number; y: number }[] {
-  const squares: { x: number; y: number }[] = [];
+/** A small seeded random source (mulberry32), so the scatter is the same on every render. */
+function seededRandom(seed: number) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
-  const boundary = size * 2;
-  const used = new Set<number>();
+/**
+ * Scatter squares on a `size` grid with Poisson-disc spacing: cells are visited in a seeded
+ * random order and kept only if no kept square lies within `spacing` cells. The result looks
+ * random but never clumps or leaves large holes.
+ */
+function plotSquares(
+  width: number,
+  height: number,
+  size: number,
+  { spacing = 2.5, seed = 7 } = {},
+): { x: number; y: number }[] {
+  const margin = size;
+  const columns = Math.floor((width - margin * 2) / size);
+  const rows = Math.floor((height - margin * 2) / size);
+  if (columns <= 0 || rows <= 0) return [];
 
-  for (let x = boundary; x < width / 2 - boundary; x += size) {
-    for (let y = boundary; y < height - boundary; y += size) {
-      // Custom logic to reduce the number of squares
-      if (
-        used.has(x + y + size) ||
-        used.has(x + y - size) ||
-        used.has(x + y + size * 4) ||
-        used.has(x + y - size * 4)
-      ) {
-        continue;
-      }
-
-      used.add(x + y);
-      squares.push({ x, y });
-    }
+  const random = seededRandom(seed);
+  const order = Array.from({ length: columns * rows }, (_, i) => i);
+  // Fisher-Yates shuffle with the seeded source.
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
   }
-  return squares;
+
+  const kept: { column: number; row: number }[] = [];
+  const reach = Math.ceil(spacing);
+  const grid = new Map<number, true>();
+  for (const cell of order) {
+    const column = cell % columns;
+    const row = Math.floor(cell / columns);
+    let clear = true;
+    for (let dy = -reach; dy <= reach && clear; dy++) {
+      for (let dx = -reach; dx <= reach; dx++) {
+        if (Math.hypot(dx, dy) < spacing && grid.has((row + dy) * columns + column + dx)) {
+          clear = false;
+          break;
+        }
+      }
+    }
+    if (!clear) continue;
+    grid.set(row * columns + column, true);
+    kept.push({ column, row });
+  }
+
+  return kept
+    .sort((a, b) => a.row - b.row || a.column - b.column)
+    .map(({ column, row }) => ({ x: margin + column * size, y: margin + row * size }));
 }
 
 const size = 24; // h-6
@@ -78,9 +114,7 @@ function Grid() {
   const [pulse, setPulse] = useState<Pulse | null>(null);
 
   const cells = useMemo(() => {
-    return squares.map(({ x, y }, i) => {
-      // Mirror every other square, so the grid spreads across the whole width.
-      const xPos = i % 2 ? horizontal - x - size : x;
+    return squares.map(({ x: xPos, y }) => {
       const origin = pulse?.x === xPos && pulse.y === y;
       const distance = pulse ? Math.hypot(xPos - pulse.x, y - pulse.y) : 0;
       return (
@@ -88,7 +122,7 @@ function Grid() {
           type="button"
           aria-label="Send a ripple from this square"
           aria-pressed={origin}
-          key={`${x}-${y}`}
+          key={`${xPos}-${y}`}
           style={{ transform: `translate(${xPos}px, ${y}px)` }}
           onClick={() => setPulse({ x: xPos, y, id: (pulse?.id ?? 0) + 1 })}
           className={boxClassName}
@@ -108,7 +142,7 @@ function Grid() {
         </button>
       );
     });
-  }, [squares, horizontal, pulse]);
+  }, [squares, pulse]);
 
   return (
     <div

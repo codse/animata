@@ -1176,7 +1176,7 @@
         "wait": 300
       }
     ],
-    "rev": 2
+    "rev": 3
   },
   "text-jumping-text-instagram--primary": {
     "cursor": false
@@ -1541,7 +1541,7 @@
   "background-interactive-grid--primary": {
     "steps": [
       {
-        "to": "button:nth-of-type(15)",
+        "to": "button:nth-of-type(5)",
         "ms": 800
       },
       {
@@ -1554,7 +1554,7 @@
         "wait": 1600
       },
       {
-        "to": "button:nth-of-type(10)",
+        "to": "button:nth-of-type(17)",
         "ms": 600
       },
       {

@@ -25,7 +25,7 @@ export type PreviewFraming = {
 const framing: Record<string, PreviewFraming> = {
   "/docs/scroll/aperture-reveal": { size: [800, 640], edgeToEdge: true },
   // The scroller is taller than the tile; a canvas with room around it keeps it off the edges.
-  "/docs/scroll/stacked-sections": { size: [600, 720] },
+  "/docs/scroll/stacked-sections": { size: [800, 640], edgeToEdge: true },
   // As wide as the copy needs to sit inside its 384px box with even padding above and below.
   "/docs/scroll/scroll-reveal": { size: [640, 384] },
   "/docs/list/avatar-list": { size: [384, 176] },
