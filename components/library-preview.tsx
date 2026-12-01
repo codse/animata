@@ -4,6 +4,7 @@ import { useInView, useReducedMotion } from "motion/react";
 import { useTheme } from "next-themes";
 import { Component, memo, type ReactNode, useEffect, useRef, useState } from "react";
 import { preloadStory, StoryRenderer } from "@/components/component-preview";
+import { LibraryLink } from "@/components/library-transitions";
 import type { LibraryComponent } from "@/lib/component-library";
 import { getPreviewFraming, type PreviewFraming } from "@/lib/component-preview-layout";
 import { getPreviewMedia, type PreviewTheme } from "@/lib/preview-media";
@@ -352,6 +353,17 @@ export const LibraryPreview = memo(function LibraryPreview({
           // biome-ignore lint/performance/noImgElement: a remote still in a static export
           <img key={theme} className="example-media" src={media.poster(theme)} alt="" />
         ))}
+      {/* A recording has nothing to interact with, so the whole tile opens the component's page.
+          The name above is the same link, so this one stays out of the tab order. */}
+      {recorded && media && (
+        <LibraryLink
+          href={item.href}
+          className="example-link"
+          prefetch={false}
+          tabIndex={-1}
+          aria-hidden="true"
+        />
+      )}
       {live && (
         <div
           ref={canvasRef}

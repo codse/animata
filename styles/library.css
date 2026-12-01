@@ -839,6 +839,12 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   object-fit: cover;
   pointer-events: none;
 }
+/* A recorded tile is one link to the component's page. */
+.example-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
 /* Let self-contained widgets provide the tile surface: the example's outer box covers the whole
    tile, so its background reaches every edge, while what sits inside it keeps its own size. */
 .example-frame[data-edge-to-edge] .example-canvas > * {
