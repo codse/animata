@@ -358,7 +358,7 @@ export const LibraryPreview = memo(function LibraryPreview({
       {recorded && media && (
         <LibraryLink
           href={item.href}
-          className="example-link"
+          className="example-open"
           prefetch={false}
           tabIndex={-1}
           aria-hidden="true"

@@ -840,7 +840,7 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   pointer-events: none;
 }
 /* A recorded tile is one link to the component's page. */
-.example-link {
+.example-open {
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -869,7 +869,8 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   outline-offset: -2px;
 }
 /* The name and the arrow are the tile's links; hovering either lights the whole folder. */
-.collection-item:has(.example-link:hover, .collection-go:hover) .collection-example {
+.collection-item:has(.example-link:hover, .collection-go:hover, .example-open:hover)
+.collection-example {
   --folder: hsl(var(--shade-hover));
 }
 .collection-caption {
@@ -941,12 +942,22 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .collection-go svg {
   transition: transform 320ms cubic-bezier(0.34, 1.4, 0.64, 1);
 }
-.collection-item:has(.example-link:hover, .collection-go:hover, .example-link:focus-visible)
+.collection-item:has(
+    .example-link:hover,
+    .collection-go:hover,
+    .example-open:hover,
+    .example-link:focus-visible
+  )
   .collection-category {
   opacity: 1;
   transform: none;
 }
-.collection-item:has(.example-link:hover, .collection-go:hover, .example-link:focus-visible)
+.collection-item:has(
+    .example-link:hover,
+    .collection-go:hover,
+    .example-open:hover,
+    .example-link:focus-visible
+  )
   .collection-go
   svg {
   transform: rotate(45deg);
