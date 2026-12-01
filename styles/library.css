@@ -839,6 +839,20 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   object-fit: cover;
   pointer-events: none;
 }
+/* A recording can cover the whole folder, so hovering the tile dims it a touch to show the same
+   lift as the folder around a smaller preview. */
+.example-media {
+  transition: filter 160ms ease-out;
+}
+.collection-item:has(.example-link:hover, .collection-go:hover, .example-open:hover)
+  .example-media {
+  filter: brightness(0.94);
+}
+.dark
+  .collection-item:has(.example-link:hover, .collection-go:hover, .example-open:hover)
+  .example-media {
+  filter: brightness(1.12);
+}
 /* A recorded tile is one link to the component's page. */
 .example-open {
   position: absolute;
