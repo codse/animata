@@ -247,10 +247,14 @@ function save(story) {
   clearTimeout(timer);
   timer = setTimeout(async () => {
     const used = (n) => n.status || n.previous || n.fix || n.how || n.issues.length || n.record.length;
-    const changes = Object.fromEntries([...dirty].map((s) => [s, used(notes[s]) ? notes[s] : null]));
+    const sent = [...dirty];
+    const changes = Object.fromEntries(sent.map((s) => [s, used(notes[s]) ? notes[s] : null]));
     dirty.clear();
-    const r = await fetch("/api/notes", { method: "PATCH", body: JSON.stringify(changes) });
-    el.textContent = r.ok ? "saved · " + counts() : "save failed";
+    // A failed save keeps those stories queued, so the next save sends them again.
+    const ok = await fetch("/api/notes", { method: "PATCH", body: JSON.stringify(changes) })
+      .then((r) => r.ok, () => false);
+    if (!ok) for (const s of sent) dirty.add(s);
+    el.textContent = ok ? "saved · " + counts() : "save failed";
   }, 400);
 }
 function tile(t, theme) {
