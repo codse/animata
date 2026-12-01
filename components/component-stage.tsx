@@ -175,6 +175,12 @@ export function ComponentStage({
   // The phone keeps its 390px layout and shrinks to fit a stage narrower than that.
   const phoneScale = useFitScale(canvas, [PHONE_WIDTH, 0], view === "phone");
   useSlowPlayback(viewport, slow);
+  // A stage narrower than a phone opens at Phone width: the component's own small-screen layout
+  // reads better there than its desktop layout shrunk to a third of its size.
+  useLayoutEffect(() => {
+    const width = canvas.current?.clientWidth;
+    if (width && width < PHONE_WIDTH) setView("phone");
+  }, []);
 
   // A label cut short by its row shows its full name on hover.
   const titleCutLabels = useCallback((body: HTMLDivElement | null) => {
