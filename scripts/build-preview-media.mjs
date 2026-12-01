@@ -1,30 +1,29 @@
 // Record the gallery's tile previews: film each component's live tile on the exported site, in
-// light and dark, as a short looping MP4 plus a WebP poster. A component that moves on its own is
-// filmed as it plays. One that moves only under the pointer is filmed with a drawn cursor playing
-// a short choreography: the default glides to its first control and rests there, and
-// config/preview-choreography.json can script moves and clicks per story. Previews are 5:4, so
-// every recording is 800x640 and fits its tile exactly. Review contact-sheet.<theme>.png in
-// ./.preview-out before uploading.
-// Files are uploaded to Cloudflare R2 via wrangler and listed in lib/preview-media.json, which is
-// committed. The gallery plays the recording and swaps in the live component under the pointer;
-// a component with no entry stays live on screen, so a missing recording never breaks a tile.
+// light and dark, as a 60fps looping MP4 plus a WebP poster (shown while the video loads and
+// with reduced motion). Filming is frame by frame: the page clock and every animation are paused
+// and stepped 1/60s per capture, so every frame is real however slow the machine. A component
+// that moves on its own is filmed as it plays. One that moves only under the pointer is filmed
+// with a drawn cursor playing a choreography: by default it glides to the first control, rests,
+// and leaves; config/preview-choreography.json can script moves and clicks per story. Previews
+// are 5:4, so every recording is 800x640 and fits its tile exactly.
 //
-// Run this LOCALLY and look at the output before uploading. It is not part of `pnpm build` or CI.
-// Unchanged components are skipped: each entry's hash covers the component's source files, so
-// only components that changed are filmed again.
+// The gallery plays the recording and swaps in the live component under the pointer. A
+// component with no entry in lib/preview-media.json stays live, so a missing recording never
+// breaks a tile. Run this LOCALLY; it is not part of `pnpm build` or CI. Unchanged components are
+// skipped: each entry's hash covers the component's source files and its choreography.
 //
 // Requires: Playwright's chromium and `ffmpeg` on PATH. Fonts come from `public/fonts/atipo/`
 // (local copies), since the font host does not serve localhost.
 //
 //   pnpm build                                     # exports the site to ./out
-//   pnpm previews:build --only=<story|slug> --dry-run   # write ./.preview-out, no upload
-//   pnpm previews:build --only=<story|slug>        # upload + update lib/preview-media.json
-//   pnpm previews:build                            # every changed component; prunes removed ones
+//   pnpm previews:build [--only=<story|slug>,...]  # film changed components into ./.preview-out
+//   open .preview-out/review.html                  # check every loop and poster; tick bad ones
+//   pnpm previews:build --upload [--skip=a,b]      # upload what passed + update the manifest
 //   git add lib/preview-media.json
 //
-// Upload BEFORE deploying the manifest: an entry is used even if its files 404.
-// Flags: --dry-run (no upload, no manifest), --no-upload (manifest + files in ./.preview-out for a
-// manual sync to the bucket root), --force (film everything), --only=a,b (match story or slug).
+// Upload BEFORE deploying the manifest: an entry is used even if its files 404. Flags: --force
+// (film unchanged components too), --only=a,b (match story or slug), --upload --no-upload (write
+// the manifest only, after syncing ./.preview-out/previews to the bucket by hand).
 // Config: R2_BUCKET (default "animata") from .env / shell, like og:build. To try recordings
 // before uploading, serve ./.preview-out and build with NEXT_PUBLIC_PREVIEW_MEDIA_BASE pointing at it.
 
@@ -54,6 +53,7 @@ const OUT_SITE = join(ROOT, "out");
 const DOCS_JSON = join(ROOT, ".velite", "docs.json");
 const MANIFEST = join(ROOT, "lib", "preview-media.json");
 const OUT_DIR = join(ROOT, ".preview-out");
+const RUN = join(OUT_DIR, "run.json");
 
 for (const file of [".env.local", ".env"]) {
   const p = join(ROOT, file);
@@ -71,8 +71,13 @@ const WRANGLER = existsSync(join(ROOT, "node_modules", ".bin", "wrangler"))
   : "wrangler";
 
 const args = process.argv.slice(2);
-const DRY_RUN = args.includes("--dry-run");
-const NO_UPLOAD = DRY_RUN || args.includes("--no-upload");
+const UPLOAD = args.includes("--upload");
+const NO_UPLOAD = args.includes("--no-upload");
+const SKIP = args
+  .find((a) => a.startsWith("--skip="))
+  ?.slice(7)
+  .split(",")
+  .filter(Boolean);
 const FORCE = args.includes("--force");
 const ONLY = args
   .find((a) => a.startsWith("--only="))
@@ -81,7 +86,7 @@ const ONLY = args
   .filter(Boolean);
 
 // Bump to film everything again, e.g. after changing the tile size or the encoding.
-const RECORDING_VERSION = "4";
+const RECORDING_VERSION = "5";
 const THEMES = ["light", "dark"];
 const VIEWPORT = { width: 1440, height: 900 };
 // Tiles are filmed 400px wide at 2x. The preview area is 5:4 (styles/library.css), so every
@@ -445,7 +450,9 @@ async function encodeVideo(frames, file) {
     await pexec("ffmpeg", [
       ...["-y", "-loglevel", "error", "-framerate", String(FPS), "-i", join(dir, "f%04d.png")],
       ...["-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p"],
-      ...["-c:v", "libx264", "-crf", "26", "-preset", "slow", "-movflags", "+faststart", "-an"],
+      // Tuned for flat UI: about 30% smaller than the defaults at the same quality.
+      ...["-c:v", "libx264", "-crf", "30", "-preset", "veryslow", "-tune", "animation"],
+      ...["-movflags", "+faststart", "-an"],
       file,
     ]);
   } finally {
@@ -542,28 +549,23 @@ async function main() {
   }
 
   for (const story of new Set(failed)) results.delete(story);
+  const run = { full: !ONLY, items: {} };
   for (const { item, moving, files } of results.values()) {
     if (files.length !== THEMES.length) continue;
-    if (!NO_UPLOAD) {
-      for (const { poster, video } of files) {
-        await uploadToR2(poster.slice(OUT_DIR.length + 1), poster, "image/webp");
-        if (moving) await uploadToR2(video.slice(OUT_DIR.length + 1), video, "video/mp4");
-      }
-    }
-    manifest[item.story] = { hash: item.hash, video: moving };
+    run.items[item.story] = {
+      hash: item.hash,
+      video: moving,
+      files: files.map(({ theme, poster, video }) => ({
+        theme,
+        poster: poster.slice(OUT_DIR.length + 1),
+        video: video.slice(OUT_DIR.length + 1),
+      })),
+    };
   }
-  // A full run drops components that are no longer published.
-  if (!ONLY)
-    for (const story of Object.keys(manifest))
-      if (!all.some((i) => i.story === story)) delete manifest[story];
-
-  if (!DRY_RUN) {
-    const sorted = Object.fromEntries(
-      Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)),
-    );
-    writeFileSync(MANIFEST, `${JSON.stringify(sorted, null, 2)}\n`);
-    console.log(`wrote ${MANIFEST}`);
-  } else console.log(`dry run: files in ${OUT_DIR}, manifest unchanged`);
+  writeFileSync(RUN, `${JSON.stringify(run, null, 2)}\n`);
+  writeReview(run, failed);
+  console.log(`\nReview: ${join(OUT_DIR, "review.html")}`);
+  console.log("Then upload what passed: pnpm previews:build --upload [--skip=<story,...>]");
   if (failed.length) {
     console.error(
       `\n${new Set(failed).size} failed. Re-run with --only=${[...new Set(failed)].join(",")}`,
@@ -572,7 +574,101 @@ async function main() {
   }
 }
 
-main().catch((error) => {
+/** Upload a reviewed run to R2 and record it in lib/preview-media.json. */
+async function upload() {
+  if (!existsSync(RUN)) throw new Error("Nothing to upload. Run `pnpm previews:build` first.");
+  const run = readJSON(RUN);
+  const manifest = existsSync(MANIFEST) ? readJSON(MANIFEST) : {};
+  let count = 0;
+  for (const [story, entry] of Object.entries(run.items)) {
+    if (SKIP?.includes(story)) continue;
+    if (!NO_UPLOAD) {
+      for (const { poster, video } of entry.files) {
+        await uploadToR2(poster, join(OUT_DIR, poster), "image/webp");
+        if (entry.video) await uploadToR2(video, join(OUT_DIR, video), "video/mp4");
+      }
+    }
+    manifest[story] = { hash: entry.hash, video: entry.video };
+    count++;
+  }
+  // A full run drops components that are no longer published.
+  if (run.full) {
+    const published = new Set(collectItems().map((i) => i.story));
+    for (const story of Object.keys(manifest)) if (!published.has(story)) delete manifest[story];
+  }
+  const sorted = Object.fromEntries(
+    Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)),
+  );
+  writeFileSync(MANIFEST, `${JSON.stringify(sorted, null, 2)}\n`);
+  console.log(`${NO_UPLOAD ? "recorded" : "uploaded"} ${count} components; wrote ${MANIFEST}`);
+}
+
+const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/**
+ * A local page for checking a run before upload: every component's loop and poster in light
+ * and dark, side by side at tile size, with file sizes and warnings. Ticking components builds
+ * the commands to film them again or to upload the rest.
+ */
+function writeReview(run, failed) {
+  const kb = (file) => Math.round(readFileSync(join(OUT_DIR, file)).length / 1024);
+  const cards = Object.entries(run.items)
+    .map(([story, entry]) => {
+      const sizes = entry.files.map((f) => kb(entry.video ? f.video : f.poster));
+      const warnings = [
+        !entry.video && "still (no motion found)",
+        Math.max(...sizes) > 150 && "large file",
+      ].filter(Boolean);
+      const tiles = entry.files
+        .map(
+          (f, i) =>
+            `<figure class="tile ${f.theme}">${
+              entry.video
+                ? `<video src="${f.video}" poster="${f.poster}" muted loop playsinline autoplay></video>`
+                : `<img src="${f.poster}" alt="">`
+            }<figcaption>${f.theme} · ${sizes[i]} KB</figcaption></figure>`,
+        )
+        .join("");
+      return `<article data-story="${escapeHtml(story)}"><header><label><input type="checkbox"> ${escapeHtml(
+        story,
+      )}</label>${warnings.map((w) => `<span class="warn">${w}</span>`).join("")}</header><div class="pair">${tiles}</div></article>`;
+    })
+    .join("\n");
+  const failures = [...new Set(failed)].map((s) => `<li>${escapeHtml(s)}</li>`).join("");
+  writeFileSync(
+    join(OUT_DIR, "review.html"),
+    `<!doctype html><meta charset="utf-8"><title>Preview review</title>
+<style>
+:root{color-scheme:light dark;font:14px/1.4 system-ui,sans-serif}
+body{margin:0;padding:16px 16px 96px;background:Canvas;color:CanvasText}
+h1{font-size:18px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(560px,1fr));gap:16px}
+article{border:1px solid color-mix(in srgb,CanvasText 15%,transparent);border-radius:12px;padding:12px}
+article:has(input:checked){outline:2px solid #e5484d}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-family:ui-monospace,monospace}
+.warn{background:#ffcc00;color:#111;border-radius:6px;padding:1px 6px;font-size:12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}figure{margin:0}
+.tile video,.tile img{display:block;width:100%;aspect-ratio:5/4;border-radius:10px;background:#888}
+figcaption{font-size:12px;opacity:.7;margin-top:4px}
+footer{position:fixed;inset:auto 0 0;padding:12px 16px;background:Canvas;border-top:1px solid color-mix(in srgb,CanvasText 15%,transparent)}
+code{display:block;font-size:12px;user-select:all;margin:2px 0}
+</style>
+<h1>${Object.keys(run.items).length} recorded · tick any that need filming again</h1>
+${failures ? `<p>Failed: <ul>${failures}</ul></p>` : ""}
+<div class="grid">${cards}</div>
+<footer><div>Film again: <code id="refilm">nothing ticked</code></div><div>Upload the rest: <code id="upload">pnpm previews:build --upload</code></div></footer>
+<script>
+const update = () => {
+  const ticked = [...document.querySelectorAll("article:has(input:checked)")].map((a) => a.dataset.story);
+  document.getElementById("refilm").textContent = ticked.length ? "pnpm previews:build --force --only=" + ticked.join(",") : "nothing ticked";
+  document.getElementById("upload").textContent = "pnpm previews:build --upload" + (ticked.length ? " --skip=" + ticked.join(",") : "");
+};
+document.addEventListener("change", update);
+</script>
+`,
+  );
+}
+
+(UPLOAD ? upload() : main()).catch((error) => {
   console.error(error);
   process.exit(1);
 });
