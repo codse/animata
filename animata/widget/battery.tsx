@@ -16,11 +16,14 @@ export default function Battery({ className, level = 50 }: BatteryProps) {
   const gap = ((100 - level) / 100) * circumference;
   const circleRef = useRef<SVGCircleElement>(null);
 
+  // The ring starts empty and fills to the level, so the widget opens with its charge.
   useEffect(() => {
-    if (circleRef.current) {
-      circleRef.current.style.transition = "stroke-dashoffset 0.3s linear";
-      circleRef.current.style.strokeDashoffset = String(gap);
-    }
+    const circle = circleRef.current;
+    if (!circle) return;
+    // Commit the empty ring before transitioning, or the browser skips straight to the end.
+    circle.getBoundingClientRect();
+    circle.style.transition = "stroke-dashoffset 900ms cubic-bezier(0.22, 1, 0.36, 1)";
+    circle.style.strokeDashoffset = String(gap);
   }, [gap]);
 
   return (
@@ -38,7 +41,7 @@ export default function Battery({ className, level = 50 }: BatteryProps) {
             cx={50}
             cy={50}
             r={40}
-            className="stroke-white"
+            className="stroke-white motion-reduce:[transition:none!important]"
             strokeWidth={8}
             fill="none"
             strokeDashoffset={circumference}

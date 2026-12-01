@@ -135,7 +135,7 @@ export function CardStackProfileMedia({
   return (
     <figure
       className={cn(
-        "mx-auto shrink-0 overflow-hidden",
+        "mx-auto flex shrink-0 items-center justify-center overflow-hidden",
         aspect === "square" && "aspect-square w-full",
         aspect === "fill" && "min-h-0 w-full flex-1",
         aspect !== "square" && aspect !== "fill" && MEDIA_ASPECT_CLASS[aspect],
@@ -149,7 +149,11 @@ export function CardStackProfileMedia({
         height={240}
         decoding="async"
         draggable={false}
-        className="size-full object-cover"
+        // The mask shapes are drawn on a 200px square, so a filled frame centers a 200px image.
+        className={cn(
+          "object-cover",
+          aspect === "fill" ? "aspect-square h-full max-h-50 w-auto max-w-full" : "size-full",
+        )}
         style={maskStyle}
         {...props}
       />
@@ -219,6 +223,7 @@ export function CardStackProfileCard({
         src={item.image}
         alt={`Portrait of ${item.title}`}
         maskId={item.maskId}
+        aspect="fill"
       />
 
       {showMetrics || footerTrailing ? (

@@ -77,7 +77,7 @@ Each mask is mixed in partway and balanced so every channel keeps its average br
 
 When the text color is not white, the picture turns monochrome and takes that color, like a single-phosphor tube.
 
-While motion is allowed, brightness flickers by about 1.5% and a soft band rolls down the glass at 0.08 of its height per second. Reduced motion draws one still frame: no flicker and no roll. A video pauses on that frame instead of advancing.
+On first view the tube powers on: the picture opens from a bright line across the middle. While motion is allowed, brightness flickers by about 1.5% and a soft band rolls down the glass at 0.08 of its height per second. Reduced motion draws one still frame: no flicker and no roll. A video pauses on that frame instead of advancing.
 
 ### Accessibility and performance
 
@@ -121,10 +121,14 @@ While motion is allowed, brightness flickers by about 1.5% and a soft band rolls
   <PropsTable.Row prop="className" type="string">
     Classes on the root. Set size and aspect ratio here. A non-white `text-*` makes a single-color phosphor and `bg-*` colors the glass.
   </PropsTable.Row>
+  <PropsTable.Row prop="intro" type="number" default="1.1">
+    Seconds the tube takes to power on, opening from a bright line across the middle. `0` skips it. Reduced motion skips it too.
+  </PropsTable.Row>
 </PropsTable>
 
 ## Changelog
 
+- **2026-12**: New power-on `intro`, where the picture opens from a bright line (1.1 s by default), and a more visible rolling band.
 - **2026-11-29** — Fixed a stall while the effect starts. The shader now compiles in the background, and the effect draws once it is ready.
 - **2026-11-29** — Added. An image or video on curved cathode-ray glass, rendered in linear light: aperture, slot, or dot phosphor mask, scanline beams that widen with brightness, halo and highlight bloom, channel fringe, and a roll that holds still when reduced motion is on. The glass stays dark in either theme, a text color gives a single-color phosphor, and the original media remains the fallback.
 

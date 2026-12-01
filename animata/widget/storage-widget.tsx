@@ -2,6 +2,8 @@ import { Ban, Loader, Minus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
+import "./storage-widget.css";
+
 const getColor = (count: number) => {
   const colors: { [key: number]: string } = {
     0: "bg-purple-400",
@@ -27,7 +29,7 @@ export default function StorageWidget({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "flex size-52 flex-col rounded-4xl [corner-shape:squircle] bg-zinc-800 p-4 font-sans text-gray-400 shadow-[0_0_0_1px_rgb(255_255_255/0.06),inset_0_1px_0_rgb(255_255_255/0.06),0_16px_32px_-12px_rgb(0_0_0/0.35)]",
+        "storage-widget flex size-52 flex-col rounded-4xl [corner-shape:squircle] bg-zinc-800 p-4 font-sans text-gray-400 shadow-[0_0_0_1px_rgb(255_255_255/0.06),inset_0_1px_0_rgb(255_255_255/0.06),0_16px_32px_-12px_rgb(0_0_0/0.35)]",
         className,
       )}
     >
@@ -51,13 +53,15 @@ export default function StorageWidget({ className }: { className?: string }) {
           <Loader className="absolute left-2 top-2 text-white" size={22} />
         </div>
       </div>
+      {/* Pointing at a cell lights every cell of its kind and its total; the rest dim. */}
       <div className="mt-3 flex gap-1">
         {storageData.map((week, i) => (
           <div key={`week-${i}`} className="flex flex-col gap-1">
             {week.map((storageCount, j) => (
               <div
                 key={`week-${i}-day-${j}`}
-                className={cn("size-2 rounded-xs", getColor(storageCount))}
+                data-storage-kind={storageCount}
+                className={cn("storage-widget-cell size-2 rounded-xs", getColor(storageCount))}
               />
             ))}
           </div>
@@ -65,8 +69,17 @@ export default function StorageWidget({ className }: { className?: string }) {
       </div>
       <div className="mt-auto flex justify-between text-[13px] font-semibold leading-none tabular-nums text-gray-600">
         <div className="flex gap-1">
-          <p className="text-purple-400">5.90</p>|<p className="text-pink-400">2.15</p>|
-          <p className="text-blue-400">2.59</p>
+          <p data-storage-kind={0} className="storage-widget-cell text-purple-400">
+            5.90
+          </p>
+          |
+          <p data-storage-kind={1} className="storage-widget-cell text-pink-400">
+            2.15
+          </p>
+          |
+          <p data-storage-kind={2} className="storage-widget-cell text-blue-400">
+            2.59
+          </p>
         </div>
         <div className="text-gray-300">GB</div>
       </div>

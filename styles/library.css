@@ -789,15 +789,14 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   position: relative;
   display: flex;
   flex-direction: column;
-  aspect-ratio: 1;
   isolation: isolate;
   transition: --folder 160ms ease-out;
 }
-/* The preview fills the body and sits at its center. */
+/* The preview fills the body and sits at its center. Every preview has the same 5:4 shape at every
+   width, so recorded previews fit their tile exactly. */
 .collection-stage {
   position: relative;
-  flex: 1;
-  min-height: 0;
+  aspect-ratio: 5 / 4;
   overflow: hidden;
   background: var(--folder);
   border-radius: 0 16px 16px;
@@ -830,7 +829,45 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .example-canvas[data-framed] {
   opacity: 1;
 }
-/* Let self-contained widgets provide the tile surface. */
+/* A recorded preview fills the tile the way the live example is framed in it. It sits under the
+   canvas, which covers it once the live example has framed itself. */
+.example-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+/* A recording can cover the whole folder, so hovering the tile dims it a touch to show the same
+   lift as the folder around a smaller preview. */
+.example-media {
+  transition: filter 160ms ease-out;
+}
+.collection-item:has(.example-link:hover, .collection-go:hover, .example-open:hover)
+  .example-media {
+  filter: brightness(0.94);
+}
+.dark
+  .collection-item:has(.example-link:hover, .collection-go:hover, .example-open:hover)
+  .example-media {
+  filter: brightness(1.12);
+}
+/* A recorded tile is one link to the component's page. */
+.example-open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+/* Let self-contained widgets provide the tile surface: the example's outer box covers the whole
+   tile, so its background reaches every edge, while what sits inside it keeps its own size. */
+.example-frame[data-edge-to-edge] .example-canvas > * {
+  align-self: stretch;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+}
 .example-frame[data-edge-to-edge] .example-canvas > div {
   border-radius: 0;
   box-shadow: none;
@@ -846,7 +883,8 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   outline-offset: -2px;
 }
 /* The name and the arrow are the tile's links; hovering either lights the whole folder. */
-.collection-item:has(.example-link:hover, .collection-go:hover) .collection-example {
+.collection-item:has(.example-link:hover, .collection-go:hover, .example-open:hover)
+.collection-example {
   --folder: hsl(var(--shade-hover));
 }
 .collection-caption {
@@ -918,12 +956,22 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .collection-go svg {
   transition: transform 320ms cubic-bezier(0.34, 1.4, 0.64, 1);
 }
-.collection-item:has(.example-link:hover, .collection-go:hover, .example-link:focus-visible)
+.collection-item:has(
+    .example-link:hover,
+    .collection-go:hover,
+    .example-open:hover,
+    .example-link:focus-visible
+  )
   .collection-category {
   opacity: 1;
   transform: none;
 }
-.collection-item:has(.example-link:hover, .collection-go:hover, .example-link:focus-visible)
+.collection-item:has(
+    .example-link:hover,
+    .collection-go:hover,
+    .example-open:hover,
+    .example-link:focus-visible
+  )
   .collection-go
   svg {
   transform: rotate(45deg);

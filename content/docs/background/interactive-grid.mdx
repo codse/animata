@@ -18,15 +18,19 @@ labels: ["requires interaction", "hover"]
 <Steps>
 <Step>Run the following command</Step>
 
-It will create a new file `interactive-grid.tsx` inside the `components/animata/background` directory.
+It will create the files `interactive-grid.tsx` and `interactive-grid.css` inside the `components/animata/background` directory.
 
 ```bash
-mkdir -p components/animata/background && touch components/animata/background/interactive-grid.tsx
+mkdir -p components/animata/background && touch components/animata/background/interactive-grid.tsx components/animata/background/interactive-grid.css
 ```
 
 <Step>Paste the code</Step>{" "}
 
-Open the newly created file and paste the following code:
+Open the newly created files and paste the following code:
+
+```jsx file=<rootDir>/animata/background/interactive-grid.css
+
+```
 
 ```jsx file=<rootDir>/animata/background/interactive-grid.tsx
 
@@ -37,3 +41,7 @@ Open the newly created file and paste the following code:
 ## Credits
 
 Built by [hari](https://github.com/hari)
+
+## Changelog
+
+- **2026-12**: Clicking a square lights it and sends a ripple across the grid, replacing the timed highlight. Content is centered over the grid without blocking clicks on the squares behind it, the grid fills the full width inside scaled containers, squares are scattered with an even, random-looking spread, and the backdrop follows light and dark mode.

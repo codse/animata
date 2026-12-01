@@ -44,9 +44,10 @@ const containerVariants: Variants = {
 const createExplosion = ({ index, total }: { index: number; total: number }) => {
   const direction = Math.random() > Math.random() ? -1 : 1;
 
-  const x = Math.random() * 10 * total * direction;
+  // Long lines would throw letters far past their container, so the burst is capped.
+  const x = Math.random() * Math.min(10 * total, 180) * direction;
 
-  const radius = total * 4;
+  const radius = Math.min(total * 4, 90);
   const angleRange = Math.PI;
   const angle = (index / (total - 1)) * angleRange;
   const y = radius * -Math.sin(angle) * Math.random();
@@ -57,7 +58,7 @@ const createExplosion = ({ index, total }: { index: number; total: number }) => 
     translateX: [0, x * 0.5, x * 0.7, x],
     translateY: [0, y, -y / 5, 0, 5],
     rotate: [0, rotation * 0.4, rotation * 0.8, rotation],
-    scale: [0.9, 1.2, 1 + Math.random() + 0.2, 1 + Math.random() * 2],
+    scale: [0.9, 1.2, 1 + Math.random() * 0.6 + 0.2, 1 + Math.random()],
     opacity: [1, 0.8, 0.5, 0],
   };
 };

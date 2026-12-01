@@ -48,7 +48,7 @@ export default function ReminderWidget({
   return (
     <div
       className={cn(
-        "flex h-52 w-[432px] shrink-0 flex-col rounded-4xl [corner-shape:squircle] bg-card p-4 font-sans text-card-foreground shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)] dark:bg-foreground/[0.06]",
+        "flex h-52 w-[360px] max-w-full shrink-0 flex-col rounded-4xl [corner-shape:squircle] bg-card p-4 font-sans text-card-foreground shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)] dark:bg-foreground/[0.06]",
         className,
       )}
     >
@@ -64,15 +64,19 @@ export default function ReminderWidget({
 
       {/* Rows keep a 44px tap area; the last row's spare height reaches into the bottom padding,
           so the gap under the last checkbox matches the tile's padding. */}
-      <ul className="-mb-3 mt-1 grid min-h-0 flex-1 auto-rows-min grid-cols-2 content-between gap-x-4 overflow-y-auto">
-        {rows.map((item) => (
-          <li key={item.id}>
+      <ul className="mt-3 grid min-h-0 flex-1 auto-rows-min grid-cols-2 content-start gap-x-3 gap-y-0.5 overflow-y-auto">
+        {rows.map((item, index) => (
+          <li
+            key={item.id}
+            className="animate-in fade-in slide-in-from-bottom-1 fill-mode-both duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none"
+            style={{ animationDelay: `${100 + index * 60}ms` }}
+          >
             <button
               type="button"
               role="checkbox"
               aria-checked={item.done ?? false}
               onClick={() => toggle(item.id)}
-              className="group/check flex w-full min-h-11 touch-manipulation items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50"
+              className="group/check flex w-full min-h-10 touch-manipulation items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-sky-500/50"
             >
               <span
                 className={cn(

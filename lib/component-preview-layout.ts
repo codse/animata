@@ -23,14 +23,16 @@ export type PreviewFraming = {
 
 // Canvas dimensions frame the canonical stories without replacing their content.
 const framing: Record<string, PreviewFraming> = {
-  "/docs/scroll/aperture-reveal": { size: [1040, 640], edgeToEdge: true },
+  "/docs/scroll/aperture-reveal": { size: [800, 640], edgeToEdge: true },
+  // The scroller is taller than the tile; a canvas with room around it keeps it off the edges.
+  "/docs/scroll/stacked-sections": { size: [800, 640], edgeToEdge: true },
   // As wide as the copy needs to sit inside its 384px box with even padding above and below.
   "/docs/scroll/scroll-reveal": { size: [640, 384] },
   "/docs/list/avatar-list": { size: [384, 176] },
   "/docs/list/flipping-cards": { size: [648, 536] },
   "/docs/list/menu-animation": { size: [440, 440] },
-  "/docs/list/orbiting-items": { size: [384, 384] },
-  "/docs/list/orbiting-items-3-d": { size: [736, 512] },
+  "/docs/list/orbiting-items": { size: [480, 384], edgeToEdge: true },
+  "/docs/list/orbiting-items-3-d": { size: [640, 512], edgeToEdge: true },
   "/docs/list/reveal-image": { size: [448, 480] },
   "/docs/list/transaction-list": { size: [348, 400] },
   "/docs/text/bold-copy": { size: [220, 150] },
@@ -40,9 +42,9 @@ const framing: Record<string, PreviewFraming> = {
   "/docs/card/card-stack": { size: [350, 496] },
   "/docs/card/case-study-card": { size: [320, 424] },
   "/docs/image/tilted-cover": { size: [224, 280] },
-  // The trail's photos are 176 by 224; at full size two of them fill a tile. The wide canvas
-  // keeps the hover area across the tile once scaled.
-  "/docs/cursor/trailing-image": { size: [560, 384], maxScale: 0.6 },
+  // The trail's photos are 176 by 224; at full size two of them fill a tile. Edge to edge, the
+  // trail runs across the whole tile instead of a smaller box inside it.
+  "/docs/cursor/trailing-image": { size: [600, 480], edgeToEdge: true },
   "/docs/widget/calorie-counter": { size: [512, 330] },
   "/docs/widget/reminder-widget": { size: [512, 330] },
   "/docs/hero/shape-shifter": { size: [400, 400] },
@@ -56,8 +58,18 @@ const framing: Record<string, PreviewFraming> = {
   "/docs/motion/animated-border-trail": { size: [400, 220] },
   "/docs/motion/announcement-ribbon": { size: [500, 180] },
   "/docs/cursor/cursor-tracker": { size: [300, 330] },
-  "/docs/motion/marquee": { size: [480, 256], offsetY: 48 },
-  "/docs/navigation/sibling-focus-nav": { size: [440, 300] },
+  "/docs/motion/marquee": { size: [480, 384], edgeToEdge: true },
+  // Edge to edge: the example's own backdrop covers the tile and its content keeps its size.
+  // Each canvas is 5:4 like the tile.
+  "/docs/navigation/sibling-focus-nav": { size: [480, 384], edgeToEdge: true },
+  "/docs/text/glitch-text": { size: [560, 448], edgeToEdge: true },
+  "/docs/text/light-burst": { size: [640, 512], edgeToEdge: true },
+  "/docs/loading/split-reveal": { size: [480, 384], edgeToEdge: true },
+  "/docs/loading/vertical-tiles": { size: [560, 448], edgeToEdge: true },
+  "/docs/image/vhs-tape": { size: [560, 448], edgeToEdge: true },
+  "/docs/hero/hero-section-text-hover": { size: [440, 352], edgeToEdge: true },
+  // Room around the button for the hover stars.
+  "/docs/button/ai-button": { size: [360, 288] },
 };
 const categorySizes: Record<string, [number, number]> = {
   button: [300, 180],

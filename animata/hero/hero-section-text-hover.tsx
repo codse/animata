@@ -64,13 +64,13 @@ const HeroSectionTextHover: React.FC<HeroCardProps> = ({ className }) => {
   return (
     <div
       className={cn(
-        "storybook-fix relative min-h-[100px] w-full rounded-xl border border-border md:min-h-[200px]",
+        "storybook-fix relative flex min-h-[100px] w-full flex-col items-center justify-center rounded-xl border border-border py-6 md:min-h-[200px]",
         className,
       )}
     >
-      <div className="mb-2 flex flex-col items-center justify-center gap-3">
-        <div className="flex flex-col items-center justify-center p-6 text-[15px] font-semibold tracking-tight sm:text-lg md:text-[22px]">
-          <div className="mt-5">
+      <div className="flex flex-col items-center justify-center gap-5">
+        <div className="flex flex-col items-center justify-center gap-1 px-6 text-[15px] font-semibold tracking-tight sm:text-lg md:text-[22px]">
+          <div className="mb-2">
             <Map size={40} className="fill-foreground text-background" />
           </div>
           <div className="flex items-center justify-center gap-1">

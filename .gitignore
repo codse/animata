@@ -14,6 +14,11 @@
 /.next/
 /out/
 
+# recorded gallery previews (pnpm previews:build)
+/.preview-out/
+/.preview-review/
+/.preview-stale.json
+
 # production
 /build
 

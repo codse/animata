@@ -21,8 +21,8 @@ export const Primary: Story = {
   args: {
     initialText: "Follow",
     changeText: "Following!",
-    className: "bg-green-100 text-green-700",
-    changeTextClassName: "bg-green-700 text-green-100",
+    className: "bg-green-600 text-white dark:bg-green-500 dark:text-green-950",
+    changeTextClassName: "bg-green-900 text-green-50 dark:bg-green-200 dark:text-green-900",
     animationType: "up-to-down",
   },
   render: (args) => (

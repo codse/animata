@@ -79,7 +79,7 @@ export default function Counter({
     : String(isGoingUp ? 0 : targetValue);
 
   return (
-    <span ref={ref} className={cn("text-4xl font-bold text-foreground", className)}>
+    <span ref={ref} className={cn("text-4xl font-bold tabular-nums text-foreground", className)}>
       {initialDisplay}
     </span>
   );

@@ -12,24 +12,39 @@ interface CaseStudyCardProps extends React.HTMLAttributes<HTMLDivElement> {
 const ContentCard: React.FC<CaseStudyCardProps> = ({ title, category, image, logo }) => {
   return (
     <div
-      className="relative flex h-full flex-col items-start justify-between rounded-4xl [corner-shape:squircle] p-6"
-      style={{
-        backgroundImage: `url(${image})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-      }}
+      className="relative flex h-full w-full flex-col justify-between bg-zinc-900 p-5"
+      style={
+        image
+          ? {
+              backgroundImage: `url(${image})`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }
+          : undefined
+      }
     >
-      {image && (
-        <div className="absolute inset-0 rounded-4xl [corner-shape:squircle] bg-black/70" />
-      )}
+      {/* Darkens the photo toward the bottom, where the title sits. */}
+      <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/35 to-black/10" />
 
-      <div className="relative z-10 flex flex-col gap-1">
-        {category && <div className="text-[13px] text-white/80">{category}</div>}
-
-        {title && <div className="text-lg font-semibold leading-tight text-red-300">{title}</div>}
+      <div className="relative z-10 flex items-center justify-between gap-3">
+        {category && (
+          <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white backdrop-blur-md">
+            {category}
+          </span>
+        )}
+        {logo && (
+          <img
+            src={logo}
+            alt=""
+            className="size-8 rounded-lg object-cover [corner-shape:squircle] ring-1 ring-white/20"
+          />
+        )}
       </div>
-      {logo && (
-        <img src={logo} alt={title} className="z-10 h-9 rounded-xl [corner-shape:squircle]" />
+
+      {title && (
+        <div className="relative z-10 text-xl font-semibold leading-snug tracking-tight text-balance text-white">
+          {title}
+        </div>
       )}
     </div>
   );
@@ -59,8 +74,13 @@ const HoverRevealSlip = ({ show }: { show: React.ReactNode }) => {
         </div>
       </div>
 
-      <div className="z-1 absolute -right-4 bottom-0 flex h-48 w-14 -translate-x-10 transform items-start justify-start rounded-r-lg bg-green-600 pl-2 pt-2 text-[13px] font-semibold text-white transition-transform duration-300 ease-in-out backface-hidden group-hover/study:translate-x-0 group-hover/study:rotate-[5deg]">
-        <div className="-rotate-90 whitespace-nowrap pb-16 pr-9">CLICK TO READ</div>
+      <div className="z-1 absolute -right-4 bottom-6 flex h-44 w-14 -translate-x-10 items-start justify-end rounded-r-2xl bg-[#ffcc00] pr-1.5 pt-3 text-[12px] font-semibold tracking-wide text-zinc-900 shadow-[0_8px_20px_-8px_rgb(0_0_0/0.35)] transition-transform duration-300 ease-in-out backface-hidden group-hover/study:translate-x-0 group-hover/study:rotate-[4deg]">
+        <div className="flex items-center gap-1.5 whitespace-nowrap [writing-mode:vertical-rl]">
+          READ THE STORY
+          <span aria-hidden className="rotate-90">
+            &rarr;
+          </span>
+        </div>
       </div>
     </div>
   );

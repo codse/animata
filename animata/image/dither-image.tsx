@@ -33,10 +33,17 @@ float bayer(ivec2 p, int levels) {
   return (float(v) + 0.5) / float(1 << (2 * levels));
 }
 
+// Intro: the picture develops from the top down as uIntro runs from 0 to 1.
+float develop(vec2 frag) {
+  float y = 1.0 - frag.y / uRes.y;
+  return smoothstep(y, y + 0.35, uIntro * 1.35);
+}
+
 void main() {
   float cell = max(1.0, floor(uSize * uDpr + 0.5));
   vec2 c = floor(gl_FragCoord.xy / cell);
   float ink = inkAmount(texture(uImage, imageUv((c + 0.5) * cell)).rgb, uContrast);
+  ink *= develop((c + 0.5) * cell);
   outColor = mix(uPaper, uInk, step(bayer(ivec2(c), int(uLevels + 0.5)), ink));
 }
 `;
@@ -45,12 +52,14 @@ export default function DitherImage({
   matrix = 4,
   size = 3,
   contrast = 1,
+  intro = 1.2,
   className,
   ...props
 }: DitherImageProps) {
   return (
     <ShaderSurface
       {...props}
+      intro={intro}
       fragment={FRAGMENT}
       uniforms={{
         uSize: Math.max(1, size),

@@ -63,14 +63,15 @@ function eventTimeStart(time: string) {
   return parts[0]?.trim() ?? time;
 }
 
-function EventRow({ event }: { event: CalendarEventItem }) {
+function EventRow({ event, index }: { event: CalendarEventItem; index: number }) {
   const variant = VARIANT_STYLES[event.variant ?? "violet"];
   return (
     <li
       className={cn(
-        "flex shrink-0 gap-2 rounded-2xl [corner-shape:squircle] px-2 py-1",
+        "flex shrink-0 gap-2 rounded-2xl [corner-shape:squircle] px-2 py-1 animate-in fade-in slide-in-from-bottom-2 fill-mode-both duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none",
         variant.chip,
       )}
+      style={{ animationDelay: `${120 + index * 90}ms` }}
     >
       <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", variant.dot)} aria-hidden />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -115,7 +116,7 @@ export default function CalendarEvent({
       {visible.length > 0 ? (
         <ul className="mt-3 flex shrink-0 flex-col gap-1">
           {visible.map((event, index) => (
-            <EventRow key={`${event.title}-${index}`} event={event} />
+            <EventRow key={`${event.title}-${index}`} event={event} index={index} />
           ))}
         </ul>
       ) : (
@@ -125,7 +126,10 @@ export default function CalendarEvent({
       )}
 
       {extra > 0 ? (
-        <div className="mt-auto flex h-8 shrink-0 items-center justify-between gap-2 rounded-2xl [corner-shape:squircle] bg-muted/60 px-2">
+        <div
+          className="mt-auto flex h-8 shrink-0 items-center justify-between gap-2 rounded-2xl [corner-shape:squircle] bg-muted/60 px-2 animate-in fade-in fill-mode-both duration-500 motion-reduce:animate-none"
+          style={{ animationDelay: `${120 + visible.length * 90}ms` }}
+        >
           <p className="shrink-0 text-[13px] font-medium leading-snug text-foreground">
             +{extra} more
           </p>

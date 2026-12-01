@@ -1,0 +1,27 @@
+@layer components {
+  /* A ripple passes each square once, delayed by its distance from the clicked one. */
+  .interactive-grid-ripple {
+    animation: interactive-grid-ripple 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  @keyframes interactive-grid-ripple {
+    0% {
+      opacity: 0;
+      scale: 0.9;
+    }
+    25% {
+      opacity: 1;
+      scale: 1;
+    }
+    100% {
+      opacity: 0;
+      scale: 0.9;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .interactive-grid-ripple {
+      animation: none;
+    }
+  }
+}

@@ -21,8 +21,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {
   args: {
-    text: "iMessage text explode effect 🧨 🔥 🎃 🎉 🪅",
+    text: "Boom 🧨 🎉",
     mode: "loop",
-    className: "text-red-500",
+    className: "text-6xl font-semibold text-red-500",
   },
 };

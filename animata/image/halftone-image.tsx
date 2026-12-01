@@ -64,6 +64,12 @@ float line(float y, float halfWidth) {
   return 1.0 - smoothstep(halfWidth - aa, halfWidth + aa, d);
 }
 
+// Intro: the picture develops from the top down as uIntro runs from 0 to 1.
+float develop(vec2 frag) {
+  float y = 1.0 - frag.y / uRes.y;
+  return smoothstep(y, y + 0.35, uIntro * 1.35);
+}
+
 void main() {
   float cell = uSize * uDpr;
   vec2 frag = gl_FragCoord.xy;
@@ -87,7 +93,7 @@ void main() {
     ink = line(p.y + wave, darkness(frag) * 0.5);
   }
 
-  outColor = mix(uPaper, uInk, ink);
+  outColor = mix(uPaper, uInk, ink * develop(frag));
 }
 `;
 
@@ -96,6 +102,7 @@ export default function HalftoneImage({
   size = 8,
   angle,
   contrast = 1,
+  intro = 1.2,
   className,
   ...props
 }: HalftoneImageProps) {
@@ -103,6 +110,7 @@ export default function HalftoneImage({
   return (
     <ShaderSurface
       {...props}
+      intro={intro}
       fragment={FRAGMENT}
       uniforms={{
         uSize: Math.max(2, size),

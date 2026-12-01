@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node ./scripts/build-demo-sources.js && node ./scripts/build-docs-markdown.js && velite --watch & next dev & storybook dev -p 6006 --no-open & wait",
-    "build": "velite && node ./scripts/sync-component-dates.mjs --check && node ./scripts/build-demo-sources.js && node ./scripts/validate-demo-registry.js && node ./scripts/build-registry.js && node ./scripts/build-docs-markdown.js && node ./scripts/build-llms-txt.js && storybook build -o public/preview && next build --webpack",
+    "build": "velite && node ./scripts/sync-component-dates.mjs --check && node ./scripts/build-demo-sources.js && node ./scripts/validate-demo-registry.js && node ./scripts/build-registry.js && node ./scripts/build-docs-markdown.js && node ./scripts/build-llms-txt.js && storybook build -o public/preview && node ./scripts/build-preview-media.mjs --check --write-stale && next build --webpack",
     "start": "next start",
     "lint": "biome check .",
     "lint:fix": "biome check --fix .",
@@ -20,6 +20,9 @@
     "og:fonts:sync": "node ./scripts/sync-og-fonts.mjs",
     "og:migrate": "node ./scripts/build-og-images.mjs --migrate-from-flat",
     "og:upload": "node ./scripts/upload-og-r2.mjs",
+    "previews:build": "node ./scripts/build-preview-media.mjs",
+    "previews:check": "node ./scripts/build-preview-media.mjs --check",
+    "previews:review": "node ./scripts/preview-review.mjs",
     "animata:new": "node ./scripts/create-new.js",
     "registry:build": "node ./scripts/build-registry.js && node ./scripts/build-docs-markdown.js && node ./scripts/build-llms-txt.js",
     "shadcn:add": "npx shadcn@latest add",

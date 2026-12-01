@@ -132,7 +132,7 @@ function FluidTabsList({
     <nav
       aria-label={ariaLabel}
       className={cn(
-        "relative flex h-11 items-center overflow-visible rounded-full bg-muted p-1",
+        "relative flex h-11 items-center overflow-visible rounded-full bg-black/[0.07] p-1 dark:bg-white/[0.08]",
         className,
       )}
       {...props}
@@ -221,7 +221,7 @@ function FluidTabsTab({
       {isSelected ? (
         <motion.span
           layoutId={indicatorLayoutId}
-          className="absolute inset-0 block rounded-full bg-background shadow-sm"
+          className="absolute inset-0 block rounded-full bg-background shadow-sm dark:bg-white/[0.16]"
           transition={INDICATOR_SPRING}
           aria-hidden
         />

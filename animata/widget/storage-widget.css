@@ -1,0 +1,50 @@
+@layer components {
+  .storage-widget-cell {
+    transition:
+      opacity 200ms ease-out,
+      scale 200ms ease-out;
+  }
+
+  /* Each cell's hover area reaches halfway into the gaps around it, so moving across the grid
+     goes from cell to cell without passing through a gap that would drop the highlight. */
+  div.storage-widget-cell {
+    position: relative;
+  }
+
+  div.storage-widget-cell::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+  }
+
+  div.storage-widget-cell:hover {
+    z-index: 1;
+    scale: 1.5;
+  }
+
+  .storage-widget:has([data-storage-kind="0"]:hover)
+    [data-storage-kind]:not([data-storage-kind="0"]) {
+    opacity: 0.25;
+  }
+
+  .storage-widget:has([data-storage-kind="1"]:hover)
+    [data-storage-kind]:not([data-storage-kind="1"]) {
+    opacity: 0.25;
+  }
+
+  .storage-widget:has([data-storage-kind="2"]:hover)
+    [data-storage-kind]:not([data-storage-kind="2"]) {
+    opacity: 0.25;
+  }
+
+  .storage-widget:has([data-storage-kind="3"]:hover)
+    [data-storage-kind]:not([data-storage-kind="3"]) {
+    opacity: 0.25;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .storage-widget-cell {
+      transition: none;
+    }
+  }
+}

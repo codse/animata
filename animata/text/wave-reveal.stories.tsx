@@ -28,7 +28,7 @@ export const Primary: Story = {
     text: "Hello World",
     direction: "down",
     mode: "letter",
-    duration: "2000ms",
+    duration: "1000ms",
     delay: 0,
     blur: true,
     className: "text-foreground",

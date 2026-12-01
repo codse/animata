@@ -1,10 +1,14 @@
 "use client";
 
-import { useInView } from "motion/react";
+import { useInView, useReducedMotion } from "motion/react";
+import { useTheme } from "next-themes";
 import { Component, memo, type ReactNode, useEffect, useRef, useState } from "react";
-import { StoryRenderer } from "@/components/component-preview";
+import { preloadStory, StoryRenderer } from "@/components/component-preview";
+import { LibraryLink } from "@/components/library-transitions";
 import type { LibraryComponent } from "@/lib/component-library";
 import { getPreviewFraming, type PreviewFraming } from "@/lib/component-preview-layout";
+import { getPreviewMedia, type PreviewTheme } from "@/lib/preview-media";
+import { distanceToViewport, enqueuePreviewTask } from "@/lib/preview-scheduler";
 
 const PREVIEW_FILL = 0.84;
 const FOCUSABLE =
@@ -138,6 +142,24 @@ class PreviewBoundary extends Component<{ children: ReactNode }, { failed: boole
   }
 }
 
+/**
+ * Whether this visitor gets loops at all: not with a data saver or on a very slow connection,
+ * where the poster stands in. Read once, on the client.
+ */
+function wantsLoops() {
+  const connection = (
+    navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+  ).connection;
+  return !connection?.saveData && !/(^|-)2g$/.test(connection?.effectiveType ?? "");
+}
+
+/**
+ * Set by the preview recorder, which films the live examples themselves. Read on the client only.
+ */
+function forceLive() {
+  return document.documentElement.dataset.livePreviews === "true";
+}
+
 export const LibraryPreview = memo(function LibraryPreview({
   item,
   preserveState = false,
@@ -148,12 +170,25 @@ export const LibraryPreview = memo(function LibraryPreview({
   framing?: PreviewFraming;
 }) {
   const ref = useRef<HTMLElement>(null);
-  // Galleries reposition the same examples. Once loaded, retain their state while
-  // they move through the viewport; removed tiles still unmount normally.
-  const inView = useInView(ref, { margin: "400px", once: preserveState });
+  // Live examples and loops run only for tiles on screen, plus a short margin. Galleries that
+  // reposition the same examples can keep them once loaded.
+  const near = useInView(ref, { margin: "100px", once: preserveState });
+  // A screen ahead, the story's code starts downloading so it mounts without waiting.
+  const ahead = useInView(ref, { margin: "100% 0px", once: true });
+  const media = getPreviewMedia(item.story);
+  const reduceMotion = useReducedMotion();
+  const { resolvedTheme } = useTheme();
+  const theme: PreviewTheme = resolvedTheme === "dark" ? "dark" : "light";
+  const [loops, setLoops] = useState(true);
+  useEffect(() => setLoops(wantsLoops()), []);
+  const [recorded, setRecorded] = useState(Boolean(media));
+  // Whether the live example is mounted. It follows `wantLive` through the idle queue.
+  const [live, setLive] = useState(false);
   const [frame, setFrame] = useState<[number, number] | null>(null);
   // Undefined until measured; null when nothing could be measured, which keeps the canvas size.
   const [content, setContent] = useState<Box | null>();
+  // True once the entrance samples are taken and the frame will not move again.
+  const [settled, setSettled] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
   const {
     size: [width, height],
@@ -163,12 +198,52 @@ export const LibraryPreview = memo(function LibraryPreview({
     fill,
     maxScale = 1,
   } = framing ?? getPreviewFraming(item);
+
+  useEffect(() => {
+    if (media && forceLive()) setRecorded(false);
+  }, [media]);
+
+  // The recorder remounts an example to film its entrance from the first frame. The tile keeps
+  // its framing, so only the example starts over.
+  const [take, setTake] = useState(0);
+  useEffect(() => {
+    if (!forceLive()) return;
+    const remount = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === item.story) setTake((n) => n + 1);
+    };
+    window.addEventListener("preview:remount", remount);
+    return () => window.removeEventListener("preview:remount", remount);
+  }, [item.story]);
+
+  // A recorded tile always plays its loop; the live, interactive example is on its docs page.
+  // A tile with no recording yet is live whenever it is on screen.
+  const wantLive = !recorded && near;
+
+  // A tile with no recording mounts its example as soon as it is near, so its code loads a
+  // screen ahead. A recorded tile never loads it.
+  useEffect(() => {
+    if (ahead && !recorded) preloadStory(item.story);
+  }, [ahead, recorded, item.story]);
+
+  useEffect(() => {
+    if (wantLive === live) return;
+    if (wantLive) {
+      return enqueuePreviewTask(
+        () => setLive(true),
+        () => distanceToViewport(ref.current),
+      );
+    }
+    setLive(false);
+    setContent(undefined);
+    setSettled(false);
+  }, [wantLive, live]);
+
   // Previews answer the pointer, so a tile can be played with in place. They stay out of the tab
   // order and the accessibility tree: the tile's name is its one way in, and a grid of live
   // demos would otherwise put every button and field inside them in the tab order.
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!inView || !canvas) return;
+    if (!live || !canvas) return;
     const quiet = () => {
       for (const element of canvas.querySelectorAll<HTMLElement>(FOCUSABLE))
         if (element.tabIndex !== -1) element.tabIndex = -1;
@@ -177,7 +252,7 @@ export const LibraryPreview = memo(function LibraryPreview({
     const observer = new MutationObserver(quiet);
     observer.observe(canvas, { childList: true, subtree: true });
     return () => observer.disconnect();
-  }, [inView]);
+  }, [live]);
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
@@ -188,37 +263,56 @@ export const LibraryPreview = memo(function LibraryPreview({
     return () => observer.disconnect();
   }, []);
   // Measure what the story draws once it has rendered, then a few more times while its
-  // entrance plays, keeping the union so a growing component never outgrows its tile.
+  // entrance plays, keeping the union so a growing component never outgrows its tile. Each
+  // measurement walks the example's tree, so it goes through the idle queue too.
   useEffect(() => {
-    if (!inView || edgeToEdge) return;
+    if (!live || edgeToEdge) return;
     let box: Box | null = null;
     let tries = 0;
     let samples = 0;
     let timer: ReturnType<typeof setTimeout>;
+    let cancel = () => {};
+    const later = (task: () => void, ms: number) => {
+      timer = setTimeout(() => {
+        cancel = enqueuePreviewTask(task, () => distanceToViewport(ref.current));
+      }, ms);
+    };
     const settle = () => {
       const canvas = canvasRef.current;
-      if (canvas) box = union(box, measureContent(canvas));
-      setContent(box);
-      if (++samples < 3) timer = setTimeout(settle, 900);
+      // The first measurement only frames the opening moment: text mid-entrance is still offset
+      // or scaled, which would pull the frame off center. Settled samples replace it.
+      // A pointer on the example can open tooltips and menus; framing those would shift the
+      // example under the pointer, so the frame holds while it is hovered.
+      if (!canvas?.matches(":hover")) {
+        const measured = canvas && measureContent(canvas);
+        box = samples === 0 ? (measured ?? box) : union(box, measured);
+        setContent(box);
+      }
+      if (++samples < 3) later(settle, 900);
+      else setSettled(true);
     };
     const first = () => {
       const canvas = canvasRef.current;
       box = canvas && measureContent(canvas);
       // Stories load lazily; wait for something to draw before framing it.
       if (!box && ++tries < 30) {
-        timer = setTimeout(first, 80);
+        later(first, 80);
         return;
       }
       setContent(box);
-      timer = setTimeout(settle, 1200);
+      later(settle, 1200);
     };
-    timer = setTimeout(first, 60);
-    return () => clearTimeout(timer);
-  }, [inView, edgeToEdge]);
+    later(first, 60);
+    return () => {
+      clearTimeout(timer);
+      cancel();
+    };
+  }, [live, edgeToEdge]);
 
-  // Surfaces cover the whole tile body. Everything else shares one inner margin and is never
-  // enlarged past its real size.
-  const fit = edgeToEdge ? 1 : PREVIEW_FILL;
+  // Surfaces cover the whole tile body, with a hair of overscan so a scaled edge never leaves a
+  // light seam at the tile's rounded corners. Everything else shares one inner margin and is
+  // never enlarged past its real size.
+  const fit = edgeToEdge ? 1.01 : PREVIEW_FILL;
   const box = content ?? { x: 0, y: 0, width, height };
   const scale = !frame
     ? 0.7
@@ -228,6 +322,9 @@ export const LibraryPreview = memo(function LibraryPreview({
   // Move the measured content's center to the tile's center.
   const shiftX = content ? (width / 2 - (box.x + box.width / 2)) * scale : 0;
   const shiftY = content ? (height / 2 - (box.y + box.height / 2)) * scale : offsetY * scale;
+  const framed = content !== undefined || edgeToEdge;
+  // The recording stays up until the live example has framed itself, so a hover never flashes empty.
+  const showMedia = recorded && media && near && resolvedTheme && !(live && framed);
 
   return (
     <section
@@ -239,7 +336,35 @@ export const LibraryPreview = memo(function LibraryPreview({
       style={surface ? { background: surface } : undefined}
       aria-hidden="true"
     >
-      {inView && (
+      {showMedia &&
+        (media.video && !reduceMotion && loops ? (
+          <video
+            key={theme}
+            className="example-media"
+            src={media.video(theme)}
+            poster={media.poster(theme)}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+          />
+        ) : (
+          // biome-ignore lint/performance/noImgElement: a remote still in a static export
+          <img key={theme} className="example-media" src={media.poster(theme)} alt="" />
+        ))}
+      {/* A recording has nothing to interact with, so the whole tile opens the component's page.
+          The name above is the same link, so this one stays out of the tab order. */}
+      {recorded && media && (
+        <LibraryLink
+          href={item.href}
+          className="example-open"
+          prefetch={false}
+          tabIndex={-1}
+          aria-hidden="true"
+        />
+      )}
+      {live && (
         <div
           ref={canvasRef}
           className="example-canvas"
@@ -247,14 +372,15 @@ export const LibraryPreview = memo(function LibraryPreview({
           onClickCapture={(event) => {
             if ((event.target as Element).closest("a[href]")) event.preventDefault();
           }}
-          data-framed={content !== undefined || edgeToEdge ? "" : undefined}
+          data-framed={framed ? "" : undefined}
+          data-settled={edgeToEdge || settled ? "" : undefined}
           style={{
             width,
             height,
             transform: `translate(-50%, -50%) translate(${shiftX}px, ${shiftY}px) scale(${scale})`,
           }}
         >
-          <PreviewBoundary key={item.story}>
+          <PreviewBoundary key={`${item.story}:${take}`}>
             <StoryRenderer name={item.story} showOtherStories={false} canvasOnly />
           </PreviewBoundary>
         </div>

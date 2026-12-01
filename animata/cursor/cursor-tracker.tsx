@@ -2,6 +2,8 @@ import { useCallback, useRef } from "react";
 
 import { useMousePosition } from "@/hooks/use-mouse-position";
 
+import "./cursor-tracker.css";
+
 export default function CursorTracker() {
   const divRef = useRef<HTMLDivElement>(null);
   const infoRef = useRef<HTMLDivElement>(null);
@@ -37,9 +39,12 @@ export default function CursorTracker() {
         style={{
           transform: "translate(var(--x), var(--y))",
         }}
-        className="pointer-events-none absolute left-0 top-0 z-50 rounded-full bg-accent px-3 py-1.5 text-[13px] font-medium text-accent-foreground opacity-0 duration-0 group-hover/cursor:opacity-100"
+        className="pointer-events-none absolute left-0 top-0 z-50"
       >
-        Read more &rarr;
+        {/* A dot appears under the cursor, then unfurls into the label; it folds back on leave. */}
+        <div className="cursor-tracker-pill whitespace-nowrap rounded-full bg-accent px-3 py-1.5 text-[13px] font-medium text-accent-foreground">
+          <span className="cursor-tracker-label">Read more &rarr;</span>
+        </div>
       </div>
     </div>
   );

@@ -131,3 +131,7 @@ Use this for narrative pages with a handful of distinct chapters — a curated r
 - If a pane carries links, render them as `<a>` elements with palette-tinted focus rings.
 - No scroll hijacking — a passive scroll listener drives the optional cover scale only.
 - `prefers-reduced-motion` disables the scale animation; cards still pin.
+
+## Changelog
+
+- **2026-12**: Panes are measured correctly inside scaled containers, so the first pane starts at full size. The demo follows light and dark mode, flips the panes' colors in dark mode, and spans the full width without a backdrop.

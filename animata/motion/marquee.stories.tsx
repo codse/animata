@@ -42,7 +42,7 @@ const Content = () => {
         },
       ].map((item) => (
         <div
-          className="flex h-40 w-60 flex-1 flex-col justify-between rounded-xl border bg-card p-4 text-card-foreground shadow-sm"
+          className="flex h-40 w-60 flex-1 flex-col justify-between rounded-xl border border-foreground/10 bg-foreground/[0.07] p-4 text-card-foreground"
           key={`item-${item.content}`}
         >
           <div className="flex flex-row gap-2 text-muted-foreground">
@@ -68,7 +68,7 @@ export const Primary: Story = {
 
   render: (args) => (
     <div className="full-content relative flex h-full max-h-96 min-h-72 w-full min-w-72 items-center justify-center overflow-hidden rounded-xl bg-background">
-      <Marquee {...args}>
+      <Marquee {...args} className="items-center">
         <Content />
       </Marquee>
     </div>

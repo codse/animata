@@ -1,0 +1,1608 @@
+{
+  "button-ai-button--primary": {
+    "steps": [
+      {
+        "to": [0.5, 0.5],
+        "ms": 800
+      },
+      {
+        "wait": 2000
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "button-algolia-blue-button--primary": {
+    "steps": [
+      {
+        "to": "button",
+        "ms": 800
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 500
+      },
+      {
+        "to": "button",
+        "ms": 300
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 600
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "button-algolia-white-button--primary": {
+    "steps": [
+      {
+        "to": "button",
+        "ms": 800
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 500
+      },
+      {
+        "to": "button",
+        "ms": 300
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 600
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "button-animated-follow-button--primary": {
+    "steps": [
+      {
+        "to": "button",
+        "ms": 800
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 1400
+      },
+      {
+        "to": "button",
+        "ms": 300
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 1200
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "button-duolingo--primary": {
+    "steps": [
+      {
+        "to": "button",
+        "ms": 800
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 500
+      },
+      {
+        "to": "button",
+        "ms": 300
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 600
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "button-status-button--primary": {
+    "steps": [
+      {
+        "to": "button",
+        "ms": 800
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 2600
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "card-card-comment--primary": {
+    "steps": [
+      {
+        "to": [0.5, 0.5],
+        "ms": 800
+      },
+      {
+        "wait": 2000
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "card-card-spread--primary": {
+    "steps": [
+      {
+        "to": "label",
+        "ms": 800
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 1600
+      },
+      {
+        "to": [0.5, 0.62],
+        "ms": 600
+      },
+      {
+        "wait": 500
+      },
+      {
+        "to": "label",
+        "ms": 600
+      },
+      {
+        "wait": 200
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 1200
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "card-card-stack--primary": {
+    "steps": [
+      {
+        "to": "[aria-label='Show next card']",
+        "ms": 800
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 1300
+      },
+      {
+        "to": "[aria-label='Show next card']",
+        "ms": 300
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 1300
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "card-github-card-skew--primary": {
+    "steps": [
+      {
+        "to": [0.88, 0.85],
+        "ms": 700
+      },
+      {
+        "to": [0.5, 0.5],
+        "ms": 700
+      },
+      {
+        "to": [0.88, 0.15],
+        "ms": 700
+      },
+      {
+        "to": [0.12, 0.15],
+        "ms": 900
+      },
+      {
+        "to": [0.12, 0.85],
+        "ms": 700
+      },
+      {
+        "to": [0.5, 0.5],
+        "ms": 600
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "card-led-board--primary": {
+    "steps": [
+      {
+        "to": [0.25, 0.45],
+        "ms": 800
+      },
+      {
+        "to": [0.75, 0.4],
+        "ms": 1400
+      },
+      {
+        "to": [0.4, 0.65],
+        "ms": 1100
+      },
+      {
+        "to": [0.6, 0.5],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "cursor-trailing-image--primary": {
+    "steps": [
+      {
+        "to": [0.25, 0.35],
+        "ms": 700
+      },
+      {
+        "to": [0.75, 0.3],
+        "ms": 900
+      },
+      {
+        "to": [0.7, 0.7],
+        "ms": 800
+      },
+      {
+        "to": [0.3, 0.68],
+        "ms": 900
+      },
+      {
+        "to": [0.5, 0.45],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "graphs-bar-chart--primary": {
+    "cursor": false
+  },
+  "graphs-donut-chart--primary": {
+    "cursor": false
+  },
+  "graphs-gauge-chart--primary": {
+    "cursor": false
+  },
+  "graphs-progress--primary": {
+    "cursor": false
+  },
+  "graphs-ring-chart--primary": {
+    "cursor": false
+  },
+  "hero-hero-section-text-hover--primary": {
+    "steps": [
+      {
+        "to": [0.55, 0.53],
+        "ms": 800
+      },
+      {
+        "wait": 1400
+      },
+      {
+        "to": [0.64, 0.42],
+        "ms": 550
+      },
+      {
+        "wait": 1400
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "image-ascii-image--primary": {
+    "cursor": false
+  },
+  "image-crt-screen--primary": {
+    "cursor": false
+  },
+  "image-disclose-image--primary": {
+    "cursor": false
+  },
+  "image-dither-image--primary": {
+    "cursor": false
+  },
+  "image-glass-bubble--primary": {
+    "steps": [
+      {
+        "to": [0.25, 0.45],
+        "ms": 800
+      },
+      {
+        "to": [0.75, 0.4],
+        "ms": 1400
+      },
+      {
+        "to": [0.4, 0.65],
+        "ms": 1100
+      },
+      {
+        "to": [0.6, 0.5],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "image-halftone-image--primary": {
+    "cursor": false
+  },
+  "image-shattered-glass--primary": {
+    "steps": [
+      {
+        "to": [0.5, 0.5],
+        "ms": 800
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 2600
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "inputs-toggle-switch--primary": {
+    "steps": [
+      {
+        "to": [0.48, 0.5],
+        "ms": 800
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 900
+      },
+      {
+        "to": [0.48, 0.5],
+        "ms": 300
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 900
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "list-animatedtimeline--primary": {
+    "steps": [
+      {
+        "to": [0.5, 0.3],
+        "ms": 700
+      },
+      {
+        "to": [0.5, 0.37],
+        "ms": 300
+      },
+      {
+        "wait": 500
+      },
+      {
+        "to": [0.5, 0.57],
+        "ms": 600
+      },
+      {
+        "wait": 500
+      },
+      {
+        "to": [0.5, 0.75],
+        "ms": 600
+      },
+      {
+        "wait": 500
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "list-avatar-list--primary": {
+    "steps": [
+      {
+        "to": [0.21, 0.55],
+        "ms": 800
+      },
+      {
+        "wait": 500
+      },
+      {
+        "to": [0.33, 0.55],
+        "ms": 450
+      },
+      {
+        "wait": 500
+      },
+      {
+        "to": [0.44, 0.55],
+        "ms": 450
+      },
+      {
+        "wait": 600
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "list-flipping-cards--primary": {
+    "steps": [
+      {
+        "to": [0.6, 0.31],
+        "ms": 700
+      },
+      {
+        "to": [0.98, 0.31],
+        "ms": 1100
+      },
+      {
+        "to": [0.6, 0.6],
+        "ms": 800
+      },
+      {
+        "to": [0.98, 0.6],
+        "ms": 1100
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "list-menu-animation--primary": {
+    "steps": [
+      {
+        "to": [0.32, 0.12],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [0.32, 0.26],
+        "ms": 350
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [0.32, 0.41],
+        "ms": 350
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [0.32, 0.56],
+        "ms": 350
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [0.32, 0.71],
+        "ms": 350
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [0.32, 0.86],
+        "ms": 350
+      },
+      {
+        "wait": 300
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "list-reveal-image--primary": {
+    "steps": [
+      {
+        "to": [0.3, 0.3],
+        "ms": 700
+      },
+      {
+        "wait": 700
+      },
+      {
+        "to": [0.32, 0.55],
+        "ms": 500
+      },
+      {
+        "wait": 700
+      },
+      {
+        "to": [0.3, 0.84],
+        "ms": 500
+      },
+      {
+        "wait": 700
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "list-transaction-list--primary": {
+    "steps": [
+      {
+        "to": [0.5, 0.25],
+        "ms": 800
+      },
+      {
+        "to": [0.5, 0.49],
+        "ms": 700
+      },
+      {
+        "wait": 200
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 1800
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "loading-code--primary": {
+    "still": true
+  },
+  "loading-cookie-banner--primary": {
+    "still": true
+  },
+  "loading-list--primary": {
+    "still": true
+  },
+  "loading-receipt--primary": {
+    "still": true
+  },
+  "loading-report--primary": {
+    "still": true
+  },
+  "loading-wide-card--primary": {
+    "still": true
+  },
+  "motion-marquee--primary": {
+    "cursor": false,
+    "ms": 10000
+  },
+  "navigation-flower-menu--primary": {
+    "steps": [
+      {
+        "to": "button[aria-label]",
+        "ms": 800
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 2200
+      },
+      {
+        "to": "button[aria-label]",
+        "ms": 300
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 900
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "navigation-fluid-tabs--primary": {
+    "steps": [
+      {
+        "to": [0.23, 0.5],
+        "ms": 800
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 900
+      },
+      {
+        "to": [0.52, 0.5],
+        "ms": 600
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 900
+      },
+      {
+        "to": [0.79, 0.5],
+        "ms": 600
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 900
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "navigation-gooey-tabs--primary": {
+    "steps": [
+      {
+        "to": [0.3, 0.5],
+        "ms": 900
+      },
+      {
+        "wait": 300
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 900
+      },
+      {
+        "to": [0.7, 0.5],
+        "ms": 700
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 900
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 800
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "navigation-shift-tabs--primary": {
+    "steps": [
+      {
+        "to": [0.4, 0.5],
+        "ms": 800
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 900
+      },
+      {
+        "to": [0.63, 0.5],
+        "ms": 600
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 900
+      },
+      {
+        "to": [0.82, 0.5],
+        "ms": 600
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 900
+      },
+      {
+        "to": [0.17, 0.5],
+        "ms": 800
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 900
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "navigation-speed-dial--primary": {
+    "steps": [
+      {
+        "to": "button",
+        "ms": 800
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 1800
+      },
+      {
+        "to": "button",
+        "ms": 300
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 900
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "overlay-modal--primary": {
+    "steps": [
+      {
+        "to": "button",
+        "ms": 800
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 1600
+      },
+      {
+        "to": [0.29, 0.75],
+        "ms": 700
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 900
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "scroll-aperture-reveal--primary": {
+    "steps": [
+      {
+        "to": [0.5, 0.55],
+        "ms": 700
+      },
+      {
+        "wait": 200
+      },
+      {
+        "scroll": 1180,
+        "ms": 1600
+      },
+      {
+        "wait": 900
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "scroll-scroll-reveal--primary": {
+    "steps": [
+      {
+        "to": [0.5, 0.55],
+        "ms": 700
+      },
+      {
+        "wait": 200
+      },
+      {
+        "scroll": 12900,
+        "ms": 3000
+      },
+      {
+        "wait": 900
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "scroll-stacked-sections--primary": {
+    "steps": [
+      {
+        "to": [0.5, 0.55],
+        "ms": 700
+      },
+      {
+        "wait": 200
+      },
+      {
+        "scroll": 900,
+        "ms": 1300
+      },
+      {
+        "wait": 500
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ],
+    "rev": 3
+  },
+  "text-jumping-text-instagram--primary": {
+    "cursor": false
+  },
+  "text-light-burst--primary": {
+    "steps": [
+      {
+        "to": [0.25, 0.45],
+        "ms": 800
+      },
+      {
+        "to": [0.75, 0.4],
+        "ms": 1400
+      },
+      {
+        "to": [0.4, 0.65],
+        "ms": 1100
+      },
+      {
+        "to": [0.6, 0.5],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "text-metis-text--primary": {
+    "steps": [
+      {
+        "to": [0.5, 0.5],
+        "ms": 700
+      },
+      {
+        "wait": 700
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "text-wave-reveal--primary": {
+    "cursor": false,
+    "rev": 2
+  },
+  "widget-alarm-clock--weekday-routine": {
+    "cursor": false
+  },
+  "widget-battery--primary": {
+    "cursor": false
+  },
+  "widget-battery-level--primary": {
+    "cursor": false
+  },
+  "widget-calendar-event--workday-glance": {
+    "cursor": false
+  },
+  "widget-calorie-counter--primary": {
+    "cursor": false
+  },
+  "widget-delivery-card--out-for-delivery": {
+    "cursor": false
+  },
+  "widget-fund-widget--primary": {
+    "steps": [
+      {
+        "to": [0.45, 0.55],
+        "ms": 800
+      },
+      {
+        "wait": 200
+      },
+      {
+        "drag": [0.45, 0.3],
+        "ms": 500
+      },
+      {
+        "wait": 1000
+      },
+      {
+        "to": [0.45, 0.55],
+        "ms": 500
+      },
+      {
+        "drag": [0.45, 0.3],
+        "ms": 500
+      },
+      {
+        "wait": 1000
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "widget-mobile-detail--primary": {
+    "steps": [
+      {
+        "to": [0.3, 0.6],
+        "ms": 800
+      },
+      {
+        "wait": 900
+      },
+      {
+        "to": [0.7, 0.6],
+        "ms": 600
+      },
+      {
+        "wait": 900
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "widget-music-widget--primary": {
+    "steps": [
+      {
+        "to": "[aria-label='Play']",
+        "ms": 800
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 2200
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "widget-notes--primary": {
+    "still": true
+  },
+  "widget-reminder-widget--primary": {
+    "cursor": false
+  },
+  "widget-shopping-list--primary": {
+    "steps": [
+      {
+        "to": [0.5, 0.38],
+        "ms": 800
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 1200
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "widget-vpn-widget--connected": {
+    "steps": [
+      {
+        "to": "[role=switch]",
+        "ms": 800
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 1600
+      },
+      {
+        "to": "[role=switch]",
+        "ms": 300
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 1400
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "widget-water-tracker--morning-start": {
+    "steps": [
+      {
+        "to": "button",
+        "ms": 800
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 900
+      },
+      {
+        "to": "button",
+        "ms": 250
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 1200
+      },
+      {
+        "wait": 300
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "text-text-explode-imessage--primary": {
+    "cursor": false,
+    "ms": 3900
+  },
+  "background-diagonal-lines--primary": {
+    "cursor": false
+  },
+  "background-dot--primary": {
+    "cursor": false
+  },
+  "background-grid--primary": {
+    "cursor": false
+  },
+  "background-zigzag--primary": {
+    "cursor": false
+  },
+  "image-glass-image--primary": {
+    "cursor": false
+  },
+  "image-riso-print--primary": {
+    "cursor": false
+  },
+  "widget-score-board--primary": {
+    "cursor": false
+  },
+  "widget-sleep-tracker--primary": {
+    "cursor": false
+  },
+  "widget-storage-status--primary": {
+    "cursor": false
+  },
+  "text-cycle-text--primary": {
+    "cursor": false
+  },
+  "text-gibberish-text--primary": {
+    "cursor": false
+  },
+  "text-ticker--primary": {
+    "cursor": false
+  },
+  "widget-storage-widget--primary": {
+    "steps": [
+      {
+        "to": [0.36, 0.5],
+        "ms": 800
+      },
+      {
+        "wait": 900
+      },
+      {
+        "to": [0.49, 0.52],
+        "ms": 450
+      },
+      {
+        "wait": 900
+      },
+      {
+        "to": [0.56, 0.48],
+        "ms": 400
+      },
+      {
+        "wait": 900
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ],
+    "enter": "left",
+    "exit": "right"
+  },
+  "background-interactive-grid--primary": {
+    "steps": [
+      {
+        "to": "button:nth-of-type(5)",
+        "ms": 800
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 1600
+      },
+      {
+        "to": "button:nth-of-type(17)",
+        "ms": 600
+      },
+      {
+        "wait": 250
+      },
+      {
+        "click": true
+      },
+      {
+        "wait": 1600
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "navigation-sibling-focus-nav--primary": {
+    "enter": "left",
+    "exit": "right",
+    "steps": [
+      {
+        "to": "a:nth-of-type(1)",
+        "ms": 800
+      },
+      {
+        "wait": 900
+      },
+      {
+        "to": "a:nth-of-type(2)",
+        "ms": 500
+      },
+      {
+        "wait": 1100
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "text-glitch-text--primary": {
+    "rev": 2
+  }
+}

@@ -109,10 +109,14 @@ The presets:
   <PropsTable.Row prop="className" type="string">
     Classes on the root. Set size and aspect ratio here. `font-*` sets the typeface, `text-*` the characters, and `bg-*` the background.
   </PropsTable.Row>
+  <PropsTable.Row prop="intro" type="number" default="1.2">
+    Seconds the picture takes to develop from the top down on first view. `0` skips it. Reduced motion skips it too.
+  </PropsTable.Row>
 </PropsTable>
 
 ## Changelog
 
+- **2026-12**: New `intro`: the picture develops from the top down on first view, over 1.2 s by default; 0 turns it off.
 - **2026-11-30** — Added. A photo drawn in characters from the element's own monospace font, ordered by measured ink and dithered between neighbors so tones hold, in one ink or the photo's colors. The shared shader surface gained painted textures: canvases an effect draws itself and samples, repainted when fonts or classes change.
 
 ## Credits
