@@ -1,16 +1,14 @@
 @layer components {
-  /* Leaving: the label fades, the pill folds into a dot, then the dot drops away with a spring. */
+  /* Leaving: the pill is gone at once, ready to spring up again on the next visit. */
   .cursor-tracker-pill {
     clip-path: inset(0 calc(50% - 1rem) round 999px);
     scale: 0;
-    transition:
-      clip-path 220ms cubic-bezier(0.4, 0, 0.2, 1),
-      scale 280ms cubic-bezier(0.36, 0, 0.66, -0.56) 160ms;
+    transition: none;
   }
 
   .cursor-tracker-label {
     opacity: 0;
-    transition: opacity 120ms ease-out;
+    transition: none;
   }
 
   /* Entering: a dot springs up under the cursor, then unfurls into the label. */

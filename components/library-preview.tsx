@@ -199,6 +199,8 @@ export const LibraryPreview = memo(function LibraryPreview({
   const [frame, setFrame] = useState<[number, number] | null>(null);
   // Undefined until measured; null when nothing could be measured, which keeps the canvas size.
   const [content, setContent] = useState<Box | null>();
+  // True once the entrance samples are taken and the frame will not move again.
+  const [settled, setSettled] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
   const {
     size: [width, height],
@@ -255,6 +257,7 @@ export const LibraryPreview = memo(function LibraryPreview({
     }
     setLive(false);
     setContent(undefined);
+    setSettled(false);
   }, [wantLive, live, hovered, recorded, near]);
 
   // Previews answer the pointer, so a tile can be played with in place. They stay out of the tab
@@ -308,6 +311,7 @@ export const LibraryPreview = memo(function LibraryPreview({
         setContent(box);
       }
       if (++samples < 3) later(settle, 900);
+      else setSettled(true);
     };
     const first = () => {
       const canvas = canvasRef.current;
@@ -390,6 +394,7 @@ export const LibraryPreview = memo(function LibraryPreview({
             if ((event.target as Element).closest("a[href]")) event.preventDefault();
           }}
           data-framed={framed ? "" : undefined}
+          data-settled={edgeToEdge || settled ? "" : undefined}
           style={{
             width,
             height,

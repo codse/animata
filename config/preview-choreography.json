@@ -1109,14 +1109,11 @@
         "wait": 200
       },
       {
-        "scroll": 900,
-        "ms": 1200
+        "scroll": 1180,
+        "ms": 1600
       },
       {
-        "wait": 500
-      },
-      {
-        "wait": 300
+        "wait": 900
       },
       {
         "to": [1.12, 1.08],
@@ -1137,14 +1134,11 @@
         "wait": 200
       },
       {
-        "scroll": 600,
-        "ms": 1000
+        "scroll": 13000,
+        "ms": 3000
       },
       {
-        "wait": 500
-      },
-      {
-        "wait": 300
+        "wait": 900
       },
       {
         "to": [1.12, 1.08],
@@ -1469,7 +1463,8 @@
     ]
   },
   "text-text-explode-imessage--primary": {
-    "cursor": false
+    "cursor": false,
+    "ms": 3900
   },
   "background-diagonal-lines--primary": {
     "cursor": false
@@ -1537,7 +1532,9 @@
       {
         "wait": 300
       }
-    ]
+    ],
+    "enter": "left",
+    "exit": "right"
   },
   "background-interactive-grid--primary": {
     "steps": [
@@ -1566,6 +1563,33 @@
       },
       {
         "wait": 1600
+      },
+      {
+        "to": [1.12, 1.08],
+        "ms": 700
+      },
+      {
+        "wait": 300
+      }
+    ]
+  },
+  "navigation-sibling-focus-nav--primary": {
+    "enter": "left",
+    "exit": "right",
+    "steps": [
+      {
+        "to": "a:nth-of-type(1)",
+        "ms": 800
+      },
+      {
+        "wait": 900
+      },
+      {
+        "to": "a:nth-of-type(2)",
+        "ms": 500
+      },
+      {
+        "wait": 1100
       },
       {
         "to": [1.12, 1.08],

@@ -4,8 +4,8 @@ interface FlipTextCardProps {
 }
 
 /**
- * The title rests at the bottom of the card. On hover or focus it lifts away and the
- * description rises into the same place.
+ * The title rests at the bottom of the card. On hover or focus it slides up out of view and the
+ * description slides up into the same place.
  */
 export default function SwapTextCard({ initialText, finalText }: FlipTextCardProps) {
   return (
@@ -17,13 +17,17 @@ export default function SwapTextCard({ initialText, finalText }: FlipTextCardPro
       <h5 className="text-[13px] font-medium uppercase tracking-wide text-muted-foreground">
         Animata
       </h5>
-      <div className="grid items-end *:[grid-area:1/1]">
-        <p className="text-lg font-semibold leading-tight text-foreground transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/swap:-translate-y-3 group-hover/swap:opacity-0 group-focus-visible/swap:-translate-y-3 group-focus-visible/swap:opacity-0 motion-reduce:transition-none">
-          {initialText}
-        </p>
-        <p className="translate-y-3 text-[15px] leading-snug text-muted-foreground opacity-0 transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/swap:translate-y-0 group-hover/swap:opacity-100 group-hover/swap:delay-100 group-focus-visible/swap:translate-y-0 group-focus-visible/swap:opacity-100 motion-reduce:transition-none">
-          {finalText}
-        </p>
+      {/* A fixed window at the foot of the card: the title slides up out of it as the description
+          slides up into it. */}
+      <div className="h-32 overflow-hidden">
+        <div className="flex flex-col transition-[translate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/swap:-translate-y-32 group-focus-visible/swap:-translate-y-32 motion-reduce:transition-none">
+          <p className="flex h-32 shrink-0 items-end text-lg font-semibold leading-tight text-foreground">
+            {initialText}
+          </p>
+          <p className="flex h-32 shrink-0 items-end text-[15px] leading-snug text-muted-foreground">
+            {finalText}
+          </p>
+        </div>
       </div>
     </div>
   );

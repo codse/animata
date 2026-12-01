@@ -140,8 +140,9 @@ export default function InteractiveGrid({
       <Grid />
       <div
         className={cn(
-          // The wrapper spans the grid, so it lets the pointer through; its children still take it.
-          "pointer-events-none relative flex h-full items-center justify-center *:pointer-events-auto",
+          // The content spans the grid, so the pointer passes through to the squares; only links,
+          // buttons and fields inside it take the pointer.
+          "pointer-events-none relative flex h-full items-center justify-center [&_:is(a,button,input,select,textarea,label)]:pointer-events-auto",
           contentClassName,
         )}
       >

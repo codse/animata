@@ -254,7 +254,10 @@ async function openGallery(browser, port, theme) {
       #preview-cursor{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;
       width:22px;height:22px;transform-origin:3px 2px;transition:scale 120ms ease-out}
       #preview-cursor[data-down]{scale:.82}
-      html[data-filming] .example-frame:not([data-filming]) .example-canvas{display:none}`,
+      html[data-filming] .example-frame:not([data-filming]) .example-canvas{display:none}
+      /* Film square corners: the tile rounds the video itself, and a rounded take would carry the
+         page color into its corners as a light fringe. */
+      .collection-stage{border-radius:0!important}`,
   });
   await page.mouse.move(0, 0);
   let count = 0;
@@ -542,8 +545,10 @@ async function filmTile(page, story, plan) {
       .querySelector(`.example-frame[data-preview="${s}"]`)
       ?.scrollIntoView({ block: "center" });
   }, story);
+  // Wait until the tile has taken its framing samples: a re-frame during the take would shift
+  // the example mid-loop.
   await tile
-    .locator(".example-canvas[data-framed]")
+    .locator(".example-canvas[data-settled]")
     .waitFor({ timeout: 15000 })
     .catch(() => {});
   await page.waitForTimeout(SETTLE_MS);
@@ -567,8 +572,12 @@ async function filmTile(page, story, plan) {
   const frames = [];
   // Each story enters from its own edge and leaves by another, the same way every take.
   const random = seeded(story);
-  const entryEdge = [0, 1, 2, 3, 3, 1][Math.floor(random() * 6)];
-  const exitEdge = (entryEdge + 1 + Math.floor(random() * 3)) % 4;
+  // A plan can name its edges ("left", "right" or "bottom") when the demo reads in one direction.
+  const EDGES = { left: 0, right: 1, bottom: 2 };
+  const seededEntry = [0, 1, 2, 3, 3, 1][Math.floor(random() * 6)];
+  const seededExit = (seededEntry + 1 + Math.floor(random() * 3)) % 4;
+  const entryEdge = EDGES[plan?.enter] ?? seededEntry;
+  const exitEdge = EDGES[plan?.exit] ?? seededExit;
   const start = await resolvePoint(tile, box, offEdge(random, entryEdge));
   const exit = offEdge(random, exitEdge);
   const script = steps ? await timeline(tile, box, steps, start, random, exit) : null;

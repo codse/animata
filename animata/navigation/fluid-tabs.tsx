@@ -132,7 +132,7 @@ function FluidTabsList({
     <nav
       aria-label={ariaLabel}
       className={cn(
-        "relative flex h-11 items-center overflow-visible rounded-full bg-muted p-1 dark:bg-white/[0.08]",
+        "relative flex h-11 items-center overflow-visible rounded-full bg-black/[0.07] p-1 dark:bg-white/[0.08]",
         className,
       )}
       {...props}

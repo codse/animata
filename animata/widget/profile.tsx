@@ -6,7 +6,7 @@ export default function Profile({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "group/profile flex size-52 flex-col items-center justify-center rounded-4xl [corner-shape:squircle] bg-cyan-200 p-4 font-sans shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)] transition-shadow duration-300 hover:shadow-black/25 dark:bg-cyan-950",
+        "group/profile flex size-52 flex-col items-center justify-center rounded-4xl [corner-shape:squircle] bg-cyan-200 p-4 font-sans shadow-[0_0_0_1px_rgb(0_0_0/0.04),0_1px_1px_rgb(0_0_0/0.03),0_4px_8px_-2px_rgb(0_0_0/0.05),0_16px_32px_-12px_rgb(0_0_0/0.12)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.08),0_16px_32px_-12px_rgb(0_0_0/0.6)] dark:bg-cyan-950",
         className,
       )}
     >
