@@ -41,6 +41,15 @@ export default function CarbonAds({
     };
     const timer = hasFallback ? window.setTimeout(fail, AD_TIMEOUT) : 0;
 
+    // Carbon places each ad it receives after whichever `#_carbonads_js` is on the page at that
+    // moment. A script from the page just left keeps running after its tag is removed, so its ad
+    // can land here next to this page's own. Keep the first ad in the slot and drop any later one.
+    const dedupe = new MutationObserver(() => {
+      const ads = node.querySelectorAll(":scope > [id^='carbonads']");
+      for (let i = 1; i < ads.length; i++) ads[i].remove();
+    });
+    dedupe.observe(node, { childList: true });
+
     const script = document.createElement("script");
     script.src = `//cdn.carbonads.com/carbon.js?serve=CW7ITK77&placement=animatadesign&format=${format}`;
     script.id = "_carbonads_js";
@@ -50,6 +59,7 @@ export default function CarbonAds({
 
     return () => {
       window.clearTimeout(timer);
+      dedupe.disconnect();
       document.getElementById("_carbonads_js")?.remove();
     };
   }, [hasFallback, format]);
