@@ -49,8 +49,8 @@ const legacyBrowsePaths = {
 
 export const metadata: Metadata = {
   title: {
-    default: `Free Animated React Components | ${siteConfig.name}`,
-    template: `%s | ${siteConfig.name}`,
+    default: "Free Animated React Components | Animata",
+    template: "%s | Animata",
   },
   metadataBase: new URL(siteConfig.url),
   description: siteConfig.description,

@@ -1,7 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { DEFAULT_GROUP, DEFAULT_ITEM, itemHref } from "@/app/demo/demos";
+
+/** Only redirects to the first demo. */
+export const metadata: Metadata = { robots: { index: false, follow: true } };
 
 export default function DemoIndexPage() {
   if (DEFAULT_GROUP && DEFAULT_ITEM) {
