@@ -484,27 +484,13 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
 .collection {
   /* The same frame as the component and docs pages: wide windows center the gallery instead of
      stretching the tiles across the whole screen. */
-  padding: 0 var(--page-inset) var(--space-2xl);
+  padding: var(--space-lg) var(--page-inset) var(--space-2xl);
   container: gallery / inline-size;
 }
 html[data-browse-query] .collection {
   visibility: hidden;
 }
-/* The title, its count and the tools share one 48px row, centered on the wordmark's row. The
-   title is a label for the view, not a page heading: it stays a step under the card names' weight. */
-.collection-title {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 24px;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-/* The count is a small token beside the title, the same shade as the fields. */
+/* The gallery's count: a small token after the breadcrumb, the same shade as the fields. */
 .collection-count {
   align-self: center;
   display: inline-flex;
@@ -520,62 +506,6 @@ html[data-browse-query] .collection {
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   color: hsl(var(--muted-foreground));
-}
-/* The title as the collection picker (sidebar collapsed): the title's type, a muted chevron. */
-.collection-title-menu {
-  display: none;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  margin-left: -8px;
-  padding: 0 8px;
-  border-radius: var(--radius-control);
-  font: inherit;
-  letter-spacing: inherit;
-  color: hsl(var(--foreground));
-  transition: background-color 130ms;
-}
-.collection-title-menu svg {
-  color: hsl(var(--muted-foreground));
-}
-.collection-title-menu:hover,
-.collection-title-menu[data-state="open"] {
-  background: hsl(var(--shade-hover));
-}
-.collection-title-menu:focus-visible {
-  outline: 2px solid hsl(var(--foreground));
-  outline-offset: -2px;
-}
-/* With the sidebar on screen it lists the categories, so the row does not repeat them as tabs. */
-@media (min-width: 768px) {
-  html:not([data-sidebar="collapsed"]) .collection-filter-stack,
-  html:not([data-sidebar="collapsed"]) .collection-tools::before {
-    display: none;
-  }
-}
-.collection-filter-bars {
-  display: flex;
-  align-items: center;
-  gap: var(--space-lg);
-}
-.collection-filter-stack {
-  flex: 1;
-  min-width: 0;
-}
-.collection-tools {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: var(--space-sm);
-  height: 32px;
-  margin-left: auto;
-}
-.collection-tools::before {
-  content: "";
-  width: 1px;
-  height: 16px;
-  margin-right: var(--space-xs);
-  background: hsl(var(--border));
 }
 
 /* Sort is one quiet picker: an icon, the current order and a chevron; the options are the
@@ -621,150 +551,10 @@ html[data-browse-query] .collection {
 .collection-sort > svg:last-of-type {
   right: 8px;
 }
-/* The selected tab's count shows only on phones, where the title is hidden. */
-/* The selected tab's count (phones, where the title is hidden): the same token as the title's. */
-.t-tab-count {
-  display: none;
-  align-items: center;
-  height: 20px;
-  margin-left: 6px;
-  padding: 0 6px;
-  border-radius: 6px;
-  background: hsl(var(--shade));
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  color: hsl(var(--muted-foreground));
-}
-.collection-subsection-reveal {
-  /* Clip the height reveal only; the row bleeds 10px past each side so labels align. */
-  overflow-x: visible;
-  overflow-y: clip;
-}
-.collection-results {
-  position: relative;
-}
-/* Category tabs sit on a hairline that runs the width of the grid. The row sits under the top
-   bar with a little air, and sticks right under it. */
-.collection-filter-bars {
-  position: sticky;
-  top: var(--top-bar-height);
-  z-index: var(--layer-toolbar);
-  height: 48px;
-  /* The grid starts 16px under the row, stuck or not; the row is plain canvas, no edge. */
-  margin-bottom: var(--space-lg);
-  background: hsl(var(--background));
-}
-/* Tabs sit on a hairline, their baseline rather than a scroll effect, so the grid keeps a
-   little more room under it: with the sidebar collapsed, and on phones. */
-html[data-sidebar="collapsed"] .collection-filter-bars {
-  margin-bottom: var(--space-lg);
-  box-shadow: inset 0 -1px 0 hsl(var(--border));
-}
-/* Collapsed, the header is two 48px rows: the title, now the collection picker, with its count
-   and sort; then the category tabs, the only tabs on the page. */
-@media (min-width: 768px) {
-  html[data-sidebar="collapsed"] .collection-filter-bars:has(.collection-subsections) {
-    flex-wrap: wrap;
-    height: auto;
-    gap: 0 var(--space-sm);
-  }
-  html[data-sidebar="collapsed"]
-    .collection-filter-bars:has(.collection-subsections)
-    .collection-title {
-    flex: 1;
-    min-height: 48px;
-  }
-  html[data-sidebar="collapsed"] .collection-filter-stack {
-    order: 3;
-    flex-basis: 100%;
-  }
-  html[data-sidebar="collapsed"] .collection-tools::before {
-    display: none;
-  }
-  html[data-sidebar="collapsed"]
-    .collection-title:has(.collection-title-menu)
-    .collection-title-text {
-    display: none;
-  }
-  html[data-sidebar="collapsed"] .collection-title-menu {
-    display: inline-flex;
-  }
-}
-@media (max-width: 767px) {
-  .collection-filter-bars {
-    margin-bottom: var(--space-lg);
-    box-shadow: inset 0 -1px 0 hsl(var(--border));
-  }
-}
-.collection-subsections.t-tabs {
-  display: flex;
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  height: 48px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  background: transparent;
-  border-radius: 0;
-}
-.collection-subsections::-webkit-scrollbar {
-  display: none;
-}
-.collection-subsections .t-tab {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  height: 48px;
-  padding: 0 10px;
-  border-radius: 0;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: var(--app-ui-medium, 500);
-  color: hsl(var(--muted-foreground));
-  white-space: nowrap;
-}
-.collection-subsections .t-tab[aria-current],
-.collection-subsections .t-tab:hover {
-  color: hsl(var(--foreground));
-}
-.collection-subsections .t-tab:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: -6px;
-  border-radius: var(--radius-control);
-}
-/* The selected tab's underline: the sliding pill, cut down to a 2px rule under the label. */
-.collection-subsections .t-tabs-pill {
-  top: auto;
-  bottom: 0;
-  height: 2px;
-  border-radius: 2px 2px 0 0;
-  background: hsl(var(--foreground));
-  clip-path: inset(0 10px);
-}
 @media (max-width: 767px) {
   .workbench-crumbs .workbench-collection-crumb {
     display: none;
   }
-}
-/* Set by the gallery while tabs are hidden past that edge. */
-.collection-subsections {
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 var(--fade-start, 0px),
-    #000 calc(100% - var(--fade-end, 0px)),
-    transparent
-  );
-}
-.collection-subsections[data-fade-start] {
-  --fade-start: 32px;
-}
-.collection-subsections[data-fade-end] {
-  --fade-end: 32px;
 }
 .collection-grid {
   display: grid;
@@ -1514,57 +1304,12 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
     top: 56px;
   }
   .collection {
-    padding: 0 16px 24px;
+    padding: 16px 16px 24px;
   }
-  /* Phones: the bar names the collection, so the gallery header is one row of category tabs,
-     the count on the selected one, and sort. The title stays for screen readers. */
-  .collection-filter-bars {
-    height: auto;
-    column-gap: var(--space-sm);
-  }
-  .collection-title {
-    flex: 1;
-    min-height: 44px;
-    align-items: center;
-  }
-  .collection-filter-bars:has(.collection-subsections) .collection-title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    min-height: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .collection-subsections.t-tabs,
-  .collection-subsections .t-tab {
-    height: 44px;
-  }
-  .t-tab-count {
-    display: inline-flex;
-  }
-  .collection-filter-bars {
-    position: sticky;
-  }
-  .collection-tools {
-    gap: 0;
-    margin-right: -8px;
-  }
-  .collection-tools::before {
-    display: none;
-  }
-  .collection-tools {
-    height: 44px;
-  }
-  .collection-sort select {
-    height: 44px;
-  }
-  /* Below the 56px phone bar and the breadcrumb bar under it. */
-  .collection-filter-bars {
-    top: calc(56px + var(--top-bar-height));
-  }
-  /* Sort is icon-only on phones so the chips keep the row; the native picker shows the options. */
+  /* Sort is icon-only on phones so the trail keeps the row; the native picker shows the options. */
   .collection-sort select {
     width: 44px;
+    height: 44px;
     padding: 0;
     color: transparent;
   }
@@ -1583,8 +1328,7 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   .collection-example,
   .collection-go svg,
   .collection-category,
-  .sidebar-link,
-  .collection-title-menu {
+  .sidebar-link {
     transition: none;
   }
 }
@@ -1661,6 +1405,20 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .workbench-crumbs a:hover {
   color: hsl(var(--foreground));
 }
+/* The trail and the gallery's count; only the trail's last step shortens. */
+.workbench-bar-start {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+/* The page's own controls (a gallery's sort), then GitHub. */
+.workbench-bar-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
 .workbench-github {
   display: inline-flex;
   flex: none;
@@ -1680,6 +1438,19 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .workbench-github svg {
   width: 16px;
   height: 16px;
+}
+/* Phones keep the mark alone, so the trail and sort keep the row. */
+@media (max-width: 767px) {
+  .workbench-github {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    margin-right: -12px;
+  }
+  .workbench-github-label {
+    display: none;
+  }
 }
 .workbench-panels {
   /* One column: the title, the preview and the docs share one width, from the gutter. */

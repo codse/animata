@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, type ReactNode, use, useEffect, useMemo } from "react";
 import { ComponentPager } from "@/components/component-pager";
+import { GallerySort } from "@/components/gallery-sort";
 import { GitHubStarLink } from "@/components/github-star-link";
 import { LibraryLink as Link } from "@/components/library-transitions";
 import type { LibraryCollection } from "@/lib/component-taxonomy";
@@ -84,26 +85,38 @@ function useCurrent() {
 }
 
 /** The trail for any page: a component, a gallery, a doc, a blog post, or a standalone page. */
-function useCrumbs(): Crumb[] {
+function useCrumbs(): { crumbs: Crumb[]; count?: number } {
   const { item } = useCurrent();
   const collections = use(CollectionsContext);
   const titles = use(TitlesContext);
   const pathname = usePathname().replace(/\/$/, "") || "/";
   return useMemo(() => {
     if (item)
-      return [
-        { title: item.collectionTitle, href: item.collectionHref },
-        { title: item.categoryTitle, href: item.categoryHref },
-        { title: item.title },
-      ];
+      return {
+        crumbs: [
+          { title: item.collectionTitle, href: item.collectionHref },
+          { title: item.categoryTitle, href: item.categoryHref },
+          { title: item.title },
+        ],
+      };
+    // A gallery: its count goes beside the trail and its sort into the bar.
+    // /components lists every component, whatever its group.
+    if (pathname === "/components")
+      return {
+        crumbs: [{ title: "Components" }],
+        count: collections.reduce((sum, group) => sum + group.count, 0),
+      };
     const collection = collections.find(
       (group) => pathname === group.href || pathname.startsWith(`${group.href}/`),
     );
     if (collection) {
       const section = collection.sections.find((entry) => entry.href === pathname);
       return section
-        ? [{ title: collection.title, href: collection.href }, { title: section.title }]
-        : [{ title: collection.title }];
+        ? {
+            crumbs: [{ title: collection.title, href: collection.href }, { title: section.title }],
+            count: section.count,
+          }
+        : { crumbs: [{ title: collection.title }], count: collection.count };
     }
     // Docs and the blog: a root label, then each part of the path that is a page of its own.
     const [root, ...rest] = pathname.split("/").filter(Boolean);
@@ -116,45 +129,55 @@ function useCrumbs(): Crumb[] {
         const title = titles[href];
         if (title) crumbs.push({ title, href: href === pathname ? undefined : href });
       });
-      return crumbs;
+      return { crumbs };
     }
     const title = titles[pathname];
-    return title ? [{ title }] : [];
+    return { crumbs: title ? [{ title }] : [] };
   }, [item, collections, titles, pathname]);
 }
 
-/** One bar on every page: where you are on the left, GitHub on the right. */
+/** One bar on every page: where you are on the left; the page's sort, then GitHub, on the right. */
 export function SiteTopBar() {
-  const crumbs = useCrumbs();
+  const { crumbs, count } = useCrumbs();
   const pathname = usePathname();
   if (BARE_PATHS.test(pathname)) return null;
   return (
     <nav className="workbench-breadcrumb" aria-label="Breadcrumb">
-      <ol className="workbench-crumbs">
-        {crumbs.map((crumb, index) => {
-          const last = index === crumbs.length - 1;
-          return (
-            <li
-              key={`${index}-${crumb.title}`}
-              aria-current={last ? "page" : undefined}
-              // On phones the trail keeps only its last two steps.
-              className={index < crumbs.length - 2 ? "workbench-collection-crumb" : undefined}
-            >
-              {last ? (
-                crumb.title
-              ) : (
-                <>
-                  {crumb.href ? <Link href={crumb.href}>{crumb.title}</Link> : crumb.title}
-                  <ChevronRight size={14} aria-hidden />
-                </>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-      <GitHubStarLink source="component-bar" className="workbench-github">
-        GitHub
-      </GitHubStarLink>
+      <div className="workbench-bar-start">
+        <ol className="workbench-crumbs">
+          {crumbs.map((crumb, index) => {
+            const last = index === crumbs.length - 1;
+            return (
+              <li
+                key={crumb.href ?? crumb.title}
+                aria-current={last ? "page" : undefined}
+                // On phones the trail keeps only its last two steps.
+                className={index < crumbs.length - 2 ? "workbench-collection-crumb" : undefined}
+              >
+                {last ? (
+                  crumb.title
+                ) : (
+                  <>
+                    {crumb.href ? <Link href={crumb.href}>{crumb.title}</Link> : crumb.title}
+                    <ChevronRight size={14} aria-hidden />
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        {count !== undefined && <span className="collection-count">{count}</span>}
+      </div>
+      <div className="workbench-bar-tools">
+        {count !== undefined && <GallerySort />}
+        <GitHubStarLink
+          source="component-bar"
+          className="workbench-github"
+          aria-label="Animata on GitHub"
+        >
+          <span className="workbench-github-label">GitHub</span>
+        </GitHubStarLink>
+      </div>
     </nav>
   );
 }
