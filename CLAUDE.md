@@ -70,15 +70,21 @@ Add to the relevant `YYYY-MM.mdx`. Update tier 3 (category index table) and tier
 
 ### What warrants a changelog entry
 
+The changelog is for people who use the components. Full table: [contributing changelog](/docs/contributing/changelog).
+
 | Action | Update? |
 | --- | --- |
-| New component | All four tiers |
-| User-visible update or fix | Tiers 2–4; tier 1 if it shapes the month |
-| Landing/docs UI (site-wide) | Tiers 1–2 |
-| Major dependency upgrade | Tiers 1–2 |
-| Dependency patch bumps | No |
-| CI / GitHub Actions only | No |
+| New component or demo | All four tiers |
+| Redesign, new prop, behavior or API change | Tiers 2–4; tier 1 if it shapes the month |
+| Fix to something broken for users | One line in tier 2; tiers 3–4 |
+| New way to browse, preview, or install | Tiers 1–2 |
+| Toolchain change that affects installed code (e.g. Tailwind major) | Tiers 1–2 |
+| Small demo, spacing, or layout tweak | Tier 4 only, if worth noting |
+| Site UI polish, dependency bumps, security patches, build/deploy tooling, CI, refactors | No |
+| Analytics, ads, sign-up prompts, blog posts, guides, SEO pages | No |
 | Typo fix in docs | No |
+
+No catch-all "smaller fixes in A, B, C" lines, and implementation detail goes in tier 4. A month with nothing that qualifies gets no monthly page.
 
 ### Writing style
 
