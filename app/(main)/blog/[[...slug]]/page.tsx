@@ -61,7 +61,7 @@ export default async function BlogPage({ params }: BlogPageProps) {
   const toc = await getTableOfContents(blog.body);
 
   return (
-    <main className="relative py-6 lg:grid lg:grid-cols-[1fr_200px] lg:gap-10 lg:py-8">
+    <main className="relative pt-4 pb-6 lg:grid lg:grid-cols-[1fr_200px] lg:gap-10 lg:pb-8">
       <BlogJsonLd blog={blog} />
       <div className="mx-auto w-full min-w-0">
         <div className="space-y-2">
