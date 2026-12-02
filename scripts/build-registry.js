@@ -52,7 +52,19 @@ function parseCssBlocks(css) {
     return state.src.slice(start, state.pos).trim();
   }
 
-  function parseBody() {
+  // shadcn's `css` field takes nested objects; `@apply x y` becomes `{ "@apply x y": {} }`.
+  // Declarations outside any rule (e.g. a doc snippet of Tailwind classes) are not CSS: skip them.
+  function addDeclaration(body, head, depth) {
+    if (depth === 0) return;
+    if (head.startsWith("@")) {
+      body[head] = {};
+      return;
+    }
+    const colon = head.indexOf(":");
+    if (colon !== -1) body[head.slice(0, colon).trim()] = head.slice(colon + 1).trim();
+  }
+
+  function parseBody(depth = 0) {
     const body = {};
     while (state.pos < state.src.length) {
       skipWs();
@@ -61,15 +73,14 @@ function parseCssBlocks(css) {
       const ch = state.src[state.pos];
       if (ch === "{") {
         state.pos++;
-        body[head] = parseBody();
+        body[head] = parseBody(depth + 1);
         if (state.src[state.pos] === "}") state.pos++;
       } else if (ch === ";") {
-        const colon = head.indexOf(":");
-        if (colon !== -1) body[head.slice(0, colon).trim()] = head.slice(colon + 1).trim();
+        addDeclaration(body, head, depth);
         state.pos++;
       } else if (head) {
-        const colon = head.indexOf(":");
-        if (colon !== -1) body[head.slice(0, colon).trim()] = head.slice(colon + 1).trim();
+        addDeclaration(body, head, depth);
+        if (depth === 0 && state.pos < state.src.length) continue;
         break;
       } else {
         break;
@@ -130,10 +141,15 @@ function buildItem(mdxPath) {
     return null;
   }
 
+  if (collected.unresolved.length) {
+    throw new Error(`${rel}: imports that cannot be bundled: ${collected.unresolved.join(", ")}`);
+  }
+
+  // No `target`: the shadcn CLI then places each file under the project's own aliases (including
+  // `src/` layouts), keeping the nested animata/<category>/ folders.
   const files = collected.files.map(({ kind, target, installContent }) => ({
     path: target,
     type: kind === "hook" ? "registry:hook" : "registry:component",
-    target: `~/${target}`,
     content: installContent,
   }));
   const dependencies = collected.packageDependencies;
