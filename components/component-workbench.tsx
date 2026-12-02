@@ -22,6 +22,7 @@ export function ComponentWorkbench({
   source,
   sourceCode,
   markdownHref,
+  demos,
 }: {
   title: string;
   previewSize: [number, number];
@@ -33,6 +34,8 @@ export function ComponentWorkbench({
   source?: ReactNode;
   sourceCode?: string;
   markdownHref: string;
+  /** Links to the live demos that use this component, shown under the preview. */
+  demos?: ReactNode;
 }) {
   const Playground = getPlayground(sourceId);
   const [panel, setPanel] = useState<"guide" | "source">("guide");
@@ -102,6 +105,7 @@ export function ComponentWorkbench({
             />
           )}
         </StageProvider>
+        {demos}
         <section className="workbench-information" aria-label="Component details">
           <Tabs.Root
             value={panel}

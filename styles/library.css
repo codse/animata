@@ -1784,6 +1784,10 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
     align-self: start;
     min-width: 0;
   }
+  /* With the demo links as their own row, the rail spans them too. */
+  .workbench-panels:has(> .workbench-demos) .workbench-rail {
+    grid-row: 2 / span 3;
+  }
 }
 .workbench-rail #carbon-container {
   min-height: 0;
@@ -1820,6 +1824,10 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   width: 100%;
   min-width: 0;
 }
+/* "Used in demos" sits between the preview and the detail tabs, close to the preview. */
+.workbench-demos {
+  margin-top: -8px;
+}
 /* The detail tabs lead; Copy for AI holds the end of the same row. */
 .workbench-tabs-row {
   display: flex;
@@ -1827,6 +1835,9 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   justify-content: space-between;
   gap: var(--space-sm);
   margin-top: 24px;
+}
+.workbench-demos + .workbench-information .workbench-tabs-row {
+  margin-top: 0;
 }
 /* A split button in one outline: the page copy, a hairline, then a chevron that opens the rest. */
 .copy-for-ai {
