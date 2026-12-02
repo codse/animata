@@ -514,24 +514,6 @@
   font-size: 18px;
   color: hsl(var(--foreground));
 }
-/* Text in an article column. */
-.scene-article {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 16px;
-  padding: 48px 64px;
-}
-/* Text over a photo, with a scrim so the photo stays a photo but the text can be read. */
-.scene-photo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background:
-    linear-gradient(rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.45)),
-    url("/bg-hills.jpg") center / cover;
-  color: white;
-}
 /* A control inside a card or a form. */
 .scene-center {
   display: flex;

@@ -6,15 +6,12 @@
 export const PREVIEW_SCENES = [
   // The component on its own. Each category names it in its own terms.
   "canvas",
-  "display",
   "solo",
   "single",
   // Contexts.
   "hero",
   "tile",
   "mobile",
-  "article",
-  "photo",
   "card",
   "form",
   "grid",
@@ -23,7 +20,6 @@ export type PreviewScene = (typeof PREVIEW_SCENES)[number];
 
 const categoryScenes: Record<string, PreviewScene[]> = {
   background: ["canvas", "hero", "tile", "mobile"],
-  text: ["display", "article", "photo"],
   button: ["solo", "card", "form"],
   loading: ["solo", "card"],
   card: ["single", "grid"],

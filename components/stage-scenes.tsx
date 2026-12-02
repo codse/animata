@@ -1,15 +1,12 @@
 import {
-  Article,
   Browser,
   Cards,
   CursorClick,
   DeviceMobile,
   type Icon,
-  Image,
   Square,
   SquaresFour,
   Textbox,
-  TextT,
 } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import type { PreviewScene } from "@/lib/preview-scenes";
@@ -39,7 +36,6 @@ function SampleHeading({ eyebrow }: { eyebrow?: boolean }) {
 
 export const SCENES: Record<PreviewScene, Scene> = {
   canvas: { label: "Canvas", Icon: Square },
-  display: { label: "Display", Icon: TextT },
   solo: { label: "Solo", Icon: CursorClick },
   single: { label: "Single", Icon: Square },
   hero: {
@@ -95,33 +91,6 @@ export const SCENES: Record<PreviewScene, Scene> = {
     ),
   },
   mobile: { label: "Mobile", Icon: DeviceMobile, frame: 390, frameHeight: 844 },
-  article: {
-    label: "Article",
-    Icon: Article,
-    size: ([width, height]) => [Math.max(width, 720), height + 300],
-    render: (specimen) => (
-      <article className="scene scene-article">
-        <span className="scene-eyebrow">Product update</span>
-        <div className="scene-slot">{specimen}</div>
-        <p className="scene-text">
-          Sample copy under the effect shows how it sits in a page: next to body text, at the width
-          of a column, with the rhythm of the paragraphs around it.
-        </p>
-        <p className="scene-text">A second paragraph keeps the page going below it.</p>
-      </article>
-    ),
-  },
-  photo: {
-    label: "Photo",
-    Icon: Image,
-    size: ([width, height]) => [Math.max(width + 160, 720), Math.max(height + 120, 420)],
-    render: (specimen) => (
-      // Dark-mode styles apply inside, as they would on a dark image.
-      <div className="scene scene-photo dark">
-        <div className="scene-slot">{specimen}</div>
-      </div>
-    ),
-  },
   card: {
     label: "Card",
     Icon: Cards,
