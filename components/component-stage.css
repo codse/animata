@@ -1,5 +1,6 @@
 /* One object: a shade tray holding the preview, with the props in the same tray under it. */
 .component-stage {
+  container: tray / inline-size;
   --stage-height: clamp(500px, 68svh, 720px);
   position: relative;
   display: grid;
@@ -44,15 +45,9 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  height: 44px;
-  /* Its edges line up with the canvas under it. */
-  margin: 16px 24px;
-  padding-inline: 6px;
-  border: 1px solid hsl(var(--border));
-  border-radius: 12px;
-  /* biome-ignore lint/correctness/noUnknownProperty: corner-shape is new; browsers without it keep the round corner. */
-  corner-shape: squircle;
-  background: hsl(var(--background));
+  /* On the tray, as tall as the props header under the preview. */
+  height: 48px;
+  padding-inline: 8px;
   font-size: var(--app-ui-label-size, 13px);
   line-height: var(--app-ui-label-line, 16px);
   font-weight: var(--app-ui-medium, 500);
@@ -83,7 +78,7 @@
 .stage-icon:hover,
 .stage-toggle:hover,
 .stage-view button:hover {
-  background: hsl(var(--shade));
+  background: hsl(var(--shade-hover));
   color: hsl(var(--foreground));
 }
 /* On reads as ink, the way a browser shows the device it emulates. */
@@ -92,9 +87,11 @@
 .stage-view button[aria-pressed="true"] {
   color: hsl(var(--foreground));
 }
+/* Selected reads as raised off the tray, like the fields in the props. */
 .stage-toggle[aria-pressed="true"],
 .stage-view button[aria-pressed="true"] {
-  background: hsl(var(--shade));
+  background: hsl(var(--raised, var(--background)));
+  box-shadow: var(--elevation-raise);
 }
 .stage-view {
   display: inline-flex;
@@ -103,20 +100,22 @@
 .stage-view button {
   width: 32px;
 }
-.stage-address {
-  overflow: hidden;
-  min-width: 0;
-  padding-inline: 4px;
-  font-size: 14px;
-  font-weight: 400;
-  color: hsl(var(--foreground));
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.stage-scale {
+.stage-size {
   flex: none;
-  font-family: var(--font-mono);
+  padding-inline: 6px;
+  font-size: 13px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+}
+/* The zoom is a quiet tag, so it reads as a state of the view rather than a value to edit. */
+.stage-zoom {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: hsl(var(--shade-strong));
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: hsl(var(--muted-foreground));
 }
 .stage-controls-group {
@@ -144,23 +143,16 @@
   aspect-ratio: 644 / 332;
   place-items: center;
   min-height: 0;
-  margin: 0 24px 24px;
+  margin: 24px;
   overflow: hidden;
 }
 /* A phone-width stage: a taller canvas and a thinner frame, so a component keeps most of its
    size instead of shrinking into a short strip. */
 @container stage (max-width: 560px) {
-  .stage-controls {
-    margin: 12px;
-  }
-  /* No room for a path that would show as an ellipsis. */
-  .stage-address {
-    display: none;
-  }
   .stage-canvas {
     aspect-ratio: 4 / 5;
     max-height: 60svh;
-    margin: 0 12px 12px;
+    margin: 12px;
   }
 }
 /* One row as tall as the canvas, so the frame's percentage height resolves and it scrolls inside
@@ -601,7 +593,7 @@
   background: rgb(0 0 0 / 0.4);
 }
 .component-stage[data-expanded] {
-  --stage-height: calc(100svh - 32px - 8px - 76px - 24px);
+  --stage-height: calc(100svh - 32px - 8px - 48px - 48px);
   position: fixed;
   inset: 16px;
   z-index: 61;
@@ -619,4 +611,22 @@
 }
 :root[data-stage-expanded] {
   overflow: hidden;
+}
+/* A phone shows the page at its own width, so the width presets, the drag grip, the size, and the
+   zoom have nothing to tell; the bar keeps the scenes and the actions. */
+@container tray (max-width: 568px) {
+  .stage-widths,
+  .stage-handle,
+  .stage-size,
+  .stage-zoom {
+    display: none;
+  }
+}
+/* The window fills the canvas on a phone, so the canvas is its edge; an outline of its own would
+   be cut off at the canvas's side. */
+@container tray (max-width: 568px) {
+  .stage-frame {
+    outline: 0;
+    border-radius: 0;
+  }
 }

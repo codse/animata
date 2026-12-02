@@ -354,7 +354,12 @@ export function ComponentStage({
   // Copy code copies the component's source; a playground's usage snippet is the fallback.
   const copyCode = () => details?.source ?? getCode?.();
   const showPanel = Boolean(panel);
-  const percent = Math.round(scale * 100);
+  const readout: [number, number] | undefined = framed
+    ? canvasWidth > 0
+      ? [frameWidth, Math.round(device?.frameHeight ?? canvasBox.height)]
+      : undefined
+    : sceneSize;
+  const zoom = Math.round((framed ? deviceScale : scale) * 100);
   const specimen = (
     <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
       <div key={`${revision}-${replayKey}`} className="stage-specimen">
@@ -378,114 +383,112 @@ export function ComponentStage({
         data-panel={showPanel ? "open" : "closed"}
         aria-label={`${details?.title ?? "Component"} preview`}
       >
-        <div className="stage-area">
-          {/* One framed bar, like a browser's: the view and the component's address on the left,
-            what you do with it on the right. */}
-          <TooltipProvider delayDuration={300}>
-            <div className="stage-controls">
-              <div className="stage-controls-group stage-controls-address">
-                {responsive && (
-                  <div className="stage-view" role="group" aria-label="Window width">
-                    {(Object.keys(VIEWS) as View[]).map((key) => {
-                      const { label, width, Icon } = VIEWS[key];
-                      return (
-                        <Tip
-                          key={key}
-                          label={Number.isFinite(width) ? `${label}, ${width}px` : label}
+        {/* The controls sit on the tray above the preview, like the props below it: the view on the
+          left, what you do with it on the right. */}
+        <TooltipProvider delayDuration={300}>
+          <div className="stage-controls">
+            <div className="stage-controls-group stage-controls-address">
+              {responsive && (
+                <div className="stage-view stage-widths" role="group" aria-label="Window width">
+                  {(Object.keys(VIEWS) as View[]).map((key) => {
+                    const { label, width, Icon } = VIEWS[key];
+                    return (
+                      <Tip
+                        key={key}
+                        label={Number.isFinite(width) ? `${label}, ${width}px` : label}
+                      >
+                        <button
+                          type="button"
+                          aria-label={label}
+                          aria-pressed={dragged === undefined && view === key}
+                          onClick={() => pickView(key)}
                         >
-                          <button
-                            type="button"
-                            aria-label={label}
-                            aria-pressed={dragged === undefined && view === key}
-                            onClick={() => pickView(key)}
-                          >
-                            <Icon size={16} aria-hidden />
-                          </button>
-                        </Tip>
-                      );
-                    })}
-                  </div>
-                )}
-                {scenes.length > 0 && (
-                  <div className="stage-view" role="group" aria-label="Preview">
-                    {scenes.map((key) => {
-                      const { label, Icon } = SCENES[key];
-                      return (
-                        <Tip key={key} label={label}>
-                          <button
-                            type="button"
-                            aria-label={label}
-                            aria-pressed={scene === key}
-                            onClick={() => pickScene(key)}
-                          >
-                            <Icon size={16} aria-hidden />
-                          </button>
-                        </Tip>
-                      );
-                    })}
-                  </div>
-                )}
-                {details?.sourceId && (
-                  <span className="stage-address" title={`/${details.sourceId}`}>
-                    /{details.sourceId}
-                  </span>
-                )}
-                {framed
-                  ? canvasWidth > 0 && (
-                      <span className="stage-scale">
-                        {frameWidth}px
-                        {deviceScale < 1 && ` · ${Math.round(deviceScale * 100)}%`}
-                      </span>
-                    )
-                  : percent < 100 && <span className="stage-scale">{percent}%</span>}
-              </div>
-              <div className="stage-controls-group">
-                {details?.slow && (
-                  <button
-                    type="button"
-                    className="stage-toggle"
-                    aria-pressed={slow}
-                    onClick={() => setSlow((value) => !value)}
-                  >
-                    Slow
-                  </button>
-                )}
-                {details?.reduceMotion && (
-                  <button
-                    type="button"
-                    className="stage-toggle"
-                    aria-pressed={reduceMotion}
-                    onClick={() => setReduceMotion((value) => !value)}
-                  >
-                    Reduce motion
-                  </button>
-                )}
-                <Tip label={expanded ? "Exit full screen" : "Full screen"}>
-                  <button
-                    type="button"
-                    className="stage-icon"
-                    aria-label="Full screen"
-                    aria-pressed={expanded}
-                    onClick={toggleExpanded}
-                  >
-                    {expanded ? (
-                      <CornersIn size={16} aria-hidden />
-                    ) : (
-                      <CornersOut size={16} aria-hidden />
-                    )}
-                  </button>
-                </Tip>
-                <Tip label="Replay">
-                  <button type="button" className="stage-icon" onClick={replay} aria-label="Replay">
-                    <ArrowCounterClockwise size={16} aria-hidden />
-                  </button>
-                </Tip>
-                <Tip label="Copy code">
-                  <CopyCodeButton getCode={copyCode} onFail={setUnCopied} />
-                </Tip>
-              </div>
+                          <Icon size={16} aria-hidden />
+                        </button>
+                      </Tip>
+                    );
+                  })}
+                </div>
+              )}
+              {scenes.length > 0 && (
+                <div className="stage-view" role="group" aria-label="Preview">
+                  {scenes.map((key) => {
+                    const { label, Icon } = SCENES[key];
+                    return (
+                      <Tip key={key} label={label}>
+                        <button
+                          type="button"
+                          aria-label={label}
+                          aria-pressed={scene === key}
+                          onClick={() => pickScene(key)}
+                        >
+                          <Icon size={16} aria-hidden />
+                        </button>
+                      </Tip>
+                    );
+                  })}
+                </div>
+              )}
+              {/* What the component is rendered at, and how far it is shrunk to fit. */}
+              {readout && (
+                <span className="stage-size">
+                  {readout[0]} × {readout[1]}
+                </span>
+              )}
+              {zoom < 100 && (
+                <span className="stage-zoom" title="Shrunk to fit the stage">
+                  {zoom}%
+                </span>
+              )}
             </div>
-          </TooltipProvider>
+            <div className="stage-controls-group">
+              {details?.slow && (
+                <button
+                  type="button"
+                  className="stage-toggle"
+                  aria-pressed={slow}
+                  onClick={() => setSlow((value) => !value)}
+                >
+                  Slow
+                </button>
+              )}
+              {details?.reduceMotion && (
+                <button
+                  type="button"
+                  className="stage-toggle"
+                  aria-pressed={reduceMotion}
+                  onClick={() => setReduceMotion((value) => !value)}
+                >
+                  Reduce motion
+                </button>
+              )}
+              <Tip label={expanded ? "Exit full screen" : "Full screen"}>
+                <button
+                  type="button"
+                  className="stage-icon"
+                  aria-label="Full screen"
+                  aria-pressed={expanded}
+                  onClick={toggleExpanded}
+                >
+                  {expanded ? (
+                    <CornersIn size={16} aria-hidden />
+                  ) : (
+                    <CornersOut size={16} aria-hidden />
+                  )}
+                </button>
+              </Tip>
+              <Tip label="Replay">
+                <button type="button" className="stage-icon" onClick={replay} aria-label="Replay">
+                  <ArrowCounterClockwise size={16} aria-hidden />
+                </button>
+              </Tip>
+              <Tip label="Copy code">
+                <CopyCodeButton getCode={copyCode} onFail={setUnCopied} />
+              </Tip>
+            </div>
+          </div>
+        </TooltipProvider>
+        <div className="stage-area">
           <div
             className="stage-canvas"
             ref={canvas}
