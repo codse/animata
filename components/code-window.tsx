@@ -1,7 +1,7 @@
 "use client";
 
 import { Children, type KeyboardEvent, type ReactNode, useId, useRef, useState } from "react";
-import { useComponentFiles } from "@/components/component-files";
+import { useComponentFiles } from "@/components/component-files-context";
 
 /** Files longer than this open folded, so a page of steps does not become a wall of source. */
 const FOLD_AFTER = 24;

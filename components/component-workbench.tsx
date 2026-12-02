@@ -10,7 +10,7 @@ import {
   NO_DEPENDENCIES,
   type SourceDependencies,
   type SourceFile,
-} from "@/components/component-files";
+} from "@/components/component-files-context";
 import { StoryRenderer } from "@/components/component-preview";
 import { ComponentStage, StageProvider } from "@/components/component-stage";
 import { CopyForAI } from "@/components/copy-for-ai";
