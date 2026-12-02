@@ -32,7 +32,7 @@ const SLOW_RATE = 0.25;
  * meant to show (lg, md, below sm), so the layout matches what a visitor on that device gets.
  */
 const VIEWS = {
-  desktop: { width: 1280, label: "Desktop", Icon: Monitor },
+  desktop: { width: Number.POSITIVE_INFINITY, label: "Desktop", Icon: Monitor },
   tablet: { width: 768, label: "Tablet", Icon: DeviceTablet },
   phone: { width: 390, label: "Phone", Icon: DeviceMobile },
 } as const;
@@ -102,6 +102,74 @@ function useFitScale(
     return () => observer.disconnect();
   }, [canvas, width, height, enabled]);
   return scale;
+}
+
+const MIN_FRAME = 320;
+
+/** Tracks an element's width. */
+function useElementWidth(target: React.RefObject<HTMLElement | null>, enabled: boolean) {
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const element = target.current;
+    if (!element || !enabled) return;
+    const measure = () => setWidth(element.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [target, enabled]);
+  return width;
+}
+
+/**
+ * The grip on the frame's right edge. The frame stays centred, so the pointer moves one edge and
+ * the width changes twice as much. Arrow keys step it by 10px (50px with Shift).
+ */
+function ResizeHandle({
+  width,
+  max,
+  onResize,
+}: {
+  width: number;
+  max: number;
+  onResize: (width: number) => void;
+}) {
+  const start = useRef<{ x: number; width: number }>(undefined);
+  const clamp = (value: number) => Math.round(Math.max(MIN_FRAME, Math.min(value, max)));
+  return (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Preview width"
+      aria-valuemin={MIN_FRAME}
+      aria-valuemax={max}
+      aria-valuenow={width}
+      tabIndex={0}
+      className="stage-handle"
+      onPointerDown={(event) => {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        start.current = { x: event.clientX, width };
+      }}
+      onPointerMove={(event) => {
+        if (!start.current) return;
+        onResize(clamp(start.current.width + (event.clientX - start.current.x) * 2));
+      }}
+      onPointerUp={() => {
+        start.current = undefined;
+      }}
+      onPointerCancel={() => {
+        start.current = undefined;
+      }}
+      onKeyDown={(event) => {
+        const step = event.shiftKey ? 50 : 10;
+        if (event.key === "ArrowLeft") onResize(clamp(width - step));
+        else if (event.key === "ArrowRight") onResize(clamp(width + step));
+        else return;
+        event.preventDefault();
+        event.stopPropagation();
+      }}
+    />
+  );
 }
 
 /** Icon buttons say what they do on hover and focus, below the button. */
@@ -181,18 +249,23 @@ export function ComponentStage({
   const [reduceMotion, setReduceMotion] = useState(false);
   const responsive = Boolean(details?.responsive);
   const [view, setView] = useState<View>("desktop");
+  // A width dragged by hand replaces the preset until a preset is picked again.
+  const [dragged, setDragged] = useState<number>();
   const [panelHidden, setPanelHidden] = useState(false);
   const [unCopied, setUnCopied] = useState<string>();
   const canvas = useRef<HTMLDivElement>(null);
   const scale = useFitScale(canvas, size, !responsive);
-  // A window width keeps its layout and shrinks to fit a stage narrower than that width.
-  const frameWidth = VIEWS[view].width;
-  // At Desktop the whole component fits, as on a monitor; Tablet and Phone scroll like the device.
-  const frameScale = useFitScale(
-    canvas,
-    [frameWidth, view === "desktop" ? size[1] : 0],
-    responsive,
+  // The frame renders at full size, never scaled: Desktop fills the stage, Tablet and Phone are
+  // their device widths, and the handle on its edge drags any width in between.
+  // The handle needs room beside the frame, so the widest frame stops short of the canvas edge.
+  const canvasWidth = Math.max(0, useElementWidth(canvas, responsive) - 24);
+  const frameWidth = Math.round(
+    Math.min(Math.max(MIN_FRAME, dragged ?? VIEWS[view].width), canvasWidth),
   );
+  const pickView = (key: View) => {
+    setDragged(undefined);
+    setView(key);
+  };
   // Slow playback follows the viewport, which moves into a new frame when the width changes.
   const [viewportNode, setViewportNode] = useState<HTMLDivElement | null>(null);
   useSlowPlayback(viewportNode, slow);
@@ -221,7 +294,7 @@ export function ComponentStage({
   // Copy code copies the component's source; a playground's usage snippet is the fallback.
   const copyCode = () => details?.source ?? getCode?.();
   const showPanel = Boolean(panel) && !panelHidden;
-  const percent = Math.round((responsive ? frameScale : scale) * 100);
+  const percent = Math.round(scale * 100);
   const specimen = (
     <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
       <div key={`${revision}-${replayKey}`} className="stage-specimen">
@@ -252,12 +325,15 @@ export function ComponentStage({
                   {(Object.keys(VIEWS) as View[]).map((key) => {
                     const { label, width, Icon } = VIEWS[key];
                     return (
-                      <Tip key={key} label={`${label}, ${width}px`}>
+                      <Tip
+                        key={key}
+                        label={Number.isFinite(width) ? `${label}, ${width}px` : label}
+                      >
                         <button
                           type="button"
                           aria-label={label}
-                          aria-pressed={view === key}
-                          onClick={() => setView(key)}
+                          aria-pressed={dragged === undefined && view === key}
+                          onClick={() => pickView(key)}
                         >
                           <Icon size={16} aria-hidden />
                         </button>
@@ -286,13 +362,9 @@ export function ComponentStage({
                   Reduce motion
                 </button>
               )}
-              {responsive ? (
-                <span className="stage-scale">
-                  {frameWidth}px{percent < 100 && ` · ${percent}%`}
-                </span>
-              ) : (
-                percent < 100 && <span className="stage-scale">{percent}%</span>
-              )}
+              {responsive
+                ? canvasWidth > 0 && <span className="stage-scale">{frameWidth}px</span>
+                : percent < 100 && <span className="stage-scale">{percent}%</span>}
             </div>
             <div className="stage-controls-group">
               <Tip label="Copy code">
@@ -318,15 +390,10 @@ export function ComponentStage({
           {responsive ? (
             // A real window at the chosen width, so the component's breakpoints fire as they
             // would on that device. It scrolls inside, like the device would.
-            <div className="stage-fit" style={{ width: frameWidth * frameScale }}>
+            <div className="stage-fit" style={{ width: frameWidth }}>
               <PreviewFrame
-                title={`${details?.title ?? "Component"} at ${VIEWS[view].label.toLowerCase()} width`}
+                title={`${details?.title ?? "Component"} at ${frameWidth}px wide`}
                 className="stage-frame"
-                style={{
-                  width: frameWidth,
-                  height: `calc(100% / ${frameScale})`,
-                  transform: frameScale < 1 ? `scale(${frameScale})` : undefined,
-                }}
               >
                 <div
                   ref={setViewportNode}
@@ -336,6 +403,11 @@ export function ComponentStage({
                   {specimen}
                 </div>
               </PreviewFrame>
+              <ResizeHandle
+                width={frameWidth}
+                max={canvasWidth}
+                onResize={(width) => setDragged(width)}
+              />
             </div>
           ) : (
             <div className="stage-fit" style={{ width: size[0] * scale, height: size[1] * scale }}>
