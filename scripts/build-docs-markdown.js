@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { collectComponentFiles } from "../lib/component-files.mjs";
 
 const ROOT = process.cwd();
 const DOCS_DIR = path.join(ROOT, "content", "docs");
@@ -45,6 +46,20 @@ function parseFrontmatter(src) {
     data[key] = value;
   }
   return { data, body: normalized.slice(match[0].length).replace(/^\n+/, "") };
+}
+
+/** Every file the component installs, each under its install path, as the CLI writes it. */
+function resolveComponentFiles(mdx, category, name) {
+  if (!mdx.includes("<ComponentFiles")) return mdx;
+  const collected = collectComponentFiles({ root: ROOT, category, name });
+  if ("error" in collected) return mdx.replace(/<ComponentFiles\s*\/>/g, "");
+  const blocks = collected.files.map(({ target, installContent }) => {
+    const longest = Math.max(0, ...(installContent.match(/`+/g) ?? []).map((run) => run.length));
+    const fence = "`".repeat(Math.max(3, longest + 1));
+    return `\`${target}\`\n\n${fence}${path.extname(target).slice(1)}\n${installContent.trimEnd()}\n${fence}`;
+  });
+  const text = `Create these files and paste in the code:\n\n${blocks.join("\n\n")}`;
+  return mdx.replace(/<ComponentFiles\s*\/>/g, () => text);
 }
 
 function resolveSourceBlocks(mdx) {
@@ -135,7 +150,7 @@ function toMarkdown(mdxPath) {
   const name = parts[parts.length - 1].replace(/\.mdx$/, "");
   const slug = `${category}/${name}`;
 
-  const resolved = resolveSourceBlocks(body);
+  const resolved = resolveComponentFiles(resolveSourceBlocks(body), category, name);
   const stripped = stripJsx(resolved, { siteUrl: SITE_URL });
 
   const header = [

@@ -17,91 +17,10 @@ The registry item installs the `split-reveal/` modules, `split-reveal.css`, and 
 ### Manual
 
 <Steps>
-<Step>Copy shared hooks</Step>
 
-```jsx file=<rootDir>/hooks/use-lock-body.ts
+<Step>Copy the source files</Step>
 
-```
-
-```jsx file=<rootDir>/hooks/use-prefers-reduced-motion.ts
-
-```
-
-<Step>Run the following command</Step>
-
-It will create `split-reveal.tsx`, the co-located `split-reveal/` modules, and `split-reveal.css` inside `components/animata/loading`.
-
-```bash
-mkdir -p components/animata/loading/split-reveal && touch components/animata/loading/split-reveal.tsx components/animata/loading/split-reveal.css
-```
-
-<Step>Paste the code</Step>{" "}
-
-```jsx file=<rootDir>/animata/loading/split-reveal.css
-
-```
-
-```jsx file=<rootDir>/animata/loading/split-reveal.tsx
-
-```
-
-Then paste each module into `split-reveal/` under the same file name:
-
-```tsx file=<rootDir>/animata/loading/split-reveal/index.tsx
-
-```
-
-```tsx file=<rootDir>/animata/loading/split-reveal/images.tsx
-
-```
-
-```tsx file=<rootDir>/animata/loading/split-reveal/preload-images.ts
-
-```
-
-```tsx file=<rootDir>/animata/loading/split-reveal/types.ts
-
-```
-
-```tsx file=<rootDir>/animata/loading/split-reveal/task.tsx
-
-```
-
-```tsx file=<rootDir>/animata/loading/split-reveal/context.tsx
-
-```
-
-```tsx file=<rootDir>/animata/loading/split-reveal/overlay.tsx
-
-```
-
-```tsx file=<rootDir>/animata/loading/split-reveal/progress.tsx
-
-```
-
-```tsx file=<rootDir>/animata/loading/split-reveal/progress-count.tsx
-
-```
-
-```tsx file=<rootDir>/animata/loading/split-reveal/progress-slot.tsx
-
-```
-
-```tsx file=<rootDir>/animata/loading/split-reveal/progress-track.tsx
-
-```
-
-```tsx file=<rootDir>/animata/loading/split-reveal/root.tsx
-
-```
-
-```tsx file=<rootDir>/animata/loading/split-reveal/execute-task.ts
-
-```
-
-```tsx file=<rootDir>/animata/loading/split-reveal/shutter.tsx
-
-```
+<ComponentFiles />
 
 </Steps>
 

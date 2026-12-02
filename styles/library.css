@@ -2061,6 +2061,84 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .workbench-source figure {
   margin-top: 0;
 }
+/* The files a component installs: a summary over the Source tab, and the manual install step. */
+.component-files-summary {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.component-files-head,
+.component-files-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.component-files-actions {
+  justify-content: flex-start;
+  margin-top: 12px;
+}
+.component-files-head p,
+.component-files-needs {
+  margin: 0;
+  color: hsl(var(--muted-foreground));
+}
+.component-files-needs a {
+  color: hsl(var(--foreground));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.component-files-copy {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-inner);
+  font-size: var(--app-ui-label-size, 13px);
+  line-height: var(--app-ui-label-line, 16px);
+  font-weight: var(--app-ui-medium, 500);
+  color: hsl(var(--foreground));
+  transition: background-color 150ms ease;
+}
+.component-files-copy svg {
+  color: hsl(var(--muted-foreground));
+}
+.component-files-copy:hover {
+  background: hsl(var(--shade-hover));
+}
+.component-files-copy:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+.component-files-list {
+  display: grid;
+  gap: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid hsl(var(--border));
+}
+.component-files-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+}
+.component-files-list li + li {
+  border-top: 1px solid hsl(var(--border));
+}
+.component-files .component-files-needs {
+  margin-top: 12px;
+}
 @media (max-width: 600px) {
   .workbench-breadcrumb {
     padding-inline: 16px;

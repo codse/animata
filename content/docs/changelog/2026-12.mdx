@@ -14,6 +14,8 @@ Gallery tiles now play a short recording of each component, in the page's light 
 
 On phones and narrow windows, the preview now sits right under the title and opens at phone width, so components show close to their real size instead of shrinking to a third of it.
 
+The Source tab now shows every file a component installs, not only its main file, each labeled with the path it goes to in your project, with a button that copies them all. Manual installation lists the same files and points to the Source tab, so the steps always match what the CLI installs. Before, a few pages left out a stylesheet or helper file, and copied code did not compile.
+
 ## Improved components
 
 <ChangeLogComponents>
@@ -72,4 +74,3 @@ Battery, Calendar Event, Delivery Card, Alarm Clock, Reminder Widget, and Storag
 - **Storage Widget** keeps its highlight while the pointer moves between cells.
 - **Stacked Sections** measures its panes correctly inside scaled containers, so the first pane starts at full size.
 - **Interactive Grid** squares take clicks anywhere over the grid, including under the centered content.
-- **Manual installation** for Cursor Tracker, Storage Widget, and Split Reveal now lists every file the CLI installs, so copied code compiles.

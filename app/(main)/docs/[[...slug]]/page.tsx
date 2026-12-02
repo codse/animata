@@ -1,11 +1,10 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ChevronRightIcon, ExternalLinkIcon } from "@radix-ui/react-icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import NavMenu from "@/app/(main)/docs/[[...slug]]/nav-menu";
 import CarbonAds from "@/components/ads";
+import { SourceSummary } from "@/components/component-files";
 import { ComponentWorkbench } from "@/components/component-workbench";
 import { DocDemoLinks } from "@/components/doc-demo-links";
 import { DocJsonLd } from "@/components/doc-json-ld";
@@ -16,7 +15,7 @@ import { DashboardTableOfContents } from "@/components/toc";
 import { badgeVariants } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { siteConfig } from "@/config/site";
-import { collectComponentFiles } from "@/lib/component-files.mjs";
+import { collectComponentFiles, extractNpmDependencies } from "@/lib/component-files.mjs";
 import { getComponentLibrary } from "@/lib/component-library";
 import { getPreviewSize, getStageSupport } from "@/lib/component-preview-layout";
 import { buildDocMetadata } from "@/lib/metadata";
@@ -48,23 +47,42 @@ function getMdxFilePath(doc: PublishedDoc) {
   return `content/${doc.path}.mdx`;
 }
 
+/** A fence longer than any run of backticks in the file, so the code can't close it early. */
+function fence(content: string) {
+  const longest = Math.max(0, ...(content.match(/`+/g) ?? []).map((run) => run.length));
+  return "`".repeat(Math.max(4, longest + 1));
+}
+
 /**
- * Every file the component needs, primary component first: what the Installation section lists,
- * plus the files those import from beside them. The shadcn registry is built from the same list.
+ * Every file the component installs, main file first, at the path it goes to in a project and
+ * as the CLI writes it. The registry, the manual steps and the Markdown copy use the same list.
  */
-async function getSourceFiles(doc: PublishedDoc) {
-  const root = process.cwd();
-  const name = doc.slugAsParams.split("/").pop() ?? "";
-  const collected = collectComponentFiles({ root, mdxSource: doc.body, name });
-  if (!("error" in collected)) return collected.files;
-  // Pages without file blocks still show their component when it exists.
-  try {
-    const ref = `animata/${doc.slugAsParams}.tsx`;
-    return [{ ref, content: await readFile(join(root, ref), "utf8") }];
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    return undefined;
-  }
+function getComponentSource(doc: PublishedDoc) {
+  const [category, name] = doc.slugAsParams.split("/");
+  if (!category || !name) return undefined;
+  const collected = collectComponentFiles({ root: process.cwd(), category, name });
+  if ("error" in collected) return undefined;
+  const files = collected.files.map(({ target, installContent }) => ({
+    path: target,
+    content: installContent,
+  }));
+  const components = [...collected.componentDependencies].flatMap((slug) => {
+    const dependency = getPublishedDoc(slug);
+    return dependency ? [{ title: dependency.title, href: `/docs/${slug}` }] : [];
+  });
+  const markdown = files
+    .map(({ path, content }) => {
+      const marks = fence(content);
+      const language = path.split(".").pop();
+      return `${marks}${language} label="${path}"\n${content.trimEnd()}\n${marks}`;
+    })
+    .join("\n\n");
+  return {
+    files,
+    mainSource: collected.files[0].content,
+    dependencies: { packages: extractNpmDependencies(doc.body), components },
+    markdown,
+  };
 }
 
 export async function generateMetadata({ params }: DocPageProps): Promise<Metadata> {
@@ -106,8 +124,7 @@ export default async function DocPage({ params }: DocPageProps) {
     const guide = doc.body
       .replace(/<ComponentPreview\b[^>]*\/>/, "")
       .replace(/<PreviewContainer>\s*<Modal\s*\/>\s*<\/PreviewContainer>/, "");
-    const sourceFiles = await getSourceFiles(doc);
-    const sourceCode = sourceFiles?.[0]?.content;
+    const componentSource = getComponentSource(doc);
     return (
       <>
         <DocJsonLd doc={doc} />
@@ -119,7 +136,9 @@ export default async function DocPage({ params }: DocPageProps) {
           previewSize={getPreviewSize(component)}
           stageSupport={getStageSupport(component)}
           sourceId={doc.slugAsParams}
-          sourceCode={sourceCode}
+          sourceCode={componentSource?.mainSource}
+          sourceFiles={componentSource?.files}
+          dependencies={componentSource?.dependencies}
           markdownHref={`/docs/${doc.slugAsParams}.md`}
           guide={
             <>
@@ -128,14 +147,11 @@ export default async function DocPage({ params }: DocPageProps) {
             </>
           }
           source={
-            sourceFiles ? (
-              // The same file blocks the Installation section uses, so they share one tabbed window.
-              <Mdx
-                code={sourceFiles
-                  .map(({ ref }) => `\`\`\`tsx file=<rootDir>/${ref}\n\`\`\``)
-                  .join("\n\n")}
-                filePath={getMdxFilePath(doc)}
-              />
+            componentSource ? (
+              <>
+                <SourceSummary />
+                <Mdx code={componentSource.markdown} filePath={getMdxFilePath(doc)} />
+              </>
             ) : undefined
           }
         />

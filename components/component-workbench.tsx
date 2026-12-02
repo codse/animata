@@ -4,6 +4,12 @@ import * as Tabs from "@radix-ui/react-tabs";
 import { motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import CarbonAds from "@/components/ads";
+import {
+  ComponentFilesProvider,
+  formatSourceFiles,
+  type SourceDependencies,
+  type SourceFile,
+} from "@/components/component-files";
 import { StoryRenderer } from "@/components/component-preview";
 import { ComponentStage, StageProvider } from "@/components/component-stage";
 import { CopyForAI } from "@/components/copy-for-ai";
@@ -21,6 +27,8 @@ export function ComponentWorkbench({
   guide,
   source,
   sourceCode,
+  sourceFiles = [],
+  dependencies = { packages: [], components: [] },
   markdownHref,
 }: {
   title: string;
@@ -32,6 +40,8 @@ export function ComponentWorkbench({
   guide: ReactNode;
   source?: ReactNode;
   sourceCode?: string;
+  sourceFiles?: SourceFile[];
+  dependencies?: SourceDependencies;
   markdownHref: string;
 }) {
   const Playground = getPlayground(sourceId);
@@ -52,6 +62,14 @@ export function ComponentWorkbench({
     return () => observer.disconnect();
   }, [panel]);
   const tabsRef = useSlidingPill(panel);
+  const informationRef = useRef<HTMLElement>(null);
+  const showSource = () => {
+    setPanel("source");
+    informationRef.current?.scrollIntoView({
+      behavior: reducedMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  };
   // CSS decides which sponsor box shows. Carbon serves one ad per page, so it loads only there.
   const mainRef = useRef<HTMLElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
@@ -102,69 +120,85 @@ export function ComponentWorkbench({
             />
           )}
         </StageProvider>
-        <section className="workbench-information" aria-label="Component details">
-          <Tabs.Root
-            value={panel}
-            onValueChange={(value) => setPanel(value as "guide" | "source")}
-            activationMode="manual"
-            onPointerDownCapture={() => setKeyboard(false)}
-            onKeyDownCapture={() => setKeyboard(true)}
+        <section
+          ref={informationRef}
+          className="workbench-information"
+          aria-label="Component details"
+        >
+          <ComponentFilesProvider
+            value={{
+              files: sourceFiles,
+              dependencies,
+              showSource: source ? showSource : undefined,
+            }}
           >
-            <div className="workbench-tabs-row">
-              <Tabs.List ref={tabsRef} aria-label="Detail panel" className="workbench-tabs t-tabs">
-                <span className="t-tabs-pill" aria-hidden="true" />
-                <Tabs.Trigger value="guide" className="t-tab">
-                  Guide
-                </Tabs.Trigger>
-                {source && (
-                  <Tabs.Trigger value="source" className="t-tab">
-                    Source
-                  </Tabs.Trigger>
-                )}
-              </Tabs.List>
-              <CopyForAI
-                markdownHref={markdownHref}
-                title={title}
-                sourceId={sourceId}
-                sourceCode={sourceCode}
-              />
-            </div>
-            <motion.div
-              ref={panelRef}
-              initial={false}
-              animate={{ height: panelHeight ?? "auto" }}
-              transition={{
-                duration: keyboard || reducedMotion ? 0 : 0.25,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="workbench-panel-slide t-page-slide"
-              data-page={panel === "guide" ? "1" : "2"}
-              data-input={keyboard ? "keyboard" : "pointer"}
+            <Tabs.Root
+              value={panel}
+              onValueChange={(value) => setPanel(value as "guide" | "source")}
+              activationMode="manual"
+              onPointerDownCapture={() => setKeyboard(false)}
+              onKeyDownCapture={() => setKeyboard(true)}
             >
-              <Tabs.Content
-                forceMount
-                value="guide"
-                inert={panel !== "guide"}
-                aria-hidden={panel !== "guide"}
-                className="workbench-guide docs-content t-page"
-                data-page-id="1"
+              <div className="workbench-tabs-row">
+                <Tabs.List
+                  ref={tabsRef}
+                  aria-label="Detail panel"
+                  className="workbench-tabs t-tabs"
+                >
+                  <span className="t-tabs-pill" aria-hidden="true" />
+                  <Tabs.Trigger value="guide" className="t-tab">
+                    Guide
+                  </Tabs.Trigger>
+                  {source && (
+                    <Tabs.Trigger value="source" className="t-tab">
+                      Source
+                    </Tabs.Trigger>
+                  )}
+                </Tabs.List>
+                <CopyForAI
+                  markdownHref={markdownHref}
+                  title={title}
+                  sourceId={sourceId}
+                  sourceCode={sourceFiles.length > 1 ? formatSourceFiles(sourceFiles) : sourceCode}
+                />
+              </div>
+              <motion.div
+                ref={panelRef}
+                initial={false}
+                animate={{ height: panelHeight ?? "auto" }}
+                transition={{
+                  duration: keyboard || reducedMotion ? 0 : 0.25,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="workbench-panel-slide t-page-slide"
+                data-page={panel === "guide" ? "1" : "2"}
+                data-input={keyboard ? "keyboard" : "pointer"}
               >
-                {guide}
-              </Tabs.Content>
-              {source && (
                 <Tabs.Content
                   forceMount
-                  value="source"
-                  inert={panel !== "source"}
-                  aria-hidden={panel !== "source"}
-                  className="workbench-source docs-content t-page"
-                  data-page-id="2"
+                  value="guide"
+                  inert={panel !== "guide"}
+                  aria-hidden={panel !== "guide"}
+                  className="workbench-guide docs-content t-page"
+                  data-page-id="1"
                 >
-                  {source}
+                  {guide}
                 </Tabs.Content>
-              )}
-            </motion.div>
-          </Tabs.Root>
+                {source && (
+                  <Tabs.Content
+                    forceMount
+                    value="source"
+                    inert={panel !== "source"}
+                    aria-hidden={panel !== "source"}
+                    className="workbench-source docs-content t-page"
+                    data-page-id="2"
+                  >
+                    {source}
+                  </Tabs.Content>
+                )}
+              </motion.div>
+            </Tabs.Root>
+          </ComponentFilesProvider>
         </section>
       </div>
     </main>

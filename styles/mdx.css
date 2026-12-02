@@ -102,6 +102,9 @@ pre[data-theme="dark"] {
 .code-window-file {
   color: var(--code-foreground);
 }
+.code-window-dir {
+  color: var(--code-muted);
+}
 /*
  * File tabs, as in an editor: each file is a tab cut into the shade bar, and the open one takes
  * the code panel's color so it reads as the page it opens. A dot names the file type.
@@ -179,6 +182,19 @@ button.code-tab:hover {
 }
 .code-tabbar .code-tab {
   flex: none;
+}
+/* Where the open file goes in a project, under the tabs. */
+.code-tabs-path {
+  overflow: hidden;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--code-edge);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--code-muted);
 }
 .code-tabbar .code-tab:first-child {
   margin-left: 0;

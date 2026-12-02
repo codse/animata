@@ -21,6 +21,7 @@ import { CategoryIndexGrid, CategoryIndexLink } from "@/components/category-inde
 import { CodeBlockWrapper } from "@/components/code-block-wrapper";
 import { CodeTabs, CodeWindow } from "@/components/code-window";
 import { ComponentExample } from "@/components/component-example";
+import { ComponentFiles } from "@/components/component-files";
 import ComponentListItem from "@/components/component-list-item";
 import { ComponentPreview, SingleComponentPreview } from "@/components/component-preview";
 import { ComponentSource } from "@/components/component-source";
@@ -427,6 +428,7 @@ const components = {
   SingleComponentPreview,
   ComponentExample,
   ComponentSource,
+  ComponentFiles,
   RegistryInstall,
   PropsTable,
   AspectRatio,

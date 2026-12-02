@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   collectComponentFiles,
-  extractSourceFileRefs,
+  extractBlocks,
+  extractNpmDependencies,
   parseFrontmatter,
 } from "../lib/component-files.mjs";
 
@@ -34,37 +35,6 @@ function walkMdx(dir, acc = []) {
     }
   }
   return acc;
-}
-
-function extractBlocks(src, lang) {
-  const blocks = [];
-  // Single-line fences: ```lang <body>``` — opening and closing on the same line.
-  // Must be tried first so the multi-line regex can't consume ``` as part of a body.
-  const singleRe = new RegExp(`\`\`\`${lang}[ \\t]+([^\\n\`]*?)\\s*\`\`\``, "g");
-  for (const m of src.matchAll(singleRe)) {
-    blocks.push({ meta: "", body: m[1] });
-  }
-  // Multi-line fences: ```lang<meta>\n<body>```
-  const multiRe = new RegExp(`\`\`\`${lang}([^\\n]*)\\n([\\s\\S]*?)\`\`\``, "g");
-  for (const m of src.matchAll(multiRe)) {
-    blocks.push({ meta: m[1].trim(), body: m[2] });
-  }
-  return blocks;
-}
-
-function extractNpmDependencies(src) {
-  const bash = extractBlocks(src, "bash");
-  const deps = new Set();
-  for (const block of bash) {
-    for (const line of block.body.split("\n")) {
-      const trimmed = line.trim();
-      if (!trimmed.startsWith("npm install ")) continue;
-      for (const token of trimmed.slice("npm install ".length).split(/\s+/)) {
-        if (token && !token.startsWith("-")) deps.add(token);
-      }
-    }
-  }
-  return [...deps];
 }
 
 function parseCssBlocks(css) {
@@ -136,27 +106,6 @@ function extractCssAndVars(src) {
   };
 }
 
-/** Co-located helpers (e.g. tabs/shared) resolve with ./shared after shadcn install. */
-function rewriteCoLocatedAnimataImports(content, fileRef) {
-  const dir = path.posix.dirname(fileRef);
-  return content.replace(/from (["'])@\/animata\/([^"']+)\1/g, (match, quote, sub) => {
-    const importDir = path.posix.dirname(`animata/${sub}`);
-    if (importDir !== dir) return match;
-    return `from ${quote}./${path.posix.basename(sub)}${quote}`;
-  });
-}
-
-function registryFileEntry(ref, content) {
-  const installPath = ref.startsWith("components/") ? ref : `components/${ref}`;
-  const rewriteRef = ref.startsWith("components/") ? ref.slice("components/".length) : ref;
-  return {
-    path: installPath,
-    type: "registry:component",
-    target: `~/${installPath}`,
-    content: rewriteCoLocatedAnimataImports(content, rewriteRef),
-  };
-}
-
 function toRegistryItemName(category, name) {
   return `${category}-${name}`;
 }
@@ -180,23 +129,18 @@ function buildItem(mdxPath) {
   const frontmatter = parseFrontmatter(src);
   if (frontmatter.published === "false") return null;
 
-  const collected = collectComponentFiles({ root: ROOT, mdxSource: src, name });
+  const collected = collectComponentFiles({ root: ROOT, category: docCategory, name });
   if ("error" in collected) {
     console.warn(`  skip: ${collected.error} (${rel})`);
     return null;
   }
 
-  // The manual steps must list every file the CLI installs, or a copied component won't compile.
-  const listed = new Set(extractSourceFileRefs(src));
-  for (const { ref } of collected.files) {
-    if (!listed.has(ref)) console.warn(`  ${rel}: Installation does not list ${ref}`);
-  }
-
-  const files = collected.files.map(({ ref, kind, content }) =>
-    kind === "hook"
-      ? { path: ref, type: "registry:hook", target: `~/${ref}`, content }
-      : registryFileEntry(ref, content),
-  );
+  const files = collected.files.map(({ kind, target, installContent }) => ({
+    path: target,
+    type: kind === "hook" ? "registry:hook" : "registry:component",
+    target: `~/${target}`,
+    content: installContent,
+  }));
   const dependencies = new Set(extractNpmDependencies(src));
   const registryDependencies = new Set(collected.uiDependencies);
   for (const dep of collected.componentDependencies) {
