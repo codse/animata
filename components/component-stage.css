@@ -45,8 +45,8 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  /* On the tray, as tall as the props header under the preview. */
-  height: 48px;
+  /* A slim strip on the tray, so the preview starts close to the top. */
+  height: 40px;
   padding-inline: 8px;
   font-size: var(--app-ui-label-size, 13px);
   line-height: var(--app-ui-label-line, 16px);
@@ -58,8 +58,8 @@
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  height: 32px;
-  border-radius: 8px;
+  height: 28px;
+  border-radius: 7px;
   color: hsl(var(--muted-foreground));
   transition:
     background-color 160ms ease-out,
@@ -70,7 +70,7 @@
   background: transparent;
 }
 .stage-icon {
-  width: 32px;
+  width: 28px;
 }
 .stage-toggle {
   padding-inline: 10px;
@@ -98,7 +98,7 @@
   flex: none;
 }
 .stage-view button {
-  width: 32px;
+  width: 28px;
 }
 .stage-size {
   flex: none;
@@ -593,7 +593,7 @@
   background: rgb(0 0 0 / 0.4);
 }
 .component-stage[data-expanded] {
-  --stage-height: calc(100svh - 32px - 8px - 48px - 48px);
+  --stage-height: calc(100svh - 32px - 8px - 40px - 48px);
   position: fixed;
   inset: 16px;
   z-index: 61;
