@@ -36,13 +36,13 @@
   > .dialkit-folder {
   grid-column: 1 / -1;
 }
-/* A reserved strip, so controls can never cover the preview. */
+/* A reserved strip, so controls can never cover the preview. On a narrow stage the playback
+   toggles wrap under Replay inside their own group, so Copy code and Props keep the top right. */
 .stage-controls {
   display: flex;
-  flex-wrap: wrap;
   flex: none;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   min-height: 64px;
   padding: 16px;
@@ -110,8 +110,13 @@
 }
 .stage-controls-group {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+}
+.stage-controls-group:last-child {
+  flex: none;
 }
 /* Focus is a 2px ink ring with a 2px gap; yellow stays a highlight color. */
 .component-stage button:focus-visible {
@@ -126,6 +131,19 @@
   min-height: 0;
   margin: 0 24px 24px;
   overflow: hidden;
+}
+/* A phone-width stage: a taller canvas and a thinner frame, so a component keeps most of its
+   size instead of shrinking into a short strip. */
+@container stage (max-width: 560px) {
+  .stage-controls {
+    min-height: 56px;
+    padding: 12px;
+  }
+  .stage-canvas {
+    aspect-ratio: 4 / 5;
+    max-height: 60svh;
+    margin: 0 12px 12px;
+  }
 }
 /* One row as tall as the canvas, so the phone screen's percentage height resolves and it scrolls
    inside the canvas instead of growing past it. */

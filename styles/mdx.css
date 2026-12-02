@@ -422,6 +422,23 @@ button.code-tab:hover {
   @apply mb-4 mt-8 text-base font-semibold;
 }
 
+/* Phones: a smaller step marker and a narrower indent, so code inside a step keeps its width. The
+   marker stays centred on the guide line. */
+@container page (max-width: 600px) {
+  .steps {
+    margin-left: 14px;
+    padding-left: 20px;
+  }
+  .steps > h3::before {
+    width: 28px;
+    height: 28px;
+    margin-top: -2px;
+    margin-left: -35px;
+    border-width: 3px;
+    font-size: 13px;
+  }
+}
+
 .mdx {
   @apply mt-4;
 }
