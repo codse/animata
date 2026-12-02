@@ -7,10 +7,12 @@ import type { NavItem, NavItemWithChildren } from "@/types";
 
 interface DocsPagerProps {
   doc: { slug: string };
+  /** The list to page through; the docs sidebar unless a page passes its own, like the blog. */
+  nav?: NavItemWithChildren[];
 }
 
-export function DocsPager({ doc }: DocsPagerProps) {
-  const pager = getPagerForDoc(doc);
+export function DocsPager({ doc, nav = docsConfig.sidebarNav }: DocsPagerProps) {
+  const pager = getPagerForDoc(doc, nav);
 
   if (!pager) {
     return null;
@@ -40,8 +42,8 @@ export function DocsPager({ doc }: DocsPagerProps) {
   );
 }
 
-function getPagerForDoc(doc: { slug: string }) {
-  const flattenedLinks = [null, ...flatten(docsConfig.sidebarNav), null];
+function getPagerForDoc(doc: { slug: string }, nav: NavItemWithChildren[]) {
+  const flattenedLinks = [null, ...flatten(nav), null];
   const activeIndex = flattenedLinks.findIndex((link) => doc.slug === link?.href);
   const prev = activeIndex !== 0 ? flattenedLinks[activeIndex - 1] : null;
   const next = activeIndex !== flattenedLinks.length - 1 ? flattenedLinks[activeIndex + 1] : null;
