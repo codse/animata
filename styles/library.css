@@ -490,7 +490,7 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
 html[data-browse-query] .collection {
   visibility: hidden;
 }
-/* The gallery's count: a small token after the breadcrumb, the same shade as the fields. */
+/* A group's or category's count: a small token after its crumb, the same shade as the fields. */
 .collection-count {
   align-self: center;
   display: inline-flex;
@@ -1391,11 +1391,13 @@ html[data-browse-query] .collection {
   opacity: 0.5;
 }
 .workbench-crumbs li[aria-current="page"] {
-  display: block;
   flex: 0 1 auto;
   min-width: 0;
-  overflow: hidden;
   color: hsl(var(--foreground));
+}
+.workbench-crumb-title {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1446,7 +1448,8 @@ html[data-browse-query] .collection {
     width: 44px;
     height: 44px;
     padding: 0;
-    margin-right: -12px;
+    /* Ends 8px from the edge, like the phone bar's menu button, so the two marks line up. */
+    margin-right: calc(8px - var(--page-inset));
   }
   .workbench-github-label {
     display: none;

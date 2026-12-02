@@ -11,7 +11,7 @@ import { LibraryLink as Link } from "@/components/library-transitions";
 import type { LibraryCollection } from "@/lib/component-taxonomy";
 
 /** A step in the top bar's trail; the last one is the page itself and is never a link. */
-type Crumb = { title: string; href?: string };
+type Crumb = { title: string; href?: string; count?: number };
 
 type ChromeItem = {
   title: string;
@@ -86,32 +86,47 @@ function useCurrent() {
 }
 
 /** The trail for any page: a component, a gallery, a doc, a blog post, or a standalone page. */
-function useCrumbs(): { crumbs: Crumb[]; count?: number } {
+function useCrumbs(): { crumbs: Crumb[]; gallery?: boolean } {
   const { item } = useCurrent();
   const collections = use(CollectionsContext);
   const titles = use(TitlesContext);
   const pathname = usePathname().replace(/\/$/, "") || "/";
   const filters = useGalleryFilters();
   return useMemo(() => {
-    if (item)
+    // Groups and categories carry their counts wherever they appear in the trail.
+    const groupCrumb = (group: LibraryCollection, link: boolean): Crumb => ({
+      title: group.title,
+      href: link ? group.href : undefined,
+      count: group.count,
+    });
+    if (item) {
+      const group = collections.find((entry) => entry.href === item.collectionHref);
+      const section = group?.sections.find((entry) => entry.slug === item.category);
       return {
         crumbs: [
-          { title: item.collectionTitle, href: item.collectionHref },
-          { title: item.categoryTitle, href: item.categoryHref },
+          group
+            ? groupCrumb(group, true)
+            : { title: item.collectionTitle, href: item.collectionHref },
+          { title: item.categoryTitle, href: item.categoryHref, count: section?.count },
           { title: item.title },
         ],
       };
-    // A gallery: its count goes beside the trail and its sort into the bar.
-    // /components lists every component, whatever its group.
-    // /components lists every component, unless an older link filters it with the query.
+    }
+    // A gallery puts its sort in the bar. /components lists every component, unless an older
+    // link filters it with the query.
     const filtered =
       pathname === "/components"
         ? collections.find((group) => group.slug === filters.collection)
         : undefined;
     if (pathname === "/components" && !filtered)
       return {
-        crumbs: [{ title: "Components" }],
-        count: collections.reduce((sum, group) => sum + group.count, 0),
+        crumbs: [
+          {
+            title: "Components",
+            count: collections.reduce((sum, group) => sum + group.count, 0),
+          },
+        ],
+        gallery: true,
       };
     const collection =
       filtered ??
@@ -120,12 +135,12 @@ function useCrumbs(): { crumbs: Crumb[]; count?: number } {
       const section = collection.sections.find((entry) =>
         filtered ? entry.slug === filters.section : entry.href === pathname,
       );
-      return section
-        ? {
-            crumbs: [{ title: collection.title, href: collection.href }, { title: section.title }],
-            count: section.count,
-          }
-        : { crumbs: [{ title: collection.title }], count: collection.count };
+      return {
+        crumbs: section
+          ? [groupCrumb(collection, true), { title: section.title, count: section.count }]
+          : [groupCrumb(collection, false)],
+        gallery: true,
+      };
     }
     // Docs and the blog: a root label, then each part of the path that is a page of its own.
     const [root, ...rest] = pathname.split("/").filter(Boolean);
@@ -152,7 +167,7 @@ function useCrumbs(): { crumbs: Crumb[]; count?: number } {
 
 /** One bar on every page: where you are on the left; the page's sort, then GitHub, on the right. */
 export function SiteTopBar() {
-  const { crumbs, count } = useCrumbs();
+  const { crumbs, gallery } = useCrumbs();
   const pathname = usePathname();
   if (BARE_PATHS.test(pathname)) return null;
   return (
@@ -169,21 +184,23 @@ export function SiteTopBar() {
                 className={index < crumbs.length - 2 ? "workbench-collection-crumb" : undefined}
               >
                 {last ? (
-                  crumb.title
+                  <span className="workbench-crumb-title">{crumb.title}</span>
+                ) : crumb.href ? (
+                  <Link href={crumb.href}>{crumb.title}</Link>
                 ) : (
-                  <>
-                    {crumb.href ? <Link href={crumb.href}>{crumb.title}</Link> : crumb.title}
-                    <ChevronRight size={14} aria-hidden />
-                  </>
+                  crumb.title
                 )}
+                {crumb.count !== undefined && (
+                  <span className="collection-count">{crumb.count}</span>
+                )}
+                {!last && <ChevronRight size={14} aria-hidden />}
               </li>
             );
           })}
         </ol>
-        {count !== undefined && <span className="collection-count">{count}</span>}
       </div>
       <div className="workbench-bar-tools">
-        {count !== undefined && <GallerySort />}
+        {gallery && <GallerySort />}
         <GitHubStarLink
           source="component-bar"
           className="workbench-github"
