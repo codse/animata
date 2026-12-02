@@ -480,7 +480,9 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
   display: none;
 }
 .collection {
-  padding: 0 var(--gutter) var(--space-2xl);
+  /* The same frame as the component and docs pages: wide windows center the gallery instead of
+     stretching the tiles across the whole screen. */
+  padding: 0 var(--page-inset) var(--space-2xl);
   container: gallery / inline-size;
 }
 html[data-browse-query] .collection {
@@ -1449,11 +1451,6 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 @container gallery (min-width: 980px) {
   .collection-grid {
     --gallery-columns: 4;
-  }
-}
-@container gallery (min-width: 1350px) {
-  .collection-grid {
-    --gallery-columns: 5;
   }
 }
 
