@@ -30,12 +30,20 @@ export function InstallTabs({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("hashchange", open);
   }, []);
 
+  // A tab picked by hand takes over the address's #cli or #manual, so a later link to the other
+  // one still changes the address and opens it.
+  const select = (index: number) => {
+    setActive(index);
+    const hashes = LABELS.map((label) => `#${label.toLowerCase()}`);
+    if (hashes.includes(window.location.hash)) history.replaceState(null, "", hashes[index]);
+  };
+
   const onKeyDown = (event: KeyboardEvent) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
     if (!step) return;
     event.preventDefault();
     const next = (active + step + LABELS.length) % LABELS.length;
-    setActive(next);
+    select(next);
     tabs.current[next]?.focus();
   };
 
@@ -60,7 +68,7 @@ export function InstallTabs({ children }: { children: ReactNode }) {
             aria-controls={`${id}-panel-${index}`}
             tabIndex={index === active ? 0 : -1}
             className="install-tab"
-            onClick={() => setActive(index)}
+            onClick={() => select(index)}
           >
             {label}
           </button>
