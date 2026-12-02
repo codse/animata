@@ -147,7 +147,7 @@ function buildDocKeywords(doc: PublishedDoc) {
 }
 
 export function createPageMetadata({
-  title,
+  title: rawTitle,
   description,
   path,
   ogImage = siteConfig.ogImage,
@@ -156,6 +156,11 @@ export function createPageMetadata({
   noIndex = false,
 }: PageMetadataInput): Metadata {
   const canonical = absoluteUrl(path);
+  // A title that already ends with the brand skips the layout's "%s | Animata" template.
+  const title: Metadata["title"] =
+    typeof rawTitle === "string" && rawTitle.endsWith(` | ${BRAND_SUFFIX}`)
+      ? { absolute: rawTitle }
+      : rawTitle;
   const mergedKeywords = [...new Set([...SITE_KEYWORDS, ...keywords])];
   const titleString = resolveTitleString(title);
 

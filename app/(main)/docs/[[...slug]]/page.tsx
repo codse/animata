@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ChevronRightIcon, ExternalLinkIcon } from "@radix-ui/react-icons";
@@ -60,7 +61,13 @@ export async function generateMetadata({ params }: DocPageProps): Promise<Metada
   const ogImage =
     (ogManifest as Record<string, { url: string }>)[doc.slug]?.url ?? siteConfig.ogImage;
 
-  return buildDocMetadata(doc, ogImage);
+  const metadata = buildDocMetadata(doc, ogImage);
+  // Point readers and AI tools at the plain-markdown copy written by scripts/build-docs-markdown.js.
+  const markdownPath = `${doc.slug}.md`;
+  if (existsSync(join(process.cwd(), "public", markdownPath))) {
+    metadata.alternates = { ...metadata.alternates, types: { "text/markdown": markdownPath } };
+  }
+  return metadata;
 }
 
 export async function generateStaticParams() {
