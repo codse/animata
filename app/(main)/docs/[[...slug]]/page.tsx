@@ -1,11 +1,10 @@
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { ChevronRightIcon, ExternalLinkIcon } from "@radix-ui/react-icons";
+import { ExternalLinkIcon } from "@radix-ui/react-icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import NavMenu from "@/app/(main)/docs/[[...slug]]/nav-menu";
 import CarbonAds from "@/components/ads";
 import { ComponentWorkbench } from "@/components/component-workbench";
 import { DocDemoLinks } from "@/components/doc-demo-links";
@@ -144,18 +143,13 @@ export default async function DocPage({ params }: DocPageProps) {
       <main
         id="main-content"
         className={cn(
-          "relative px-(--page-inset) pb-6 pt-3 @5xl/page:grid @5xl/page:grid-cols-[minmax(0,760px)_180px] @5xl/page:gap-12 @5xl/page:pb-8",
+          "relative px-(--page-inset) pb-6 pt-8 @5xl/page:grid @5xl/page:grid-cols-[minmax(0,760px)_180px] @5xl/page:gap-12 @5xl/page:pb-8",
           {
             "@5xl/page:grid-cols-[minmax(0,760px)]": !hasToc,
           },
         )}
       >
         <div className="docs-content w-full min-w-0 max-w-[760px]">
-          <div className="mb-4 flex h-8 items-center space-x-1 text-sm text-muted-foreground">
-            <div className="overflow-hidden text-ellipsis whitespace-nowrap">Docs</div>
-            <ChevronRightIcon className="h-4 w-4" />
-            <NavMenu title={doc.title} />
-          </div>
           {/* The sponsor sits beside the title, so it shows without scrolling. */}
           <header className="workbench-header">
             <div className="space-y-2">

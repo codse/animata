@@ -8,6 +8,9 @@ import { GitHubStarLink } from "@/components/github-star-link";
 import { LibraryLink as Link } from "@/components/library-transitions";
 import type { LibraryCollection } from "@/lib/component-taxonomy";
 
+/** A step in the top bar's trail; the last one is the page itself and is never a link. */
+type Crumb = { title: string; href?: string };
+
 type ChromeItem = {
   title: string;
   href: string;
@@ -19,16 +22,24 @@ type ChromeItem = {
 };
 
 const ChromeContext = createContext<ChromeItem[]>([]);
+const CollectionsContext = createContext<LibraryCollection[]>([]);
+const TitlesContext = createContext<Record<string, string>>({});
+
+/** Paths the top bar leaves alone: the home page has its own bar, demos run full screen. */
+const BARE_PATHS = /^\/(demos(\/|$)|$)/;
 
 /**
- * The top bar and pager of a component page live in the layout, outside the route frame, so they
+ * The top bar and the component pager live in the layout, outside the route frame, so they
  * stay mounted while pages change and only update their labels.
  */
 export function ComponentChromeProvider({
   collections,
+  titles,
   children,
 }: {
   collections: LibraryCollection[];
+  /** Page titles by path (docs, blog posts, standalone pages) for the top bar's trail. */
+  titles: Record<string, string>;
   children: ReactNode;
 }) {
   // Sidebar order, so Back and Next walk the categories the way the sidebar lists them.
@@ -49,7 +60,13 @@ export function ComponentChromeProvider({
       ),
     [collections],
   );
-  return <ChromeContext value={items}>{children}</ChromeContext>;
+  return (
+    <ChromeContext value={items}>
+      <CollectionsContext value={collections}>
+        <TitlesContext value={titles}>{children}</TitlesContext>
+      </CollectionsContext>
+    </ChromeContext>
+  );
 }
 
 /** Every published component in sidebar order, for chrome that lists or picks from them. */
@@ -66,21 +83,74 @@ function useCurrent() {
   }, [items, pathname]);
 }
 
-export function ComponentTopBar() {
+/** The trail for any page: a component, a gallery, a doc, a blog post, or a standalone page. */
+function useCrumbs(): Crumb[] {
   const { item } = useCurrent();
-  if (!item) return null;
+  const collections = use(CollectionsContext);
+  const titles = use(TitlesContext);
+  const pathname = usePathname().replace(/\/$/, "") || "/";
+  return useMemo(() => {
+    if (item)
+      return [
+        { title: item.collectionTitle, href: item.collectionHref },
+        { title: item.categoryTitle, href: item.categoryHref },
+        { title: item.title },
+      ];
+    const collection = collections.find(
+      (group) => pathname === group.href || pathname.startsWith(`${group.href}/`),
+    );
+    if (collection) {
+      const section = collection.sections.find((entry) => entry.href === pathname);
+      return section
+        ? [{ title: collection.title, href: collection.href }, { title: section.title }]
+        : [{ title: collection.title }];
+    }
+    // Docs and the blog: a root label, then each part of the path that is a page of its own.
+    const [root, ...rest] = pathname.split("/").filter(Boolean);
+    if (root === "docs" || root === "blog") {
+      const crumbs: Crumb[] = [{ title: root === "docs" ? "Docs" : "Blog" }];
+      // /blog is itself a post.
+      if (!rest.length && titles[pathname]) crumbs.push({ title: titles[pathname] });
+      rest.forEach((_, index) => {
+        const href = `/${[root, ...rest.slice(0, index + 1)].join("/")}`;
+        const title = titles[href];
+        if (title) crumbs.push({ title, href: href === pathname ? undefined : href });
+      });
+      return crumbs;
+    }
+    const title = titles[pathname];
+    return title ? [{ title }] : [];
+  }, [item, collections, titles, pathname]);
+}
+
+/** One bar on every page: where you are on the left, GitHub on the right. */
+export function SiteTopBar() {
+  const crumbs = useCrumbs();
+  const pathname = usePathname();
+  if (BARE_PATHS.test(pathname)) return null;
   return (
-    <nav className="workbench-breadcrumb" aria-label="Component breadcrumb">
+    <nav className="workbench-breadcrumb" aria-label="Breadcrumb">
       <ol className="workbench-crumbs">
-        <li className="workbench-collection-crumb">
-          <Link href={item.collectionHref}>{item.collectionTitle}</Link>
-          <ChevronRight size={14} aria-hidden />
-        </li>
-        <li>
-          <Link href={item.categoryHref}>{item.categoryTitle}</Link>
-          <ChevronRight size={14} aria-hidden />
-        </li>
-        <li aria-current="page">{item.title}</li>
+        {crumbs.map((crumb, index) => {
+          const last = index === crumbs.length - 1;
+          return (
+            <li
+              key={`${index}-${crumb.title}`}
+              aria-current={last ? "page" : undefined}
+              // On phones the trail keeps only its last two steps.
+              className={index < crumbs.length - 2 ? "workbench-collection-crumb" : undefined}
+            >
+              {last ? (
+                crumb.title
+              ) : (
+                <>
+                  {crumb.href ? <Link href={crumb.href}>{crumb.title}</Link> : crumb.title}
+                  <ChevronRight size={14} aria-hidden />
+                </>
+              )}
+            </li>
+          );
+        })}
       </ol>
       <GitHubStarLink source="component-bar" className="workbench-github">
         GitHub

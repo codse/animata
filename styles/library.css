@@ -49,6 +49,8 @@
   --sidebar-width: 240px;
   /* The shared top row (wordmark, page titles, breadcrumbs) sits at y 8 to 40. */
   --top-row: 8px;
+  /* The breadcrumb bar every page opens with; sticky rows under it start here. */
+  --top-bar-height: calc(var(--top-row) * 2 + 32px);
   --foreground: 40 8% 12%;
   --muted-foreground: 40 5% 41%;
   --muted: var(--shade);
@@ -644,11 +646,11 @@ html[data-browse-query] .collection {
 .collection-results {
   position: relative;
 }
-/* Category tabs sit on a hairline that runs the width of the grid. Stuck, the bar is the same
-   48px at the top of the page, so nothing moves when it sticks. */
+/* Category tabs sit on a hairline that runs the width of the grid. The row sits under the top
+   bar with a little air, and sticks right under it. */
 .collection-filter-bars {
   position: sticky;
-  top: 0;
+  top: var(--top-bar-height);
   z-index: var(--layer-toolbar);
   height: 48px;
   /* The grid starts 16px under the row, stuck or not; the row is plain canvas, no edge. */
@@ -1556,9 +1558,9 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   .collection-sort select {
     height: 44px;
   }
-  /* Below the 56px phone bar, which already gives the stuck row its top edge. */
+  /* Below the 56px phone bar and the breadcrumb bar under it. */
   .collection-filter-bars {
-    top: 56px;
+    top: calc(56px + var(--top-bar-height));
   }
   /* Sort is icon-only on phones so the chips keep the row; the native picker shows the options. */
   .collection-sort select {
@@ -1607,8 +1609,8 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .component-workbench {
   font-family: var(--font-sans);
 }
-/* Sticky like the pager, so a component page is bar, content, pager. Its row lines up with the
-   wordmark. */
+/* The top bar on every page but home: the breadcrumb, then GitHub. Sticky like the pager, so a
+   component page is bar, content, pager. Its row lines up with the wordmark. */
 .workbench-breadcrumb {
   position: sticky;
   top: 0;
@@ -1617,7 +1619,7 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  height: calc(var(--top-row) * 2 + 32px);
+  height: var(--top-bar-height);
   padding: 0 var(--page-inset);
   border-bottom: 1px solid hsl(var(--border));
   background: hsl(var(--background));
