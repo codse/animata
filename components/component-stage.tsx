@@ -337,12 +337,13 @@ export function ComponentStage({
   }, []);
   const replay = useCallback(() => setRevision((value) => value + 1), []);
   // The scene is in the address, so a shared link opens the same view.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: read once, when the page opens.
+  // The page's scene list is fixed while it is open, so this reads the address once.
+  const offered = details?.scenes;
   useEffect(() => {
     const asked = new URLSearchParams(window.location.search).get("preview");
-    const match = scenes.find((item) => item === asked);
+    const match = offered?.find((item) => item === asked);
     if (match) setScene(match);
-  }, []);
+  }, [offered]);
   const pickScene = (next: PreviewScene) => {
     setScene(next);
     const url = new URL(window.location.href);
@@ -580,7 +581,7 @@ export function ComponentStage({
             <textarea
               readOnly
               aria-label="Component code"
-              value={unCopied}
+              value={unCopied ?? ""}
               onFocus={(event) => event.currentTarget.select()}
             />
           </div>
