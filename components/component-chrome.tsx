@@ -3,6 +3,7 @@
 import { ChevronRight } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, type ReactNode, use, useEffect, useMemo } from "react";
+import { CollectionMenu } from "@/components/collection-menu";
 import { ComponentPager } from "@/components/component-pager";
 import { useGalleryFilters } from "@/components/gallery-filters";
 import { GallerySort } from "@/components/gallery-sort";
@@ -11,7 +12,13 @@ import { LibraryLink as Link } from "@/components/library-transitions";
 import type { LibraryCollection } from "@/lib/component-taxonomy";
 
 /** A step in the top bar's trail; the last one is the page itself and is never a link. */
-type Crumb = { title: string; href?: string; count?: number };
+type Crumb = {
+  title: string;
+  href?: string;
+  count?: number;
+  /** A group's slug: this step opens the menu of groups instead of linking. */
+  group?: string;
+};
 
 type ChromeItem = {
   title: string;
@@ -94,19 +101,18 @@ function useCrumbs(): { crumbs: Crumb[]; gallery?: boolean } {
   const filters = useGalleryFilters();
   return useMemo(() => {
     // Groups and categories carry their counts wherever they appear in the trail.
-    const groupCrumb = (group: LibraryCollection, link: boolean): Crumb => ({
+    const groupCrumb = (group: LibraryCollection): Crumb => ({
       title: group.title,
-      href: link ? group.href : undefined,
+      href: group.href,
       count: group.count,
+      group: group.slug,
     });
     if (item) {
       const group = collections.find((entry) => entry.href === item.collectionHref);
       const section = group?.sections.find((entry) => entry.slug === item.category);
       return {
         crumbs: [
-          group
-            ? groupCrumb(group, true)
-            : { title: item.collectionTitle, href: item.collectionHref },
+          group ? groupCrumb(group) : { title: item.collectionTitle, href: item.collectionHref },
           { title: item.categoryTitle, href: item.categoryHref, count: section?.count },
           { title: item.title },
         ],
@@ -137,8 +143,8 @@ function useCrumbs(): { crumbs: Crumb[]; gallery?: boolean } {
       );
       return {
         crumbs: section
-          ? [groupCrumb(collection, true), { title: section.title, count: section.count }]
-          : [groupCrumb(collection, false)],
+          ? [groupCrumb(collection), { title: section.title, count: section.count }]
+          : [groupCrumb(collection)],
         gallery: true,
       };
     }
@@ -168,6 +174,8 @@ function useCrumbs(): { crumbs: Crumb[]; gallery?: boolean } {
 /** One bar on every page: where you are on the left; the page's sort, then GitHub, on the right. */
 export function SiteTopBar() {
   const { crumbs, gallery } = useCrumbs();
+  const collections = use(CollectionsContext);
+  const { sort } = useGalleryFilters();
   const pathname = usePathname();
   if (BARE_PATHS.test(pathname)) return null;
   return (
@@ -183,15 +191,29 @@ export function SiteTopBar() {
                 // On phones the trail keeps only its last two steps.
                 className={index < crumbs.length - 2 ? "workbench-collection-crumb" : undefined}
               >
-                {last ? (
-                  <span className="workbench-crumb-title">{crumb.title}</span>
-                ) : crumb.href ? (
-                  <Link href={crumb.href}>{crumb.title}</Link>
+                {crumb.group ? (
+                  // The group step switches groups: Components, Effects, Sections.
+                  <CollectionMenu
+                    collections={collections}
+                    current={crumb.group}
+                    label={crumb.title}
+                    count={crumb.count}
+                    sort={sort}
+                    className="workbench-crumb-menu"
+                  />
                 ) : (
-                  crumb.title
-                )}
-                {crumb.count !== undefined && (
-                  <span className="collection-count">{crumb.count}</span>
+                  <>
+                    {last ? (
+                      <span className="workbench-crumb-title">{crumb.title}</span>
+                    ) : crumb.href ? (
+                      <Link href={crumb.href}>{crumb.title}</Link>
+                    ) : (
+                      crumb.title
+                    )}
+                    {crumb.count !== undefined && (
+                      <span className="collection-count">{crumb.count}</span>
+                    )}
+                  </>
                 )}
                 {!last && <ChevronRight size={14} aria-hidden />}
               </li>

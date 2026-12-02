@@ -19,7 +19,6 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { DEMO_GROUPS, libraryDemoHref } from "@/app/demo/demos";
-import { CollectionMenu } from "@/components/collection-menu";
 import { CommandMenu } from "@/components/command-menu";
 import { useGalleryFilters } from "@/components/gallery-filters";
 import { GitHubStarLink } from "@/components/github-star-link";
@@ -162,7 +161,7 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
   const mounted = useMounted();
   // Mounted on every page, so this also stamps the visit for next time.
   const newSince = useNewSince();
-  const { collection: urlCollection, section: urlSection, sort: sortQuery } = useGalleryFilters();
+  const { collection: urlCollection, section: urlSection } = useGalleryFilters();
   // The static HTML has no query; highlight URL filters once hydrated.
   const collectionQuery = mounted ? urlCollection : "";
   const sectionQuery = mounted ? urlSection : "";
@@ -174,11 +173,6 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
   );
   const legacyView = browseViews[pathname];
   const browsePage = pathname === "/" || pathname === "/components";
-  // A gallery page: a collection (/sections) or one of its categories (/sections/heroes).
-  // /components still takes ?collection= links and shows that collection, so the query wins there.
-  const galleryCollection =
-    (pathname === "/components" && collections.find((group) => group.slug === collectionQuery)) ||
-    collections.find((group) => pathname === group.href || pathname.startsWith(`${group.href}/`));
   const activeCollection =
     documentCollection?.slug ?? legacyView?.collection ?? (browsePage ? collectionQuery : "");
   const activeSection =
@@ -417,16 +411,6 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
         <Link href="/" aria-label="Animata home" className="library-mobile-logo">
           <Icons.logo aria-hidden="true" />
         </Link>
-        {/* The gallery's collection lives in the bar, so the page below starts with its tabs. */}
-        {galleryCollection && collections.length > 1 && (
-          <CollectionMenu
-            collections={collections}
-            current={galleryCollection.slug}
-            label={galleryCollection.title}
-            sort={mounted ? sortQuery : "featured"}
-            className="mobile-collection-trigger"
-          />
-        )}
         <Dialog.Trigger asChild>
           <button type="button" aria-label="Open navigation">
             <Menu size={20} />

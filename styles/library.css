@@ -1250,13 +1250,13 @@ html[data-browse-query] .collection {
   .library-sidebar:not(.library-sidebar-mobile) {
     display: none;
   }
-  /* The phone bar: the logo, the gallery's collection picker, then the menu. */
+  /* The phone bar: the logo, then the menu. The breadcrumb under it picks the collection. */
   .library-mobile-bar {
     position: sticky;
     top: 0;
     z-index: var(--layer-mobile-header);
     display: flex;
-    height: 56px;
+    height: 48px;
     padding: 0 8px 0 16px;
     align-items: center;
     gap: 8px;
@@ -1270,38 +1270,17 @@ html[data-browse-query] .collection {
     place-items: center;
     width: 32px;
     height: 44px;
+    /* The mark's ink starts 5px into its box; pull it back so it lines up with the breadcrumb. */
+    margin-left: -5px;
   }
   .library-mobile-logo svg {
     width: 28px;
     height: 28px;
   }
-  .mobile-collection-trigger {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    height: 44px;
-    padding: 0 8px;
-    border-radius: var(--radius-control);
-    color: hsl(var(--foreground));
-    font-size: 15px;
-    line-height: 20px;
-    font-weight: var(--app-ui-medium, 500);
-    transition: background-color 130ms;
-  }
-  .mobile-collection-trigger svg {
-    color: hsl(var(--muted-foreground));
-  }
-  .mobile-collection-trigger:hover,
-  .mobile-collection-trigger[data-state="open"] {
-    background: hsl(var(--shade-hover));
-  }
-  .mobile-collection-trigger:focus-visible {
-    outline: 2px solid hsl(var(--foreground));
-    outline-offset: -2px;
-  }
   /* The breadcrumb sticks under the mobile header instead of sliding beneath it. */
   .library-main .workbench-breadcrumb {
-    top: 56px;
+    top: 48px;
+    height: 44px;
   }
   .collection {
     padding: 16px 16px 24px;
@@ -1403,6 +1382,33 @@ html[data-browse-query] .collection {
 }
 .workbench-crumbs a {
   transition: color 150ms ease;
+}
+/* The group step opens the menu of groups: its label, its count and a chevron, on a quiet pill. */
+.workbench-crumb-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  margin: 0 -2px 0 -8px;
+  padding: 0 8px;
+  border-radius: var(--radius-control);
+  font: inherit;
+  color: inherit;
+  transition:
+    background-color 130ms,
+    color 130ms;
+}
+.workbench-crumb-menu svg {
+  opacity: 0.6;
+}
+.workbench-crumb-menu:hover,
+.workbench-crumb-menu[data-state="open"] {
+  background: hsl(var(--shade-hover));
+  color: hsl(var(--foreground));
+}
+.workbench-crumb-menu:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: -2px;
 }
 .workbench-crumbs a:hover {
   color: hsl(var(--foreground));
@@ -2166,7 +2172,7 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
 }
 @media (max-width: 767px) {
   .demo-frame {
-    height: calc(100svh - 56px);
+    height: calc(100svh - 48px);
   }
 }
 
