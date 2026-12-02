@@ -1292,8 +1292,12 @@ html[data-browse-query] .collection {
     padding: 0;
     color: transparent;
   }
+  /* Icon-only, it matches the GitHub mark beside it: the same 16px and the same ink. */
   .collection-sort > svg:first-of-type {
-    left: 15px;
+    left: 14px;
+    width: 16px;
+    height: 16px;
+    color: hsl(var(--foreground));
   }
   .collection-sort > svg:last-of-type {
     display: none;
@@ -1468,7 +1472,7 @@ html[data-browse-query] .collection {
   grid-template-columns: minmax(0, var(--workbench-width));
   gap: 24px;
   width: 100%;
-  padding: 32px var(--page-inset) 48px;
+  padding: var(--space-lg) var(--page-inset) 48px;
 }
 /* Title and description on the left, the sponsor on the right; on narrow pages the sponsor
    sits under them. The sponsor is a classic Carbon unit (an image beside its copy) in a box of a
@@ -1759,6 +1763,24 @@ html[data-browse-query] .collection {
   box-shadow: var(--elevation-raise);
   color: hsl(var(--foreground));
 }
+/* In light mode the menus are white panels with a hairline edge, so they lift off the shaded
+   sidebar and preview tiles instead of blending into them; the current row takes the shade. */
+:root:not(.dark) .collection-menu,
+:root:not(.dark) .copy-menu {
+  background: hsl(var(--raised));
+  border: 1px solid hsl(var(--border));
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 12px 32px -12px rgb(0 0 0 / 0.14);
+}
+:root:not(.dark) .collection-menu-item[data-highlighted],
+:root:not(.dark) .copy-menu-item[data-highlighted] {
+  background: hsl(var(--shade));
+}
+:root:not(.dark) .collection-menu-item[aria-current] {
+  background: hsl(var(--shade-hover));
+  box-shadow: none;
+}
 /* A finger's row on phones. */
 @media (max-width: 767px) {
   .collection-menu-item {
@@ -1862,7 +1884,7 @@ html[data-browse-query] .collection {
 /* The component page tightens by the width it is given, not the window. */
 @container page (max-width: 600px) {
   .workbench-panels {
-    padding: 24px var(--gutter) 40px;
+    padding: var(--space-lg) var(--gutter) 40px;
   }
   .component-detail-title {
     font-size: 32px;
