@@ -13,8 +13,8 @@ export function ResourcesShell() {
   const resources = getResources();
 
   return (
-    <main id="main-content" className="w-full px-(--page-inset) pb-8 pt-3">
-      <header className="max-w-2xl pt-12">
+    <main id="main-content" className="w-full px-(--page-inset) pb-8 pt-4">
+      <header className="max-w-2xl">
         <h1 className="font-(family-name:--font-display) text-3xl tracking-[-0.02em] text-foreground md:text-4xl lg:text-5xl">
           Resources
         </h1>

@@ -7,19 +7,22 @@ import { LibraryBrowseLink as Link } from "@/components/library-transitions";
 import type { LibraryCollection } from "@/lib/component-taxonomy";
 
 /**
- * Which collection the gallery shows, one click to change: the phone bar's picker and, with the
- * sidebar collapsed, the gallery title. A sort other than the default carries over.
+ * Which collection the gallery shows, one click to change: the group step of the top bar's
+ * breadcrumb. A sort other than the default carries over.
  */
 export function CollectionMenu({
   collections,
   current,
   label,
+  count,
   sort,
   className,
 }: {
   collections: LibraryCollection[];
   current: string;
   label: string;
+  /** Shown as a token after the label, like the trail's other counts. */
+  count?: number;
   sort: string;
   className: string;
 }) {
@@ -42,6 +45,7 @@ export function CollectionMenu({
         onKeyDown={() => setInput("keyboard")}
       >
         {label}
+        {count !== undefined && <span className="collection-count">{count}</span>}
         <ChevronDown size={14} aria-hidden="true" />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal container={container}>

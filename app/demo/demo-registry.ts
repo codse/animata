@@ -28,8 +28,9 @@ export function componentDocHref(docSlug: string) {
   return `/docs/${docSlug}` as const;
 }
 
+/** The demo inside the library, beside the sidebar (not the bare full-screen `/demo` page). */
 export function demoHref(entry: Pick<DemoRegistryEntry, "groupSlug" | "itemSlug">) {
-  return `/demo/${entry.groupSlug}/${entry.itemSlug}` as const;
+  return `/demos/${entry.groupSlug}/${entry.itemSlug}` as const;
 }
 
 function getDemoRegistryEntry(key: string) {

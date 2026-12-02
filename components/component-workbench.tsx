@@ -31,6 +31,7 @@ export function ComponentWorkbench({
   sourceFiles = [],
   dependencies = NO_DEPENDENCIES,
   markdownHref,
+  demos,
 }: {
   title: string;
   previewSize: [number, number];
@@ -44,6 +45,8 @@ export function ComponentWorkbench({
   sourceFiles?: SourceFile[];
   dependencies?: SourceDependencies;
   markdownHref: string;
+  /** Links to the live demos that use this component, shown under the preview. */
+  demos?: ReactNode;
 }) {
   const Playground = getPlayground(sourceId);
   const [panel, setPanel] = useState<"guide" | "source">("guide");
@@ -137,6 +140,7 @@ export function ComponentWorkbench({
             />
           )}
         </StageProvider>
+        {demos}
         <section
           ref={informationRef}
           className="workbench-information"

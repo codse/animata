@@ -1,9 +1,8 @@
-import { ChevronRightIcon, ExternalLinkIcon } from "@radix-ui/react-icons";
+import { ExternalLinkIcon } from "@radix-ui/react-icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { blogs as allBlogs } from "#site/content";
-import NavMenu from "@/app/(main)/docs/[[...slug]]/nav-menu";
 import { BlogJsonLd } from "@/components/blog-json-ld";
 import { Mdx } from "@/components/mdx-components";
 import { DocsPager } from "@/components/pager";
@@ -62,14 +61,9 @@ export default async function BlogPage({ params }: BlogPageProps) {
   const toc = await getTableOfContents(blog.body);
 
   return (
-    <main className="relative py-6 lg:grid lg:grid-cols-[1fr_200px] lg:gap-10 lg:py-8">
+    <main className="relative pt-4 pb-6 lg:grid lg:grid-cols-[1fr_200px] lg:gap-10 lg:pb-8">
       <BlogJsonLd blog={blog} />
       <div className="mx-auto w-full min-w-0">
-        <div className="mb-4 flex items-center space-x-1 text-sm text-muted-foreground">
-          <div className="overflow-hidden text-ellipsis whitespace-nowrap">Blog</div>
-          <ChevronRightIcon className="h-4 w-4" />
-          <NavMenu baseRoute="blog" sideBarNavItems={blogSidebarNav} value={blog.slugAsParams} />
-        </div>
         <div className="space-y-2">
           <h1 className={cn("scroll-m-20 text-4xl font-bold tracking-tight")}>{blog.title}</h1>
           {blog.description && (
@@ -129,7 +123,7 @@ export default async function BlogPage({ params }: BlogPageProps) {
             </Link>
           </div>
         </div>
-        <DocsPager doc={blog} />
+        <DocsPager doc={blog} nav={blogSidebarNav} />
       </div>
       {blog.toc && (
         <div className="hidden text-sm lg:block">

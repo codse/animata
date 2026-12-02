@@ -5,12 +5,12 @@ import { demoHref, getDemosUsingComponent } from "@/app/demo/demo-registry";
 import { badgeVariants } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
-export function DocDemoLinks({ docSlug }: { docSlug: string }) {
+export function DocDemoLinks({ docSlug, className }: { docSlug: string; className?: string }) {
   const demos = getDemosUsingComponent(docSlug);
   if (!demos.length) return null;
 
   return (
-    <div className="flex flex-wrap items-center gap-2 pt-4">
+    <div className={cn("flex flex-wrap items-center gap-2 pt-4", className)}>
       <span className="text-sm text-muted-foreground">Used in demos</span>
       {demos.map((demo) => (
         <Link

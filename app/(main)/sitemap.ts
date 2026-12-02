@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { blogs as allBlogs, docs as allDocs } from "#site/content";
+import { siteConfig } from "@/config/site";
 import { getComponentCategories } from "@/lib/component-categories";
 import { componentGroups } from "@/lib/component-taxonomy";
 import { isCategoryIndexDoc } from "@/lib/published-docs";
@@ -8,7 +9,7 @@ import { isCategoryIndexDoc } from "@/lib/published-docs";
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const domain = process.env.NEXT_PUBLIC_APP_URL;
+  const domain = (process.env.NEXT_PUBLIC_APP_URL || siteConfig.url).replace(/\/$/, "");
   const now = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -36,7 +37,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ? [
           {
             url: `${domain}${doc.slug}`,
-            lastModified: doc.date ?? doc.dateModified ?? now,
+            lastModified: doc.dateModified ?? doc.date ?? now,
           },
         ]
       : [],
@@ -47,7 +48,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ? [
           {
             url: `${domain}${blog.slug}`,
-            lastModified: blog.date ?? blog.dateModified ?? now,
+            lastModified: blog.dateModified ?? blog.date ?? now,
           },
         ]
       : [],

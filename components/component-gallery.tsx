@@ -1,34 +1,18 @@
 "use client";
 
-import { ArrowDownUp, ArrowUpRight, ChevronDown } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { memo, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import CarbonAds from "@/components/ads";
-import { CollectionMenu } from "@/components/collection-menu";
-import {
-  galleryFilterActions,
-  readGalleryFilters,
-  useGalleryFilters,
-} from "@/components/gallery-filters";
+import { readGalleryFilters, useGalleryFilters } from "@/components/gallery-filters";
 import { GallerySubscribe } from "@/components/gallery-subscribe";
 import { HouseAd } from "@/components/house-ad";
 import { LibraryPreview } from "@/components/library-preview";
-import {
-  LibraryLink,
-  LibraryBrowseLink as Link,
-  useSlidingPill,
-} from "@/components/library-transitions";
+import { LibraryLink } from "@/components/library-transitions";
 import type { LibraryComponent } from "@/lib/component-library";
-import { getCollectionHref, type LibraryCollection } from "@/lib/component-taxonomy";
+import type { LibraryCollection } from "@/lib/component-taxonomy";
 import { isNewSince, useNewSince } from "@/lib/visitor";
 
 const PAGE_SIZE = 24;
-
-const SORTS = [
-  { value: "featured", label: "Featured" },
-  { value: "recent", label: "Newest" },
-  { value: "az", label: "A–Z" },
-] as const;
 
 function matchItems(
   items: LibraryComponent[],
@@ -225,17 +209,10 @@ export function ComponentGallery({
   discover?: boolean;
   collectionPage?: { collection: string; section?: string };
 }) {
-  const sortId = useId();
-  const reducedMotion = useReducedMotion();
-  const [keyboard, setKeyboard] = useState(false);
-  const filtersMounted = useRef(false);
-  const immediate = Boolean(reducedMotion || keyboard);
-  const resizeTransition = { duration: immediate ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] as const };
   const filters = useGalleryFilters();
   // The active filter and the search field update at once; the grid follows at lower priority.
   const results = useDeferredValue(filters);
   const isPending = results !== filters;
-  const sort = filters.sort;
   const singleCollection = collections.length === 1 ? collections[0] : undefined;
   const collection =
     singleCollection ??
@@ -249,84 +226,10 @@ export function ComponentGallery({
   const resultsSection = resultsCollection?.sections.find(
     (item) => item.slug === (collectionPage?.section ?? results.section),
   );
-  // /components shows every component; its category row lists the Components group.
-  const chipCollection =
-    collection ?? (discover ? undefined : collections.find((item) => item.slug === "components"));
-  const sectionRef = useSlidingPill(`${chipCollection?.slug ?? ""}:${section?.slug ?? "all"}`);
-  function browseHref(collectionSlug?: string, sectionSlug?: string) {
-    const path = getCollectionHref(collectionSlug, sectionSlug);
-    return sort === "featured" ? path : `${path}?sort=${sort}`;
-  }
-
   // A filtered URL starts hidden over the unfiltered static grid; reveal once the grid matches it.
   useEffect(() => {
     if (results === readGalleryFilters()) delete document.documentElement.dataset.browseQuery;
   }, [results]);
-
-  useEffect(() => {
-    const pointer = () => setKeyboard(false);
-    const key = () => setKeyboard(true);
-    document.addEventListener("pointerdown", pointer, true);
-    document.addEventListener("keydown", key, true);
-    return () => {
-      document.removeEventListener("pointerdown", pointer, true);
-      document.removeEventListener("keydown", key, true);
-    };
-  }, []);
-
-  // Chip rows fade only at an edge with more chips behind it, so a scrolled row never looks cut.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the subsection row mounts with its collection.
-  useEffect(() => {
-    const navs = [sectionRef.current].flatMap((nav) => (nav ? [nav] : []));
-    const cleanups = navs.map((nav) => {
-      const update = () => {
-        nav.toggleAttribute("data-fade-start", nav.scrollLeft > 1);
-        nav.toggleAttribute(
-          "data-fade-end",
-          nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1,
-        );
-      };
-      update();
-      nav.addEventListener("scroll", update, { passive: true });
-      const observer = new ResizeObserver(update);
-      observer.observe(nav);
-      return () => {
-        nav.removeEventListener("scroll", update);
-        observer.disconnect();
-      };
-    });
-    return () => {
-      for (const cleanup of cleanups) cleanup();
-    };
-  }, [collection?.slug]);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: useSlidingPill returns a stable ref; selection triggers recentering.
-  useEffect(() => {
-    const observers = [sectionRef.current].flatMap((nav) => {
-      const active = nav?.querySelector<HTMLElement>("[aria-current]");
-      if (!nav || !active) return [];
-      const center = (animate: boolean) => {
-        const left = Math.max(0, active.offsetLeft - nav.clientWidth / 2 + active.offsetWidth / 2);
-        nav.scrollTo({ left, behavior: animate ? "smooth" : "instant" });
-      };
-      center(filtersMounted.current && !immediate);
-      let first = true;
-      const observer = new ResizeObserver(() => {
-        if (first) {
-          first = false;
-          return;
-        }
-        center(false);
-      });
-      observer.observe(nav);
-      return [observer];
-    });
-    filtersMounted.current = true;
-    return () =>
-      observers.forEach((observer) => {
-        observer.disconnect();
-      });
-  }, [chipCollection?.slug, section?.slug, immediate]);
 
   const filtered = useMemo(() => {
     const result = matchItems(items, resultsCollection?.slug, resultsSection?.slug);
@@ -376,93 +279,8 @@ export function ComponentGallery({
       className="collection"
       data-collection={collection ? "category" : "all"}
     >
-      {/* One row: the title and its count, the category tabs when the sidebar is not on screen,
-          then filter and sort. It sticks, and the grid starts right under it. */}
-      <div className="collection-filter-bars">
-        {/* With the sidebar collapsed the title is the collection picker; the sidebar lists the
-            collections otherwise, and phones keep the picker in the top bar. */}
-        <h1 className="collection-title">
-          <span className="collection-title-text">{title}</span>
-          {!singleCollection && chipCollection && (
-            <CollectionMenu
-              collections={collections}
-              current={chipCollection.slug}
-              label={chipCollection.title}
-              sort={sort}
-              className="collection-title-menu"
-            />
-          )}
-          <span className="collection-count">{count}</span>
-        </h1>
-        <div className="collection-filter-stack">
-          <AnimatePresence initial={false}>
-            {chipCollection && (
-              <motion.div
-                key="subsections"
-                className="collection-subsection-reveal"
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={resizeTransition}
-              >
-                <nav
-                  ref={sectionRef}
-                  className="collection-subsections t-tabs"
-                  aria-label={`${chipCollection.title} subsections`}
-                >
-                  <span className="t-tabs-pill" aria-hidden="true" />
-                  <Link
-                    className="t-tab"
-                    href={browseHref(chipCollection.slug)}
-                    scroll={false}
-                    aria-current={!section ? "page" : undefined}
-                  >
-                    All
-                    {!section && <span className="t-tab-count">{count}</span>}
-                  </Link>
-                  {chipCollection.sections.map((item) => (
-                    <Link
-                      className="t-tab"
-                      key={item.slug}
-                      href={browseHref(chipCollection.slug, item.slug)}
-                      scroll={false}
-                      aria-current={section?.slug === item.slug ? "page" : undefined}
-                    >
-                      {item.title}
-                      {section?.slug === item.slug && <span className="t-tab-count">{count}</span>}
-                    </Link>
-                  ))}
-                </nav>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-        <div className="collection-tools">
-          {/* One quiet picker: the icon and the current order, the native list for the options. */}
-          <div className="collection-sort">
-            <label className="sr-only" htmlFor={`${sortId}-sort`}>
-              Sort components
-            </label>
-            <ArrowDownUp size={14} aria-hidden="true" />
-            <select
-              id={`${sortId}-sort`}
-              value={sort}
-              onChange={(event) =>
-                galleryFilterActions.update({
-                  sort: event.target.value === "featured" ? null : event.target.value,
-                })
-              }
-            >
-              {SORTS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={13} aria-hidden="true" />
-          </div>
-        </div>
-      </div>
+      {/* The top bar names the page and holds sort; the heading stays for screen readers. */}
+      <h1 className="sr-only">{title}</h1>
       <span role="status" className="sr-only">
         {count} {count === 1 ? "component" : "components"}
       </span>

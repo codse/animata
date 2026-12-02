@@ -1,8 +1,9 @@
-import { ChevronRightIcon, ExternalLinkIcon } from "@radix-ui/react-icons";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { ExternalLinkIcon } from "@radix-ui/react-icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import NavMenu from "@/app/(main)/docs/[[...slug]]/nav-menu";
 import CarbonAds from "@/components/ads";
 import { ComponentWorkbench } from "@/components/component-workbench";
 import { DocDemoLinks } from "@/components/doc-demo-links";
@@ -104,7 +105,13 @@ export async function generateMetadata({ params }: DocPageProps): Promise<Metada
   const ogImage =
     (ogManifest as Record<string, { url: string }>)[doc.slug]?.url ?? siteConfig.ogImage;
 
-  return buildDocMetadata(doc, ogImage);
+  const metadata = buildDocMetadata(doc, ogImage);
+  // Point readers and AI tools at the plain-markdown copy written by scripts/build-docs-markdown.js.
+  const markdownPath = `${doc.slug}.md`;
+  if (existsSync(join(process.cwd(), "public", markdownPath))) {
+    metadata.alternates = { ...metadata.alternates, types: { "text/markdown": markdownPath } };
+  }
+  return metadata;
 }
 
 export async function generateStaticParams() {
@@ -146,12 +153,8 @@ export default async function DocPage({ params }: DocPageProps) {
           sourceFiles={componentSource?.files}
           dependencies={componentSource?.dependencies}
           markdownHref={`/docs/${doc.slugAsParams}.md`}
-          guide={
-            <>
-              <DocDemoLinks docSlug={doc.slugAsParams} />
-              <Mdx code={guide} filePath={getMdxFilePath(doc)} />
-            </>
-          }
+          demos={<DocDemoLinks docSlug={doc.slugAsParams} className="workbench-demos pt-0" />}
+          guide={<Mdx code={guide} filePath={getMdxFilePath(doc)} />}
           source={
             componentSource ? (
               <Mdx code={componentSource.markdown} filePath={getMdxFilePath(doc)} />
@@ -171,18 +174,13 @@ export default async function DocPage({ params }: DocPageProps) {
       <main
         id="main-content"
         className={cn(
-          "relative px-(--page-inset) pb-6 pt-3 @5xl/page:grid @5xl/page:grid-cols-[minmax(0,760px)_180px] @5xl/page:gap-12 @5xl/page:pb-8",
+          "relative px-(--page-inset) pb-6 pt-4 @5xl/page:grid @5xl/page:grid-cols-[minmax(0,760px)_180px] @5xl/page:gap-12 @5xl/page:pb-8",
           {
             "@5xl/page:grid-cols-[minmax(0,760px)]": !hasToc,
           },
         )}
       >
         <div className="docs-content w-full min-w-0 max-w-[760px]">
-          <div className="mb-4 flex h-8 items-center space-x-1 text-sm text-muted-foreground">
-            <div className="overflow-hidden text-ellipsis whitespace-nowrap">Docs</div>
-            <ChevronRightIcon className="h-4 w-4" />
-            <NavMenu title={doc.title} />
-          </div>
           {/* The sponsor sits beside the title, so it shows without scrolling. */}
           <header className="workbench-header">
             <div className="space-y-2">
