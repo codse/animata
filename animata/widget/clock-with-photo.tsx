@@ -47,7 +47,7 @@ export default function ClockWithPhoto({ className }: { className?: string }) {
         className="size-full object-cover transition-all group-hover/clock:scale-105 group-hover/clock:blur-[1px]"
       />
       <img
-        src="/jumping-man.png"
+        src="https://animata.design/jumping-man.png"
         alt="Portrait"
         className="absolute left-0 top-0 z-20 mt-2 h-48 w-44 p-2 transition-[translate,opacity] duration-500 ease-out group-hover/clock:-translate-x-full group-hover/clock:opacity-0"
       />
