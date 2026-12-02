@@ -23,11 +23,13 @@ function CopyAllFiles() {
     <button
       type="button"
       className="component-files-copy component-files-copy-all"
-      onClick={() => {
-        void navigator.clipboard.writeText(formatSourceFiles(files, dependencies)).then(
-          () => setCopied(true),
-          () => setCopied(false),
-        );
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(formatSourceFiles(files, dependencies));
+          setCopied(true);
+        } catch {
+          setCopied(false);
+        }
       }}
     >
       {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
