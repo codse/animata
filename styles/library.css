@@ -2076,6 +2076,19 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
     line-height: 36px;
   }
 }
+/* Phone-width pages: the preview follows the title, and the sponsor sits under it, before the
+   Guide tabs, so the component is the first thing on screen. */
+@container page (max-width: 500px) {
+  .workbench-panels > .workbench-header {
+    display: contents;
+  }
+  .workbench-panels .workbench-sponsor {
+    order: 1;
+  }
+  .workbench-information {
+    order: 2;
+  }
+}
 
 .library-navigation-scrim {
   position: fixed;

@@ -110,3 +110,7 @@
 /docs/progress /components/loading 301
 /docs/skeleton /components/loading 301
 /docs/tabs /components/navigation 301
+
+# Changelog months with no user-facing changes.
+/docs/changelog/2026-09 /docs/changelog 301
+/docs/changelog/2026-09.md /docs/changelog 301

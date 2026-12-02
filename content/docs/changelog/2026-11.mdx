@@ -4,28 +4,28 @@ description: A new site layout with a component sidebar, a gallery of every comp
 date: 2026-11-01
 ---
 
-Rebuilt the site around a persistent sidebar and a component gallery, and rebuilt the component page around one preview stage. Titles now use Knile Medium, and the preview sits under the title with its props and the installation guide below it.
+Rebuilt the site around a sidebar and a gallery of every component, and rebuilt the component page around one preview stage with live props.
 
-Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/image/dither-image), two print effects for any photo, [CRT Screen](/docs/image/crt-screen), a cathode-ray tube for a photo or video, [VHS Tape](/docs/image/vhs-tape), which plays a photo or video back as worn tape, [Smear Image](/docs/image/smear-image), which drags a photo into streaks, and three glass effects that refract a picture: [Glass Image](/docs/image/glass-image) with tiled, reeded, or slatted glass, [Shattered Glass](/docs/image/shattered-glass), and [Glass Bubble](/docs/image/glass-bubble), a bubble that trails the mouse and ripples when clicked. [Light Burst](/docs/text/light-burst) brings the set to text, with light streaking out from the words. [Riso Print](/docs/image/riso-print) prints a photo in one to three spot inks. [Scatter Image](/docs/image/scatter-image) builds a photo from particles the pointer blows away, and [ASCII Image](/docs/image/ascii-image) draws one in text characters. A WebGL2 shader draws them live. The print effects follow the element's text and background colors. The tube stays dark in either theme. While an image loads, each effect shows a soft pulse in its own colors and fades in once drawn, so the plain image no longer flashes first.
+Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/image/dither-image), two print effects for any photo, [CRT Screen](/docs/image/crt-screen), a cathode-ray tube for a photo or video, [VHS Tape](/docs/image/vhs-tape), which plays a photo or video back as worn tape, [Smear Image](/docs/image/smear-image), which drags a photo into streaks, and three glass effects that refract a picture: [Glass Image](/docs/image/glass-image) with tiled, reeded, or slatted glass, [Shattered Glass](/docs/image/shattered-glass), and [Glass Bubble](/docs/image/glass-bubble), a bubble that trails the mouse and ripples when clicked. [Light Burst](/docs/text/light-burst) brings the set to text, with light streaking out from the words. [Riso Print](/docs/image/riso-print) prints a photo in one to three spot inks. [Scatter Image](/docs/image/scatter-image) builds a photo from particles the pointer blows away, and [ASCII Image](/docs/image/ascii-image) draws one in text characters. The print effects follow the element's text and background colors.
 
 ## New components
 
 <ChangeLogComponents>
   <ChangeLogEntry href="/docs/image/ascii-image">
     <h3>ASCII Image</h3>
-    <p>A photo drawn in text characters from the element's own monospace font, denser characters for darker tones, in the text color or each cell's color from the photo. Characters are measured for how much they ink and sorted by it, so any charset in any order reads correctly, and each cell dithers between the two nearest characters so tones hold: with blocks, flat greys land within 1% of their true coverage. Ascii, blocks, and braille presets, a cell size, and a contrast control. The shared shader surface gained painted textures, canvases an effect draws itself, repainted when fonts, classes, or the pixel ratio change.</p>
+    <p>A photo drawn in text characters from the element's own monospace font, denser characters for darker tones, in the text color or each cell's color from the photo. Ascii, blocks, and braille presets, a cell size, and a contrast control.</p>
   </ChangeLogEntry>
   <ChangeLogEntry href="/docs/image/scatter-image">
     <h3>Scatter Image</h3>
-    <p>A photo built from small squares or dots that the pointer blows away like wind through sand, each grain catching the gust a little differently, and that spring back into the picture. Slow strokes nudge grains, fast ones throw them, and when the pointer stops they drift home. The simulation runs only while the pointer moves and briefly after, then frees its memory and stops with every particle exactly home, and reduced motion keeps the picture still. The shared shader surface gained opt-in pointer tracking, a state texture stepped between frames, and instanced points, and existing effects draw the same pixels as before.</p>
+    <p>A photo built from small squares or dots that the pointer blows away like wind through sand, each grain catching the gust a little differently, and that spring back into the picture. Slow strokes nudge grains, fast ones throw them, and when the pointer stops they drift home.</p>
   </ChangeLogEntry>
   <ChangeLogEntry href="/docs/image/riso-print">
     <h3>Riso Print</h3>
-    <p>A photo printed in one to three bright spot inks on the background color. Layers are slightly misregistered, break into ink specks or an angled dot screen, and multiply where they overlap, so pink and blue print purple. Each pixel solves for the print to match the photo's brightness, and the specks keep each layer's average, so grain never shifts the tone. On dark paper the inks glow instead.</p>
+    <p>A photo printed in one to three bright spot inks on the background color. Layers are slightly misregistered, break into ink specks or an angled dot screen, and multiply where they overlap, so pink and blue print purple. On dark paper the inks glow instead.</p>
   </ChangeLogEntry>
   <ChangeLogEntry href="/docs/text/light-burst">
     <h3>Light Burst</h3>
-    <p>Bright text with light streaking out from a center point. Each streak splits into red, green, and blue fringes, and the glow breaks into rays that shimmer gently. The streaks grow in over about 900 ms on first view, the center follows the pointer, and dark text on a light background casts colored shade instead of light. The text stays real text in the page. The shader surface gained a canvas source for it, which a component paints and the shader samples, and repaints when the text, theme, or fonts change.</p>
+    <p>Bright text with light streaking out from a center point. Each streak splits into red, green, and blue fringes, and the glow breaks into rays that shimmer gently. The streaks grow in over about 900 ms on first view, the center follows the pointer, and dark text on a light background casts colored shade instead of light. The text stays real text in the page.</p>
   </ChangeLogEntry>
   <ChangeLogEntry href="/docs/image/glass-bubble">
     <h3>Glass Bubble</h3>
@@ -33,90 +33,47 @@ Added [Halftone Image](/docs/image/halftone-image) and [Dither Image](/docs/imag
   </ChangeLogEntry>
   <ChangeLogEntry href="/docs/image/shattered-glass">
     <h3>Shattered Glass</h3>
-    <p>Any image behind broken glass, with shards and cracks running out from an impact point. Each shard refracts its own view of the picture, the cracks spread out over about 600 ms on first view, or appear at once when reduced motion is on, and a click can move the impact. The shader surface gained an intro option for one-off motion like this, which stops drawing once it finishes.</p>
+    <p>Any image behind broken glass, with shards and cracks running out from an impact point. Each shard refracts its own view of the picture, the cracks spread out over about 600 ms on first view, or appear at once when reduced motion is on, and a click can move the impact.</p>
   </ChangeLogEntry>
   <ChangeLogEntry href="/docs/image/glass-image">
     <h3>Glass Image</h3>
-    <p>Any image seen through patterned glass: square pyramid tiles, vertical reeds, or horizontal slats with a bright edge. Light bends through each surface with Snell's law, red, green, and blue split slightly at steep edges, the glass softens the picture a little, and grazing edges reflect more. Size, strength, dispersion, angle, and tint props shape the glass, and refraction never samples outside the picture.</p>
+    <p>Any image seen through patterned glass: square pyramid tiles, vertical reeds, or horizontal slats with a bright edge. Size, strength, dispersion, angle, and tint props shape the glass, and refraction never samples outside the picture.</p>
   </ChangeLogEntry>
   <ChangeLogEntry href="/docs/image/smear-image">
     <h3>Smear Image</h3>
-    <p>Any photo dragged into streaks by a banded directional blur, weighted toward the subject so its silhouette stays readable. Three presets set the look: storm drags down in thin streaks with heavy grain and a cold mid-tone, drift drags sideways in slowly changing bands through a vivid mid-tone, and ghost adds faint echo copies, crushed shadows, and a warm tint. A three-color tone map follows the theme or takes custom colors, brightness holds with black, 50% grey, and white stops, and reduced motion freezes the smear. The shared shader surface now resolves CSS colors as uniforms, including `currentColor` and `var()`.</p>
+    <p>Any photo dragged into streaks by a banded directional blur, weighted toward the subject so its silhouette stays readable. Three presets set the look: storm drags down in thin streaks with heavy grain and a cold mid-tone, drift drags sideways in slowly changing bands through a vivid mid-tone, and ghost adds faint echo copies, crushed shadows, and a warm tint. A three-color tone map follows the theme or takes custom colors, and reduced motion freezes the smear.</p>
   </ChangeLogEntry>
   <ChangeLogEntry href="/docs/image/vhs-tape">
     <h3>VHS Tape</h3>
-    <p>Any image or video played back as worn tape: soft luma, color that smears to the right of the picture, per-line jitter, a tracking band drifting up the frame, head-switching noise along the bottom, rare white dropouts, and fine grain. A single wear prop ages the whole tape, with bleed and tracking props for finer control. Grain averages to zero and the shifts do not change brightness, so a flat grey holds its brightness, and reduced motion draws one fixed frame. It shares the Halftone Image shader surface.</p>
+    <p>Any image or video played back as worn tape: soft luma, color that smears to the right of the picture, per-line jitter, a tracking band drifting up the frame, head-switching noise along the bottom, rare white dropouts, and fine grain. A single wear prop ages the whole tape, with bleed and tracking props for finer control.</p>
   </ChangeLogEntry>
   <ChangeLogEntry href="/docs/image/crt-screen">
     <h3>CRT Screen</h3>
-    <p>Any image or video on curved cathode-ray glass, rendered in linear light: an aperture, slot, or dot phosphor mask, scanline beams that widen with brightness, a halo with highlight bloom, and a thin channel fringe. A soft band rolls down the tube and brightness flickers slightly; both hold still when reduced motion is on. The glass stays near-black in light and dark, and a text color gives a single-color phosphor. It shares the Halftone Image shader surface, including one WebGL2 context for every instance on the page.</p>
+    <p>Any image or video on curved cathode-ray glass, rendered in linear light: an aperture, slot, or dot phosphor mask, scanline beams that widen with brightness, a halo with highlight bloom, and a thin channel fringe. A soft band rolls down the tube and brightness flickers slightly; both hold still when reduced motion is on. The glass stays near-black in light and dark, and a text color gives a single-color phosphor.</p>
   </ChangeLogEntry>
   <ChangeLogEntry href="/docs/image/halftone-image">
     <h3>Halftone Image</h3>
-    <p>Any image printed as a dot, line, wave, or cross-hatch screen, with size, angle, and contrast props. Ink and paper come from the element's text and background colors, and photo tones hold whether the ink is darker or lighter than the paper. Every instance on a page shares one WebGL2 context and draws only near the viewport.</p>
+    <p>Any image printed as a dot, line, wave, or cross-hatch screen, with size, angle, and contrast props. Ink and paper come from the element's text and background colors, and photo tones hold whether the ink is darker or lighter than the paper.</p>
   </ChangeLogEntry>
   <ChangeLogEntry href="/docs/image/dither-image">
     <h3>Dither Image</h3>
-    <p>Any image as one-bit ordered dithering with a 2×2, 4×4, or 8×8 Bayer matrix, with pixel size and contrast props, in the element's text and background colors. It shares the Halftone Image shader surface.</p>
+    <p>Any image as one-bit ordered dithering with a 2×2, 4×4, or 8×8 Bayer matrix, with pixel size and contrast props, in the element's text and background colors.</p>
   </ChangeLogEntry>
 </ChangeLogComponents>
 
 ## Site
 
-- Added a sidebar that lists every component category with its count, plus search, theme toggle, and links to the changelog and contributing docs.
-- Added a gallery at [Components](/components) that shows every component with a live preview. Filter by category, or sort by selected or latest. The selected category shows its count, sort sits at the end of the category row, and the row stays in view while scrolling.
-- Each group and category has its own address, such as [/components/buttons](/components/buttons), [/effects/backgrounds](/effects/backgrounds), and [/sections/heroes](/sections/heroes), and opens the gallery filtered to it. [Components](/components) shows the whole library, and [Effects](/effects) and [Sections](/sections) show their groups.
-- Refreshed the site colors around one warm palette in light and dark: the content canvas, one shade family for the sidebar, previews, and fields, and ink for actions.
-- Made the site lighter and faster. Pages load about a third less JavaScript (half on the home page), no longer preload fallback fonts, and carry much smaller page data. Back and Next are fetched ahead of time, so paging between components is instant. Analytics load once the page is idle, and search loads when first opened.
-- Page changes fade through: only the content fades, while the sidebar, the breadcrumb bar, and the pager stay in place. The next page opens at the top. Gallery filters update without reloading the page, and category links open with their filter already applied.
-- The gallery ends with a sign-up for release emails, and its sponsor slot is a tile in second place. When no ad loads, the tile shows a card for starring the project on GitHub or getting release emails instead. The sign-up stacks on narrow pages and sits beside its copy when there is room.
-- The sidebar lists every demo below the component categories. Demos open beside the sidebar, and stepping between them keeps the sidebar and address in step. Resources stay pinned at the bottom of the sidebar while the rest scrolls.
-- Fixed the phone menu's backdrop sitting under the gallery's category row.
-- Rewrote the Resources intro and footer, and gave the page the same margins as the docs.
-- On wide windows, component, docs, and resources pages center in one 1140px frame: the breadcrumb bar, the content, and the pager line up with it instead of hugging the sidebar.
-- A gallery view with only a few components keeps its end note and sign-up at the bottom of the window instead of partway down.
-- Organized the library into three groups, each with its own categories, in the sidebar and the gallery. **Components** are the parts of an interface: buttons, inputs, cards, widgets, charts, lists, navigation, overlays, and loading states. **Effects** wrap text, images, and pages: text animations, images, backgrounds, scroll, cursor, and motion. **Sections** are page-width blocks: heroes, features, and bento grids.
-- Folded small categories into clearer ones. Tabs, floating action buttons, the dock, nav tabs, and sibling focus nav moved to [Navigation](/components/navigation). Preloaders, the spinner, and skeletons moved to [Loading](/components/loading). The toggle switch and swipe button moved to [Inputs](/components/inputs), icon interactions to [Buttons](/components/buttons), the timeline to [Lists](/components/lists), the cursor tracker and Trailing Image to [Cursor](/effects/cursor), and the marquee, ribbon, and border trail to [Motion](/effects/motion). Product Features moved to [Features](/sections/features).
-- Every moved page, its Markdown copy, and its registry install URL redirect permanently to the new address, and so do the old category pages, so saved links and `npx shadcn add` commands keep working. The old `/docs/text` style category pages redirect to the new addresses, and gallery links saved with `?collection=` or `?section=` open the matching page. New installs place files in the new category folder, such as `components/animata/navigation`.
+- Added a gallery at [Components](/components) with a preview of every component, filterable by category and sortable by latest.
+- Organized the library into three groups. **Components** are the parts of an interface: buttons, inputs, cards, widgets, charts, lists, navigation, overlays, and loading states. **Effects** wrap text, images, and pages. **Sections** are page-width blocks: heroes, features, and bento grids. Each group and category has its own address, such as [/components/buttons](/components/buttons).
+- Folded small categories into clearer ones: tabs, floating action buttons, the dock, and nav moved to [Navigation](/components/navigation), preloaders and skeletons to [Loading](/components/loading), and the marquee, ribbon, and border trail to [Motion](/effects/motion). Old docs and registry install URLs redirect, so saved links and `npx shadcn add` commands keep working. New installs place files in the new category folder, such as `components/animata/navigation`.
+- Added a sidebar listing every category and its components, with search and a theme toggle. It collapses to a rail with ⌘\.
+- Rebuilt the component page around one preview stage that follows light or dark mode, with Replay, Slow, Reduce motion, phone width, and live props controls for every component.
+- Added Copy page to every component page. It copies the page as Markdown, with the install command, props, and full source, and can open the component in an AI coding tool.
+- Components added since your last visit carry a New label in the gallery and sidebar.
+- Added [component basics](/docs/contributing/component-basics): one set of radius, spacing, color, shadow, and type taken from the shadcn theme, so components follow the app they are installed into. Every component now uses it, and components that were dark only, such as Delivery Card, Ring Chart, Transaction List, and Comment Reply Card, now follow light and dark mode.
+- Moved [Scroll Reveal](/docs/scroll/scroll-reveal) from Text to Scroll. Its install URL is now `https://animata.design/r/scroll/scroll-reveal.json`; the old URL redirects.
 
-## Docs
+## Fixes
 
-- The sponsor on component pages sits in a column beside the preview when the page has room, with a larger ad, and beside or under the title on narrower pages. On docs pages it sits beside the title. Every slot keeps a fixed size, so nothing moves when an ad loads. When no ad loads, the gallery, component and docs pages show our own card instead: a GitHub star button with the star count, or a release-email sign-up.
-- The preview on component pages fills the column at one shape, so it scales with the page, and the props sit under it at full width.
-- The component page breadcrumb separates its steps with chevrons and shows the current page in full color, and Copy page is one outlined split button with its menu behind a divider.
-- Each sidebar category opens to list its components A to Z along a guide line, and Back and Next follow the same order. The category of the open page starts open, with the current component marked, and its name stays pinned while its list scrolls. The chevron opens or closes a category without leaving the page.
-- The preview and its props are one piece: the preview sits on the page color inside a shade tray, and the props fill the same tray under it with fields in the preview color. Text props keep to one row like the other controls, ending long values in an ellipsis and scrolling sideways while you edit them.
-- A long prop name ends in an ellipsis instead of pushing its toggle out of the row, and shows in full on hover.
-- The sidebar search field no longer shrinks when pressed, and its ⌘K badge has room around the keys.
-- Tightened the gallery header. On phones it is one row: the top bar shows the logo mark and a collection picker, and the category tabs carry the count and sort, so components start about 140px higher. On desktop the title is smaller and centered with sort, sort is one compact picker, and the grid has more room under it. With the sidebar collapsed, the title is the collection picker and the category tabs sit under it, two even rows instead of three. The collection picker and the Copy page menu share one compact style: a shade surface, 36px rows with 16px icons, the current collection as a raised pill, and the AI handoffs under an "Open in" label, each with its own mark.
-- The sidebar list scrolls edge to edge, with a slim rounded scrollbar along the sidebar's edge that stays thin on Windows and keeps the rows aligned with the search field and links. The list fades at an edge only while there is more behind it. On phones the drawer shows the logo mark, like the top bar, with the search field just under it and the mark and close button aligned to the search field's edges.
-- Phone width on the component page scales down to fit narrow screens instead of cutting off the preview's sides.
-- Fixed [Storage Status](/docs/widget/storage-status) when storage is full or the legend is long, Survey Card clipping long labels, and [Trailing Image](/docs/cursor/trailing-image) exclusion zones in a scaled container.
-- Fixed the [Modal](/docs/overlay/modal) page showing a missing-example message instead of its preview on the new component page.
-- Moved [Scroll Reveal](/docs/scroll/scroll-reveal) from Text to Scroll. Its install URL is now `https://animata.design/r/scroll/scroll-reveal.json`; the old docs and install URLs redirect.
-- Added a preview stage that follows the site's light or dark mode and scales large components to fit, showing the scale when it does.
-- Added one-click controls for Replay, Slow, Reduce motion, and desktop or phone width. Slow and Reduce motion appear on components that support them.
-- Added Full stage, which hides the props panel and gives the preview the full width.
-- Added live props controls to every component page: sliders, toggles, selects, color pickers, and text fields, built from each component's example. Reset appears after a change.
-- Previews replay after you finish changing a prop.
-- Refreshed site buttons: labels roll on hover, buttons press down on click, and keyboard focus shows a clear ink ring.
-- Shortened the component page bar to 48px and added a GitHub link to it.
-- Reworked the gallery header into one row: the title and component count beside sort. Gallery tiles are now folder-shaped cards with the name on a tab, a round arrow beside it, and the preview below, and every preview is framed to fill its tile the same way.
-- Made the sidebar collapsible to a slim rail with ⌘\. It remembers the choice.
-- Gave the home page a top bar in place of the sidebar, so the hero runs full width: the wordmark, the library's groups and Docs in a centered pill, and search, the theme switch, and a GitHub star button.
-- Moved the home page ad into the same fixed 330 by 124px box the component pages use, so the hero no longer grows or shifts when the ad loads.
-- Replaced the home page's sign-up pop-up with a small card in the corner. It appears after a minute and a half on the site, never blocks the page, and stays away for 30 days after Not now. Sign-up errors now say what to fix and keep the email you typed.
-- Added a parting card for desktop visitors who head for their browser tabs, shown once per visit. It offers one of four things: a spin for a random component, a GitHub star that ticks the count up as you reach for it, the bookmark shortcut, or a reel of the library's categories with a star button.
-- Components added since your last visit, or in the last 30 days on a first visit, now carry a New label on gallery tiles and in the sidebar, and a dot marks each category that has one. Once you subscribe to release email from any form, the site stops asking, including the sign-up section on the home page. Both are remembered in your browser only. The New label replaces the hand-set new tag on component pages, which has been removed.
-- Added a pager to the bottom of every component page. Back and Next stay on screen while the page scrolls and name the component they lead to, and the arrow keys page too. Between them, one line per component in the category grows as the pointer passes; hover shows its name and a click jumps there.
-- Set the component page in one column: the title, preview, and guide share one width. The props controls sit beside that column instead of over the preview, and under the preview on narrow screens.
-- Renamed the component page's main tab to Guide.
-- Fixed component pages freezing for several seconds after they open, most of all on canvas-based components such as the image effects. The props panel no longer captures a page snapshot when it mounts, and no longer shows Save version.
-- GitHub star counts across the site are now live. Pages show the last saved count right away and update when the live count loads.
-- Image effects drawn by a shader now compile it in the background, so a page full of them no longer stalls while they start.
-- Code samples now show their file name and the file's own syntax colors. A component's files share one window with a tab per file, and long files open folded. Code windows and props tables have square corners, and section headings no longer carry an underline.
-- Image demos now load photos sized to how they are shown, so the image and list galleries download about a fifth of what they did.
-- Fixed [Trailing Image](/docs/cursor/trailing-image) placing its trail away from the cursor when the component is scaled down.
-- Added Copy for AI to every component page. It copies the page as Markdown, with the description, install command, props, and full source, ready to paste into an AI coding tool. The `.md` link opens the same Markdown.
-- Turned Copy for AI into Copy page. The button still copies the page as Markdown; its menu views the Markdown, copies the install command or source, and opens the component in ChatGPT, Claude, or v0.
-- Added [component basics](/docs/contributing/component-basics): one set of radius, spacing, color, shadow, and type, taken from the shadcn theme so components follow the app they are installed into. Every component now uses it, apart from a few that recreate a brand or a physical object on purpose. Components that were dark only, such as Delivery Card, Ring Chart, Transaction List, and Comment Reply Card, now follow light and dark mode. Widgets now share one tile recipe: three sizes, the same surface and header, and four type sizes. Showcase buttons share one too: 48px pills with the same label. Cards come in a 288px portrait and a 420px landscape, lists share one row, and charts drop their own panels so they sit inside a widget or card. Bento grids, heroes, tabs, skeletons, containers, images, overlays, and floating actions got recipes too. Every family draws from one type scale (13, 15, 18, 22, and 34px, plus 36, 48, and 60px for display), and weights stop at semibold outside text effects. Storage Status became a tile, and Calorie Counter and Reminder Widget became wide tiles. `pnpm check:basics` lists anything off the basics.
+- [Storage Status](/docs/widget/storage-status) handles full storage and long legends, and Survey Card no longer clips long labels.
+- [Trailing Image](/docs/cursor/trailing-image) places its trail at the cursor when the component is scaled down.

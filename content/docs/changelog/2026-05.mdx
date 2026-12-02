@@ -1,10 +1,10 @@
 ---
 title: May 2026
-description: Boids Ecosystem, Sibling Focus Nav, Gooey Tabs, Card Stack, live demos at /demo, and Tailwind CSS 4.3.
+description: Boids Ecosystem, Sibling Focus Nav, Gooey Tabs, Card Stack, Split Reveal, and live demos at /demo.
 date: 2026-05-21
 ---
 
-Four new components, live demos at `/demo`, significant updates to Fluid and Shift tabs and Speed Dial, and a toolchain pass (pnpm, Tailwind 4.3, shadcn/ui resync).
+Five new components, live demos at `/demo`, and composable rewrites of Fluid Tabs, Shift Tabs, and Speed Dial.
 
 ## New components
 
@@ -33,7 +33,7 @@ Four new components, live demos at `/demo`, significant updates to Fluid and Shi
 
 ## Live demos
 
-Full-page compositions at `/demo/{group}/{item}` with chrome that fades in on pointer activity, prev/next, a searchable picker, and keyboard shortcuts. Recipe notes and source panels sit below each demo; production build validates the demo registry.
+Full-page compositions at `/demo/{group}/{item}` with chrome that fades in on pointer activity, prev/next, a searchable picker, and keyboard shortcuts. Recipe notes and source panels sit below each demo.
 
 <ChangeLogComponents>
   <ChangeLogEntry href="/demo/hero/launch-shift">
@@ -71,33 +71,10 @@ Removed Scrolling Testimonials as a standalone component — that pattern now li
     <h3>Speed Dial</h3>
     <p>Click-to-open with keyboard menu support and CSS stagger — no hover-only or Motion.</p>
   </ChangeLogEntry>
-  <ChangeLogEntry href="/docs/card/card-stack">
-    <h3>Card Stack</h3>
-    <p>Top-card press feedback ran through the same transform channel as the shuffle animation instead of a CSS active scale on the trigger.</p>
-  </ChangeLogEntry>
-  <ChangeLogEntry href="/docs/loading/split-reveal">
-    <h3>Split Reveal</h3>
-    <p>Replaced Motion shutters with CSS keyframes and custom easing. Preload waits for decoded images before revealing — no sessionStorage skip or early timeouts.</p>
-  </ChangeLogEntry>
 </ChangeLogComponents>
 
 Registry installs for all three tab variants now bundle `animata/navigation/shared.ts` for focus rings and arrow-key behavior.
 
-## Improvements
+## Fixes
 
-Migrated from Yarn 4 to pnpm. Upgraded Tailwind CSS to 4.3 and re-synced seventeen shadcn/ui primitives from `https://animata.design/r/{category}/{name}.json`. The `shadcn:add` script calls `shadcn@latest`. Docs use Instrument Sans and silver inline code chips; fenced blocks get line numbers after pretty-code. Animated Border Trail install steps no longer reference unused global CSS. Unpublished feature-cards docs and Commit Graph. Replaced bare `transition` utilities with explicit `transition-*` across animata.
-
-## Bug fixes
-
-<ChangeLogComponents>
-  <ChangeLogEntry href="/demo/hero/photographer-portfolio">
-    <h3>Photographer portfolio demo</h3>
-    <p>Caption and print column shared one width constraint on short viewports so metadata lined up with the 4:5 frame on MacBook-sized screens.</p>
-  </ChangeLogEntry>
-  <ChangeLogEntry href="/docs/card/glowing-card">
-    <h3>Glowing Card</h3>
-    <p>Fixed layout overflow and documented the @theme blur/glow tokens from the v3 config.</p>
-  </ChangeLogEntry>
-</ChangeLogComponents>
-
-The command palette dialog scaled from the top-left after the shadcn sync — dropped legacy `slide-in-from-*` transforms on `DialogContent` that fought centered `translate` under Tailwind v4. Restored `CardTitle` and `CardDescription` as `h3` and `p` after the registry sync had swapped them for generic `div`s.
+- [Glowing Card](/docs/card/glowing-card) no longer overflows its layout, and its docs list the blur and glow theme tokens it needs.
