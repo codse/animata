@@ -115,6 +115,7 @@ export default async function DocPage({ params }: DocPageProps) {
           stageSupport={{
             ...getStageSupport(component),
             responsive: doc.responsive,
+            fill: doc.stage === "fill",
             scenes: getPreviewScenes(component.category, doc.previews),
           }}
           sourceId={doc.slugAsParams}

@@ -24,7 +24,7 @@ interface ZigZagProps {
 
 function Placeholder() {
   return (
-    <div className="flex max-h-full min-h-64 min-w-72 max-w-full items-center justify-center">
+    <div className="flex h-full max-h-full min-h-64 min-w-72 max-w-full items-center justify-center">
       <div data-placeholder className="rounded-md bg-foreground text-background px-4 py-2">
         This has zigzag background
       </div>
@@ -36,6 +36,7 @@ export default function ZigZag({ color = "#cacaca", size = 10, children, classNa
   return (
     <div className={cn("bg-background", className)}>
       <div
+        className="h-full"
         key={`zigzag-${color}-${size}`}
         style={{
           background: `linear-gradient(135deg, ${color} 25%, transparent 25%) -${size}px 0,

@@ -49,6 +49,8 @@ export type StageDetails = {
   reduceMotion: boolean;
   /** The component changes its layout at breakpoints, so the stage offers window widths. */
   responsive?: boolean;
+  /** The demo covers the whole stage, edge to edge, at the stage's own size. */
+  fill?: boolean;
   /** Contexts the stage can show the component in, the first being the component alone. */
   scenes?: PreviewScene[];
   source?: string;
@@ -268,6 +270,8 @@ export function ComponentStage({
   const sceneDef = scene ? SCENES[scene] : undefined;
   // A scene with a window width renders in a frame, like a responsive component.
   const framed = responsive || Boolean(sceneDef?.frame);
+  // Fill applies to the component on its own; the context scenes keep their own layout.
+  const fill = Boolean(details?.fill) && scene === scenes[0];
   // Full screen: the stage lifts out of the page into an overlay, with the same tree inside, so
   // props and playback carry over. The page keeps its height behind it.
   const [expanded, setExpanded] = useState(false);
@@ -292,11 +296,11 @@ export function ComponentStage({
   const [unCopied, setUnCopied] = useState<string>();
   const canvas = useRef<HTMLDivElement>(null);
   const sceneSize = sceneDef?.size?.(size) ?? size;
-  const scale = useFitScale(canvas, sceneSize, !framed);
+  const scale = useFitScale(canvas, sceneSize, !framed && !fill);
   // The frame renders at full size, never scaled: Desktop fills the stage, Tablet and Phone are
   // their device widths, and the handle on its edge drags any width in between.
   // The handle needs room beside the frame, so the widest frame stops short of the canvas edge.
-  const canvasBox = useElementSize(canvas, framed);
+  const canvasBox = useElementSize(canvas, framed || fill);
   const canvasWidth = Math.max(0, canvasBox.width - 24);
   // A device scene is a whole screen, zoomed out until all of it fits the stage.
   const device = sceneDef?.frame && sceneDef.frameHeight ? sceneDef : undefined;
@@ -358,7 +362,11 @@ export function ComponentStage({
     ? canvasWidth > 0
       ? [frameWidth, Math.round(device?.frameHeight ?? canvasBox.height)]
       : undefined
-    : sceneSize;
+    : fill
+      ? canvasBox.width > 0
+        ? [canvasBox.width, canvasBox.height]
+        : undefined
+      : sceneSize;
   const zoom = Math.round((framed ? deviceScale : scale) * 100);
   const specimen = (
     <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
@@ -380,6 +388,7 @@ export function ComponentStage({
         ref={stage}
         className="component-stage"
         data-expanded={expanded || undefined}
+        data-fill={fill || undefined}
         data-panel={showPanel ? "open" : "closed"}
         aria-label={`${details?.title ?? "Component"} preview`}
       >
@@ -494,6 +503,7 @@ export function ComponentStage({
             ref={canvas}
             data-view={framed ? "frame" : undefined}
             data-scene={scene}
+            data-fill={fill || undefined}
           >
             {framed ? (
               // A real window at the chosen width, so the component's breakpoints fire as they
@@ -526,6 +536,7 @@ export function ComponentStage({
                     ref={setViewportNode}
                     className="stage-viewport"
                     data-scene={scene}
+                    data-fill={fill || undefined}
                     data-reduce-motion={reduceMotion || undefined}
                   >
                     {specimen}
@@ -542,18 +553,24 @@ export function ComponentStage({
             ) : (
               <div
                 className="stage-fit"
-                style={{ width: sceneSize[0] * scale, height: sceneSize[1] * scale }}
+                style={
+                  fill ? undefined : { width: sceneSize[0] * scale, height: sceneSize[1] * scale }
+                }
               >
                 <div
                   ref={setViewportNode}
                   className="stage-viewport"
                   data-scene={scene}
                   data-reduce-motion={reduceMotion || undefined}
-                  style={{
-                    width: sceneSize[0],
-                    height: sceneSize[1],
-                    transform: `scale(${scale})`,
-                  }}
+                  style={
+                    fill
+                      ? undefined
+                      : {
+                          width: sceneSize[0],
+                          height: sceneSize[1],
+                          transform: `scale(${scale})`,
+                        }
+                  }
                 >
                   {sceneDef?.render ? sceneDef.render(specimen, size) : specimen}
                 </div>

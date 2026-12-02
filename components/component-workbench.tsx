@@ -31,6 +31,7 @@ export function ComponentWorkbench({
     slow: boolean;
     reduceMotion: boolean;
     responsive?: boolean;
+    fill?: boolean;
     scenes?: PreviewScene[];
   };
   description: string;

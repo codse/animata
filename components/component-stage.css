@@ -238,6 +238,35 @@
   height: auto;
   align-items: safe center;
 }
+/* Fill: the demo covers the canvas edge to edge, at the canvas's own size. The canvas drops its
+   margin so the demo meets the stage's edges, and the story's root stretches to every side. */
+.stage-canvas[data-fill] {
+  place-items: stretch;
+  margin: 0;
+}
+.stage-canvas[data-fill] > .stage-fit,
+.stage-canvas[data-fill] .stage-viewport {
+  width: 100%;
+  height: 100%;
+}
+/* Without fit mode's transform, nothing else holds a fixed-position overlay (a loading screen) to
+   the canvas; paint containment does, so it never covers the control bar. */
+.stage-canvas[data-fill] .stage-viewport {
+  contain: paint;
+}
+.stage-viewport[data-fill] .stage-specimen,
+.stage-viewport[data-fill] .stage-story,
+.stage-canvas[data-fill] .stage-specimen,
+.stage-canvas[data-fill] .stage-story {
+  align-items: stretch;
+}
+.stage-canvas[data-fill] .stage-story > *,
+.stage-viewport[data-fill] .stage-story > * {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  min-height: 100%;
+}
 /* Browsers can't force the reduced-motion media query, so end motion directly. */
 .stage-viewport[data-reduce-motion] *,
 .stage-viewport[data-reduce-motion] *::before,
@@ -586,6 +615,16 @@
   aspect-ratio: auto;
   height: var(--stage-height);
   max-height: none;
+}
+/* A filled canvas has no margins to allow for, so in full screen it takes the rest of the stage:
+   the bar keeps its height and the preview row takes what is left. */
+.component-stage[data-expanded][data-fill] {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.component-stage[data-expanded] .stage-canvas[data-fill] {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
 }
 /* The props stay on the page; the overlay is for looking. */
 .component-stage[data-expanded] .stage-panel {

@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+
 interface DotProps {
   /**
    * Color of the dot
@@ -43,9 +45,7 @@ export default function Dot({
   spacing = 10,
   children,
   className,
-  style = {
-    backgroundColor: "white",
-  },
+  style,
 }: DotProps) {
   return (
     <div
@@ -54,7 +54,7 @@ export default function Dot({
         backgroundImage: `radial-gradient(${color} ${size}px, transparent ${size}px)`,
         backgroundSize: `calc(${spacing} * ${size}px) calc(${spacing} * ${size}px)`,
       }}
-      className={className}
+      className={cn("bg-background", className)}
     >
       {children ?? <Placeholder />}
     </div>
