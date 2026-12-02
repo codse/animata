@@ -19,28 +19,14 @@ The CLI installs `ascii-image.tsx` and the shared `shader-surface.tsx` it draws 
 
 <Steps>
 
-<Step>Run the following command</Step>
-
-```bash
-mkdir -p animata/image && touch animata/image/shader-surface.tsx animata/image/ascii-image.tsx
-```
-
-<Step>Paste the code</Step>
-
-```jsx file=<rootDir>/animata/image/shader-surface.tsx
-
-```
-
-```jsx file=<rootDir>/animata/image/ascii-image.tsx
-
-```
+<ComponentFiles />
 
 </Steps>
 
 ## Usage
 
 ```tsx
-import AsciiImage from "@/animata/image/ascii-image";
+import AsciiImage from "@/components/animata/image/ascii-image";
 
 <AsciiImage src="/portrait.jpg" alt="Portrait" className="aspect-[4/5] w-96" />
 ```

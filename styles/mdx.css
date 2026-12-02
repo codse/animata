@@ -102,6 +102,9 @@ pre[data-theme="dark"] {
 .code-window-file {
   color: var(--code-foreground);
 }
+.code-window-dir {
+  color: var(--code-muted);
+}
 /*
  * File tabs, as in an editor: each file is a tab cut into the shade bar, and the open one takes
  * the code panel's color so it reads as the page it opens. A dot names the file type.
@@ -124,6 +127,19 @@ pre[data-theme="dark"] {
 }
 .code-tab .code-window-file {
   color: inherit;
+}
+/* A lone file's full path gives way from the start, so the file name and copy button stay put. */
+.code-window-bar > .code-tab {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.code-window-bar > .code-tab .code-window-file {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  direction: rtl;
+  text-align: left;
 }
 button.code-tab:hover {
   color: var(--code-foreground);
@@ -179,6 +195,63 @@ button.code-tab:hover {
 }
 .code-tabbar .code-tab {
   flex: none;
+}
+/* Where the open file goes in a project, under the tabs. */
+.code-tabs-path {
+  overflow: hidden;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--code-edge);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+  color: var(--code-muted);
+}
+/* Many files: one list to pick from, showing the full path, instead of a row of tabs. */
+.code-tabs[data-picker] .code-tabbar {
+  gap: 8px;
+  padding-left: 14px;
+  overflow: visible;
+}
+.code-file-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+  height: 28px;
+  padding-right: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23888' stroke-width='1.5' viewBox='0 0 12 12'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E")
+    no-repeat right 4px center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--code-foreground);
+}
+/* Cut from the start, so the file name at the end stays in view. */
+.code-file-picker-path {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  direction: rtl;
+  text-align: left;
+}
+.code-file-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.code-file-picker:has(select:focus-visible) {
+  outline: 2px solid var(--code-foreground);
+  outline-offset: 2px;
+}
+.code-file-count {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--code-muted);
 }
 .code-tabbar .code-tab:first-child {
   margin-left: 0;

@@ -19,32 +19,14 @@ The CLI installs `shattered-glass.tsx`, the shared `glass-optics.ts`, and the sh
 
 <Steps>
 
-<Step>Run the following command</Step>
-
-```bash
-mkdir -p animata/image && touch animata/image/shader-surface.tsx animata/image/glass-optics.ts animata/image/shattered-glass.tsx
-```
-
-<Step>Paste the code</Step>
-
-```jsx file=<rootDir>/animata/image/shader-surface.tsx
-
-```
-
-```jsx file=<rootDir>/animata/image/glass-optics.ts
-
-```
-
-```jsx file=<rootDir>/animata/image/shattered-glass.tsx
-
-```
+<ComponentFiles />
 
 </Steps>
 
 ## Usage
 
 ```tsx
-import ShatteredGlass from "@/animata/image/shattered-glass";
+import ShatteredGlass from "@/components/animata/image/shattered-glass";
 
 <ShatteredGlass src="/garden.jpg" alt="Garden" className="aspect-[4/5] w-96" />
 ```

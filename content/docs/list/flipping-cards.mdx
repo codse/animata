@@ -17,25 +17,8 @@ responsive: true
 ### Manual
 
 <Steps>
-<Step>Install dependencies</Step>
 
-This uses [Flip Card](/docs/card/flip-card) for the hover flip. Install it by following its installation steps.
-
-<Step>Run the following command</Step>
-
-It will create a new file called `flipping-cards.tsx` inside the `components/animata/list` directory.
-
-```bash
-mkdir -p components/animata/list && touch components/animata/list/flipping-cards.tsx
-```
-
-<Step>Paste the code</Step>
-
-Open the newly created file and paste the following code:
-
-```jsx file=<rootDir>/animata/list/flipping-cards.tsx
-
-```
+<ComponentFiles />
 
 </Steps>
 
@@ -46,7 +29,7 @@ Open the newly created file and paste the following code:
 The Storybook demo shows a typography grid with per-card accent colors via `getFlippingCardsAccent(index)`.
 
 ```tsx
-import FlippingCards, { getFlippingCardsAccent } from "@/animata/list/flipping-cards";
+import FlippingCards, { getFlippingCardsAccent } from "@/components/animata/list/flipping-cards";
 
 <FlippingCards>
   {items.map((item, index) => (

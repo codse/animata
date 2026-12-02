@@ -19,28 +19,14 @@ The CLI installs `crt-screen.tsx` and the shared `shader-surface.tsx` it draws w
 
 <Steps>
 
-<Step>Run the following command</Step>
-
-```bash
-mkdir -p animata/image && touch animata/image/shader-surface.tsx animata/image/crt-screen.tsx
-```
-
-<Step>Paste the code</Step>
-
-```jsx file=<rootDir>/animata/image/shader-surface.tsx
-
-```
-
-```jsx file=<rootDir>/animata/image/crt-screen.tsx
-
-```
+<ComponentFiles />
 
 </Steps>
 
 ## Usage
 
 ```tsx
-import CrtScreen from "@/animata/image/crt-screen";
+import CrtScreen from "@/components/animata/image/crt-screen";
 
 <CrtScreen src="/portrait.jpg" alt="Portrait" className="aspect-[4/5] w-96" />
 ```

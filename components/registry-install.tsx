@@ -42,7 +42,7 @@ export function RegistryInstall({ category, name, className }: RegistryInstallPr
       <pre className="code-window-body">
         <code data-prompt="">
           <span data-line="">
-            pnpm dlx shadcn@latest add <span className="code-window-dim">{base}</span>
+            npx shadcn@latest add <span className="code-window-dim">{base}</span>
             <span className="code-window-name">{name}</span>
             <span className="code-window-dim">.json</span>
           </span>

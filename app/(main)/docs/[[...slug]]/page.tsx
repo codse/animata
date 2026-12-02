@@ -1,5 +1,4 @@
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ExternalLinkIcon } from "@radix-ui/react-icons";
 import type { Metadata } from "next";
@@ -16,6 +15,7 @@ import { DashboardTableOfContents } from "@/components/toc";
 import { badgeVariants } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { siteConfig } from "@/config/site";
+import { collectComponentFiles, extractExamplePackages } from "@/lib/component-files.mjs";
 import { getComponentLibrary } from "@/lib/component-library";
 import { getPreviewSize, getStageSupport } from "@/lib/component-preview-layout";
 import { buildDocMetadata } from "@/lib/metadata";
@@ -46,6 +46,51 @@ async function getDocFromParams(params: { slug: string[] }) {
 
 function getMdxFilePath(doc: PublishedDoc) {
   return `content/${doc.path}.mdx`;
+}
+
+/** A fence longer than any run of backticks in the file, so the code can't close it early. */
+function fence(content: string) {
+  const longest = Math.max(0, ...(content.match(/`+/g) ?? []).map((run) => run.length));
+  return "`".repeat(Math.max(4, longest + 1));
+}
+
+/**
+ * Every file the component installs, main file first, at the path it goes to in a project and
+ * as the CLI writes it. The registry, the manual steps and the Markdown copy use the same list.
+ */
+function getComponentSource(doc: PublishedDoc) {
+  const [category, name] = doc.slugAsParams.split("/");
+  if (!category || !name) return undefined;
+  const collected = collectComponentFiles({ root: process.cwd(), category, name });
+  if ("error" in collected) return undefined;
+  const files = collected.files.map(({ target, installContent }) => ({
+    path: target,
+    content: installContent,
+  }));
+  const components = [...collected.componentDependencies].flatMap((slug) => {
+    const dependency = getPublishedDoc(slug);
+    return dependency ? [{ title: dependency.title, href: `/docs/${slug}` }] : [];
+  });
+  const markdown = files
+    .map(({ path, content }) => {
+      const marks = fence(content);
+      const language = path.split(".").pop();
+      return `${marks}${language} label="${path}"\n${content.trimEnd()}\n${marks}`;
+    })
+    .join("\n\n");
+  return {
+    files,
+    mainSource: files[0].content,
+    dependencies: {
+      packages: [
+        ...new Set([...collected.packageDependencies, ...extractExamplePackages(doc.body)]),
+      ],
+      components,
+      ui: [...collected.uiDependencies],
+      utils: collected.usesUtils,
+    },
+    markdown,
+  };
 }
 
 export async function generateMetadata({ params }: DocPageProps): Promise<Metadata> {
@@ -90,19 +135,10 @@ export default async function DocPage({ params }: DocPageProps) {
   const componentIndex = library.findIndex((item) => item.href === doc.slug);
   const component = library[componentIndex];
   if (component?.story) {
-    let sourceCode: string | undefined;
-    try {
-      sourceCode = await readFile(
-        join(process.cwd(), "animata", `${doc.slugAsParams}.tsx`),
-        "utf8",
-      );
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    }
     const guide = doc.body
       .replace(/<ComponentPreview\b[^>]*\/>/, "")
       .replace(/<PreviewContainer>\s*<Modal\s*\/>\s*<\/PreviewContainer>/, "");
-    const filename = `${doc.slugAsParams.split("/").pop()}.tsx`;
+    const componentSource = getComponentSource(doc);
     return (
       <>
         <DocJsonLd doc={doc} />
@@ -119,16 +155,15 @@ export default async function DocPage({ params }: DocPageProps) {
             scenes: getPreviewScenes(component.category, doc.previews),
           }}
           sourceId={doc.slugAsParams}
-          sourceCode={sourceCode}
+          sourceCode={componentSource?.mainSource}
+          sourceFiles={componentSource?.files}
+          dependencies={componentSource?.dependencies}
           markdownHref={`/docs/${doc.slugAsParams}.md`}
           demos={<DocDemoLinks docSlug={doc.slugAsParams} className="workbench-demos pt-0" />}
           guide={<Mdx code={guide} filePath={getMdxFilePath(doc)} />}
           source={
-            sourceCode ? (
-              <Mdx
-                code={`\`\`\`\`tsx label="${filename}"\n${sourceCode}\n\`\`\`\``}
-                filePath={getMdxFilePath(doc)}
-              />
+            componentSource ? (
+              <Mdx code={componentSource.markdown} filePath={getMdxFilePath(doc)} />
             ) : undefined
           }
         />

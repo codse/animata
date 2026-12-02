@@ -20,28 +20,14 @@ The CLI installs `light-burst.tsx` and the shared `shader-surface.tsx` it draws 
 
 <Steps>
 
-<Step>Run the following command</Step>
-
-```bash
-mkdir -p animata/image animata/text && touch animata/image/shader-surface.tsx animata/text/light-burst.tsx
-```
-
-<Step>Paste the code</Step>
-
-```jsx file=<rootDir>/animata/image/shader-surface.tsx
-
-```
-
-```jsx file=<rootDir>/animata/text/light-burst.tsx
-
-```
+<ComponentFiles />
 
 </Steps>
 
 ## Usage
 
 ```tsx
-import LightBurst from "@/animata/text/light-burst";
+import LightBurst from "@/components/animata/text/light-burst";
 
 <LightBurst text="Animata" className="h-96 w-full bg-zinc-950 text-8xl font-bold text-white" />
 ```

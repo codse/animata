@@ -1,7 +1,6 @@
 @layer components {
   /* Demo typography for preset previews — loaded via styles/globals.css */
-  .text-animator-demo .text-animation-stage,
-  [data-text-animator-demo] .text-animation-stage {
+  .animator-demo-frame .text-animation-stage {
     padding: clamp(1rem, 5cqi, 1.5rem);
     font-size: clamp(1rem, 10cqi, 2rem);
     perspective: 900px;
@@ -9,16 +8,13 @@
     line-height: 1.1;
   }
 
-  .text-animator-demo .text-animation-title,
-  .text-animator-demo .text-animation-kinetic-word,
-  [data-text-animator-demo] .text-animation-title,
-  [data-text-animator-demo] .text-animation-kinetic-word {
+  .animator-demo-frame .text-animation-title,
+  .animator-demo-frame .text-animation-kinetic-word {
     text-align: center;
     letter-spacing: -0.025em;
   }
 
-  .text-animator-demo .text-animation-title,
-  [data-text-animator-demo] .text-animation-title {
+  .animator-demo-frame .text-animation-title {
     text-wrap: balance;
     font-variant-numeric: tabular-nums;
   }

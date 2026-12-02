@@ -18,27 +18,8 @@ The registry item installs `card-stack.tsx` and `hooks/use-prefers-reduced-motio
 ### Manual
 
 <Steps>
-<Step>Install dependencies</Step>
 
-```bash
-npm install motion
-```
-
-<Step>Copy the `usePrefersReducedMotion` hook</Step>
-
-```jsx file=<rootDir>/hooks/use-prefers-reduced-motion.ts
-
-```
-
-<Step>Create the component</Step>
-
-```bash
-mkdir -p components/animata/card && touch components/animata/card/card-stack.tsx
-```
-
-```jsx file=<rootDir>/animata/card/card-stack.tsx
-
-```
+<ComponentFiles />
 
 </Steps>
 
@@ -49,7 +30,7 @@ mkdir -p components/animata/card && touch components/animata/card/card-stack.tsx
 Pass `items` with stable `id`s, set `depth` (1–3 visible cards), and render each card in `CardStack.List`. Extend the item type with whatever fields your UI needs.
 
 ```tsx
-import CardStack, { type CardStackItem } from "@/animata/card/card-stack";
+import CardStack, { type CardStackItem } from "@/components/animata/card/card-stack";
 
 type Person = CardStackItem & { name: string; role: string };
 

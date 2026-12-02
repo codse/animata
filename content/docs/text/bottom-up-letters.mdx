@@ -18,42 +18,7 @@ The CLI installs the preset, `text-animator.tsx`, and `text-animator.css` in one
 
 <Steps>
 
-<Step>Install the shared runtime</Step>
-
-Every preset in the text category shares its WAAPI loop with the same
-`text-animator` runtime and co-located `text-animator.css`. Skip this step if you already added them for another text preset.
-
-```bash
-mkdir -p components/animata/text && touch components/animata/text/text-animator.tsx components/animata/text/text-animator.css
-```
-
-<Step>Paste the runtime</Step>
-
-Paste into `text-animator.css` and `text-animator.tsx`:
-
-```jsx file=<rootDir>/animata/text/text-animator.css
-
-```
-
-```tsx file=<rootDir>/animata/text/text-animator.tsx
-
-```
-
-<Step>Run the following command</Step>
-
-It will create a new file called `bottom-up-letters.tsx` inside the `components/animata/text` directory.
-
-```bash
-mkdir -p components/animata/text && touch components/animata/text/bottom-up-letters.tsx
-```
-
-<Step>Paste the code</Step>
-
-Open the newly created file and paste the following code:
-
-```jsx file=<rootDir>/animata/text/bottom-up-letters.tsx
-
-```
+<ComponentFiles />
 
 </Steps>
 

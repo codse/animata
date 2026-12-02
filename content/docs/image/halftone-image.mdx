@@ -19,28 +19,14 @@ The CLI installs `halftone-image.tsx` and the shared `shader-surface.tsx` it dra
 
 <Steps>
 
-<Step>Run the following command</Step>
-
-```bash
-mkdir -p animata/image && touch animata/image/shader-surface.tsx animata/image/halftone-image.tsx
-```
-
-<Step>Paste the code</Step>
-
-```jsx file=<rootDir>/animata/image/shader-surface.tsx
-
-```
-
-```jsx file=<rootDir>/animata/image/halftone-image.tsx
-
-```
+<ComponentFiles />
 
 </Steps>
 
 ## Usage
 
 ```tsx
-import HalftoneImage from "@/animata/image/halftone-image";
+import HalftoneImage from "@/components/animata/image/halftone-image";
 
 <HalftoneImage src="/portrait.jpg" alt="Portrait" className="aspect-[4/5] w-96" />
 ```

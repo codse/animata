@@ -19,32 +19,14 @@ The CLI installs `glass-bubble.tsx`, the shared `glass-optics.ts`, and the share
 
 <Steps>
 
-<Step>Run the following command</Step>
-
-```bash
-mkdir -p animata/image && touch animata/image/shader-surface.tsx animata/image/glass-optics.ts animata/image/glass-bubble.tsx
-```
-
-<Step>Paste the code</Step>
-
-```jsx file=<rootDir>/animata/image/shader-surface.tsx
-
-```
-
-```jsx file=<rootDir>/animata/image/glass-optics.ts
-
-```
-
-```jsx file=<rootDir>/animata/image/glass-bubble.tsx
-
-```
+<ComponentFiles />
 
 </Steps>
 
 ## Usage
 
 ```tsx
-import GlassBubble from "@/animata/image/glass-bubble";
+import GlassBubble from "@/components/animata/image/glass-bubble";
 
 <GlassBubble src="/garden.jpg" alt="Garden" className="aspect-[4/5] w-96" />
 ```

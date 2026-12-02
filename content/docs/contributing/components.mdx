@@ -79,18 +79,12 @@ For two exported components in one doc (e.g. `DebugGrid` and `DebugSurface`), us
 ````mdx
 <Steps>
 
-<Step>Install dependencies</Step>
-
-```bash
-npm install lucide-react
-```
-
-<Step>Run the following command</Step>
-
-Your prose here…
+<ComponentFiles />
 
 </Steps>
 ````
+
+`<ComponentFiles />` writes the install steps from the component's own imports: the npm packages and other components it needs, then every file it installs, at the path it goes to in a project, with the code in the Source tab. It is the same list the shadcn registry ships, so the steps never miss a file or a package. Do not list packages by hand. Add a step before it only for work a person must do themselves, such as adding CSS to their stylesheet.
 
 ### Changelog
 

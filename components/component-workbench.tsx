@@ -4,6 +4,13 @@ import * as Tabs from "@radix-ui/react-tabs";
 import { motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import CarbonAds from "@/components/ads";
+import {
+  ComponentFilesProvider,
+  formatSourceFiles,
+  NO_DEPENDENCIES,
+  type SourceDependencies,
+  type SourceFile,
+} from "@/components/component-files-context";
 import { StoryRenderer } from "@/components/component-preview";
 import { ComponentStage, StageProvider } from "@/components/component-stage";
 import { CopyForAI } from "@/components/copy-for-ai";
@@ -22,6 +29,8 @@ export function ComponentWorkbench({
   guide,
   source,
   sourceCode,
+  sourceFiles = [],
+  dependencies = NO_DEPENDENCIES,
   markdownHref,
   demos,
 }: {
@@ -40,6 +49,8 @@ export function ComponentWorkbench({
   guide: ReactNode;
   source?: ReactNode;
   sourceCode?: string;
+  sourceFiles?: SourceFile[];
+  dependencies?: SourceDependencies;
   markdownHref: string;
   /** Links to the live demos that use this component, shown under the preview. */
   demos?: ReactNode;
@@ -62,6 +73,30 @@ export function ComponentWorkbench({
     return () => observer.disconnect();
   }, [panel]);
   const tabsRef = useSlidingPill(panel);
+  const informationRef = useRef<HTMLElement>(null);
+  const [requestedFile, setRequestedFile] = useState<{ path: string }>();
+  // Opens the Source tab and brings the code itself into view, at one file when asked.
+  const showSource = (path?: string) => {
+    setPanel("source");
+    if (path) setRequestedFile({ path });
+    requestAnimationFrame(() => {
+      const target =
+        panelRef.current?.querySelector<HTMLElement>(
+          ".workbench-source :is(.code-tabs, .code-window)",
+        ) ?? informationRef.current;
+      if (!target) return;
+      // Scroll the page only: scrollIntoView would also shift the sliding panels sideways.
+      const margin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+      window.scrollTo({
+        top: target.getBoundingClientRect().top + window.scrollY - margin,
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+    });
+  };
+  // Every copy on the page gives the same thing: all the files, with what they need on top.
+  const copyableSource = sourceFiles.length
+    ? formatSourceFiles(sourceFiles, dependencies)
+    : sourceCode;
   // CSS decides which sponsor box shows. Carbon serves one ad per page, so it loads only there.
   const mainRef = useRef<HTMLElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
@@ -98,7 +133,7 @@ export function ComponentWorkbench({
           )}
         </aside>
         <StageProvider
-          value={{ title, sourceId, size: previewSize, source: sourceCode, ...stageSupport }}
+          value={{ title, sourceId, size: previewSize, source: copyableSource, ...stageSupport }}
         >
           {Playground ? (
             <Playground />
@@ -113,69 +148,86 @@ export function ComponentWorkbench({
           )}
         </StageProvider>
         {demos}
-        <section className="workbench-information" aria-label="Component details">
-          <Tabs.Root
-            value={panel}
-            onValueChange={(value) => setPanel(value as "guide" | "source")}
-            activationMode="manual"
-            onPointerDownCapture={() => setKeyboard(false)}
-            onKeyDownCapture={() => setKeyboard(true)}
+        <section
+          ref={informationRef}
+          className="workbench-information"
+          aria-label="Component details"
+        >
+          <ComponentFilesProvider
+            value={{
+              files: sourceFiles,
+              dependencies,
+              showSource: source ? showSource : undefined,
+              requestedFile,
+            }}
           >
-            <div className="workbench-tabs-row">
-              <Tabs.List ref={tabsRef} aria-label="Detail panel" className="workbench-tabs t-tabs">
-                <span className="t-tabs-pill" aria-hidden="true" />
-                <Tabs.Trigger value="guide" className="t-tab">
-                  Guide
-                </Tabs.Trigger>
-                {source && (
-                  <Tabs.Trigger value="source" className="t-tab">
-                    Source
-                  </Tabs.Trigger>
-                )}
-              </Tabs.List>
-              <CopyForAI
-                markdownHref={markdownHref}
-                title={title}
-                sourceId={sourceId}
-                sourceCode={sourceCode}
-              />
-            </div>
-            <motion.div
-              ref={panelRef}
-              initial={false}
-              animate={{ height: panelHeight ?? "auto" }}
-              transition={{
-                duration: keyboard || reducedMotion ? 0 : 0.25,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="workbench-panel-slide t-page-slide"
-              data-page={panel === "guide" ? "1" : "2"}
-              data-input={keyboard ? "keyboard" : "pointer"}
+            <Tabs.Root
+              value={panel}
+              onValueChange={(value) => setPanel(value as "guide" | "source")}
+              activationMode="manual"
+              onPointerDownCapture={() => setKeyboard(false)}
+              onKeyDownCapture={() => setKeyboard(true)}
             >
-              <Tabs.Content
-                forceMount
-                value="guide"
-                inert={panel !== "guide"}
-                aria-hidden={panel !== "guide"}
-                className="workbench-guide docs-content t-page"
-                data-page-id="1"
+              <div className="workbench-tabs-row">
+                <Tabs.List
+                  ref={tabsRef}
+                  aria-label="Detail panel"
+                  className="workbench-tabs t-tabs"
+                >
+                  <span className="t-tabs-pill" aria-hidden="true" />
+                  <Tabs.Trigger value="guide" className="t-tab">
+                    Guide
+                  </Tabs.Trigger>
+                  {source && (
+                    <Tabs.Trigger value="source" className="t-tab">
+                      Source
+                    </Tabs.Trigger>
+                  )}
+                </Tabs.List>
+                <CopyForAI
+                  markdownHref={markdownHref}
+                  title={title}
+                  sourceId={sourceId}
+                  sourceCode={copyableSource}
+                />
+              </div>
+              <motion.div
+                ref={panelRef}
+                initial={false}
+                animate={{ height: panelHeight ?? "auto" }}
+                transition={{
+                  duration: keyboard || reducedMotion ? 0 : 0.25,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="workbench-panel-slide t-page-slide"
+                data-page={panel === "guide" ? "1" : "2"}
+                data-input={keyboard ? "keyboard" : "pointer"}
               >
-                {guide}
-              </Tabs.Content>
-              {source && (
                 <Tabs.Content
                   forceMount
-                  value="source"
-                  inert={panel !== "source"}
-                  aria-hidden={panel !== "source"}
-                  className="workbench-source docs-content t-page"
-                  data-page-id="2"
+                  value="guide"
+                  inert={panel !== "guide"}
+                  aria-hidden={panel !== "guide"}
+                  className="workbench-guide docs-content t-page"
+                  data-page-id="1"
                 >
-                  {source}
+                  {guide}
                 </Tabs.Content>
-              )}
-            </motion.div>
-          </Tabs.Root>
+                {source && (
+                  <Tabs.Content
+                    forceMount
+                    value="source"
+                    inert={panel !== "source"}
+                    aria-hidden={panel !== "source"}
+                    className="workbench-source docs-content t-page"
+                    data-page-id="2"
+                  >
+                    {source}
+                  </Tabs.Content>
+                )}
+              </motion.div>
+            </Tabs.Root>
+          </ComponentFilesProvider>
         </section>
       </div>
     </main>

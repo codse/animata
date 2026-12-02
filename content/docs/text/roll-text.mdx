@@ -19,28 +19,14 @@ The CLI installs `roll-text.tsx` and the co-located `roll-text.css` in one step.
 
 <Steps>
 
-<Step>Run the following command</Step>
-
-```bash
-mkdir -p animata/text && touch animata/text/roll-text.tsx animata/text/roll-text.css
-```
-
-<Step>Paste the code</Step>
-
-```jsx file=<rootDir>/animata/text/roll-text.css
-
-```
-
-```jsx file=<rootDir>/animata/text/roll-text.tsx
-
-```
+<ComponentFiles />
 
 </Steps>
 
 ## Usage
 
 ```tsx
-import RollText from "@/animata/text/roll-text";
+import RollText from "@/components/animata/text/roll-text";
 
 <RollText text="Hello world" className="font-(family-name:--font-display) text-4xl text-foreground" />
 ```

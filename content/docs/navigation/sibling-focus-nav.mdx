@@ -18,19 +18,7 @@ stage: fill
 
 <Steps>
 
-<Step>Run the following command</Step>
-
-```bash
-mkdir -p components/animata/navigation && touch components/animata/navigation/sibling-focus-nav.tsx
-```
-
-<Step>Paste the code</Step>
-
-Open the newly created file and paste the following code:
-
-```jsx file=<rootDir>/animata/navigation/sibling-focus-nav.tsx
-
-```
+<ComponentFiles />
 
 </Steps>
 
@@ -43,7 +31,7 @@ Pass `mode="opacity"` (default) or `mode="blur"` on the nav. Links pick up the m
 Horizontal rows use `spacingAxis="x"` (default). Stacked navs use `spacingAxis="y"`. Do not use flex `gap` for separation — padding on each link keeps the hover spotlight active while you move between items.
 
 ```tsx
-import SiblingFocusNav from "@/animata/navigation/sibling-focus-nav";
+import SiblingFocusNav from "@/components/animata/navigation/sibling-focus-nav";
 
 <SiblingFocusNav mode="blur" aria-label="Footer">
   <SiblingFocusNav.Link href="/docs">Docs</SiblingFocusNav.Link>
@@ -76,7 +64,7 @@ With Next.js `Link`, merge the mode-aware class helper onto each child anchor:
 
 ```tsx
 import Link from "next/link";
-import SiblingFocusNav from "@/animata/navigation/sibling-focus-nav";
+import SiblingFocusNav from "@/components/animata/navigation/sibling-focus-nav";
 
 <SiblingFocusNav mode="opacity" spacingAxis="y" aria-label="Footer" className="flex-col items-start">
   <Link href="/docs" className={SiblingFocusNav.getLinkClassName("opacity")}>

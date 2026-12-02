@@ -17,17 +17,6 @@ stage: fill
 ### Manual
 
 <Steps>
-<Step>Install dependencies</Step>
-
-```bash
-npm install motion
-```
-
-<Step>Copy the `useMousePosition` hook</Step>
-
-```jsx file=<rootDir>/hooks/use-mouse-position.ts
-
-```
 
 <Step>Copy the helper functions (`lerp` and `getDistance`) to `lib/utils.ts`</Step>
 
@@ -43,21 +32,7 @@ export function getDistance(x1: number, y1: number, x2: number, y2: number) {
 }
 ```
 
-<Step>Run the following command</Step>
-
-It will create a new file `trailing-image.tsx` inside the `components/animata/cursor` directory.
-
-```bash
-mkdir -p components/animata/cursor && touch components/animata/cursor/trailing-image.tsx
-```
-
-<Step>Paste the code</Step>{" "}
-
-Open the newly created file and paste the following code:
-
-```jsx file=<rootDir>/animata/cursor/trailing-image.tsx
-
-```
+<ComponentFiles />
 
 </Steps>
 

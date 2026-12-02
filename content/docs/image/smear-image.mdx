@@ -19,28 +19,14 @@ The CLI installs `smear-image.tsx` and the shared `shader-surface.tsx` it draws 
 
 <Steps>
 
-<Step>Run the following command</Step>
-
-```bash
-mkdir -p animata/image && touch animata/image/shader-surface.tsx animata/image/smear-image.tsx
-```
-
-<Step>Paste the code</Step>
-
-```jsx file=<rootDir>/animata/image/shader-surface.tsx
-
-```
-
-```jsx file=<rootDir>/animata/image/smear-image.tsx
-
-```
+<ComponentFiles />
 
 </Steps>
 
 ## Usage
 
 ```tsx
-import SmearImage from "@/animata/image/smear-image";
+import SmearImage from "@/components/animata/image/smear-image";
 
 <SmearImage src="/portrait.jpg" alt="Portrait" preset="storm" className="aspect-[4/5] w-96" />
 ```

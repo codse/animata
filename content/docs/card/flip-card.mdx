@@ -16,21 +16,8 @@ author: morphhyy
 ### Manual
 
 <Steps>
-<Step>Run the following command</Step>
 
-It will create a new file called `flip-card.tsx` inside the `components/animata/card` directory.
-
-```bash
-mkdir -p components/animata/card && touch components/animata/card/flip-card.tsx
-```
-
-<Step>Paste the code</Step>
-
-Open the newly created file and paste the following code:
-
-```jsx file=<rootDir>/animata/card/flip-card.tsx
-
-```
+<ComponentFiles />
 
 </Steps>
 
@@ -41,7 +28,7 @@ Open the newly created file and paste the following code:
 Pass `rotate="x"` or `rotate="y"` (default) on the root. Style each face with `className` on `FlipCard.Front` and `FlipCard.Back`.
 
 ```tsx
-import FlipCard from "@/animata/card/flip-card";
+import FlipCard from "@/components/animata/card/flip-card";
 
 <FlipCard rotate="y" className="aspect-[3/4] w-72">
   <FlipCard.Front>

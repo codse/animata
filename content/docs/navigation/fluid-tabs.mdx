@@ -18,31 +18,8 @@ The registry item installs `fluid-tabs.tsx` and `animata/navigation/shared.ts` (
 ### Manual
 
 <Steps>
-<Step>Install dependencies</Step>
 
-```bash
-npm install motion lucide-react
-```
-
-<Step>Run the following command</Step>
-
-It will create a new file `fluid-tabs.tsx` inside the `components/animata/navigation` directory.
-
-```bash
-mkdir -p components/animata/navigation && touch components/animata/navigation/shared.ts components/animata/navigation/fluid-tabs.tsx
-```
-
-<Step>Paste the shared tab helpers</Step>
-
-```jsx file=<rootDir>/animata/navigation/shared.ts
-
-```
-
-<Step>Paste the component</Step>
-
-```jsx file=<rootDir>/animata/navigation/fluid-tabs.tsx
-
-```
+<ComponentFiles />
 
 </Steps>
 
@@ -51,7 +28,7 @@ mkdir -p components/animata/navigation && touch components/animata/navigation/sh
 Compose tabs with primitives. `FluidTabs.Icon` is optional — use `FluidTabs.Label` alone, icon alone, or both. The tab content row uses `gap-2` between children (only visible when both icon and label are present).
 
 ```tsx
-import FluidTabs from "@/animata/navigation/fluid-tabs";
+import FluidTabs from "@/components/animata/navigation/fluid-tabs";
 import { Landmark } from "lucide-react";
 
 <FluidTabs defaultActiveIndex={0}>

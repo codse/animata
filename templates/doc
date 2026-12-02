@@ -15,40 +15,9 @@ author: YourTwitterUsername
 ### Manual
 
 <Steps>
-<Step>Install dependencies</Step>
 
-```bash
-npm install motion lucide-react
-```
+<ComponentFiles />
 
-<Step>Update `tailwind.config.js`</Step>
-
-Add the following to your tailwind.config.js file.
-
-```json
-module.exports = {
-  theme: {
-    extend: {
-    }
-  }
-}
-```
-
-<Step>Run the following command</Step>
-
-It will create a new file `{{Filename}}.tsx` inside the `components/animata/{{TypePath}}` directory.
-
-```bash 
-mkdir -p components/animata/{{TypePath}} && touch components/animata/{{TypePath}}/{{Filename}}.tsx
-```
-
-<Step>Paste the code</Step> 
-
-Open the newly created file and paste the following code:
-
-```jsx file=<rootDir>/animata/{{TypePath}}/{{Filename}}.tsx
-
-```
 </Steps>
 
 

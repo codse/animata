@@ -18,25 +18,8 @@ The registry item installs `shift-tabs.tsx` and `animata/navigation/shared.ts`.
 ### Manual
 
 <Steps>
-<Step>Run the following command</Step>
 
-It will create a new file called `shift-tabs.tsx` inside the `components/animata/navigation` directory.
-
-```bash
-mkdir -p components/animata/navigation && touch components/animata/navigation/shared.ts components/animata/navigation/shift-tabs.tsx
-```
-
-<Step>Paste the shared tab helpers</Step>
-
-```jsx file=<rootDir>/animata/navigation/shared.ts
-
-```
-
-<Step>Paste the component</Step>
-
-```jsx file=<rootDir>/animata/navigation/shift-tabs.tsx
-
-```
+<ComponentFiles />
 
 </Steps>
 
@@ -45,7 +28,7 @@ mkdir -p components/animata/navigation && touch components/animata/navigation/sh
 Compose tabs with primitives. Wrap each label in `ShiftTabs.Label`, or pass plain text as `Tab` children. Structure: `<nav>`, inner `role="tablist"`, and `<button role="tab">` per item.
 
 ```tsx
-import ShiftTabs from "@/animata/navigation/shift-tabs";
+import ShiftTabs from "@/components/animata/navigation/shift-tabs";
 
 <ShiftTabs defaultActiveIndex={0}>
   <ShiftTabs.List aria-label="Repository">

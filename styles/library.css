@@ -1876,6 +1876,109 @@ html[data-browse-query] .collection {
 .workbench-source figure {
   margin-top: 0;
 }
+/* The files a component installs: a summary over the Source tab, and the manual install step. */
+.component-files-summary {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.component-files-head,
+.component-files-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.component-files-actions {
+  justify-content: flex-start;
+  margin-top: 12px;
+}
+.component-files-head p,
+.component-files-needs {
+  margin: 0;
+  color: hsl(var(--muted-foreground));
+}
+.component-files-needs a {
+  color: hsl(var(--foreground));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.component-files-copy {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-inner);
+  font-size: var(--app-ui-label-size, 13px);
+  line-height: var(--app-ui-label-line, 16px);
+  font-weight: var(--app-ui-medium, 500);
+  color: hsl(var(--foreground));
+  transition: background-color 150ms ease;
+}
+.component-files-copy svg {
+  color: hsl(var(--muted-foreground));
+}
+.component-files-copy:hover {
+  background: hsl(var(--shade-hover));
+}
+.component-files-copy:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+.component-files-list {
+  display: grid;
+  gap: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid hsl(var(--border));
+}
+.component-files-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+}
+.component-files-list li + li {
+  border-top: 1px solid hsl(var(--border));
+}
+.component-files-list button {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: inherit;
+  cursor: pointer;
+}
+.component-files-list button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.component-files-list button:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+.component-files .component-files-needs {
+  margin-top: 12px;
+}
+/* Phones paste one file at a time from the Source tab; a copy-everything button is desktop work. */
+@container page (max-width: 600px) {
+  .component-files-copy-all {
+    display: none;
+  }
+}
 @media (max-width: 600px) {
   .workbench-breadcrumb {
     padding-inline: 16px;
@@ -2983,4 +3086,44 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
   margin-left: 6px;
   border-radius: 50%;
   background: #ffcc00;
+}
+
+/* Install: CLI or Manual, one at a time, as quiet underlined tabs under the heading. */
+.install-tabbar {
+  display: flex;
+  gap: 20px;
+  margin-top: 12px;
+  border-bottom: 1px solid hsl(var(--border));
+}
+.install-tab {
+  position: relative;
+  scroll-margin-top: 96px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--app-ui-label-size, 13px);
+  font-weight: var(--app-ui-medium, 500);
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+}
+.install-tab:hover,
+.install-tab[aria-selected="true"] {
+  color: hsl(var(--foreground));
+}
+.install-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: hsl(var(--foreground));
+}
+.install-tab:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+.install-panel > :first-child {
+  margin-top: 16px;
 }
