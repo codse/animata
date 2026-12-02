@@ -28,7 +28,7 @@ function Placeholder({ size = 20 }: Pick<GridProps, "size">) {
     <div
       style={{
         // +1 to account for the border
-        minWidth: `${widthSpread * size + 1}px`,
+        minWidth: `min(${widthSpread * size + 1}px, 100%)`,
         minHeight: `${heightSpread * size + 1}px`,
       }}
       className="flex h-full max-h-full w-full max-w-full items-center justify-center"

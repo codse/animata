@@ -249,6 +249,11 @@
   width: 100%;
   height: 100%;
 }
+/* Without fit mode's transform, nothing else holds a fixed-position overlay (a loading screen) to
+   the canvas; paint containment does, so it never covers the control bar. */
+.stage-canvas[data-fill] .stage-viewport {
+  contain: paint;
+}
 .stage-viewport[data-fill] .stage-specimen,
 .stage-viewport[data-fill] .stage-story,
 .stage-canvas[data-fill] .stage-specimen,
