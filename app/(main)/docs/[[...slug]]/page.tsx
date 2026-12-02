@@ -116,12 +116,8 @@ export default async function DocPage({ params }: DocPageProps) {
           sourceId={doc.slugAsParams}
           sourceCode={sourceCode}
           markdownHref={`/docs/${doc.slugAsParams}.md`}
-          guide={
-            <>
-              <DocDemoLinks docSlug={doc.slugAsParams} />
-              <Mdx code={guide} filePath={getMdxFilePath(doc)} />
-            </>
-          }
+          demos={<DocDemoLinks docSlug={doc.slugAsParams} className="workbench-demos pt-0" />}
+          guide={<Mdx code={guide} filePath={getMdxFilePath(doc)} />}
           source={
             sourceCode ? (
               <Mdx
