@@ -2539,7 +2539,8 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
 }
 
 /* Email updates: a card in the corner that never blocks the page. It rises in once, sits above
-   the component pager where there is one, and on phones spans the width with two even buttons. */
+   the component pager where there is one, leaves the way it came, and on phones spans the width
+   with two even buttons. */
 .signup-toast {
   position: fixed;
   right: 24px;
@@ -2557,8 +2558,18 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
 .library-shell:has(.component-pager) .signup-toast {
   bottom: 84px;
 }
+/* The exit is the entrance played backwards: the same path back down, on the mirrored curve. */
+.signup-toast[data-state="closed"] {
+  animation: signup-toast-out 420ms cubic-bezier(0.7, 0, 0.8, 0.1) both;
+}
 @keyframes signup-toast-in {
   from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+}
+@keyframes signup-toast-out {
+  to {
     opacity: 0;
     transform: translateY(24px) scale(0.96);
   }
@@ -2729,7 +2740,8 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .signup-toast {
+  .signup-toast,
+  .signup-toast[data-state="closed"] {
     animation: none;
   }
 }

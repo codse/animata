@@ -39,6 +39,8 @@ function remember(value: string) {
  */
 export function SignupToast() {
   const [open, setOpen] = useState(false);
+  // Set while the card plays its exit, so it leaves the way it came in before it unmounts.
+  const [closing, setClosing] = useState(false);
 
   useEffect(() => {
     if (isSettled()) return;
@@ -60,19 +62,44 @@ export function SignupToast() {
     return () => window.clearInterval(timer);
   }, []);
 
+  const close = () => {
+    if (closing) return;
+    // Without motion there is no exit to wait for.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setOpen(false);
+      return;
+    }
+    setClosing(true);
+  };
+
   if (!open) return null;
   return (
     <SignupCard
+      closing={closing}
       onDismiss={() => {
         remember(String(Date.now()));
-        setOpen(false);
+        close();
       }}
-      onClose={() => setOpen(false)}
+      onClose={close}
+      onExited={() => {
+        setOpen(false);
+        setClosing(false);
+      }}
     />
   );
 }
 
-function SignupCard({ onDismiss, onClose }: { onDismiss: () => void; onClose: () => void }) {
+function SignupCard({
+  closing,
+  onDismiss,
+  onClose,
+  onExited,
+}: {
+  closing: boolean;
+  onDismiss: () => void;
+  onClose: () => void;
+  onExited: () => void;
+}) {
   const { isLoading, error, success, addSubscriber, setEmail, email } =
     useNewsletterSubscription("signup_toast");
 
@@ -86,6 +113,11 @@ function SignupCard({ onDismiss, onClose }: { onDismiss: () => void; onClose: ()
     <section
       aria-label="Email updates"
       className="signup-toast"
+      data-state={closing ? "closed" : "open"}
+      inert={closing}
+      onAnimationEnd={(event) => {
+        if (closing && event.target === event.currentTarget) onExited();
+      }}
       onKeyDown={(event) => {
         if (event.key === "Escape") (success ? onClose : onDismiss)();
       }}
