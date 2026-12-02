@@ -4,9 +4,11 @@ import {
   ArrowCounterClockwise,
   Check,
   Copy,
+  CornersIn,
+  CornersOut,
   DeviceMobile,
+  DeviceTablet,
   Monitor,
-  SlidersHorizontal,
 } from "@phosphor-icons/react";
 import { MotionConfig } from "motion/react";
 import {
@@ -19,12 +21,25 @@ import {
   useRef,
   useState,
 } from "react";
+import { PreviewFrame } from "@/components/preview-frame";
+import { SCENES } from "@/components/stage-scenes";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import type { PreviewScene } from "@/lib/preview-scenes";
 import { cn } from "@/lib/utils";
 import "./component-stage.css";
 
 const SLOW_RATE = 0.25;
-const PHONE_WIDTH = 390;
+
+/**
+ * Window widths a responsive component is shown at. Each sits past the Tailwind breakpoint it is
+ * meant to show (lg, md, below sm), so the layout matches what a visitor on that device gets.
+ */
+const VIEWS = {
+  desktop: { width: Number.POSITIVE_INFINITY, label: "Desktop", Icon: Monitor },
+  tablet: { width: 768, label: "Tablet", Icon: DeviceTablet },
+  phone: { width: 390, label: "Phone", Icon: DeviceMobile },
+} as const;
+type View = keyof typeof VIEWS;
 
 export type StageDetails = {
   title: string;
@@ -32,6 +47,10 @@ export type StageDetails = {
   size: [number, number];
   slow: boolean;
   reduceMotion: boolean;
+  /** The component changes its layout at breakpoints, so the stage offers window widths. */
+  responsive?: boolean;
+  /** Contexts the stage can show the component in, the first being the component alone. */
+  scenes?: PreviewScene[];
   source?: string;
 };
 
@@ -43,9 +62,8 @@ export function useStageDetails() {
 }
 
 /** Holds playback at a quarter speed, including animations that start later. */
-function useSlowPlayback(target: React.RefObject<HTMLElement | null>, enabled: boolean) {
+function useSlowPlayback(element: HTMLElement | null, enabled: boolean) {
   useEffect(() => {
-    const element = target.current;
     if (!element || !enabled) return;
     let frame = 0;
     const hold = () => {
@@ -61,7 +79,7 @@ function useSlowPlayback(target: React.RefObject<HTMLElement | null>, enabled: b
         animation.playbackRate = 1;
       }
     };
-  }, [target, enabled]);
+  }, [element, enabled]);
 }
 
 /** Shrinks a preview to fit the stage, never enlarging it. */
@@ -89,6 +107,81 @@ function useFitScale(
     return () => observer.disconnect();
   }, [canvas, width, height, enabled]);
   return scale;
+}
+
+const MIN_FRAME = 320;
+
+/** Tracks an element's size. */
+function useElementSize(target: React.RefObject<HTMLElement | null>, enabled: boolean) {
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useLayoutEffect(() => {
+    const element = target.current;
+    if (!element || !enabled) return;
+    const measure = () =>
+      setSize((last) =>
+        last.width === element.clientWidth && last.height === element.clientHeight
+          ? last
+          : { width: element.clientWidth, height: element.clientHeight },
+      );
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [target, enabled]);
+  return size;
+}
+
+/**
+ * The grip on the frame's right edge. The frame stays centred, so the pointer moves one edge and
+ * the width changes twice as much. Arrow keys step it by 10px (50px with Shift).
+ */
+function ResizeHandle({
+  width,
+  max,
+  onResize,
+}: {
+  width: number;
+  max: number;
+  onResize: (width: number) => void;
+}) {
+  const start = useRef<{ x: number; width: number }>(undefined);
+  // A stage narrower than the minimum lets the frame shrink to fit it.
+  const min = Math.min(MIN_FRAME, max);
+  const clamp = (value: number) => Math.round(Math.max(min, Math.min(value, max)));
+  return (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Preview width"
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={width}
+      tabIndex={0}
+      className="stage-handle"
+      onPointerDown={(event) => {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        start.current = { x: event.clientX, width };
+      }}
+      onPointerMove={(event) => {
+        if (!start.current) return;
+        onResize(clamp(start.current.width + (event.clientX - start.current.x) * 2));
+      }}
+      onPointerUp={() => {
+        start.current = undefined;
+      }}
+      onPointerCancel={() => {
+        start.current = undefined;
+      }}
+      onKeyDown={(event) => {
+        const step = event.shiftKey ? 50 : 10;
+        if (event.key === "ArrowLeft") onResize(clamp(width - step));
+        else if (event.key === "ArrowRight") onResize(clamp(width + step));
+        else return;
+        event.preventDefault();
+        event.stopPropagation();
+      }}
+    />
+  );
 }
 
 /** Icon buttons say what they do on hover and focus, below the button. */
@@ -166,21 +259,68 @@ export function ComponentStage({
   const [revision, setRevision] = useState(0);
   const [slow, setSlow] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
-  const [view, setView] = useState<"desktop" | "phone">("desktop");
-  const [panelHidden, setPanelHidden] = useState(false);
+  const responsive = Boolean(details?.responsive);
+  const [view, setView] = useState<View>("desktop");
+  // A width dragged by hand replaces the preset until a preset is picked again.
+  const [dragged, setDragged] = useState<number>();
+  const scenes = details?.scenes ?? [];
+  const [scene, setScene] = useState<PreviewScene | undefined>(scenes[0]);
+  const sceneDef = scene ? SCENES[scene] : undefined;
+  // A scene with a window width renders in a frame, like a responsive component.
+  const framed = responsive || Boolean(sceneDef?.frame);
+  // Full screen: the stage lifts out of the page into an overlay, with the same tree inside, so
+  // props and playback carry over. The page keeps its height behind it.
+  const [expanded, setExpanded] = useState(false);
+  const stage = useRef<HTMLElement>(null);
+  const [placeholder, setPlaceholder] = useState(0);
+  const toggleExpanded = () => {
+    if (!expanded) setPlaceholder(stage.current?.offsetHeight ?? 0);
+    setExpanded((value) => !value);
+  };
+  useEffect(() => {
+    if (!expanded) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setExpanded(false);
+    };
+    window.addEventListener("keydown", close);
+    document.documentElement.dataset.stageExpanded = "";
+    return () => {
+      window.removeEventListener("keydown", close);
+      delete document.documentElement.dataset.stageExpanded;
+    };
+  }, [expanded]);
   const [unCopied, setUnCopied] = useState<string>();
   const canvas = useRef<HTMLDivElement>(null);
-  const viewport = useRef<HTMLDivElement>(null);
-  const scale = useFitScale(canvas, size, view === "desktop");
-  // The phone keeps its 390px layout and shrinks to fit a stage narrower than that.
-  const phoneScale = useFitScale(canvas, [PHONE_WIDTH, 0], view === "phone");
-  useSlowPlayback(viewport, slow);
-  // A stage narrower than a phone opens at Phone width: the component's own small-screen layout
-  // reads better there than its desktop layout shrunk to a third of its size.
+  const sceneSize = sceneDef?.size?.(size) ?? size;
+  const scale = useFitScale(canvas, sceneSize, !framed);
+  // The frame renders at full size, never scaled: Desktop fills the stage, Tablet and Phone are
+  // their device widths, and the handle on its edge drags any width in between.
+  // The handle needs room beside the frame, so the widest frame stops short of the canvas edge.
+  const canvasBox = useElementSize(canvas, framed);
+  const canvasWidth = Math.max(0, canvasBox.width - 24);
+  // A device scene is a whole screen, zoomed out until all of it fits the stage.
+  const device = sceneDef?.frame && sceneDef.frameHeight ? sceneDef : undefined;
+  const deviceScale = device?.frame
+    ? Math.min(1, canvasBox.height / (device.frameHeight ?? 1), canvasBox.width / device.frame)
+    : 1;
+  const frameWidth = Math.round(
+    device?.frame ??
+      Math.min(sceneDef?.frame ?? Math.max(MIN_FRAME, dragged ?? VIEWS[view].width), canvasWidth),
+  );
+  const pickView = (key: View) => {
+    setDragged(undefined);
+    setView(key);
+  };
+  // Slow playback follows the viewport, which moves into a new frame when the width changes.
+  const [viewportNode, setViewportNode] = useState<HTMLDivElement | null>(null);
+  useSlowPlayback(viewportNode, slow);
+  // On a phone-sized stage a responsive component opens at Phone width, the layout a visitor on
+  // that phone would get, instead of its desktop layout shrunk to a third of its size.
   useLayoutEffect(() => {
-    const width = canvas.current?.clientWidth;
-    if (width && width < PHONE_WIDTH) setView("phone");
-  }, []);
+    // The same width the stylesheet's narrow-stage rule reads: the stage area, not the canvas.
+    const width = canvas.current?.parentElement?.clientWidth;
+    if (responsive && width && width <= 560) setView("phone");
+  }, [responsive]);
 
   // A label cut short by its row shows its full name on hover.
   const titleCutLabels = useCallback((body: HTMLDivElement | null) => {
@@ -196,50 +336,112 @@ export function ComponentStage({
     return () => observer.disconnect();
   }, []);
   const replay = useCallback(() => setRevision((value) => value + 1), []);
+  // The scene is in the address, so a shared link opens the same view.
+  // The page's scene list is fixed while it is open, so this reads the address once.
+  const offered = details?.scenes;
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get("preview");
+    const match = offered?.find((item) => item === asked);
+    if (match) setScene(match);
+  }, [offered]);
+  const pickScene = (next: PreviewScene) => {
+    setScene(next);
+    const url = new URL(window.location.href);
+    if (next === scenes[0]) url.searchParams.delete("preview");
+    else url.searchParams.set("preview", next);
+    window.history.replaceState(window.history.state, "", url);
+  };
   // Copy code copies the component's source; a playground's usage snippet is the fallback.
   const copyCode = () => details?.source ?? getCode?.();
-  const showPanel = Boolean(panel) && !panelHidden;
-  const percent = Math.round(scale * 100);
+  const showPanel = Boolean(panel);
+  const readout: [number, number] | undefined = framed
+    ? canvasWidth > 0
+      ? [frameWidth, Math.round(device?.frameHeight ?? canvasBox.height)]
+      : undefined
+    : sceneSize;
+  const zoom = Math.round((framed ? deviceScale : scale) * 100);
+  const specimen = (
+    <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
+      <div key={`${revision}-${replayKey}`} className="stage-specimen">
+        {preview}
+      </div>
+    </MotionConfig>
+  );
 
   return (
-    <section
-      className="component-stage"
-      data-panel={showPanel ? "open" : "closed"}
-      aria-label={`${details?.title ?? "Component"} preview`}
-    >
-      <div className="stage-area">
-        {/* Left: what you see (replay, width, playback). Right: what you do (copy, tweak). Neither
-            group moves when the props panel opens or closes. */}
+    <>
+      {expanded && (
+        <>
+          <div aria-hidden style={{ height: placeholder }} />
+          <div className="stage-backdrop" aria-hidden onClick={() => setExpanded(false)} />
+        </>
+      )}
+      <section
+        ref={stage}
+        className="component-stage"
+        data-expanded={expanded || undefined}
+        data-panel={showPanel ? "open" : "closed"}
+        aria-label={`${details?.title ?? "Component"} preview`}
+      >
+        {/* The controls sit on the tray above the preview, like the props below it: the view on the
+          left, what you do with it on the right. */}
         <TooltipProvider delayDuration={300}>
           <div className="stage-controls">
+            <div className="stage-controls-group stage-controls-address">
+              {responsive && (
+                <div className="stage-view stage-widths" role="group" aria-label="Window width">
+                  {(Object.keys(VIEWS) as View[]).map((key) => {
+                    const { label, width, Icon } = VIEWS[key];
+                    return (
+                      <Tip
+                        key={key}
+                        label={Number.isFinite(width) ? `${label}, ${width}px` : label}
+                      >
+                        <button
+                          type="button"
+                          aria-label={label}
+                          aria-pressed={dragged === undefined && view === key}
+                          onClick={() => pickView(key)}
+                        >
+                          <Icon size={16} aria-hidden />
+                        </button>
+                      </Tip>
+                    );
+                  })}
+                </div>
+              )}
+              {scenes.length > 0 && (
+                <div className="stage-view" role="group" aria-label="Preview">
+                  {scenes.map((key) => {
+                    const { label, Icon } = SCENES[key];
+                    return (
+                      <Tip key={key} label={label}>
+                        <button
+                          type="button"
+                          aria-label={label}
+                          aria-pressed={scene === key}
+                          onClick={() => pickScene(key)}
+                        >
+                          <Icon size={16} aria-hidden />
+                        </button>
+                      </Tip>
+                    );
+                  })}
+                </div>
+              )}
+              {/* What the component is rendered at, and how far it is shrunk to fit. */}
+              {readout && (
+                <span className="stage-size">
+                  {readout[0]} × {readout[1]}
+                </span>
+              )}
+              {zoom < 100 && (
+                <span className="stage-zoom" title="Shrunk to fit the stage">
+                  {zoom}%
+                </span>
+              )}
+            </div>
             <div className="stage-controls-group">
-              <Tip label="Replay">
-                <button type="button" className="stage-icon" onClick={replay} aria-label="Replay">
-                  <ArrowCounterClockwise size={16} aria-hidden />
-                </button>
-              </Tip>
-              <div className="stage-view" role="group" aria-label="Preview width">
-                <Tip label="Desktop width">
-                  <button
-                    type="button"
-                    aria-label="Desktop"
-                    aria-pressed={view === "desktop"}
-                    onClick={() => setView("desktop")}
-                  >
-                    <Monitor size={16} aria-hidden />
-                  </button>
-                </Tip>
-                <Tip label="Phone width">
-                  <button
-                    type="button"
-                    aria-label="Phone"
-                    aria-pressed={view === "phone"}
-                    onClick={() => setView("phone")}
-                  >
-                    <DeviceMobile size={16} aria-hidden />
-                  </button>
-                </Tip>
-              </div>
               {details?.slow && (
                 <button
                   type="button"
@@ -260,90 +462,134 @@ export function ComponentStage({
                   Reduce motion
                 </button>
               )}
-              {view === "desktop" && percent < 100 && (
-                <span className="stage-scale">{percent}%</span>
-              )}
-            </div>
-            <div className="stage-controls-group">
+              <Tip label={expanded ? "Exit full screen" : "Full screen"}>
+                <button
+                  type="button"
+                  className="stage-icon"
+                  aria-label="Full screen"
+                  aria-pressed={expanded}
+                  onClick={toggleExpanded}
+                >
+                  {expanded ? (
+                    <CornersIn size={16} aria-hidden />
+                  ) : (
+                    <CornersOut size={16} aria-hidden />
+                  )}
+                </button>
+              </Tip>
+              <Tip label="Replay">
+                <button type="button" className="stage-icon" onClick={replay} aria-label="Replay">
+                  <ArrowCounterClockwise size={16} aria-hidden />
+                </button>
+              </Tip>
               <Tip label="Copy code">
                 <CopyCodeButton getCode={copyCode} onFail={setUnCopied} />
               </Tip>
-              {panel && (
-                <Tip label={showPanel ? "Hide props" : "Show props"}>
-                  <button
-                    type="button"
-                    className="stage-icon"
-                    aria-label="Props"
-                    aria-pressed={showPanel}
-                    onClick={() => setPanelHidden((value) => !value)}
-                  >
-                    <SlidersHorizontal size={16} aria-hidden />
-                  </button>
-                </Tip>
-              )}
             </div>
           </div>
         </TooltipProvider>
-        <div className="stage-canvas" ref={canvas} data-view={view}>
+        <div className="stage-area">
           <div
-            className="stage-fit"
-            style={
-              view === "desktop"
-                ? { width: size[0] * scale, height: size[1] * scale }
-                : { width: PHONE_WIDTH * phoneScale }
-            }
+            className="stage-canvas"
+            ref={canvas}
+            data-view={framed ? "frame" : undefined}
+            data-scene={scene}
           >
-            <div
-              ref={viewport}
-              className="stage-viewport"
-              data-reduce-motion={reduceMotion || undefined}
-              style={
-                view === "desktop"
-                  ? { width: size[0], height: size[1], transform: `scale(${scale})` }
-                  : {
-                      width: PHONE_WIDTH,
-                      height: `calc(100% / ${phoneScale})`,
-                      transform: phoneScale < 1 ? `scale(${phoneScale})` : undefined,
-                    }
-              }
-            >
-              <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
-                <div key={`${revision}-${replayKey}`} className="stage-specimen">
-                  {preview}
+            {framed ? (
+              // A real window at the chosen width, so the component's breakpoints fire as they
+              // would on that device. It scrolls inside, like the device would.
+              <div
+                className="stage-fit"
+                style={
+                  device?.frameHeight
+                    ? {
+                        width: frameWidth * deviceScale,
+                        height: device.frameHeight * deviceScale,
+                      }
+                    : { width: frameWidth }
+                }
+              >
+                <PreviewFrame
+                  title={`${details?.title ?? "Component"} at ${frameWidth}px wide`}
+                  className="stage-frame"
+                  style={
+                    device?.frameHeight
+                      ? {
+                          width: frameWidth,
+                          height: device.frameHeight,
+                          transform: `scale(${deviceScale})`,
+                        }
+                      : undefined
+                  }
+                >
+                  <div
+                    ref={setViewportNode}
+                    className="stage-viewport"
+                    data-scene={scene}
+                    data-reduce-motion={reduceMotion || undefined}
+                  >
+                    {specimen}
+                  </div>
+                </PreviewFrame>
+                {responsive && !sceneDef?.frame && (
+                  <ResizeHandle
+                    width={frameWidth}
+                    max={canvasWidth}
+                    onResize={(width) => setDragged(width)}
+                  />
+                )}
+              </div>
+            ) : (
+              <div
+                className="stage-fit"
+                style={{ width: sceneSize[0] * scale, height: sceneSize[1] * scale }}
+              >
+                <div
+                  ref={setViewportNode}
+                  className="stage-viewport"
+                  data-scene={scene}
+                  data-reduce-motion={reduceMotion || undefined}
+                  style={{
+                    width: sceneSize[0],
+                    height: sceneSize[1],
+                    transform: `scale(${scale})`,
+                  }}
+                >
+                  {sceneDef?.render ? sceneDef.render(specimen, size) : specimen}
                 </div>
-              </MotionConfig>
+              </div>
+            )}
+          </div>
+        </div>
+        {showPanel && (
+          // Under the preview, never over the component.
+          <aside className="stage-panel" aria-label="Props">
+            <header className="stage-panel-header">
+              <h2>Props</h2>
+              {footerAction && <div className="stage-panel-action">{footerAction}</div>}
+            </header>
+            <div ref={titleCutLabels} className="stage-panel-body">
+              {panel}
             </div>
+          </aside>
+        )}
+        {unCopied !== undefined && (
+          <div className="stage-fallback">
+            <div>
+              <p>Copy failed. Select the code below.</p>
+              <button type="button" className="stage-reset" onClick={() => setUnCopied(undefined)}>
+                Close
+              </button>
+            </div>
+            <textarea
+              readOnly
+              aria-label="Component code"
+              value={unCopied ?? ""}
+              onFocus={(event) => event.currentTarget.select()}
+            />
           </div>
-        </div>
-      </div>
-      {showPanel && (
-        // Under the preview, never over the component.
-        <aside className="stage-panel" aria-label="Props">
-          <header className="stage-panel-header">
-            <h2>Props</h2>
-            {footerAction && <div className="stage-panel-action">{footerAction}</div>}
-          </header>
-          <div ref={titleCutLabels} className="stage-panel-body">
-            {panel}
-          </div>
-        </aside>
-      )}
-      {unCopied !== undefined && (
-        <div className="stage-fallback">
-          <div>
-            <p>Copy failed. Select the code below.</p>
-            <button type="button" className="stage-reset" onClick={() => setUnCopied(undefined)}>
-              Close
-            </button>
-          </div>
-          <textarea
-            readOnly
-            aria-label="Component code"
-            value={unCopied}
-            onFocus={(event) => event.currentTarget.select()}
-          />
-        </div>
-      )}
-    </section>
+        )}
+      </section>
+    </>
   );
 }

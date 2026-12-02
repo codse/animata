@@ -30,7 +30,7 @@ interface DotProps {
 function Placeholder() {
   return (
     <div className="flex h-full min-h-64 w-full min-w-72 items-center justify-center">
-      <div className="rounded-md bg-foreground text-background px-4 py-2">
+      <div data-placeholder className="rounded-md bg-foreground text-background px-4 py-2">
         This has dot background
       </div>
     </div>

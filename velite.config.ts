@@ -31,6 +31,9 @@ const contentSchema = s.object({
     .optional(),
   featured: s.boolean().default(false),
   toc: s.boolean().default(true),
+  /** The component changes layout at breakpoints; its stage offers Desktop, Tablet and Phone. */
+  responsive: s.boolean().default(false),
+  previews: s.array(s.string()).optional(),
   author: s.string().optional(),
   video: s.string().optional(),
   labels: s.array(s.string()).optional(),

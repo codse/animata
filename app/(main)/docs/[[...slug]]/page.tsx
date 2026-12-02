@@ -20,6 +20,7 @@ import { getComponentLibrary } from "@/lib/component-library";
 import { getPreviewSize, getStageSupport } from "@/lib/component-preview-layout";
 import { buildDocMetadata } from "@/lib/metadata";
 import ogManifest from "@/lib/og-manifest.json";
+import { getPreviewScenes } from "@/lib/preview-scenes";
 import {
   getPublishedDoc,
   getPublishedDocs,
@@ -111,7 +112,11 @@ export default async function DocPage({ params }: DocPageProps) {
           description={doc.description}
           story={component.story}
           previewSize={getPreviewSize(component)}
-          stageSupport={getStageSupport(component)}
+          stageSupport={{
+            ...getStageSupport(component),
+            responsive: doc.responsive,
+            scenes: getPreviewScenes(component.category, doc.previews),
+          }}
           sourceId={doc.slugAsParams}
           sourceCode={sourceCode}
           markdownHref={`/docs/${doc.slugAsParams}.md`}
