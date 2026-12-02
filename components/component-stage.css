@@ -358,6 +358,8 @@
 
 /* Tooltips under the stage's icon buttons: a small ink label, no arrow. */
 .stage-tip {
+  /* Above the full-screen stage. */
+  z-index: 70;
   padding: 4px 8px;
   border-radius: 6px;
   background: hsl(var(--foreground));
@@ -561,4 +563,43 @@
   display: grid;
   gap: 24px;
   justify-content: center;
+}
+/* Tooltips fade in once, without sliding. Moving on to the next one shows it at once. */
+.stage-tip {
+  animation: none;
+}
+.stage-tip[data-state="delayed-open"] {
+  animation: stage-tip-in 120ms ease-out;
+}
+@keyframes stage-tip-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Full screen: the stage floats over the page with a margin, and the canvas takes the height. */
+.stage-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(0 0 0 / 0.4);
+}
+.component-stage[data-expanded] {
+  --stage-height: calc(100svh - 32px - 8px - 64px);
+  position: fixed;
+  inset: 16px;
+  z-index: 61;
+  grid-template-rows: minmax(0, 1fr);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.25);
+}
+.component-stage[data-expanded] .stage-canvas {
+  aspect-ratio: auto;
+  height: var(--stage-height);
+  max-height: none;
+}
+/* The props stay on the page; the overlay is for looking. */
+.component-stage[data-expanded] .stage-panel {
+  display: none;
+}
+:root[data-stage-expanded] {
+  overflow: hidden;
 }

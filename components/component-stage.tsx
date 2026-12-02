@@ -4,10 +4,11 @@ import {
   ArrowCounterClockwise,
   Check,
   Copy,
+  CornersIn,
+  CornersOut,
   DeviceMobile,
   DeviceTablet,
   Monitor,
-  SlidersHorizontal,
 } from "@phosphor-icons/react";
 import { MotionConfig } from "motion/react";
 import {
@@ -110,19 +111,24 @@ function useFitScale(
 
 const MIN_FRAME = 320;
 
-/** Tracks an element's width. */
-function useElementWidth(target: React.RefObject<HTMLElement | null>, enabled: boolean) {
-  const [width, setWidth] = useState(0);
+/** Tracks an element's size. */
+function useElementSize(target: React.RefObject<HTMLElement | null>, enabled: boolean) {
+  const [size, setSize] = useState({ width: 0, height: 0 });
   useLayoutEffect(() => {
     const element = target.current;
     if (!element || !enabled) return;
-    const measure = () => setWidth(element.clientWidth);
+    const measure = () =>
+      setSize((last) =>
+        last.width === element.clientWidth && last.height === element.clientHeight
+          ? last
+          : { width: element.clientWidth, height: element.clientHeight },
+      );
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
   }, [target, enabled]);
-  return width;
+  return size;
 }
 
 /**
@@ -262,7 +268,27 @@ export function ComponentStage({
   const sceneDef = scene ? SCENES[scene] : undefined;
   // A scene with a window width renders in a frame, like a responsive component.
   const framed = responsive || Boolean(sceneDef?.frame);
-  const [panelHidden, setPanelHidden] = useState(false);
+  // Full screen: the stage lifts out of the page into an overlay, with the same tree inside, so
+  // props and playback carry over. The page keeps its height behind it.
+  const [expanded, setExpanded] = useState(false);
+  const stage = useRef<HTMLElement>(null);
+  const [placeholder, setPlaceholder] = useState(0);
+  const toggleExpanded = () => {
+    if (!expanded) setPlaceholder(stage.current?.offsetHeight ?? 0);
+    setExpanded((value) => !value);
+  };
+  useEffect(() => {
+    if (!expanded) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setExpanded(false);
+    };
+    window.addEventListener("keydown", close);
+    document.documentElement.dataset.stageExpanded = "";
+    return () => {
+      window.removeEventListener("keydown", close);
+      delete document.documentElement.dataset.stageExpanded;
+    };
+  }, [expanded]);
   const [unCopied, setUnCopied] = useState<string>();
   const canvas = useRef<HTMLDivElement>(null);
   const sceneSize = sceneDef?.size?.(size) ?? size;
@@ -270,9 +296,16 @@ export function ComponentStage({
   // The frame renders at full size, never scaled: Desktop fills the stage, Tablet and Phone are
   // their device widths, and the handle on its edge drags any width in between.
   // The handle needs room beside the frame, so the widest frame stops short of the canvas edge.
-  const canvasWidth = Math.max(0, useElementWidth(canvas, framed) - 24);
+  const canvasBox = useElementSize(canvas, framed);
+  const canvasWidth = Math.max(0, canvasBox.width - 24);
+  // A device scene is a whole screen, zoomed out until all of it fits the stage.
+  const device = sceneDef?.frame && sceneDef.frameHeight ? sceneDef : undefined;
+  const deviceScale = device?.frame
+    ? Math.min(1, canvasBox.height / (device.frameHeight ?? 1), canvasBox.width / device.frame)
+    : 1;
   const frameWidth = Math.round(
-    Math.min(sceneDef?.frame ?? Math.max(MIN_FRAME, dragged ?? VIEWS[view].width), canvasWidth),
+    device?.frame ??
+      Math.min(sceneDef?.frame ?? Math.max(MIN_FRAME, dragged ?? VIEWS[view].width), canvasWidth),
   );
   const pickView = (key: View) => {
     setDragged(undefined);
@@ -319,7 +352,7 @@ export function ComponentStage({
   };
   // Copy code copies the component's source; a playground's usage snippet is the fallback.
   const copyCode = () => details?.source ?? getCode?.();
-  const showPanel = Boolean(panel) && !panelHidden;
+  const showPanel = Boolean(panel);
   const percent = Math.round(scale * 100);
   const specimen = (
     <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
@@ -330,188 +363,224 @@ export function ComponentStage({
   );
 
   return (
-    <section
-      className="component-stage"
-      data-panel={showPanel ? "open" : "closed"}
-      aria-label={`${details?.title ?? "Component"} preview`}
-    >
-      <div className="stage-area">
-        {/* Left: what you see (replay, width, playback). Right: what you do (copy, tweak). Neither
-            group moves when the props panel opens or closes. */}
-        <TooltipProvider delayDuration={300}>
-          <div className="stage-controls">
-            <div className="stage-controls-group">
-              <Tip label="Replay">
-                <button type="button" className="stage-icon" onClick={replay} aria-label="Replay">
-                  <ArrowCounterClockwise size={16} aria-hidden />
-                </button>
-              </Tip>
-              {responsive && (
-                <div className="stage-view" role="group" aria-label="Window width">
-                  {(Object.keys(VIEWS) as View[]).map((key) => {
-                    const { label, width, Icon } = VIEWS[key];
-                    return (
-                      <Tip
-                        key={key}
-                        label={Number.isFinite(width) ? `${label}, ${width}px` : label}
-                      >
-                        <button
-                          type="button"
-                          aria-label={label}
-                          aria-pressed={dragged === undefined && view === key}
-                          onClick={() => pickView(key)}
+    <>
+      {expanded && (
+        <>
+          <div aria-hidden style={{ height: placeholder }} />
+          <div className="stage-backdrop" aria-hidden onClick={() => setExpanded(false)} />
+        </>
+      )}
+      <section
+        ref={stage}
+        className="component-stage"
+        data-expanded={expanded || undefined}
+        data-panel={showPanel ? "open" : "closed"}
+        aria-label={`${details?.title ?? "Component"} preview`}
+      >
+        <div className="stage-area">
+          {/* Left: what you see (replay, width, scene, playback). Right: what you do (full screen,
+            copy). */}
+          <TooltipProvider delayDuration={300}>
+            <div className="stage-controls">
+              <div className="stage-controls-group">
+                <Tip label="Replay">
+                  <button type="button" className="stage-icon" onClick={replay} aria-label="Replay">
+                    <ArrowCounterClockwise size={16} aria-hidden />
+                  </button>
+                </Tip>
+                {responsive && (
+                  <div className="stage-view" role="group" aria-label="Window width">
+                    {(Object.keys(VIEWS) as View[]).map((key) => {
+                      const { label, width, Icon } = VIEWS[key];
+                      return (
+                        <Tip
+                          key={key}
+                          label={Number.isFinite(width) ? `${label}, ${width}px` : label}
                         >
-                          <Icon size={16} aria-hidden />
-                        </button>
-                      </Tip>
-                    );
-                  })}
-                </div>
-              )}
-              {scenes.length > 0 && (
-                <div className="stage-view" role="group" aria-label="Preview">
-                  {scenes.map((key) => {
-                    const { label, Icon } = SCENES[key];
-                    return (
-                      <Tip key={key} label={label}>
-                        <button
-                          type="button"
-                          aria-label={label}
-                          aria-pressed={scene === key}
-                          onClick={() => pickScene(key)}
-                        >
-                          <Icon size={16} aria-hidden />
-                        </button>
-                      </Tip>
-                    );
-                  })}
-                </div>
-              )}
-              {details?.slow && (
-                <button
-                  type="button"
-                  className="stage-toggle"
-                  aria-pressed={slow}
-                  onClick={() => setSlow((value) => !value)}
-                >
-                  Slow
-                </button>
-              )}
-              {details?.reduceMotion && (
-                <button
-                  type="button"
-                  className="stage-toggle"
-                  aria-pressed={reduceMotion}
-                  onClick={() => setReduceMotion((value) => !value)}
-                >
-                  Reduce motion
-                </button>
-              )}
-              {framed
-                ? canvasWidth > 0 && <span className="stage-scale">{frameWidth}px</span>
-                : percent < 100 && <span className="stage-scale">{percent}%</span>}
-            </div>
-            <div className="stage-controls-group">
-              <Tip label="Copy code">
-                <CopyCodeButton getCode={copyCode} onFail={setUnCopied} />
-              </Tip>
-              {panel && (
-                <Tip label={showPanel ? "Hide props" : "Show props"}>
+                          <button
+                            type="button"
+                            aria-label={label}
+                            aria-pressed={dragged === undefined && view === key}
+                            onClick={() => pickView(key)}
+                          >
+                            <Icon size={16} aria-hidden />
+                          </button>
+                        </Tip>
+                      );
+                    })}
+                  </div>
+                )}
+                {scenes.length > 0 && (
+                  <div className="stage-view" role="group" aria-label="Preview">
+                    {scenes.map((key) => {
+                      const { label, Icon } = SCENES[key];
+                      return (
+                        <Tip key={key} label={label}>
+                          <button
+                            type="button"
+                            aria-label={label}
+                            aria-pressed={scene === key}
+                            onClick={() => pickScene(key)}
+                          >
+                            <Icon size={16} aria-hidden />
+                          </button>
+                        </Tip>
+                      );
+                    })}
+                  </div>
+                )}
+                {details?.slow && (
+                  <button
+                    type="button"
+                    className="stage-toggle"
+                    aria-pressed={slow}
+                    onClick={() => setSlow((value) => !value)}
+                  >
+                    Slow
+                  </button>
+                )}
+                {details?.reduceMotion && (
+                  <button
+                    type="button"
+                    className="stage-toggle"
+                    aria-pressed={reduceMotion}
+                    onClick={() => setReduceMotion((value) => !value)}
+                  >
+                    Reduce motion
+                  </button>
+                )}
+                {framed
+                  ? canvasWidth > 0 && (
+                      <span className="stage-scale">
+                        {frameWidth}px
+                        {deviceScale < 1 && ` · ${Math.round(deviceScale * 100)}%`}
+                      </span>
+                    )
+                  : percent < 100 && <span className="stage-scale">{percent}%</span>}
+              </div>
+              <div className="stage-controls-group">
+                <Tip label={expanded ? "Exit full screen" : "Full screen"}>
                   <button
                     type="button"
                     className="stage-icon"
-                    aria-label="Props"
-                    aria-pressed={showPanel}
-                    onClick={() => setPanelHidden((value) => !value)}
+                    aria-label="Full screen"
+                    aria-pressed={expanded}
+                    onClick={toggleExpanded}
                   >
-                    <SlidersHorizontal size={16} aria-hidden />
+                    {expanded ? (
+                      <CornersIn size={16} aria-hidden />
+                    ) : (
+                      <CornersOut size={16} aria-hidden />
+                    )}
                   </button>
                 </Tip>
-              )}
+                <Tip label="Copy code">
+                  <CopyCodeButton getCode={copyCode} onFail={setUnCopied} />
+                </Tip>
+              </div>
             </div>
-          </div>
-        </TooltipProvider>
-        <div
-          className="stage-canvas"
-          ref={canvas}
-          data-view={framed ? "frame" : undefined}
-          data-scene={scene}
-        >
-          {framed ? (
-            // A real window at the chosen width, so the component's breakpoints fire as they
-            // would on that device. It scrolls inside, like the device would.
-            <div className="stage-fit" style={{ width: frameWidth }}>
-              <PreviewFrame
-                title={`${details?.title ?? "Component"} at ${frameWidth}px wide`}
-                className="stage-frame"
+          </TooltipProvider>
+          <div
+            className="stage-canvas"
+            ref={canvas}
+            data-view={framed ? "frame" : undefined}
+            data-scene={scene}
+          >
+            {framed ? (
+              // A real window at the chosen width, so the component's breakpoints fire as they
+              // would on that device. It scrolls inside, like the device would.
+              <div
+                className="stage-fit"
+                style={
+                  device?.frameHeight
+                    ? {
+                        width: frameWidth * deviceScale,
+                        height: device.frameHeight * deviceScale,
+                      }
+                    : { width: frameWidth }
+                }
+              >
+                <PreviewFrame
+                  title={`${details?.title ?? "Component"} at ${frameWidth}px wide`}
+                  className="stage-frame"
+                  style={
+                    device?.frameHeight
+                      ? {
+                          width: frameWidth,
+                          height: device.frameHeight,
+                          transform: `scale(${deviceScale})`,
+                        }
+                      : undefined
+                  }
+                >
+                  <div
+                    ref={setViewportNode}
+                    className="stage-viewport"
+                    data-scene={scene}
+                    data-reduce-motion={reduceMotion || undefined}
+                  >
+                    {specimen}
+                  </div>
+                </PreviewFrame>
+                {responsive && !sceneDef?.frame && (
+                  <ResizeHandle
+                    width={frameWidth}
+                    max={canvasWidth}
+                    onResize={(width) => setDragged(width)}
+                  />
+                )}
+              </div>
+            ) : (
+              <div
+                className="stage-fit"
+                style={{ width: sceneSize[0] * scale, height: sceneSize[1] * scale }}
               >
                 <div
                   ref={setViewportNode}
                   className="stage-viewport"
                   data-scene={scene}
                   data-reduce-motion={reduceMotion || undefined}
+                  style={{
+                    width: sceneSize[0],
+                    height: sceneSize[1],
+                    transform: `scale(${scale})`,
+                  }}
                 >
-                  {specimen}
+                  {sceneDef?.render ? sceneDef.render(specimen, size) : specimen}
                 </div>
-              </PreviewFrame>
-              {responsive && !sceneDef?.frame && (
-                <ResizeHandle
-                  width={frameWidth}
-                  max={canvasWidth}
-                  onResize={(width) => setDragged(width)}
-                />
-              )}
-            </div>
-          ) : (
-            <div
-              className="stage-fit"
-              style={{ width: sceneSize[0] * scale, height: sceneSize[1] * scale }}
-            >
-              <div
-                ref={setViewportNode}
-                className="stage-viewport"
-                data-scene={scene}
-                data-reduce-motion={reduceMotion || undefined}
-                style={{
-                  width: sceneSize[0],
-                  height: sceneSize[1],
-                  transform: `scale(${scale})`,
-                }}
-              >
-                {sceneDef?.render ? sceneDef.render(specimen, size) : specimen}
               </div>
+            )}
+          </div>
+        </div>
+        {showPanel && (
+          // Under the preview, never over the component.
+          <aside className="stage-panel" aria-label="Props">
+            <header className="stage-panel-header">
+              <h2>Props</h2>
+              {footerAction && <div className="stage-panel-action">{footerAction}</div>}
+            </header>
+            <div ref={titleCutLabels} className="stage-panel-body">
+              {panel}
             </div>
-          )}
-        </div>
-      </div>
-      {showPanel && (
-        // Under the preview, never over the component.
-        <aside className="stage-panel" aria-label="Props">
-          <header className="stage-panel-header">
-            <h2>Props</h2>
-            {footerAction && <div className="stage-panel-action">{footerAction}</div>}
-          </header>
-          <div ref={titleCutLabels} className="stage-panel-body">
-            {panel}
+          </aside>
+        )}
+        {unCopied !== undefined && (
+          <div className="stage-fallback">
+            <div>
+              <p>Copy failed. Select the code below.</p>
+              <button type="button" className="stage-reset" onClick={() => setUnCopied(undefined)}>
+                Close
+              </button>
+            </div>
+            <textarea
+              readOnly
+              aria-label="Component code"
+              value={unCopied}
+              onFocus={(event) => event.currentTarget.select()}
+            />
           </div>
-        </aside>
-      )}
-      {unCopied !== undefined && (
-        <div className="stage-fallback">
-          <div>
-            <p>Copy failed. Select the code below.</p>
-            <button type="button" className="stage-reset" onClick={() => setUnCopied(undefined)}>
-              Close
-            </button>
-          </div>
-          <textarea
-            readOnly
-            aria-label="Component code"
-            value={unCopied}
-            onFocus={(event) => event.currentTarget.select()}
-          />
-        </div>
-      )}
-    </section>
+        )}
+      </section>
+    </>
   );
 }

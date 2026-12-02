@@ -23,6 +23,8 @@ type Scene = {
   render?: (specimen: ReactNode, size: [number, number]) => ReactNode;
   /** Renders in a window this wide instead, so breakpoints fire. */
   frame?: number;
+  /** With a height too, the window is a whole device screen, zoomed out to fit the stage. */
+  frameHeight?: number;
 };
 
 /** Sample copy around a component. It reads as a page, and says nothing about the component. */
@@ -92,7 +94,7 @@ export const SCENES: Record<PreviewScene, Scene> = {
       </div>
     ),
   },
-  mobile: { label: "Mobile", Icon: DeviceMobile, frame: 390 },
+  mobile: { label: "Mobile", Icon: DeviceMobile, frame: 390, frameHeight: 844 },
   article: {
     label: "Article",
     Icon: Article,
