@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, type ReactNode, use, useEffect, useMemo } from "react";
 import { ComponentPager } from "@/components/component-pager";
+import { useGalleryFilters } from "@/components/gallery-filters";
 import { GallerySort } from "@/components/gallery-sort";
 import { GitHubStarLink } from "@/components/github-star-link";
 import { LibraryLink as Link } from "@/components/library-transitions";
@@ -90,6 +91,7 @@ function useCrumbs(): { crumbs: Crumb[]; count?: number } {
   const collections = use(CollectionsContext);
   const titles = use(TitlesContext);
   const pathname = usePathname().replace(/\/$/, "") || "/";
+  const filters = useGalleryFilters();
   return useMemo(() => {
     if (item)
       return {
@@ -101,16 +103,23 @@ function useCrumbs(): { crumbs: Crumb[]; count?: number } {
       };
     // A gallery: its count goes beside the trail and its sort into the bar.
     // /components lists every component, whatever its group.
-    if (pathname === "/components")
+    // /components lists every component, unless an older link filters it with the query.
+    const filtered =
+      pathname === "/components"
+        ? collections.find((group) => group.slug === filters.collection)
+        : undefined;
+    if (pathname === "/components" && !filtered)
       return {
         crumbs: [{ title: "Components" }],
         count: collections.reduce((sum, group) => sum + group.count, 0),
       };
-    const collection = collections.find(
-      (group) => pathname === group.href || pathname.startsWith(`${group.href}/`),
-    );
+    const collection =
+      filtered ??
+      collections.find((group) => pathname === group.href || pathname.startsWith(`${group.href}/`));
     if (collection) {
-      const section = collection.sections.find((entry) => entry.href === pathname);
+      const section = collection.sections.find((entry) =>
+        filtered ? entry.slug === filters.section : entry.href === pathname,
+      );
       return section
         ? {
             crumbs: [{ title: collection.title, href: collection.href }, { title: section.title }],
@@ -121,7 +130,12 @@ function useCrumbs(): { crumbs: Crumb[]; count?: number } {
     // Docs and the blog: a root label, then each part of the path that is a page of its own.
     const [root, ...rest] = pathname.split("/").filter(Boolean);
     if (root === "docs" || root === "blog") {
-      const crumbs: Crumb[] = [{ title: root === "docs" ? "Docs" : "Blog" }];
+      // The blog's root is a post of its own, so it links back there from deeper posts.
+      const crumbs: Crumb[] = [
+        root === "docs"
+          ? { title: "Docs" }
+          : { title: "Blog", href: rest.length ? "/blog" : undefined },
+      ];
       // /blog is itself a post.
       if (!rest.length && titles[pathname]) crumbs.push({ title: titles[pathname] });
       rest.forEach((_, index) => {
@@ -133,7 +147,7 @@ function useCrumbs(): { crumbs: Crumb[]; count?: number } {
     }
     const title = titles[pathname];
     return { crumbs: title ? [{ title }] : [] };
-  }, [item, collections, titles, pathname]);
+  }, [item, collections, titles, pathname, filters]);
 }
 
 /** One bar on every page: where you are on the left; the page's sort, then GitHub, on the right. */
