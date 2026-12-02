@@ -34,6 +34,8 @@ const contentSchema = s.object({
   /** The component changes layout at breakpoints; its stage offers Desktop, Tablet and Phone. */
   responsive: s.boolean().default(false),
   previews: s.array(s.string()).optional(),
+  /** `fill` lets the demo cover the whole preview stage, edge to edge, instead of sitting centred. */
+  stage: s.enum(["fit", "fill"]).default("fit"),
   author: s.string().optional(),
   video: s.string().optional(),
   labels: s.array(s.string()).optional(),

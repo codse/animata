@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+
 interface GridProps {
   /**
    * Color of the grid
@@ -26,10 +28,10 @@ function Placeholder({ size = 20 }: Pick<GridProps, "size">) {
     <div
       style={{
         // +1 to account for the border
-        width: `${widthSpread * size + 1}px`,
-        height: `${heightSpread * size + 1}px`,
+        minWidth: `${widthSpread * size + 1}px`,
+        minHeight: `${heightSpread * size + 1}px`,
       }}
-      className="flex max-h-full max-w-full items-center justify-center"
+      className="flex h-full max-h-full w-full max-w-full items-center justify-center"
     >
       <div data-placeholder className="rounded-md bg-foreground text-background px-4 py-2">
         This has grid background
@@ -43,9 +45,7 @@ export default function Grid({
   size = 20,
   children,
   className,
-  style = {
-    backgroundColor: "white",
-  },
+  style,
 }: GridProps) {
   return (
     <div
@@ -54,7 +54,7 @@ export default function Grid({
         backgroundImage: `linear-gradient(${color} 1px, transparent 1px), linear-gradient(to right, ${color} 1px, transparent 1px)`,
         backgroundSize: `${size}px ${size}px`,
       }}
-      className={className}
+      className={cn("bg-background", className)}
     >
       {children ?? <Placeholder size={size} />}
     </div>

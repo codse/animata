@@ -238,6 +238,30 @@
   height: auto;
   align-items: safe center;
 }
+/* Fill: the demo covers the canvas edge to edge, at the canvas's own size. The canvas drops its
+   margin so the demo meets the stage's edges, and the story's root stretches to every side. */
+.stage-canvas[data-fill] {
+  place-items: stretch;
+  margin: 0;
+}
+.stage-canvas[data-fill] > .stage-fit,
+.stage-canvas[data-fill] .stage-viewport {
+  width: 100%;
+  height: 100%;
+}
+.stage-viewport[data-fill] .stage-specimen,
+.stage-viewport[data-fill] .stage-story,
+.stage-canvas[data-fill] .stage-specimen,
+.stage-canvas[data-fill] .stage-story {
+  align-items: stretch;
+}
+.stage-canvas[data-fill] .stage-story > *,
+.stage-viewport[data-fill] .stage-story > * {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  min-height: 100%;
+}
 /* Browsers can't force the reduced-motion media query, so end motion directly. */
 .stage-viewport[data-reduce-motion] *,
 .stage-viewport[data-reduce-motion] *::before,
