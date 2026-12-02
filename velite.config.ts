@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { defineCollection, defineConfig, s } from "velite";
 import { buildPublishedLoaders } from "./scripts/build-published-loaders.js";
+import { buildStoryProps } from "./scripts/build-story-props.js";
 
 function getDateModified(data: { dateModified?: string; date?: string; path: string }) {
   return (
@@ -89,5 +90,8 @@ export default defineConfig({
     clean: true,
   },
   collections: { docs, blogs },
-  complete: () => buildPublishedLoaders(),
+  complete: () => {
+    buildPublishedLoaders();
+    buildStoryProps();
+  },
 });

@@ -38,6 +38,8 @@ import { cn } from "@/lib/utils";
 import { isNewSince, useNewSince } from "@/lib/visitor";
 
 const mobileQuery = "(max-width: 767px)";
+const SCROLL_TO_CURRENT = `(function(){var n=document.querySelector("#library-navigation .library-sidebar-nav");if(!n)return;var l=n.querySelectorAll('a[aria-current="page"]'),a=l[l.length-1];if(!a)return;var b=n.getBoundingClientRect(),c=a.getBoundingClientRect();if(c.top<b.top||c.bottom>b.bottom)n.scrollTop+=c.top-b.top-n.clientHeight/2})()`;
+
 function subscribeToViewport(onChange: () => void) {
   const media = window.matchMedia(mobileQuery);
   media.addEventListener("change", onChange);
@@ -425,6 +427,12 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
         ) : (
           <aside id="library-navigation" className="library-sidebar">
             {navigation}
+            {/* Brings the page's link into view as soon as the sidebar is parsed, so the list
+                doesn't jump once the page hydrates. The effect above does the same afterwards. */}
+            <script
+              // biome-ignore lint/security/noDangerouslySetInnerHtml: static, first-party bootstrap.
+              dangerouslySetInnerHTML={{ __html: SCROLL_TO_CURRENT }}
+            />
           </aside>
         ))}
       <AnimatePresence>
