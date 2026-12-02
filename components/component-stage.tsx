@@ -378,16 +378,11 @@ export function ComponentStage({
         aria-label={`${details?.title ?? "Component"} preview`}
       >
         <div className="stage-area">
-          {/* Left: what you see (replay, width, scene, playback). Right: what you do (full screen,
-            copy). */}
+          {/* One framed bar, like a browser's: the view and the component's address on the left,
+            what you do with it on the right. */}
           <TooltipProvider delayDuration={300}>
             <div className="stage-controls">
-              <div className="stage-controls-group">
-                <Tip label="Replay">
-                  <button type="button" className="stage-icon" onClick={replay} aria-label="Replay">
-                    <ArrowCounterClockwise size={16} aria-hidden />
-                  </button>
-                </Tip>
+              <div className="stage-controls-group stage-controls-address">
                 {responsive && (
                   <div className="stage-view" role="group" aria-label="Window width">
                     {(Object.keys(VIEWS) as View[]).map((key) => {
@@ -429,6 +424,21 @@ export function ComponentStage({
                     })}
                   </div>
                 )}
+                {details?.sourceId && (
+                  <span className="stage-address" title={`/${details.sourceId}`}>
+                    /{details.sourceId}
+                  </span>
+                )}
+                {framed
+                  ? canvasWidth > 0 && (
+                      <span className="stage-scale">
+                        {frameWidth}px
+                        {deviceScale < 1 && ` · ${Math.round(deviceScale * 100)}%`}
+                      </span>
+                    )
+                  : percent < 100 && <span className="stage-scale">{percent}%</span>}
+              </div>
+              <div className="stage-controls-group">
                 {details?.slow && (
                   <button
                     type="button"
@@ -449,16 +459,6 @@ export function ComponentStage({
                     Reduce motion
                   </button>
                 )}
-                {framed
-                  ? canvasWidth > 0 && (
-                      <span className="stage-scale">
-                        {frameWidth}px
-                        {deviceScale < 1 && ` · ${Math.round(deviceScale * 100)}%`}
-                      </span>
-                    )
-                  : percent < 100 && <span className="stage-scale">{percent}%</span>}
-              </div>
-              <div className="stage-controls-group">
                 <Tip label={expanded ? "Exit full screen" : "Full screen"}>
                   <button
                     type="button"
@@ -472,6 +472,11 @@ export function ComponentStage({
                     ) : (
                       <CornersOut size={16} aria-hidden />
                     )}
+                  </button>
+                </Tip>
+                <Tip label="Replay">
+                  <button type="button" className="stage-icon" onClick={replay} aria-label="Replay">
+                    <ArrowCounterClockwise size={16} aria-hidden />
                   </button>
                 </Tip>
                 <Tip label="Copy code">

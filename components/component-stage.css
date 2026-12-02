@@ -36,16 +36,23 @@
   > .dialkit-folder {
   grid-column: 1 / -1;
 }
-/* A reserved strip, so controls can never cover the preview. On a narrow stage the playback
-   toggles wrap under Replay inside their own group, so Copy code and Props keep the top right. */
+/* A framed bar, like a browser's address bar, reserved above the preview so controls never cover
+   it. The view icons and the component's path sit left; full screen, replay and copy sit right. */
 .stage-controls {
   display: flex;
   flex: none;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
-  min-height: 64px;
-  padding: 16px;
+  height: 44px;
+  /* Its edges line up with the canvas under it. */
+  margin: 16px 24px;
+  padding-inline: 6px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+  /* biome-ignore lint/correctness/noUnknownProperty: corner-shape is new; browsers without it keep the round corner. */
+  corner-shape: squircle;
+  background: hsl(var(--background));
   font-size: var(--app-ui-label-size, 13px);
   line-height: var(--app-ui-label-line, 16px);
   font-weight: var(--app-ui-medium, 500);
@@ -57,11 +64,11 @@
   justify-content: center;
   align-items: center;
   height: 32px;
-  border-radius: var(--radius-control, 10px);
-  color: hsl(var(--foreground));
+  border-radius: 8px;
+  color: hsl(var(--muted-foreground));
   transition:
     background-color 160ms ease-out,
-    box-shadow 160ms ease-out;
+    color 160ms ease-out;
 }
 .stage-icon,
 .stage-toggle {
@@ -71,49 +78,56 @@
   width: 32px;
 }
 .stage-toggle {
-  padding-inline: 12px;
+  padding-inline: 10px;
 }
 .stage-icon:hover,
-.stage-toggle:hover {
-  background: hsl(var(--shade-hover));
-}
-/* Pressed reads as raised off the stage, the same as the selected view and sort pills. */
-.stage-toggle[aria-pressed="true"],
-.stage-icon[aria-pressed="true"] {
-  background: hsl(var(--raised));
-  box-shadow: var(--elevation-raise);
+.stage-toggle:hover,
+.stage-view button:hover {
+  background: hsl(var(--shade));
   color: hsl(var(--foreground));
 }
-.stage-scale {
+/* On reads as ink, the way a browser shows the device it emulates. */
+.stage-toggle[aria-pressed="true"],
+.stage-icon[aria-pressed="true"],
+.stage-view button[aria-pressed="true"] {
+  color: hsl(var(--foreground));
+}
+.stage-toggle[aria-pressed="true"],
+.stage-view button[aria-pressed="true"] {
+  background: hsl(var(--shade));
+}
+.stage-view {
+  display: inline-flex;
+  flex: none;
+}
+.stage-view button {
+  width: 32px;
+}
+.stage-address {
+  overflow: hidden;
+  min-width: 0;
   padding-inline: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  color: hsl(var(--foreground));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.stage-scale {
+  flex: none;
   font-family: var(--font-mono);
   font-size: 12px;
   color: hsl(var(--muted-foreground));
 }
-.stage-view {
-  display: inline-flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: var(--radius-control, 10px);
-  background: hsl(var(--shade-strong));
-}
-.stage-view button {
-  width: 32px;
-  height: 28px;
-  border-radius: var(--radius-inner, 8px);
-  color: hsl(var(--muted-foreground));
-}
-.stage-view button[aria-pressed="true"] {
-  background: hsl(var(--raised, var(--background)));
-  box-shadow: var(--elevation-raise);
-  color: hsl(var(--foreground));
-}
 .stage-controls-group {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 2px;
   min-width: 0;
+}
+.stage-controls-address {
+  flex: 1;
+  gap: 6px;
 }
 .stage-controls-group:last-child {
   flex: none;
@@ -137,8 +151,11 @@
    size instead of shrinking into a short strip. */
 @container stage (max-width: 560px) {
   .stage-controls {
-    min-height: 56px;
-    padding: 12px;
+    margin: 12px;
+  }
+  /* No room for a path that would show as an ellipsis. */
+  .stage-address {
+    display: none;
   }
   .stage-canvas {
     aspect-ratio: 4 / 5;
@@ -584,7 +601,7 @@
   background: rgb(0 0 0 / 0.4);
 }
 .component-stage[data-expanded] {
-  --stage-height: calc(100svh - 32px - 8px - 64px);
+  --stage-height: calc(100svh - 32px - 8px - 76px - 24px);
   position: fixed;
   inset: 16px;
   z-index: 61;
