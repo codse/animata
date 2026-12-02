@@ -102,8 +102,10 @@ function CopyAllFiles() {
       type="button"
       className="component-files-copy component-files-copy-all"
       onClick={() => {
-        navigator.clipboard.writeText(formatSourceFiles(files, dependencies));
-        setCopied(true);
+        navigator.clipboard.writeText(formatSourceFiles(files, dependencies)).then(
+          () => setCopied(true),
+          () => setCopied(false),
+        );
       }}
     >
       {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}

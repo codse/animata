@@ -1,6 +1,14 @@
 "use client";
 
-import { Children, type KeyboardEvent, type ReactNode, useId, useRef, useState } from "react";
+import {
+  Children,
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 
 const LABELS = ["CLI", "Manual"];
 
@@ -10,6 +18,17 @@ export function InstallTabs({ children }: { children: ReactNode }) {
   const [active, setActive] = useState(0);
   const id = useId();
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  // Each tab keeps the anchor its heading had (#cli, #manual), so contents links still land here
+  // and open the right tab.
+  useEffect(() => {
+    const open = () => {
+      const index = LABELS.findIndex((label) => `#${label.toLowerCase()}` === window.location.hash);
+      if (index >= 0) setActive(index);
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, []);
 
   const onKeyDown = (event: KeyboardEvent) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
@@ -36,7 +55,7 @@ export function InstallTabs({ children }: { children: ReactNode }) {
             }}
             type="button"
             role="tab"
-            id={`${id}-tab-${index}`}
+            id={label.toLowerCase()}
             aria-selected={index === active}
             aria-controls={`${id}-panel-${index}`}
             tabIndex={index === active ? 0 : -1}
@@ -52,7 +71,7 @@ export function InstallTabs({ children }: { children: ReactNode }) {
           key={LABELS[index]}
           role="tabpanel"
           id={`${id}-panel-${index}`}
-          aria-labelledby={`${id}-tab-${index}`}
+          aria-labelledby={LABELS[index].toLowerCase()}
           hidden={index !== active}
           className="install-panel"
         >

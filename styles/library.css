@@ -3282,6 +3282,7 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
 }
 .install-tab {
   position: relative;
+  scroll-margin-top: 96px;
   height: 36px;
   padding: 0;
   border: 0;

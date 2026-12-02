@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { collectComponentFiles } from "../lib/component-files.mjs";
+import { collectComponentFiles, extractExamplePackages } from "../lib/component-files.mjs";
 
 const ROOT = process.cwd();
 const DOCS_DIR = path.join(ROOT, "content", "docs");
@@ -61,11 +61,13 @@ function docTitle(slug) {
  * The install steps as the page shows them: what to install, then every file under its install
  * path, as the CLI writes it. Links are absolute so the Markdown works anywhere it is pasted.
  */
-function resolveComponentFiles(mdx, category, name) {
+function resolveComponentFiles(mdx, category, name, body = "") {
   if (!mdx.includes("<ComponentFiles")) return mdx;
   const collected = collectComponentFiles({ root: ROOT, category, name });
   if ("error" in collected) return mdx.replace(/<ComponentFiles\s*\/>/g, "");
-  const packages = [...collected.packageDependencies];
+  const packages = [
+    ...new Set([...collected.packageDependencies, ...extractExamplePackages(body)]),
+  ];
   const ui = [...collected.uiDependencies];
   const components = [...collected.componentDependencies];
   const sections = [];
@@ -188,8 +190,14 @@ function toMarkdown(mdxPath) {
   const name = parts[parts.length - 1].replace(/\.mdx$/, "");
   const slug = `${category}/${name}`;
 
-  const resolved = resolveComponentFiles(resolveSourceBlocks(body), category, name);
-  const stripped = stripJsx(resolved, { siteUrl: SITE_URL });
+  // The install steps go in after the JSX cleanup, so the code in them stays exactly as written.
+  const marker = "\u0000COMPONENT_FILES\u0000";
+  const withMarker = resolveSourceBlocks(body).replace(/<ComponentFiles\s*\/>/g, marker);
+  const installSteps = resolveComponentFiles("<ComponentFiles />", category, name, body);
+  const stripped = stripJsx(withMarker, { siteUrl: SITE_URL }).replaceAll(
+    marker,
+    () => installSteps,
+  );
 
   const header = [
     `# ${data.title || name}`,

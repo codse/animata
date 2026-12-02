@@ -14,7 +14,7 @@ import { DashboardTableOfContents } from "@/components/toc";
 import { badgeVariants } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { siteConfig } from "@/config/site";
-import { collectComponentFiles } from "@/lib/component-files.mjs";
+import { collectComponentFiles, extractExamplePackages } from "@/lib/component-files.mjs";
 import { getComponentLibrary } from "@/lib/component-library";
 import { getPreviewSize, getStageSupport } from "@/lib/component-preview-layout";
 import { buildDocMetadata } from "@/lib/metadata";
@@ -80,7 +80,9 @@ function getComponentSource(doc: PublishedDoc) {
     files,
     mainSource: files[0].content,
     dependencies: {
-      packages: [...collected.packageDependencies],
+      packages: [
+        ...new Set([...collected.packageDependencies, ...extractExamplePackages(doc.body)]),
+      ],
       components,
       ui: [...collected.uiDependencies],
       utils: collected.usesUtils,
