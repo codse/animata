@@ -14,7 +14,7 @@ Gallery tiles now play a short recording of each component, in the page's light 
 
 On phones and narrow windows, the preview now sits right under the title and opens at phone width, so components show close to their real size instead of shrinking to a third of it.
 
-The Source tab now shows every file a component installs, not only its main file, each labeled with the path it goes to in your project, with a button that copies them all. Manual installation lists the same files and points to the Source tab, so the steps always match what the CLI installs. Before, a few pages left out a stylesheet or helper file, and copied code did not compile.
+The Source tab now shows every file a component installs, not only its main file, each labeled with the path it goes to in your project. Installation shows CLI and Manual as tabs, and the manual steps are built from each component's imports, so the packages and files always match what the CLI installs. Installed code now imports other Animata components from where they land, `@/components/animata`. Before, a few pages left out a stylesheet, helper file, or package, and copied code did not compile.
 
 ## Improved components
 
