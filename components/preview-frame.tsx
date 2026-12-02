@@ -7,9 +7,13 @@ import { createPortal } from "react-dom";
 const BLANK =
   "<!doctype html><html><head><style>html,body,.preview-frame-root{height:100%;margin:0}html:root{scrollbar-gutter:auto;scrollbar-width:thin;background:transparent}html:root body{background:transparent}</style></head><body></body></html>";
 
-/** Copies the page's stylesheets into the frame, and keeps copying any that load later. */
+/**
+ * Copies the page's stylesheets into the frame, and keeps copying any that load later. `ready`
+ * settles once the first copies have loaded, so nothing renders in the frame unstyled.
+ */
 function mirrorStyles(source: Document, target: Document) {
   const copies = new Map<Node, Node>();
+  const loading: Promise<void>[] = [];
   const isStyle = (node: Node) =>
     node.nodeName === "STYLE" ||
     (node.nodeName === "LINK" && (node as HTMLLinkElement).rel === "stylesheet");
@@ -19,7 +23,24 @@ function mirrorStyles(source: Document, target: Document) {
     copies.set(node, copy);
     target.head.appendChild(copy);
   };
-  for (const node of source.head.childNodes) add(node);
+  for (const node of source.head.childNodes) {
+    add(node);
+    const copy = copies.get(node);
+    if (copy?.nodeName === "LINK") {
+      const link = copy as HTMLLinkElement;
+      loading.push(
+        new Promise((resolve) => {
+          link.addEventListener("load", () => resolve(), { once: true });
+          link.addEventListener("error", () => resolve(), { once: true });
+        }),
+      );
+    }
+  }
+  // A stylesheet that never answers must not hold the preview back for long.
+  const ready = Promise.race([
+    Promise.all(loading).then(() => undefined),
+    new Promise<void>((resolve) => setTimeout(resolve, 3000)),
+  ]);
   const observer = new MutationObserver((records) => {
     for (const record of records) {
       for (const node of record.addedNodes) add(node);
@@ -37,10 +58,11 @@ function mirrorStyles(source: Document, target: Document) {
     }
   });
   observer.observe(source.head, { childList: true, subtree: true, characterData: true });
-  return () => {
+  const cleanup = () => {
     observer.disconnect();
     for (const copy of copies.values()) copy.parentNode?.removeChild(copy);
   };
+  return { cleanup, ready };
 }
 
 /**
@@ -153,17 +175,17 @@ export function PreviewFrame({
       const base = doc.createElement("base");
       base.href = document.baseURI;
       doc.head.appendChild(base);
-      cleanups = [
-        mirrorStyles(document, doc),
-        mirrorRoot(document, doc),
-        forwardKeys(doc),
-        () => base.remove(),
-      ];
+      const styles = mirrorStyles(document, doc);
+      cleanups = [styles.cleanup, mirrorRoot(document, doc), forwardKeys(doc), () => base.remove()];
       const root = doc.createElement("div");
       root.className = "preview-frame-root";
       doc.body.appendChild(root);
       cleanups.push(() => root.remove());
-      setMount(root);
+      // The copied stylesheets load again in the frame (from cache). Mounting after they apply
+      // keeps the component from flashing unstyled text first.
+      styles.ready.then(() => {
+        if (ready === doc) setMount(root);
+      });
     };
     // A srcdoc frame may already be parsed by the time the effect runs.
     if (iframe.contentDocument?.readyState === "complete" && iframe.contentDocument.body) setup();
@@ -171,6 +193,7 @@ export function PreviewFrame({
     return () => {
       iframe.removeEventListener("load", setup);
       for (const cleanup of cleanups) cleanup();
+      ready = null;
       setMount(null);
     };
   }, []);
