@@ -366,3 +366,199 @@
   line-height: 16px;
   font-weight: var(--app-ui-medium, 500);
 }
+/* Scenes: the component in a context it is used in, with sample copy in the site's own type. The
+   sample is page furniture, drawn in theme tokens so it follows light and dark. */
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans);
+}
+.scene-fill {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.scene-fill > .stage-specimen > *,
+.scene-fill > .stage-specimen > * > * {
+  width: 100%;
+  height: 100%;
+}
+.scene-slot {
+  display: flex;
+  justify-content: center;
+}
+.scene-slot > .stage-specimen {
+  height: auto;
+}
+.scene-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+.scene-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.1;
+  font-weight: 600;
+}
+.scene-text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+}
+/* Background behind a hero: the copy sits on top and lets the pointer reach the background. */
+.stage-viewport:is([data-scene="hero"], [data-scene="tile"], [data-scene="mobile"])
+[data-placeholder] {
+  visibility: hidden;
+}
+/* A background on a phone fills the screen, as it would fill the page. */
+.stage-viewport[data-scene="mobile"] > .stage-specimen > *,
+.stage-viewport[data-scene="mobile"] > .stage-specimen > * > * {
+  width: 100%;
+  min-height: 100vh;
+}
+.scene-hero-copy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 48px;
+  text-align: center;
+  pointer-events: none;
+}
+/* The copy sits on a soft panel in the page's theme, so it reads on a light background in dark
+   mode and the other way round. */
+.scene-hero-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 32px 40px;
+  border-radius: 24px;
+  background: hsl(var(--background) / 0.72);
+  backdrop-filter: blur(6px);
+}
+.scene-hero-copy .scene-title {
+  max-width: 640px;
+  font-size: 56px;
+}
+.scene-hero-copy .scene-text {
+  max-width: 460px;
+  font-size: 18px;
+}
+.scene-actions {
+  display: flex;
+  gap: 10px;
+}
+.scene-button {
+  padding: 10px 18px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 10px;
+  background: hsl(var(--background));
+  font-size: 15px;
+  font-weight: 500;
+}
+.scene-button[data-variant="primary"] {
+  border-color: transparent;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+/* Background in a card, next to plain ones. */
+.scene-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  padding: 24px;
+}
+.scene-tile {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+  border-radius: 16px;
+}
+.scene-tile[data-plain] {
+  background: hsl(var(--muted));
+}
+.scene-tile-copy {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 20px;
+  font-size: 14px;
+  color: hsl(var(--muted-foreground));
+  pointer-events: none;
+}
+.scene-tile-copy strong {
+  font-size: 18px;
+  color: hsl(var(--foreground));
+}
+/* Text in an article column. */
+.scene-article {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding: 48px 64px;
+}
+/* Text over a photo, with a scrim so the photo stays a photo but the text can be read. */
+.scene-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    linear-gradient(rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.45)),
+    url("/bg-hills.jpg") center / cover;
+  color: white;
+}
+/* A control inside a card or a form. */
+.scene-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.scene-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 380px;
+  padding: 28px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 16px;
+  background: hsl(var(--card));
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.06);
+}
+.scene-card .scene-title {
+  font-size: 24px;
+}
+.scene-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.scene-input {
+  padding: 10px 12px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 10px;
+  font-weight: 400;
+  color: hsl(var(--muted-foreground));
+}
+/* Cards in a row of three. */
+.scene-grid {
+  display: grid;
+  gap: 24px;
+  justify-content: center;
+}

@@ -21,7 +21,9 @@ import {
   useState,
 } from "react";
 import { PreviewFrame } from "@/components/preview-frame";
+import { SCENES } from "@/components/stage-scenes";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import type { PreviewScene } from "@/lib/preview-scenes";
 import { cn } from "@/lib/utils";
 import "./component-stage.css";
 
@@ -46,6 +48,8 @@ export type StageDetails = {
   reduceMotion: boolean;
   /** The component changes its layout at breakpoints, so the stage offers window widths. */
   responsive?: boolean;
+  /** Contexts the stage can show the component in, the first being the component alone. */
+  scenes?: PreviewScene[];
   source?: string;
 };
 
@@ -253,16 +257,22 @@ export function ComponentStage({
   const [view, setView] = useState<View>("desktop");
   // A width dragged by hand replaces the preset until a preset is picked again.
   const [dragged, setDragged] = useState<number>();
+  const scenes = details?.scenes ?? [];
+  const [scene, setScene] = useState<PreviewScene | undefined>(scenes[0]);
+  const sceneDef = scene ? SCENES[scene] : undefined;
+  // A scene with a window width renders in a frame, like a responsive component.
+  const framed = responsive || Boolean(sceneDef?.frame);
   const [panelHidden, setPanelHidden] = useState(false);
   const [unCopied, setUnCopied] = useState<string>();
   const canvas = useRef<HTMLDivElement>(null);
-  const scale = useFitScale(canvas, size, !responsive);
+  const sceneSize = sceneDef?.size?.(size) ?? size;
+  const scale = useFitScale(canvas, sceneSize, !framed);
   // The frame renders at full size, never scaled: Desktop fills the stage, Tablet and Phone are
   // their device widths, and the handle on its edge drags any width in between.
   // The handle needs room beside the frame, so the widest frame stops short of the canvas edge.
-  const canvasWidth = Math.max(0, useElementWidth(canvas, responsive) - 24);
+  const canvasWidth = Math.max(0, useElementWidth(canvas, framed) - 24);
   const frameWidth = Math.round(
-    Math.min(Math.max(MIN_FRAME, dragged ?? VIEWS[view].width), canvasWidth),
+    Math.min(sceneDef?.frame ?? Math.max(MIN_FRAME, dragged ?? VIEWS[view].width), canvasWidth),
   );
   const pickView = (key: View) => {
     setDragged(undefined);
@@ -293,6 +303,20 @@ export function ComponentStage({
     return () => observer.disconnect();
   }, []);
   const replay = useCallback(() => setRevision((value) => value + 1), []);
+  // The scene is in the address, so a shared link opens the same view.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: read once, when the page opens.
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get("preview");
+    const match = scenes.find((item) => item === asked);
+    if (match) setScene(match);
+  }, []);
+  const pickScene = (next: PreviewScene) => {
+    setScene(next);
+    const url = new URL(window.location.href);
+    if (next === scenes[0]) url.searchParams.delete("preview");
+    else url.searchParams.set("preview", next);
+    window.history.replaceState(window.history.state, "", url);
+  };
   // Copy code copies the component's source; a playground's usage snippet is the fallback.
   const copyCode = () => details?.source ?? getCode?.();
   const showPanel = Boolean(panel) && !panelHidden;
@@ -344,6 +368,25 @@ export function ComponentStage({
                   })}
                 </div>
               )}
+              {scenes.length > 0 && (
+                <div className="stage-view" role="group" aria-label="Preview">
+                  {scenes.map((key) => {
+                    const { label, Icon } = SCENES[key];
+                    return (
+                      <Tip key={key} label={label}>
+                        <button
+                          type="button"
+                          aria-label={label}
+                          aria-pressed={scene === key}
+                          onClick={() => pickScene(key)}
+                        >
+                          <Icon size={16} aria-hidden />
+                        </button>
+                      </Tip>
+                    );
+                  })}
+                </div>
+              )}
               {details?.slow && (
                 <button
                   type="button"
@@ -364,7 +407,7 @@ export function ComponentStage({
                   Reduce motion
                 </button>
               )}
-              {responsive
+              {framed
                 ? canvasWidth > 0 && <span className="stage-scale">{frameWidth}px</span>
                 : percent < 100 && <span className="stage-scale">{percent}%</span>}
             </div>
@@ -388,8 +431,13 @@ export function ComponentStage({
             </div>
           </div>
         </TooltipProvider>
-        <div className="stage-canvas" ref={canvas} data-view={responsive ? "frame" : undefined}>
-          {responsive ? (
+        <div
+          className="stage-canvas"
+          ref={canvas}
+          data-view={framed ? "frame" : undefined}
+          data-scene={scene}
+        >
+          {framed ? (
             // A real window at the chosen width, so the component's breakpoints fire as they
             // would on that device. It scrolls inside, like the device would.
             <div className="stage-fit" style={{ width: frameWidth }}>
@@ -400,26 +448,37 @@ export function ComponentStage({
                 <div
                   ref={setViewportNode}
                   className="stage-viewport"
+                  data-scene={scene}
                   data-reduce-motion={reduceMotion || undefined}
                 >
                   {specimen}
                 </div>
               </PreviewFrame>
-              <ResizeHandle
-                width={frameWidth}
-                max={canvasWidth}
-                onResize={(width) => setDragged(width)}
-              />
+              {responsive && !sceneDef?.frame && (
+                <ResizeHandle
+                  width={frameWidth}
+                  max={canvasWidth}
+                  onResize={(width) => setDragged(width)}
+                />
+              )}
             </div>
           ) : (
-            <div className="stage-fit" style={{ width: size[0] * scale, height: size[1] * scale }}>
+            <div
+              className="stage-fit"
+              style={{ width: sceneSize[0] * scale, height: sceneSize[1] * scale }}
+            >
               <div
                 ref={setViewportNode}
                 className="stage-viewport"
+                data-scene={scene}
                 data-reduce-motion={reduceMotion || undefined}
-                style={{ width: size[0], height: size[1], transform: `scale(${scale})` }}
+                style={{
+                  width: sceneSize[0],
+                  height: sceneSize[1],
+                  transform: `scale(${scale})`,
+                }}
               >
-                {specimen}
+                {sceneDef?.render ? sceneDef.render(specimen, size) : specimen}
               </div>
             </div>
           )}
