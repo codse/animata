@@ -19,8 +19,6 @@ The registry item installs `shift-tabs.tsx` and `animata/navigation/shared.ts`.
 
 <Steps>
 
-<Step>Copy the source files</Step>
-
 <ComponentFiles />
 
 </Steps>
@@ -30,7 +28,7 @@ The registry item installs `shift-tabs.tsx` and `animata/navigation/shared.ts`.
 Compose tabs with primitives. Wrap each label in `ShiftTabs.Label`, or pass plain text as `Tab` children. Structure: `<nav>`, inner `role="tablist"`, and `<button role="tab">` per item.
 
 ```tsx
-import ShiftTabs from "@/animata/navigation/shift-tabs";
+import ShiftTabs from "@/components/animata/navigation/shift-tabs";
 
 <ShiftTabs defaultActiveIndex={0}>
   <ShiftTabs.List aria-label="Repository">

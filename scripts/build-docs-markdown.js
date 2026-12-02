@@ -48,17 +48,55 @@ function parseFrontmatter(src) {
   return { data, body: normalized.slice(match[0].length).replace(/^\n+/, "") };
 }
 
-/** Every file the component installs, each under its install path, as the CLI writes it. */
+function docTitle(slug) {
+  try {
+    const src = fs.readFileSync(path.join(DOCS_DIR, `${slug}.mdx`), "utf8");
+    return parseFrontmatter(src).data.title || slug;
+  } catch {
+    return slug;
+  }
+}
+
+/**
+ * The install steps as the page shows them: what to install, then every file under its install
+ * path, as the CLI writes it. Links are absolute so the Markdown works anywhere it is pasted.
+ */
 function resolveComponentFiles(mdx, category, name) {
   if (!mdx.includes("<ComponentFiles")) return mdx;
   const collected = collectComponentFiles({ root: ROOT, category, name });
   if ("error" in collected) return mdx.replace(/<ComponentFiles\s*\/>/g, "");
+  const packages = [...collected.packageDependencies];
+  const ui = [...collected.uiDependencies];
+  const components = [...collected.componentDependencies];
+  const sections = [];
+  const commands = [
+    packages.length ? `npm install ${packages.join(" ")}` : null,
+    ui.length ? `npx shadcn@latest add ${ui.join(" ")}` : null,
+  ].filter(Boolean);
+  if (commands.length || components.length) {
+    const lines = ["Install dependencies:"];
+    if (commands.length) lines.push("", "```bash", ...commands, "```");
+    if (components.length) {
+      const links = components.map((slug) => `[${docTitle(slug)}](${SITE_URL}/docs/${slug})`);
+      lines.push(
+        "",
+        `It also uses ${links.join(", ")}. Add ${components.length > 1 ? "them" : "it"} first, the same way.`,
+      );
+    }
+    sections.push(lines.join("\n"));
+  }
   const blocks = collected.files.map(({ target, installContent }) => {
     const longest = Math.max(0, ...(installContent.match(/`+/g) ?? []).map((run) => run.length));
     const fence = "`".repeat(Math.max(3, longest + 1));
     return `\`${target}\`\n\n${fence}${path.extname(target).slice(1)}\n${installContent.trimEnd()}\n${fence}`;
   });
-  const text = `Create these files and paste in the code:\n\n${blocks.join("\n\n")}`;
+  sections.push(`Create these files and paste in the code:\n\n${blocks.join("\n\n")}`);
+  if (collected.usesUtils) {
+    sections.push(
+      `Uses \`cn()\` from \`@/lib/utils\`, which shadcn/ui projects already have. Otherwise see ${SITE_URL}/docs/setup#create-utilsts-file.`,
+    );
+  }
+  const text = sections.join("\n\n");
   return mdx.replace(/<ComponentFiles\s*\/>/g, () => text);
 }
 

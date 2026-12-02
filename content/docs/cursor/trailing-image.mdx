@@ -17,12 +17,6 @@ labels: ["requires interaction", "hover"]
 
 <Steps>
 
-<Step>Install dependencies</Step>
-
-```bash
-npm install motion
-```
-
 <Step>Copy the helper functions (`lerp` and `getDistance`) to `lib/utils.ts`</Step>
 
 ```ts
@@ -36,8 +30,6 @@ export function getDistance(x1: number, y1: number, x2: number, y2: number) {
   return Math.hypot(x2 - x1, y2 - y1);
 }
 ```
-
-<Step>Copy the source files</Step>
 
 <ComponentFiles />
 

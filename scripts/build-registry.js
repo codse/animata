@@ -1,11 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import {
-  collectComponentFiles,
-  extractBlocks,
-  extractNpmDependencies,
-  parseFrontmatter,
-} from "../lib/component-files.mjs";
+import { collectComponentFiles, extractBlocks, parseFrontmatter } from "../lib/component-files.mjs";
 
 const ROOT = process.cwd();
 const DOCS_DIR = path.join(ROOT, "content", "docs");
@@ -141,7 +136,7 @@ function buildItem(mdxPath) {
     target: `~/${target}`,
     content: installContent,
   }));
-  const dependencies = new Set(extractNpmDependencies(src));
+  const dependencies = collected.packageDependencies;
   const registryDependencies = new Set(collected.uiDependencies);
   for (const dep of collected.componentDependencies) {
     registryDependencies.add(`${SITE_URL}/r/${dep}.json`);

@@ -18,8 +18,6 @@ The registry item installs the `split-reveal/` modules, `split-reveal.css`, and 
 
 <Steps>
 
-<Step>Copy the source files</Step>
-
 <ComponentFiles />
 
 </Steps>
@@ -102,11 +100,11 @@ Custom center UI: pass a render function to `SplitReveal.Progress` or compose `P
 Source lives in co-located modules under `split-reveal/`. Import the compound API from the entry file, or pull individual pieces for smaller bundles:
 
 ```tsx
-import SplitReveal from "@/animata/loading/split-reveal";
+import SplitReveal from "@/components/animata/loading/split-reveal";
 
-import { SplitRevealRoot } from "@/animata/loading/split-reveal/root";
-import { SplitRevealOverlay } from "@/animata/loading/split-reveal/overlay";
-import { preloadImages } from "@/animata/loading/split-reveal/preload-images";
+import { SplitRevealRoot } from "@/components/animata/loading/split-reveal/root";
+import { SplitRevealOverlay } from "@/components/animata/loading/split-reveal/overlay";
+import { preloadImages } from "@/components/animata/loading/split-reveal/preload-images";
 ```
 
 Skip `Images` if you use `Task` or external `ready` / `progress`. Skip `Progress*` if you only want shutters. The shadcn registry installs every module the entry re-exports — copy individual files manually if you want a minimal subset.

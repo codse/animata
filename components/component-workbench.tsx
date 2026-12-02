@@ -7,6 +7,7 @@ import CarbonAds from "@/components/ads";
 import {
   ComponentFilesProvider,
   formatSourceFiles,
+  NO_DEPENDENCIES,
   type SourceDependencies,
   type SourceFile,
 } from "@/components/component-files";
@@ -28,7 +29,7 @@ export function ComponentWorkbench({
   source,
   sourceCode,
   sourceFiles = [],
-  dependencies = { packages: [], components: [] },
+  dependencies = NO_DEPENDENCIES,
   markdownHref,
 }: {
   title: string;
@@ -63,13 +64,29 @@ export function ComponentWorkbench({
   }, [panel]);
   const tabsRef = useSlidingPill(panel);
   const informationRef = useRef<HTMLElement>(null);
-  const showSource = () => {
+  const [requestedFile, setRequestedFile] = useState<{ path: string }>();
+  // Opens the Source tab and brings the code itself into view, at one file when asked.
+  const showSource = (path?: string) => {
     setPanel("source");
-    informationRef.current?.scrollIntoView({
-      behavior: reducedMotion ? "auto" : "smooth",
-      block: "start",
+    if (path) setRequestedFile({ path });
+    requestAnimationFrame(() => {
+      const target =
+        panelRef.current?.querySelector<HTMLElement>(
+          ".workbench-source .component-files-summary",
+        ) ?? informationRef.current;
+      if (!target) return;
+      // Scroll the page only: scrollIntoView would also shift the sliding panels sideways.
+      const margin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+      window.scrollTo({
+        top: target.getBoundingClientRect().top + window.scrollY - margin,
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
     });
   };
+  // Every copy on the page gives the same thing: all the files, with what they need on top.
+  const copyableSource = sourceFiles.length
+    ? formatSourceFiles(sourceFiles, dependencies)
+    : sourceCode;
   // CSS decides which sponsor box shows. Carbon serves one ad per page, so it loads only there.
   const mainRef = useRef<HTMLElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
@@ -106,7 +123,7 @@ export function ComponentWorkbench({
           )}
         </aside>
         <StageProvider
-          value={{ title, sourceId, size: previewSize, source: sourceCode, ...stageSupport }}
+          value={{ title, sourceId, size: previewSize, source: copyableSource, ...stageSupport }}
         >
           {Playground ? (
             <Playground />
@@ -130,6 +147,7 @@ export function ComponentWorkbench({
               files: sourceFiles,
               dependencies,
               showSource: source ? showSource : undefined,
+              requestedFile,
             }}
           >
             <Tabs.Root
@@ -159,7 +177,7 @@ export function ComponentWorkbench({
                   markdownHref={markdownHref}
                   title={title}
                   sourceId={sourceId}
-                  sourceCode={sourceFiles.length > 1 ? formatSourceFiles(sourceFiles) : sourceCode}
+                  sourceCode={copyableSource}
                 />
               </div>
               <motion.div

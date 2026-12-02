@@ -247,9 +247,8 @@ const groupFileWindows = () => (tree: UnistTree) => {
     let gap: UnistNode[] = [];
     const flush = () => {
       if (run.length > 1) {
-        // The component opens first; its stylesheet and helpers follow.
-        const rank = (node: UnistNode) => (/\.(tsx|jsx)$/.test(fileLabel(node) ?? "") ? 0 : 1);
-        run.sort((a, b) => rank(a) - rank(b));
+        // Files keep the order they were written in: the Source tab lists the component first,
+        // in the same order as the install steps.
         next.push({
           type: "element",
           tagName: "codetabs",

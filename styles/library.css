@@ -2136,6 +2136,25 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .component-files-list li + li {
   border-top: 1px solid hsl(var(--border));
 }
+.component-files-list button {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: inherit;
+  cursor: pointer;
+}
+.component-files-list button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.component-files-list button:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
 .component-files .component-files-needs {
   margin-top: 12px;
 }

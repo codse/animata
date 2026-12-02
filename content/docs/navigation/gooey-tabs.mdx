@@ -19,14 +19,6 @@ The registry item installs `gooey-tabs.tsx` and `animata/navigation/shared.ts`.
 
 <Steps>
 
-<Step>Install dependencies</Step>
-
-```bash
-npm install motion @phosphor-icons/react
-```
-
-<Step>Copy the source files</Step>
-
 <ComponentFiles />
 
 </Steps>
@@ -36,7 +28,7 @@ npm install motion @phosphor-icons/react
 Compose tabs with primitives. Each `GooeyTabs.Tab` needs a `color` class string. `GooeyTabs.Icon` is optional — label-only, icon-only, or both. The grid columns adjust automatically. Icons are decorative (`aria-hidden`) when a label is visible; use the `label` prop for icon-only tabs.
 
 ```tsx
-import GooeyTabs from "@/animata/navigation/gooey-tabs";
+import GooeyTabs from "@/components/animata/navigation/gooey-tabs";
 import { HouseIcon } from "@phosphor-icons/react";
 
 <GooeyTabs defaultActiveIndex={0}>
