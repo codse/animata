@@ -68,6 +68,37 @@ function adoptPrototypes(source: Window, target: Window) {
   }
 }
 
+/**
+ * Key presses inside a frame stay in the frame. Page shortcuts (such as the pager's arrow keys)
+ * still apply there, so a key the preview leaves unhandled outside a text field is passed to the
+ * page, as it would bubble without the frame.
+ */
+function forwardKeys(target: Document) {
+  const forward = (event: KeyboardEvent) => {
+    if (event.defaultPrevented) return;
+    const origin = event.target as Element | null;
+    if (
+      origin?.closest?.("input, textarea, select, [contenteditable=''], [contenteditable='true']")
+    )
+      return;
+    window.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: event.key,
+        code: event.code,
+        altKey: event.altKey,
+        ctrlKey: event.ctrlKey,
+        metaKey: event.metaKey,
+        shiftKey: event.shiftKey,
+        repeat: event.repeat,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  };
+  target.addEventListener("keydown", forward);
+  return () => target.removeEventListener("keydown", forward);
+}
+
 /** Keeps the theme class and font variables on the frame's root in step with the page. */
 function mirrorRoot(source: Document, target: Document) {
   const sync = () => {
@@ -121,7 +152,12 @@ export function PreviewFrame({
       const base = doc.createElement("base");
       base.href = document.baseURI;
       doc.head.appendChild(base);
-      cleanups = [mirrorStyles(document, doc), mirrorRoot(document, doc), () => base.remove()];
+      cleanups = [
+        mirrorStyles(document, doc),
+        mirrorRoot(document, doc),
+        forwardKeys(doc),
+        () => base.remove(),
+      ];
       const root = doc.createElement("div");
       root.className = "preview-frame-root";
       doc.body.appendChild(root);

@@ -199,8 +199,9 @@ export function ComponentStage({
   // On a phone-sized stage a responsive component opens at Phone width, the layout a visitor on
   // that phone would get, instead of its desktop layout shrunk to a third of its size.
   useLayoutEffect(() => {
-    const width = canvas.current?.clientWidth;
-    if (responsive && width && width < 560) setView("phone");
+    // The same width the stylesheet's narrow-stage rule reads: the stage area, not the canvas.
+    const width = canvas.current?.parentElement?.clientWidth;
+    if (responsive && width && width <= 560) setView("phone");
   }, [responsive]);
 
   // A label cut short by its row shows its full name on hover.

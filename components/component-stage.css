@@ -119,7 +119,8 @@
   flex: none;
 }
 /* Focus is a 2px ink ring with a 2px gap; yellow stays a highlight color. */
-.component-stage button:focus-visible {
+.component-stage button:focus-visible,
+.preview-frame-root button:focus-visible {
   outline: 2px solid hsl(var(--foreground));
   outline-offset: 2px;
 }
