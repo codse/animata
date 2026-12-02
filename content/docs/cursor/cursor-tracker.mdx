@@ -22,15 +22,19 @@ labels: ["requires interaction", "hover"]
 
 <Step>Run the following command</Step>
 
-It will create a new file `cursor-tracker.tsx` inside the `components/animata/cursor` directory.
+It will create `cursor-tracker.tsx` and its co-located `cursor-tracker.css` inside the `components/animata/cursor` directory.
 
 ```bash
-mkdir -p components/animata/cursor && touch components/animata/cursor/cursor-tracker.tsx
+mkdir -p components/animata/cursor && touch components/animata/cursor/cursor-tracker.tsx components/animata/cursor/cursor-tracker.css
 ```
 
 <Step>Paste the code</Step>{" "}
 
-Open the newly created file and paste the following code:
+Open the newly created files and paste the following code:
+
+```css file=<rootDir>/animata/cursor/cursor-tracker.css
+
+```
 
 ```jsx file=<rootDir>/animata/cursor/cursor-tracker.tsx
 

@@ -16,6 +16,7 @@ import { DashboardTableOfContents } from "@/components/toc";
 import { badgeVariants } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { siteConfig } from "@/config/site";
+import { collectComponentFiles } from "@/lib/component-files.mjs";
 import { getComponentLibrary } from "@/lib/component-library";
 import { getPreviewSize, getStageSupport } from "@/lib/component-preview-layout";
 import { buildDocMetadata } from "@/lib/metadata";
@@ -45,6 +46,25 @@ async function getDocFromParams(params: { slug: string[] }) {
 
 function getMdxFilePath(doc: PublishedDoc) {
   return `content/${doc.path}.mdx`;
+}
+
+/**
+ * Every file the component needs, primary component first: what the Installation section lists,
+ * plus the files those import from beside them. The shadcn registry is built from the same list.
+ */
+async function getSourceFiles(doc: PublishedDoc) {
+  const root = process.cwd();
+  const name = doc.slugAsParams.split("/").pop() ?? "";
+  const collected = collectComponentFiles({ root, mdxSource: doc.body, name });
+  if (!("error" in collected)) return collected.files;
+  // Pages without file blocks still show their component when it exists.
+  try {
+    const ref = `animata/${doc.slugAsParams}.tsx`;
+    return [{ ref, content: await readFile(join(root, ref), "utf8") }];
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    return undefined;
+  }
 }
 
 export async function generateMetadata({ params }: DocPageProps): Promise<Metadata> {
@@ -83,19 +103,11 @@ export default async function DocPage({ params }: DocPageProps) {
   const componentIndex = library.findIndex((item) => item.href === doc.slug);
   const component = library[componentIndex];
   if (component?.story) {
-    let sourceCode: string | undefined;
-    try {
-      sourceCode = await readFile(
-        join(process.cwd(), "animata", `${doc.slugAsParams}.tsx`),
-        "utf8",
-      );
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    }
     const guide = doc.body
       .replace(/<ComponentPreview\b[^>]*\/>/, "")
       .replace(/<PreviewContainer>\s*<Modal\s*\/>\s*<\/PreviewContainer>/, "");
-    const filename = `${doc.slugAsParams.split("/").pop()}.tsx`;
+    const sourceFiles = await getSourceFiles(doc);
+    const sourceCode = sourceFiles?.[0]?.content;
     return (
       <>
         <DocJsonLd doc={doc} />
@@ -116,9 +128,12 @@ export default async function DocPage({ params }: DocPageProps) {
             </>
           }
           source={
-            sourceCode ? (
+            sourceFiles ? (
+              // The same file blocks the Installation section uses, so they share one tabbed window.
               <Mdx
-                code={`\`\`\`\`tsx label="${filename}"\n${sourceCode}\n\`\`\`\``}
+                code={sourceFiles
+                  .map(({ ref }) => `\`\`\`tsx file=<rootDir>/${ref}\n\`\`\``)
+                  .join("\n\n")}
                 filePath={getMdxFilePath(doc)}
               />
             ) : undefined

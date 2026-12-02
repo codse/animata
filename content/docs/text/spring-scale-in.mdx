@@ -12,7 +12,7 @@ author: pixelpoint
 
 <RegistryInstall category="text" name="spring-scale-in" />
 
-The CLI installs the preset, `text-animator.tsx`, and `text-animator.css` in one step.
+The CLI installs the preset, `text-animator.tsx`, `text-animator-demo.ts`, and `text-animator.css` in one step.
 
 ### Manual
 
@@ -21,21 +21,25 @@ The CLI installs the preset, `text-animator.tsx`, and `text-animator.css` in one
 <Step>Install the shared runtime</Step>
 
 Every preset in the text category shares its WAAPI loop with the same
-`text-animator` runtime and co-located `text-animator.css`. Skip this step if you already added them for another text preset.
+`text-animator` runtime, its `text-animator-demo.ts` helper, and co-located `text-animator.css`. Skip this step if you already added them for another text preset.
 
 ```bash
-mkdir -p components/animata/text && touch components/animata/text/text-animator.tsx components/animata/text/text-animator.css
+mkdir -p components/animata/text && touch components/animata/text/text-animator.tsx components/animata/text/text-animator-demo.ts components/animata/text/text-animator.css
 ```
 
 <Step>Paste the runtime</Step>
 
-Paste into `text-animator.css` and `text-animator.tsx`:
+Paste into `text-animator.css`, `text-animator.tsx`, and `text-animator-demo.ts`:
 
 ```jsx file=<rootDir>/animata/text/text-animator.css
 
 ```
 
 ```tsx file=<rootDir>/animata/text/text-animator.tsx
+
+```
+
+```ts file=<rootDir>/animata/text/text-animator-demo.ts
 
 ```
 
