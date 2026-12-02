@@ -140,7 +140,16 @@ export function PreviewFrame({
 
   return (
     <>
-      <iframe ref={frame} title={title} srcDoc={BLANK} className={className} style={style} />
+      <iframe
+        ref={frame}
+        title={title}
+        srcDoc={BLANK}
+        // No scripts run in the frame: the page renders into it. Same origin lets the page reach
+        // its document; links and forms in a demo still work.
+        sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"
+        className={className}
+        style={style}
+      />
       {mount && createPortal(children, mount)}
     </>
   );
