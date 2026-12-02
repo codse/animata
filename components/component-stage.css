@@ -147,10 +147,11 @@
   }
 }
 /* One row as tall as the canvas, so the frame's percentage height resolves and it scrolls inside
-   the canvas instead of growing past it. */
+   the canvas instead of growing past it. The frame keeps its left edge, so a width change moves
+   only its right side. */
 .stage-canvas[data-view="frame"] {
   grid-template-rows: minmax(0, 1fr);
-  place-items: stretch center;
+  place-items: stretch start;
 }
 .stage-viewport,
 .stage-frame {
