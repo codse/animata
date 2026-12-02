@@ -61,6 +61,8 @@ When sources disagree, trust them in this order:
 - There is no control bar and no dropdowns. Every option is one click.
 - **A component page is one 800px column, with the sponsor beside it.** The title, description, preview, tabs and docs share one width from the gutter, so every edge lines up. The preview and its props are one object: a shade tray with 20px squircle corners, the preview sitting on the page color 4px inside it, and the props filling the tray under the preview at full width, with fields in the preview color so they read as part of the stage. The Props button in the control strip shows and hides them. They are absent when a component has no editable props.
 - **The control strip has two fixed groups.** Left is what you see: Replay, Desktop and Phone, then Slow, Reduce motion and the scale when they apply. Right is what you do: Copy code (an icon that turns into a check once copied) and Props. Neither group moves when the panel opens or closes. The panel has no footer; Reset sits in its header once a prop changes.
+- **A narrow stage favors the component.** Below a 560px stage the canvas turns 4:5 (capped at `60svh`) with a 12px frame, and a stage narrower than a phone opens at Phone width. The playback toggles wrap under Replay so Copy code and Props keep the top right.
+- On phone-width pages (500px and under) the preview follows the title and the sponsor sits under the preview, before the Guide tabs.
 - **Reset appears only after a prop changes.**
 - The scale shows only when a component has to shrink to fit.
 - Previews replay after a change finishes, not on every step of a drag. Playgrounds with running state, such as an upload queue, keep that state and do not replay.
