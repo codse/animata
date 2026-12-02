@@ -325,6 +325,10 @@ export function ComponentStage({
     const width = canvas.current?.parentElement?.clientWidth;
     if (responsive && width && width <= 560) setView("phone");
   }, [responsive]);
+  // Set in the same pass as the measurements above, so the first frame after hydration already
+  // has the fitted size, and the server's HTML never shows a preview at a guessed size.
+  const [measured, setMeasured] = useState(false);
+  useLayoutEffect(() => setMeasured(true), []);
 
   // A label cut short by its row shows its full name on hover.
   const titleCutLabels = useCallback((body: HTMLDivElement | null) => {
@@ -409,7 +413,9 @@ export function ComponentStage({
                         <button
                           type="button"
                           aria-label={label}
-                          aria-pressed={dragged === undefined && view === key}
+                          // Nothing shows as picked until the stage is measured, so a phone
+                          // opens on Phone without Desktop lighting up first.
+                          aria-pressed={measured && dragged === undefined && view === key}
                           onClick={() => pickView(key)}
                         >
                           <Icon size={16} aria-hidden />
@@ -505,10 +511,18 @@ export function ComponentStage({
             data-scene={scene}
             data-fill={fill || undefined}
           >
-            {framed ? (
+            {!measured ? (
+              // The server can't know the canvas's width, so its HTML centers the loading state in
+              // the whole canvas. The fitted preview replaces it before the first paint after
+              // hydration, so nothing on the page moves.
+              <div key="pending" className="stage-specimen stage-pending">
+                {preview}
+              </div>
+            ) : framed ? (
               // A real window at the chosen width, so the component's breakpoints fire as they
               // would on that device. It scrolls inside, like the device would.
               <div
+                key="frame"
                 className="stage-fit"
                 style={
                   device?.frameHeight
@@ -552,6 +566,7 @@ export function ComponentStage({
               </div>
             ) : (
               <div
+                key="fit"
                 className="stage-fit"
                 style={
                   fill ? undefined : { width: sceneSize[0] * scale, height: sceneSize[1] * scale }

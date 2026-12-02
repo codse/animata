@@ -13,6 +13,32 @@
   border-radius: 10px;
   background: hsl(var(--muted));
 }
+/* Until DialKit draws its rows, a placeholder holds the same grid of empty fields, so the panel
+   opens at its final height. Both sit in one cell; the placeholder leaves once a row exists. */
+.playground-props {
+  display: grid;
+}
+.playground-props > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.playground-props-placeholder {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px;
+  align-content: start;
+  /* The stage panel's grid (component-stage.css), inset like DialKit's inline panel: 4px from
+     .playground-dials, then 12px at the sides and 10px below. */
+  padding: 0 16px 10px;
+}
+.playground-props-placeholder > span {
+  height: var(--app-ui-data-row, 40px);
+  border-radius: var(--app-ui-button-radius, 10px);
+  background: hsl(var(--background));
+}
+.playground-props:has(.dialkit-folder-inner > *) > .playground-props-placeholder {
+  display: none;
+}
 .playground-dials .dialkit-root {
   --dial-row-height: var(--app-ui-data-row, 40px);
   --dial-radius: var(--app-ui-button-radius, 10px);

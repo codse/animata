@@ -1,10 +1,10 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import React, { Fragment } from "react";
 
 import { Icons } from "@/components/icons";
 import { publishedStoryLoaders } from "@/lib/generated/published-loaders";
+import { storyPropCounts } from "@/lib/generated/story-props";
 import { cn } from "@/lib/utils";
 import "@/components/playground/playground.css";
 
@@ -60,19 +60,29 @@ export function preloadStory(name: string) {
   publishedStoryLoaders[storyIdToPath(name)]?.().catch(() => {});
 }
 
-// Props that shouldn't appear in the editor
 // DialKit loads on component pages only; gallery tiles and MDX previews never pull it in.
-const StoryDials = dynamic(() => import("@/components/playground/story-dials"), {
-  ssr: false,
-  loading: () => (
-    <div className="playground-loading-controls" aria-hidden="true">
-      {[0, 1, 2].map((row) => (
+const StoryDials = React.lazy(() => import("@/components/playground/story-dials"));
+
+/** Holds a row for each prop until the props panel loads, laid out the way the panel lays them. */
+function PropsPlaceholder({ count }: { count: number }) {
+  return (
+    <div className="playground-props-placeholder" aria-hidden="true">
+      {Array.from({ length: count }, (_, row) => `row-${row}`).map((row) => (
         <span key={row} />
       ))}
     </div>
-  ),
-});
+  );
+}
 
+/** Props panel rows for a story id, known before its code loads (see build-story-props.js). */
+function storyPropCount(name: string) {
+  const counts = storyPropCounts[storyIdToPath(name)];
+  if (!counts) return 0;
+  const [, storyName = "primary"] = name.split("--");
+  return counts[storySlugToExportName(storyName)] ?? counts.Primary ?? 0;
+}
+
+// Props that shouldn't appear in the editor
 const HIDDEN_PROPS = new Set(["children", "className", "style", "key", "ref"]);
 
 // Storybook internal exports to skip when collecting other stories
@@ -433,10 +443,13 @@ export function StoryRenderer({
   }
 
   if (!storyData) {
-    if (layout)
+    if (layout) {
+      const count = storyPropCount(name);
       return layout({
         preview: <Icons.spinner className="h-4 w-4 animate-spin text-muted-foreground" />,
+        editor: count ? <PropsPlaceholder count={count} /> : undefined,
       });
+    }
     if (canvasOnly) return null;
     return (
       <div className="preview relative flex min-h-[200px] w-full max-w-full items-center justify-center overflow-x-auto overflow-y-hidden rounded-lg border">
@@ -471,16 +484,22 @@ export function StoryRenderer({
         </div>
       ),
       editor: keys.length ? (
-        <StoryDials
-          id={name}
-          title="Props"
-          args={storyData.initialArgs}
-          argTypes={storyData.argTypes}
-          keys={keys}
-          resetSignal={resetSignal}
-          onChange={handleDials}
-          onCommit={handleCommit}
-        />
+        // The placeholder rows hold the panel's height until DialKit draws its own.
+        <div className="playground-props">
+          <PropsPlaceholder count={keys.length} />
+          <React.Suspense fallback={null}>
+            <StoryDials
+              id={name}
+              title="Props"
+              args={storyData.initialArgs}
+              argTypes={storyData.argTypes}
+              keys={keys}
+              resetSignal={resetSignal}
+              onChange={handleDials}
+              onCommit={handleCommit}
+            />
+          </React.Suspense>
+        </div>
       ) : undefined,
       footerAction: changed ? (
         <button
