@@ -300,7 +300,7 @@ export function ComponentStage({
   // The frame renders at full size, never scaled: Desktop fills the stage, Tablet and Phone are
   // their device widths, and the handle on its edge drags any width in between.
   // The handle needs room beside the frame, so the widest frame stops short of the canvas edge.
-  const canvasBox = useElementSize(canvas, framed);
+  const canvasBox = useElementSize(canvas, framed || fill);
   const canvasWidth = Math.max(0, canvasBox.width - 24);
   // A device scene is a whole screen, zoomed out until all of it fits the stage.
   const device = sceneDef?.frame && sceneDef.frameHeight ? sceneDef : undefined;
@@ -362,7 +362,11 @@ export function ComponentStage({
     ? canvasWidth > 0
       ? [frameWidth, Math.round(device?.frameHeight ?? canvasBox.height)]
       : undefined
-    : sceneSize;
+    : fill
+      ? canvasBox.width > 0
+        ? [canvasBox.width, canvasBox.height]
+        : undefined
+      : sceneSize;
   const zoom = Math.round((framed ? deviceScale : scale) * 100);
   const specimen = (
     <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
@@ -384,6 +388,7 @@ export function ComponentStage({
         ref={stage}
         className="component-stage"
         data-expanded={expanded || undefined}
+        data-fill={fill || undefined}
         data-panel={showPanel ? "open" : "closed"}
         aria-label={`${details?.title ?? "Component"} preview`}
       >

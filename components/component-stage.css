@@ -616,6 +616,16 @@
   height: var(--stage-height);
   max-height: none;
 }
+/* A filled canvas has no margins to allow for, so in full screen it takes the rest of the stage:
+   the bar keeps its height and the preview row takes what is left. */
+.component-stage[data-expanded][data-fill] {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.component-stage[data-expanded] .stage-canvas[data-fill] {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+}
 /* The props stay on the page; the overlay is for looking. */
 .component-stage[data-expanded] .stage-panel {
   display: none;
