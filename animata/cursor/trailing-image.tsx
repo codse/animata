@@ -13,7 +13,16 @@ import {
   useRef,
 } from "react";
 import { useMousePosition } from "@/hooks/use-mouse-position";
-import { cn, getDistance, lerp } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+
+/** Linear interpolation from a to b by n (0–1). */
+function lerp(a: number, b: number, n: number) {
+  return (1 - n) * a + n * b;
+}
+
+function getDistance(x1: number, y1: number, x2: number, y2: number) {
+  return Math.hypot(x2 - x1, y2 - y1);
+}
 
 interface AnimatedImageRef {
   show: ({

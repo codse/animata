@@ -47,7 +47,7 @@ const INSTALL_FIXTURES = [
       "components/animata/navigation/fluid-tabs.tsx",
       "components/animata/navigation/shared.ts",
     ],
-    expectDeps: ["lucide-react", "motion"],
+    expectDeps: ["motion"],
   },
   {
     id: "bundled-hook",
@@ -59,14 +59,32 @@ const INSTALL_FIXTURES = [
   {
     id: "registry-dependencies",
     label: "registryDependencies resolve to sibling items",
-    item: "card/card-spread.json",
+    item: "widget/cycling.json",
     localizeDeps: true,
     expectFiles: [
-      "components/animata/card/card-spread.tsx",
-      "components/animata/widget/notes.tsx",
-      "components/animata/widget/shopping-list.tsx",
+      "components/animata/widget/cycling.tsx",
+      "components/animata/graphs/progress.tsx",
+      "components/animata/text/swap-text.tsx",
     ],
-    expectDeps: [],
+    expectDeps: ["lucide-react"],
+  },
+  {
+    id: "bundled-site-component",
+    label: "@/components import bundled with the item",
+    item: "list/orbiting-items.json",
+    expectFiles: ["components/animata/list/orbiting-items.tsx", "components/icons.tsx"],
+    expectDeps: ["lucide-react"],
+  },
+  {
+    id: "src-layout",
+    label: "files follow the project's aliases in a src/ layout",
+    item: "cursor/trailing-image.json",
+    srcDir: true,
+    expectFiles: [
+      "src/components/animata/cursor/trailing-image.tsx",
+      "src/hooks/use-mouse-position.ts",
+    ],
+    expectDeps: ["motion"],
   },
 ];
 
@@ -168,8 +186,9 @@ function validateRegistryJsonStatic(jsonPath) {
   }
 }
 
-function createShadcnWorkspace() {
+function createShadcnWorkspace({ srcDir = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "animata-shadcn-"));
+  const base = srcDir ? "src/" : "";
 
   fs.writeFileSync(
     path.join(dir, "package.json"),
@@ -191,7 +210,7 @@ function createShadcnWorkspace() {
           module: "esnext",
           moduleResolution: "bundler",
           jsx: "preserve",
-          paths: { "@/*": ["./*"] },
+          paths: { "@/*": [`./${base}*`] },
         },
         include: ["**/*.ts", "**/*.tsx"],
       },
@@ -200,11 +219,11 @@ function createShadcnWorkspace() {
     )}\n`,
   );
 
-  fs.mkdirSync(path.join(dir, "app"), { recursive: true });
-  fs.mkdirSync(path.join(dir, "lib"), { recursive: true });
-  fs.writeFileSync(path.join(dir, "app", "globals.css"), '@import "tailwindcss";\n');
+  fs.mkdirSync(path.join(dir, base, "app"), { recursive: true });
+  fs.mkdirSync(path.join(dir, base, "lib"), { recursive: true });
+  fs.writeFileSync(path.join(dir, base, "app", "globals.css"), '@import "tailwindcss";\n');
   fs.writeFileSync(
-    path.join(dir, "lib", "utils.ts"),
+    path.join(dir, base, "lib", "utils.ts"),
     'export function cn(...inputs: Array<string | false | null | undefined>) {\n  return inputs.filter(Boolean).join(" ");\n}\n',
   );
 
@@ -217,7 +236,7 @@ function createShadcnWorkspace() {
         rsc: true,
         tsx: true,
         tailwind: {
-          css: "app/globals.css",
+          css: `${base}app/globals.css`,
           baseColor: "stone",
           cssVariables: true,
           prefix: "",
@@ -348,14 +367,17 @@ function main() {
   }
 
   info(`shadcn dry-run — ${INSTALL_FIXTURES.length} fixture(s)`);
-  const workspaceDir = createShadcnWorkspace();
+  const workspaces = {
+    root: createShadcnWorkspace(),
+    src: createShadcnWorkspace({ srcDir: true }),
+  };
 
   try {
     for (const fixture of INSTALL_FIXTURES) {
-      assertFixtureInstall(fixture, workspaceDir);
+      assertFixtureInstall(fixture, fixture.srcDir ? workspaces.src : workspaces.root);
     }
   } finally {
-    fs.rmSync(workspaceDir, { recursive: true, force: true });
+    for (const dir of Object.values(workspaces)) fs.rmSync(dir, { recursive: true, force: true });
   }
 
   if (failed) {
