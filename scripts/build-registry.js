@@ -10,6 +10,9 @@ const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://animata.design").r
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
 const INSTALLED_VERSIONS = { ...pkg.dependencies, ...pkg.devDependencies };
 
+/** Provided by the host app; never added as install dependencies. */
+const HOST_PACKAGES = new Set(["react", "react-dom", "next"]);
+
 const SKIP_FILES = new Set(["index.mdx", "setup.mdx", "changelog.mdx"]);
 const SKIP_DIRS = new Set(["contributing"]);
 
@@ -72,21 +75,6 @@ function extractBlocks(src, lang) {
   return blocks;
 }
 
-function extractNpmDependencies(src) {
-  const bash = extractBlocks(src, "bash");
-  const deps = new Set();
-  for (const block of bash) {
-    for (const line of block.body.split("\n")) {
-      const trimmed = line.trim();
-      if (!trimmed.startsWith("npm install ")) continue;
-      for (const token of trimmed.slice("npm install ".length).split(/\s+/)) {
-        if (token && !token.startsWith("-")) deps.add(token);
-      }
-    }
-  }
-  return [...deps];
-}
-
 function parseCssBlocks(css) {
   const state = { pos: 0, src: css };
 
@@ -107,7 +95,19 @@ function parseCssBlocks(css) {
     return state.src.slice(start, state.pos).trim();
   }
 
-  function parseBody() {
+  // shadcn's `css` field takes nested objects; `@apply x y` becomes `{ "@apply x y": {} }`.
+  // Declarations outside any rule (e.g. a doc snippet of Tailwind classes) are not CSS: skip them.
+  function addDeclaration(body, head, depth) {
+    if (depth === 0) return;
+    if (head.startsWith("@")) {
+      body[head] = {};
+      return;
+    }
+    const colon = head.indexOf(":");
+    if (colon !== -1) body[head.slice(0, colon).trim()] = head.slice(colon + 1).trim();
+  }
+
+  function parseBody(depth = 0) {
     const body = {};
     while (state.pos < state.src.length) {
       skipWs();
@@ -116,15 +116,14 @@ function parseCssBlocks(css) {
       const ch = state.src[state.pos];
       if (ch === "{") {
         state.pos++;
-        body[head] = parseBody();
+        body[head] = parseBody(depth + 1);
         if (state.src[state.pos] === "}") state.pos++;
       } else if (ch === ";") {
-        const colon = head.indexOf(":");
-        if (colon !== -1) body[head.slice(0, colon).trim()] = head.slice(colon + 1).trim();
+        addDeclaration(body, head, depth);
         state.pos++;
       } else if (head) {
-        const colon = head.indexOf(":");
-        if (colon !== -1) body[head.slice(0, colon).trim()] = head.slice(colon + 1).trim();
+        addDeclaration(body, head, depth);
+        if (depth === 0 && state.pos < state.src.length) continue;
         break;
       } else {
         break;
@@ -191,24 +190,34 @@ function hasPublishedRegistryDoc(sub) {
   return fm.published !== "false";
 }
 
-/** Co-located helpers (e.g. tabs/shared) resolve with ./shared after shadcn install. */
-function rewriteCoLocatedAnimataImports(content, fileRef) {
+/**
+ * Installed files live under components/animata/<category>/, so `@/animata/...` imports would not
+ * resolve in a consumer project. Same-folder imports become `./name`; everything else points at
+ * `@/components/animata/...`, which the shadcn CLI rewrites to the project's components alias.
+ */
+function rewriteAnimataImports(content, fileRef) {
   const dir = path.posix.dirname(fileRef);
-  return content.replace(/from (["'])@\/animata\/([^"']+)\1/g, (match, quote, sub) => {
-    const importDir = path.posix.dirname(`animata/${sub}`);
-    if (importDir !== dir) return match;
-    return `from ${quote}./${path.posix.basename(sub)}${quote}`;
-  });
+  return content.replace(
+    /(from\s+|import\s*\(\s*|import\s+)(["'])@\/animata\/([^"']+)\2/g,
+    (_match, lead, quote, sub) => {
+      const importDir = path.posix.dirname(`animata/${sub}`);
+      if (importDir === dir) return `${lead}${quote}./${path.posix.basename(sub)}${quote}`;
+      return `${lead}${quote}@/components/animata/${sub}${quote}`;
+    },
+  );
 }
 
+/**
+ * No `target`: the shadcn CLI then places each file under the project's own aliases (including
+ * `src/` layouts), keeping the nested animata/<category>/ folders.
+ */
 function registryFileEntry(ref, content) {
   const installPath = ref.startsWith("components/") ? ref : `components/${ref}`;
   const rewriteRef = ref.startsWith("components/") ? ref.slice("components/".length) : ref;
   return {
     path: installPath,
     type: "registry:component",
-    target: `~/${installPath}`,
-    content: rewriteCoLocatedAnimataImports(content, rewriteRef),
+    content: rewriteAnimataImports(content, rewriteRef),
   };
 }
 
@@ -282,22 +291,45 @@ function classifyImports(source) {
   const uiRefs = new Set();
   const hookRefs = new Set();
   const libRefs = new Set();
-  const shapeRefs = new Set();
+  const packages = new Set();
+  const componentRefs = new Set();
   for (const spec of parseImports(source)) {
     if (spec.startsWith("@/animata/")) {
       const sub = spec.slice("@/animata/".length);
       animataRefs.add(sub);
     } else if (spec.startsWith("@/components/ui/")) {
       uiRefs.add(spec.slice("@/components/ui/".length));
-    } else if (spec.startsWith("@/components/shapes/")) {
-      shapeRefs.add(spec.slice("@/components/shapes/".length));
+    } else if (spec.startsWith("@/components/")) {
+      componentRefs.add(spec.slice("@/components/".length));
     } else if (spec.startsWith("@/hooks/")) {
       hookRefs.add(spec.slice("@/hooks/".length));
     } else if (spec.startsWith("@/lib/") && !spec.endsWith("/utils")) {
       libRefs.add(spec.slice("@/lib/".length));
+    } else if (!spec.startsWith(".") && !spec.startsWith("@/")) {
+      const pkgName = spec.startsWith("@")
+        ? spec.split("/").slice(0, 2).join("/")
+        : spec.split("/")[0];
+      if (!HOST_PACKAGES.has(pkgName)) packages.add(pkgName);
     }
   }
-  return { animataRefs, uiRefs, hookRefs, libRefs, shapeRefs };
+  return { animataRefs, uiRefs, hookRefs, libRefs, componentRefs, packages };
+}
+
+/** shadcn projects only guarantee `cn` in lib/utils; any other helper would not exist there. */
+function extraUtilsImports(source) {
+  const names = [];
+  for (const m of source.matchAll(
+    /import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*["']@\/lib\/utils["']/g,
+  )) {
+    for (const raw of m[1].split(",")) {
+      const name = raw
+        .trim()
+        .replace(/^type\s+/, "")
+        .split(/\s+as\s+/)[0];
+      if (name && name !== "cn" && name !== "ClassValue") names.push(name);
+    }
+  }
+  return names;
 }
 
 function toRegistryItemName(category, name) {
@@ -354,16 +386,27 @@ function buildItem(mdxPath) {
     addBundledSourceFile(ref, files, bundledRefs, queue);
   }
 
-  const dependencies = new Set(extractNpmDependencies(src));
+  // npm deps come from what the bundled files import; the doc's `npm install` line is not the
+  // source of truth (it drifts, and often lists packages only the demo uses).
+  const dependencies = new Set();
+  const unresolved = [];
   const registryDependencies = new Set();
   const processedHooks = new Set();
   while (queue.length) {
     const source = queue.shift();
-    const { animataRefs, uiRefs, hookRefs, shapeRefs } = classifyImports(source);
+    const { animataRefs, uiRefs, hookRefs, libRefs, componentRefs, packages } =
+      classifyImports(source);
 
-    for (const shape of shapeRefs) {
-      addBundledSourceFile(`components/shapes/${shape}.tsx`, files, bundledRefs, queue);
+    for (const pkgName of packages) dependencies.add(pkgName);
+    for (const name of extraUtilsImports(source)) unresolved.push(`${name} from @/lib/utils`);
+
+    for (const sub of componentRefs) {
+      const ref = resolveRelativeImport("components", `./${sub}`);
+      if (!ref || !addBundledSourceFile(ref, files, bundledRefs, queue)) {
+        if (!ref) unresolved.push(`@/components/${sub}`);
+      }
     }
+    for (const sub of libRefs) unresolved.push(`@/lib/${sub}`);
 
     for (const sub of animataRefs) {
       const ref = resolveAnimataSourceRef(sub);
@@ -394,11 +437,16 @@ function buildItem(mdxPath) {
       files.push({
         path: `hooks/${hookName}.${ext}`,
         type: "registry:hook",
-        target: `~/hooks/${hookName}.${ext}`,
         content: hookSource,
       });
       queue.push(hookSource);
     }
+  }
+
+  if (unresolved.length) {
+    throw new Error(
+      `${rel}: imports that cannot be bundled: ${[...new Set(unresolved)].join(", ")}`,
+    );
   }
 
   const { css, cssVars } = extractCssAndVars(src);

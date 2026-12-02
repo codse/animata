@@ -3,7 +3,7 @@
 import { Music, Music2, Music3, Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import { useState } from "react";
 
-import { absoluteUrl, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 export type MusicTrack = {
   title: string;
@@ -26,7 +26,7 @@ const DEFAULT_TRACKS: MusicTrack[] = [
 export default function MusicWidget({
   className,
   tracks = DEFAULT_TRACKS,
-  coverUrl = absoluteUrl("/widget/music.jpg"),
+  coverUrl = "/widget/music.jpg",
   defaultPlaying = false,
 }: MusicWidgetProps) {
   const [index, setIndex] = useState(0);
