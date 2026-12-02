@@ -9,6 +9,7 @@ import { DocsPager } from "@/components/pager";
 import { DashboardTableOfContents } from "@/components/toc";
 import { badgeVariants } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { blogSidebarNav } from "@/config/blog";
 import { buildBlogMetadata } from "@/lib/metadata";
 import { getTableOfContents } from "@/lib/toc";
 import { cn } from "@/lib/utils";
@@ -122,7 +123,7 @@ export default async function BlogPage({ params }: BlogPageProps) {
             </Link>
           </div>
         </div>
-        <DocsPager doc={blog} />
+        <DocsPager doc={blog} nav={blogSidebarNav} />
       </div>
       {blog.toc && (
         <div className="hidden text-sm lg:block">
