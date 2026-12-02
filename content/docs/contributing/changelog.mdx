@@ -57,7 +57,7 @@ Then group entries:
 
 - New components — `<ChangeLogComponents>` with one `<ChangeLogEntry href="…">` per component
 - Improved components — same for updates and fixes worth mentioning
-- Documentation — optional; site-wide doc or infra stuff
+- Site — optional; only new pages or new ways to browse, preview, or install components
 
 Each entry gets an `<h3>` and one paragraph: what it is, when you'd reach for it, anything odd about the implementation. More than tier 1 or 3, less than tier 4.
 
@@ -102,16 +102,30 @@ First publish can be just "Initial publish." You still want tier 3 and tier 4 on
 
 ## What warrants an entry
 
+The changelog is for people who use Animata components. Tiers 1 and 2 cover only what they would notice or need to act on. Everything else stays in git history and pull requests.
+
 | Action | Tier 1 | Tier 2 | Tier 3 | Tier 4 |
 | --- | --- | --- | --- | --- |
-| New component | Yes — mention in month summary | Yes — New components | Yes — table row | Yes — initial publish |
-| User-visible update / fix | If it shapes the month | Yes — Improved components | Yes — table row | Yes — dated bullets |
-| API or behavior break | Yes | Yes | Yes | Yes — call out migration |
-| Landing / docs-only site change | Yes | Yes — Documentation | No | No |
-| Major dependency upgrade | Yes | Yes — prose | No | No |
-| Dependency patch bumps | No | No | No | No |
-| CI / Actions only | No | No | No | No |
+| New component or demo | Yes — mention in month summary | Yes — New components | Yes — table row | Yes — initial publish |
+| Redesign, new prop, or new behavior | If it shapes the month | Yes — Improved components | Yes — table row | Yes — dated bullets |
+| API or behavior break | Yes | Yes — with migration | Yes | Yes — call out migration |
+| Fix to something that was broken for users | No | One line under Fixes | Yes — table row | Yes — dated bullets |
+| New way to browse, preview, or install (gallery, registry, preview stage) | Yes | Yes — Site, a few bullets | No | No |
+| Toolchain change that affects installed code (for example a new Tailwind major) | Yes | Yes — short prose | No | No |
+| Small demo, spacing, or layout tweak | No | No | No | Yes, if worth noting |
+| Site UI polish (header, sidebar, buttons, scrollbars, colors) | No | No | No | No |
+| Dependency bumps, security patches, build and deploy tooling | No | No | No | No |
+| CI, lint, refactors, internal scripts | No | No | No | No |
+| Analytics, ads, sponsor slots, sign-up prompts | No | No | No | No |
+| Blog posts, guides, SEO pages | No | No | No | No |
 | Typo in docs | No | No | No | No |
+
+A few more rules for tiers 1 and 2:
+
+- If a month has nothing that passes the table, it gets no monthly page.
+- Fixes are one line each, and only for components people would notice were broken. No catch-all lines such as "smaller layout fixes in A, B, and C".
+- Implementation detail (shader internals, how a hook is wired, which file moved) goes on the component page, not the monthly page.
+- The Site section is for new things people can do on the site, not how it looks.
 
 ## Writing style
 

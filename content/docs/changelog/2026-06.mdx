@@ -1,15 +1,10 @@
 ---
 title: June 2026
-description: Stacked Sections, widget glance polish, Card Spread, Collab Card, Card Stack API trim, and catalog cleanup.
+description: Stacked Sections, Shooting Stars, widget polish, Card Spread, Collab Card, and composable APIs for Card Stack, Flip Card, Flipping Cards, and Split Reveal.
 date: 2026-06-01
 ---
 
-Added Stacked Sections for pinned chapter scroll stories. Wave 1 widgets got Apple-style type hierarchy and props-driven demos. Card Spread was rebuilt for deck, peek, and throw-on-click motion. Card Stack was trimmed to bare-bones stack mechanics with profile UI moved to the Storybook demo. Four oversized widgets left the public catalog, and the internal widget standards doc was removed from contributing.
-
-
-## Site quality
-
-Ran a site-wide react-doctor remediation pass and cleared the scan to zero errors and zero warnings across the component library and docs app. Consolidated Motion imports behind a shared `LazyMotion` helper with the lazy `domAnimation` bundle, tightened pnpm install behavior, and added a GitHub Actions workflow that runs react-doctor on pull requests and pushes to main.
+Added Stacked Sections for pinned chapter scroll stories and Shooting Stars. Widgets got clearer type and props-driven content. Card Spread was rebuilt for deck, peek, and throw-on-click motion, and Card Stack, Flip Card, Flipping Cards, and Split Reveal moved to composable APIs. Four oversized widgets left the catalog.
 
 ## New components
 
@@ -69,23 +64,23 @@ Ran a site-wide react-doctor remediation pass and cleared the scan to zero error
   </ChangeLogEntry>
   <ChangeLogEntry href="/docs/widget/fund-widget">
     <h3>Fund Widget</h3>
-    <p>Chart scaled into the square `size-52` shell for finance glance layouts.</p>
+    <p>Chart in a square tile for finance glance layouts.</p>
   </ChangeLogEntry>
   <ChangeLogEntry href="/docs/widget/calorie-counter">
     <h3>Calorie Counter</h3>
-    <p>Tall donut summary with flex layout instead of absolute positioning — nutrition dashboards.</p>
+    <p>Tall donut summary for nutrition dashboards.</p>
   </ChangeLogEntry>
   <ChangeLogEntry href="/docs/card/card-spread">
     <h3>Card Spread</h3>
-    <p>Stacked deck with a subtle hover peek and click-to-spread throw easing. Spread positions come from a four-column grid with stack offsets applied via transform on every breakpoint; fixed a Safari jitter bug caused by animating stage width alongside card transforms.</p>
+    <p>Stacked deck with a subtle hover peek and click-to-spread throw easing. Fixed a jitter in Safari when spreading.</p>
   </ChangeLogEntry>
   <ChangeLogEntry href="/docs/card/collab-card">
     <h3>Collab Card</h3>
-    <p>Bento-sized multiplayer feature card with live presence, a Figma-style selection frame, and animated teammate cursors — reskin with props for Notion, Plane, or your own co-editing story.</p>
+    <p>Bento-sized multiplayer feature card with live presence, a selection frame, and animated teammate cursors, reskinnable with props.</p>
   </ChangeLogEntry>
   <ChangeLogEntry href="/docs/card/card-stack">
     <h3>Card Stack</h3>
-    <p>Trimmed the component to bare-bones stack mechanics (`CardStack`, `Viewport`, `List`, `Card`, `Trigger`). Profile card UI — masks, header, media, metrics — moved to the Storybook demo composition. Added `full` on `Trigger` for click-anywhere overlay vs discrete button.</p>
+    <p>Trimmed the component to stack mechanics (`CardStack`, `Viewport`, `List`, `Card`, `Trigger`); the profile card UI is no longer part of the install. Added `full` on `Trigger` for a click-anywhere overlay instead of a button.</p>
   </ChangeLogEntry>
   <ChangeLogEntry href="/docs/card/flip-card">
     <h3>Flip Card</h3>
@@ -101,14 +96,8 @@ Ran a site-wide react-doctor remediation pass and cleared the scan to zero error
   </ChangeLogEntry>
 </ChangeLogComponents>
 
-## Documentation
+## Catalog
 
-Added `robots.txt`, expanded the sitemap to include blog and secondary routes, and wired dedicated metadata for the home and 404 pages.
+Unpublished Calendar Widget, Music Stack Interaction, Team Clock, and Video Chat from the docs and shadcn registry, so the widget overview lists only glance-sized tiles.
 
-Published [Top Animated React Buttons (2026)](/docs/guides/animated-react-buttons) as a curated button hub with registry install commands.
-
-Added a Resources page at `/resources` — 26 curated design galleries with grateful, first-person copy and OG previews, linked from the footer only. Redesigned the site footer with structured columns, social links, and a resources callout.
-
-Unpublished Calendar Widget, Music Stack Interaction, Team Clock, and Video Chat from the docs and shadcn registry so the widget overview lists only glance-sized tiles. Removed the internal widget catalog standards page from contributing. Added `useIsMobile` for responsive docs and demo behavior. Widget overview now tracks published entries only and places Fund Widget in the square section.
-
-Split the Skeleton category into six dedicated docs pages (Receipt, List, Wide Card, Cookie Banner, Code, Report) so the category appears on `/components` and each placeholder has its own preview, install steps, and usage notes.
+Split the Skeleton category into six pages (Receipt, List, Wide Card, Cookie Banner, Code, Report), each with its own preview and install steps.

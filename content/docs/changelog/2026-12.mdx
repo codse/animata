@@ -1,21 +1,18 @@
 ---
 title: December 2026
-description: Recorded gallery previews, fixes and light and dark support across 36 components, and security patches across the toolchain.
+description: Recorded gallery previews, redesigns of Card Spread, Card Comment, Case Study Card, Bar Chart, and Ticker, and light and dark support across more components.
 date: 2026-12-01
 ---
 
-Made the component gallery scroll smoothly on slower devices, fixed and refreshed 36 components, and patched most of the known vulnerabilities in the project's dependencies. Four advisories in local development tooling remain until upstream fixes ship.
+Gallery tiles became recorded previews, so the gallery scrolls smoothly on slower devices. Card Spread, Card Comment, Case Study Card, Bar Chart, and Ticker were redesigned, image effects gained an intro, and more components follow light and dark mode.
 
 ## Gallery
 
-Gallery tiles now play a short recorded loop of each component, in the page's light or dark mode, instead of running every component live at once. Components that respond to the pointer are recorded with a drawn cursor hovering, clicking, dragging, or scrolling through the demo. Every preview has the same 5:4 frame, and components with their own backdrop fill it edge to edge. The live, interactive version of each component is on its docs page, and the gallery loads no component code for recorded tiles. A tile without a recording stays live, as before.
+Gallery tiles now play a short recorded loop of each component, in the page's light or dark mode, instead of running every component live at once, so the gallery scrolls smoothly on slower devices. Components that respond to the pointer are recorded with a drawn cursor using them. The live, interactive version of each component is on its docs page.
 
-Live tiles now start one at a time while the page is idle, wait for scrolling to settle, run only while on screen, and download their code a screen ahead. On a slowed-down CPU, scrolling the gallery went from about 5 frames per second to 35 to 50 with live tiles alone.
+## Improved components
 
-## Components
-
-Card Spread, Card Comment, Case Study Card, Flip Card, and Bar Chart were redesigned.
-
+<ChangeLogComponents>
 <ChangeLogEntry href="/docs/card/card-spread">
   <h3>Card Spread</h3>
   <p>A self-contained deck of four note cards that loosens on hover and throws open into a fan. It no longer depends on the widget components, and each card's stacked, peek, and fan positions are three custom properties.</p>
@@ -52,34 +49,22 @@ Card Spread, Card Comment, Case Study Card, Flip Card, and Bar Chart were redesi
   <h3>Swap Text Card</h3>
   <p>The title rests at the bottom and slides up out of view on hover or focus as the description slides up into its place.</p>
 </ChangeLogEntry>
+</ChangeLogComponents>
 
 Dither Image, Halftone Image, and ASCII Image gained an `intro` that develops the picture from the top down, and CRT Screen powers on from a bright line. Boids Ecosystem takes any CSS color, so its demo now has a light palette, and Orbiting Items, Orbiting Items 3D, Interactive Grid, Split Reveal, Vertical Tiles, Light Burst, and the Flip Card demo follow light and dark mode.
 
-Fixes:
+Battery, Calendar Event, Delivery Card, Alarm Clock, Reminder Widget, and Storage Status now open with an entrance: the ring fills, events, alarms, and items slide in, the usage bars fill, and the truck drives out to its progress.
+
+## Fixes
 
 - **Counter** digits use tabular figures, so the number keeps a steady width while it counts.
 - **Ticker** digits land on the right number inside scaled containers.
 - **AI Button** hover stars spawn around the button again.
-- **Bento Grid Eight** text and skeletons are readable in dark mode, and its chart and stack tiles are centered.
+- **Bento Grid Eight** text and skeletons are readable in dark mode.
 - **Flight Widget** notches are real cut-outs that match any background, and the airline mark no longer depends on an external image.
 - **Text Explode iMessage** keeps long lines' bursts near the text.
-- **Shift Tabs** lost a stray edge behind the active tab.
 - **Menu Animation** no longer flickers when the pointer rests at the start of an item.
-- **Work Button** gives feedback when pressed.
 - **Clock With Photo** slides the portrait away from the clock on hover again.
-- **Avatar List** no longer shifts in the gallery when a tooltip opens.
-- **Card Comment** is two layers, with the reply sliding up inside the card and the comment lifting fully clear of it.
-- **Storage Widget** keeps its highlight while the pointer moves between cells, instead of flickering across the gaps.
-- **Stacked Sections** measures its panes correctly inside scaled containers, so the first pane starts at full size. Its demo follows light and dark mode, flips the panes' colors in dark mode, and spans the full width without a backdrop.
-- **Interactive Grid** squares take clicks anywhere over the grid, including under the centered content, fill the full width inside scaled containers, and are scattered with an even, random-looking spread instead of mirrored diagonals.
-- **Fluid Tabs**, **Profile**, and the **Marquee** demo stand apart from the background in light and dark mode, and Profile no longer draws a dark edge on hover.
-- **Battery**, **Calendar Event**, **Delivery Card**, **Alarm Clock**, **Reminder Widget**, and **Storage Status** open with an entrance: the ring fills, events, alarms, and items slide in, the usage bars fill, and the truck drives out to its progress.
-- Smaller layout and demo fixes in Animated Beam, Moving Gradient, Interactive Grid, Animated Follow Button, Card Stack, Slack Intro, Hero Section Text Hover, Marquee, Fluid Tabs, Sibling Focus Nav, Glitch Text, and Reminder Widget.
-
-## Dependency upgrades
-
-**Wrangler 4** replaced Wrangler 3 for deploys and OG image uploads. Wrangler 4 writes R2 objects to local storage unless told otherwise, so the OG upload scripts now pass `--remote` to keep uploading to the bucket.
-
-**zod 4** replaced zod 3. No site or component code imports it directly.
-
-Storybook, PostHog, Next.js, Tailwind, Velite, and commitlint moved to their latest patched releases within their existing ranges, and pnpm overrides now pin patched versions of transitive packages such as `sharp`, `postcss-selector-parser`, and `qs` until their parents pick up the fixes.
+- **Storage Widget** keeps its highlight while the pointer moves between cells.
+- **Stacked Sections** measures its panes correctly inside scaled containers, so the first pane starts at full size.
+- **Interactive Grid** squares take clicks anywhere over the grid, including under the centered content.
