@@ -1,5 +1,6 @@
 /* One object: a shade tray holding the preview, with the props in the same tray under it. */
 .component-stage {
+  container: tray / inline-size;
   --stage-height: clamp(500px, 68svh, 720px);
   position: relative;
   display: grid;
@@ -36,16 +37,17 @@
   > .dialkit-folder {
   grid-column: 1 / -1;
 }
-/* A reserved strip, so controls can never cover the preview. On a narrow stage the playback
-   toggles wrap under Replay inside their own group, so Copy code and Props keep the top right. */
+/* A framed bar, like a browser's address bar, reserved above the preview so controls never cover
+   it. The view icons and the component's path sit left; full screen, replay and copy sit right. */
 .stage-controls {
   display: flex;
   flex: none;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
-  min-height: 64px;
-  padding: 16px;
+  /* A slim strip on the tray, so the preview starts close to the top. */
+  height: 40px;
+  padding-inline: 8px;
   font-size: var(--app-ui-label-size, 13px);
   line-height: var(--app-ui-label-line, 16px);
   font-weight: var(--app-ui-medium, 500);
@@ -56,70 +58,82 @@
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  height: 32px;
-  border-radius: var(--radius-control, 10px);
-  color: hsl(var(--foreground));
+  height: 28px;
+  border-radius: 7px;
+  color: hsl(var(--muted-foreground));
   transition:
     background-color 160ms ease-out,
-    box-shadow 160ms ease-out;
+    color 160ms ease-out;
 }
 .stage-icon,
 .stage-toggle {
   background: transparent;
 }
 .stage-icon {
-  width: 32px;
+  width: 28px;
 }
 .stage-toggle {
-  padding-inline: 12px;
+  padding-inline: 10px;
 }
 .stage-icon:hover,
-.stage-toggle:hover {
+.stage-toggle:hover,
+.stage-view button:hover {
   background: hsl(var(--shade-hover));
-}
-/* Pressed reads as raised off the stage, the same as the selected view and sort pills. */
-.stage-toggle[aria-pressed="true"],
-.stage-icon[aria-pressed="true"] {
-  background: hsl(var(--raised));
-  box-shadow: var(--elevation-raise);
   color: hsl(var(--foreground));
 }
-.stage-scale {
-  padding-inline: 4px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: hsl(var(--muted-foreground));
+/* On reads as ink, the way a browser shows the device it emulates. */
+.stage-toggle[aria-pressed="true"],
+.stage-icon[aria-pressed="true"],
+.stage-view button[aria-pressed="true"] {
+  color: hsl(var(--foreground));
 }
-.stage-view {
-  display: inline-flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: var(--radius-control, 10px);
-  background: hsl(var(--shade-strong));
-}
-.stage-view button {
-  width: 32px;
-  height: 28px;
-  border-radius: var(--radius-inner, 8px);
-  color: hsl(var(--muted-foreground));
-}
+/* Selected reads as raised off the tray, like the fields in the props. */
+.stage-toggle[aria-pressed="true"],
 .stage-view button[aria-pressed="true"] {
   background: hsl(var(--raised, var(--background)));
   box-shadow: var(--elevation-raise);
-  color: hsl(var(--foreground));
+}
+.stage-view {
+  display: inline-flex;
+  flex: none;
+}
+.stage-view button {
+  width: 28px;
+}
+.stage-size {
+  flex: none;
+  padding-inline: 6px;
+  font-size: 13px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+}
+/* The zoom is a quiet tag, so it reads as a state of the view rather than a value to edit. */
+.stage-zoom {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: hsl(var(--shade-strong));
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
 }
 .stage-controls-group {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 2px;
   min-width: 0;
+}
+.stage-controls-address {
+  flex: 1;
+  gap: 6px;
 }
 .stage-controls-group:last-child {
   flex: none;
 }
 /* Focus is a 2px ink ring with a 2px gap; yellow stays a highlight color. */
-.component-stage button:focus-visible {
+.component-stage button:focus-visible,
+.preview-frame-root button:focus-visible {
   outline: 2px solid hsl(var(--foreground));
   outline-offset: 2px;
 }
@@ -129,39 +143,87 @@
   aspect-ratio: 644 / 332;
   place-items: center;
   min-height: 0;
-  margin: 0 24px 24px;
+  margin: 24px;
   overflow: hidden;
 }
 /* A phone-width stage: a taller canvas and a thinner frame, so a component keeps most of its
    size instead of shrinking into a short strip. */
 @container stage (max-width: 560px) {
-  .stage-controls {
-    min-height: 56px;
-    padding: 12px;
-  }
   .stage-canvas {
     aspect-ratio: 4 / 5;
     max-height: 60svh;
-    margin: 0 12px 12px;
+    margin: 12px;
   }
 }
-/* One row as tall as the canvas, so the phone screen's percentage height resolves and it scrolls
-   inside the canvas instead of growing past it. */
-.stage-canvas[data-view="phone"] {
+/* One row as tall as the canvas, so the frame's percentage height resolves and it scrolls inside
+   the canvas instead of growing past it. The frame keeps its left edge, so a width change moves
+   only its right side. */
+.stage-canvas[data-view="frame"] {
   grid-template-rows: minmax(0, 1fr);
-  place-items: stretch center;
+  place-items: stretch start;
 }
-.stage-viewport {
+.stage-viewport,
+.stage-frame {
   transform-origin: top left;
 }
-.stage-canvas[data-view="phone"] .stage-fit,
-.stage-canvas[data-view="phone"] .stage-viewport {
+/* A responsive preview is a page, not a specimen: the canvas is as tall as the stage allows, and
+   the frame inside it is at full size. */
+.stage-canvas[data-view="frame"] {
+  aspect-ratio: auto;
+  height: var(--stage-height);
+  max-height: none;
+}
+.stage-canvas[data-view="frame"] .stage-fit {
+  position: relative;
+  height: 100%;
+  max-width: 100%;
+}
+.stage-frame {
+  width: 100%;
   height: 100%;
 }
-.stage-canvas[data-view="phone"] .stage-viewport {
-  overflow: auto;
+/* The grip sits just outside the frame's right edge, a pill that darkens while held. */
+.stage-handle {
+  position: absolute;
+  top: 50%;
+  right: -10px;
+  width: 6px;
+  height: 48px;
+  translate: 0 -50%;
+  border-radius: 999px;
+  background: hsl(var(--shade-strong));
+  cursor: ew-resize;
+  touch-action: none;
+  transition: background-color 160ms ease-out;
+}
+.stage-handle::before {
+  /* A wider hit area than the pill. */
+  content: "";
+  position: absolute;
+  inset: -8px -10px;
+}
+.stage-handle:hover,
+.stage-handle:active {
+  background: hsl(var(--muted-foreground));
+}
+.stage-handle:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+.stage-frame {
+  display: block;
+  border: 0;
   outline: 1px solid hsl(var(--border));
   border-radius: var(--radius-container, 12px);
+  background: hsl(var(--background));
+  color-scheme: normal;
+}
+/* Inside the frame the viewport is the window: it fills it and the window scrolls. */
+.preview-frame-root > .stage-viewport {
+  min-height: 100%;
+}
+.stage-pending {
+  place-self: stretch;
 }
 .stage-specimen,
 .stage-story {
@@ -171,11 +233,42 @@
   width: 100%;
   height: 100%;
 }
-/* The phone screen scrolls. A story taller than it starts at the top and overflows downward,
-   where it can be scrolled to; a shorter one stays centred. */
-.stage-canvas[data-view="phone"] .stage-specimen,
-.stage-canvas[data-view="phone"] .stage-story {
+/* The frame scrolls. A story taller than it starts at the top and overflows downward, where it
+   can be scrolled to; a shorter one stays centred. */
+.preview-frame-root .stage-specimen,
+.preview-frame-root .stage-story {
+  min-height: 100vh;
+  height: auto;
   align-items: safe center;
+}
+/* Fill: the demo covers the canvas edge to edge, at the canvas's own size. The canvas drops its
+   margin so the demo meets the stage's edges, and the story's root stretches to every side. */
+.stage-canvas[data-fill] {
+  place-items: stretch;
+  margin: 0;
+}
+.stage-canvas[data-fill] > .stage-fit,
+.stage-canvas[data-fill] .stage-viewport {
+  width: 100%;
+  height: 100%;
+}
+/* Without fit mode's transform, nothing else holds a fixed-position overlay (a loading screen) to
+   the canvas; paint containment does, so it never covers the control bar. */
+.stage-canvas[data-fill] .stage-viewport {
+  contain: paint;
+}
+.stage-viewport[data-fill] .stage-specimen,
+.stage-viewport[data-fill] .stage-story,
+.stage-canvas[data-fill] .stage-specimen,
+.stage-canvas[data-fill] .stage-story {
+  align-items: stretch;
+}
+.stage-canvas[data-fill] .stage-story > *,
+.stage-viewport[data-fill] .stage-story > * {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  min-height: 100%;
 }
 /* Browsers can't force the reduced-motion media query, so end motion directly. */
 .stage-viewport[data-reduce-motion] *,
@@ -306,6 +399,8 @@
 
 /* Tooltips under the stage's icon buttons: a small ink label, no arrow. */
 .stage-tip {
+  /* Above the full-screen stage. */
+  z-index: 70;
   padding: 4px 8px;
   border-radius: 6px;
   background: hsl(var(--foreground));
@@ -313,4 +408,249 @@
   font-size: 12px;
   line-height: 16px;
   font-weight: var(--app-ui-medium, 500);
+}
+/* Scenes: the component in a context it is used in, with sample copy in the site's own type. The
+   sample is page furniture, drawn in theme tokens so it follows light and dark. */
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans);
+}
+.scene-fill {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.scene-fill > .stage-specimen > *,
+.scene-fill > .stage-specimen > * > * {
+  width: 100%;
+  height: 100%;
+}
+.scene-slot {
+  display: flex;
+  justify-content: center;
+}
+.scene-slot > .stage-specimen {
+  height: auto;
+}
+.scene-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+.scene-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.1;
+  font-weight: 600;
+}
+.scene-text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+}
+/* Background behind a hero: the copy sits on top and lets the pointer reach the background. */
+.stage-viewport:is([data-scene="hero"], [data-scene="tile"], [data-scene="mobile"])
+[data-placeholder] {
+  visibility: hidden;
+}
+/* A background on a phone fills the screen, as it would fill the page. */
+.stage-viewport[data-scene="mobile"] > .stage-specimen > *,
+.stage-viewport[data-scene="mobile"] > .stage-specimen > * > * {
+  width: 100%;
+  min-height: 100vh;
+}
+.scene-hero-copy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 48px;
+  text-align: center;
+  pointer-events: none;
+}
+/* The copy sits on a soft panel in the page's theme, so it reads on a light background in dark
+   mode and the other way round. */
+.scene-hero-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 32px 40px;
+  border-radius: 24px;
+  background: hsl(var(--background) / 0.72);
+  backdrop-filter: blur(6px);
+}
+.scene-hero-copy .scene-title {
+  max-width: 640px;
+  font-size: 56px;
+}
+.scene-hero-copy .scene-text {
+  max-width: 460px;
+  font-size: 18px;
+}
+.scene-actions {
+  display: flex;
+  gap: 10px;
+}
+.scene-button {
+  padding: 10px 18px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 10px;
+  background: hsl(var(--background));
+  font-size: 15px;
+  font-weight: 500;
+}
+.scene-button[data-variant="primary"] {
+  border-color: transparent;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+/* Background in a card, next to plain ones. */
+.scene-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  padding: 24px;
+}
+.scene-tile {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+  border-radius: 16px;
+}
+.scene-tile[data-plain] {
+  background: hsl(var(--muted));
+}
+.scene-tile-copy {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 20px;
+  font-size: 14px;
+  color: hsl(var(--muted-foreground));
+  pointer-events: none;
+}
+.scene-tile-copy strong {
+  font-size: 18px;
+  color: hsl(var(--foreground));
+}
+/* A control inside a card or a form. */
+.scene-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.scene-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 380px;
+  padding: 28px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 16px;
+  background: hsl(var(--card));
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.06);
+}
+.scene-card .scene-title {
+  font-size: 24px;
+}
+.scene-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.scene-input {
+  padding: 10px 12px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 10px;
+  font-weight: 400;
+  color: hsl(var(--muted-foreground));
+}
+/* Cards in a row of three. */
+.scene-grid {
+  display: grid;
+  gap: 24px;
+  justify-content: center;
+}
+/* Tooltips fade in once, without sliding. Moving on to the next one shows it at once. */
+.stage-tip {
+  animation: none;
+}
+.stage-tip[data-state="delayed-open"] {
+  animation: stage-tip-in 120ms ease-out;
+}
+@keyframes stage-tip-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Full screen: the stage floats over the page with a margin, and the canvas takes the height. */
+.stage-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(0 0 0 / 0.4);
+}
+.component-stage[data-expanded] {
+  --stage-height: calc(100svh - 32px - 8px - 40px - 48px);
+  position: fixed;
+  inset: 16px;
+  z-index: 61;
+  grid-template-rows: minmax(0, 1fr);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.25);
+}
+.component-stage[data-expanded] .stage-canvas {
+  aspect-ratio: auto;
+  height: var(--stage-height);
+  max-height: none;
+}
+/* A filled canvas has no margins to allow for, so in full screen it takes the rest of the stage:
+   the bar keeps its height and the preview row takes what is left. */
+.component-stage[data-expanded][data-fill] {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.component-stage[data-expanded] .stage-canvas[data-fill] {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+}
+/* The props stay on the page; the overlay is for looking. */
+.component-stage[data-expanded] .stage-panel {
+  display: none;
+}
+:root[data-stage-expanded] {
+  overflow: hidden;
+}
+/* A phone shows the page at its own width, so the width presets, the drag grip, the size, and the
+   zoom have nothing to tell; the bar keeps the scenes and the actions. */
+@container tray (max-width: 568px) {
+  .stage-widths,
+  .stage-handle,
+  .stage-size,
+  .stage-zoom {
+    display: none;
+  }
+}
+/* The window fills the canvas on a phone, so the canvas is its edge; an outline of its own would
+   be cut off at the canvas's side. */
+@container tray (max-width: 568px) {
+  .stage-frame {
+    outline: 0;
+    border-radius: 0;
+  }
 }

@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+
 interface DotProps {
   /**
    * Color of the dot
@@ -30,7 +32,7 @@ interface DotProps {
 function Placeholder() {
   return (
     <div className="flex h-full min-h-64 w-full min-w-72 items-center justify-center">
-      <div className="rounded-md bg-foreground text-background px-4 py-2">
+      <div data-placeholder className="rounded-md bg-foreground text-background px-4 py-2">
         This has dot background
       </div>
     </div>
@@ -43,9 +45,7 @@ export default function Dot({
   spacing = 10,
   children,
   className,
-  style = {
-    backgroundColor: "white",
-  },
+  style,
 }: DotProps) {
   return (
     <div
@@ -54,7 +54,7 @@ export default function Dot({
         backgroundImage: `radial-gradient(${color} ${size}px, transparent ${size}px)`,
         backgroundSize: `calc(${spacing} * ${size}px) calc(${spacing} * ${size}px)`,
       }}
-      className={className}
+      className={cn("bg-background", className)}
     >
       {children ?? <Placeholder />}
     </div>

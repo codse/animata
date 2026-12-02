@@ -63,6 +63,12 @@ cn({
 
 Ensure that the components are responsive and look good at different sizes.
 
+If the component changes its layout at Tailwind breakpoints (`sm:`, `md:`, `lg:`), for example a grid that stacks on phones, add `responsive: true` to its doc's frontmatter. The preview then offers Desktop, Tablet and Phone, each rendered at that window width so the breakpoints apply. Leave it out when the breakpoints only nudge a font size or spacing.
+
+Some categories also preview in the places their components are used: backgrounds behind a hero, in a card and on a phone; buttons and loaders in a card and a form; cards in a row of three. A component that needs a different set lists it in its frontmatter, for example `previews: [canvas, hero]`, and `previews: []` hides the control. The names are in `lib/preview-scenes.ts`.
+
+A component that is a whole surface, such as a background or a hero, can fill the preview edge to edge instead of sitting centred in it: add `stage: fill` to its doc's frontmatter. Its story's root then stretches to every side of the stage, so it should size with the stage (`h-full`, `min-h-full`) rather than at a fixed height.
+
 ## Helper Functions
 
 Move helper functions out of the component. Do not write all the helper logic inside the render function. You can and should move them out of the component.

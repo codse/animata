@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import "@/styles/library-transitions.css";
 import "@/styles/library.css";
 import { blogs } from "#site/content";
@@ -41,9 +40,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <Suspense>
-          <LibraryNavigation collections={collections} />
-        </Suspense>
+        <LibraryNavigation collections={collections} />
         <ComponentChromeProvider collections={collections} titles={titles}>
           <div className="flex min-h-screen min-w-0 flex-col library-main">
             <SiteTopBar />

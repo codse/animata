@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { defineCollection, defineConfig, s } from "velite";
 import { buildPublishedLoaders } from "./scripts/build-published-loaders.js";
+import { buildStoryProps } from "./scripts/build-story-props.js";
 
 function getDateModified(data: { dateModified?: string; date?: string; path: string }) {
   return (
@@ -31,6 +32,11 @@ const contentSchema = s.object({
     .optional(),
   featured: s.boolean().default(false),
   toc: s.boolean().default(true),
+  /** The component changes layout at breakpoints; its stage offers Desktop, Tablet and Phone. */
+  responsive: s.boolean().default(false),
+  previews: s.array(s.string()).optional(),
+  /** `fill` lets the demo cover the whole preview stage, edge to edge, instead of sitting centred. */
+  stage: s.enum(["fit", "fill"]).default("fit"),
   author: s.string().optional(),
   video: s.string().optional(),
   labels: s.array(s.string()).optional(),
@@ -84,5 +90,8 @@ export default defineConfig({
     clean: true,
   },
   collections: { docs, blogs },
-  complete: () => buildPublishedLoaders(),
+  complete: () => {
+    buildPublishedLoaders();
+    buildStoryProps();
+  },
 });

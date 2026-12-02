@@ -24,8 +24,8 @@ interface DiagonalLinesProps {
 
 function Placeholder() {
   return (
-    <div className="flex max-h-full min-h-64 min-w-72 max-w-full items-center justify-center">
-      <div className="rounded-md bg-foreground text-background px-4 py-2">
+    <div className="flex h-full max-h-full min-h-64 min-w-72 max-w-full items-center justify-center">
+      <div data-placeholder className="rounded-md bg-foreground text-background px-4 py-2">
         This has diagonal line background
       </div>
     </div>
@@ -41,6 +41,7 @@ export default function DiagonalLines({
   return (
     <div className={cn("bg-background", className)}>
       <div
+        className="h-full"
         style={{
           backgroundImage: `repeating-linear-gradient(45deg,
                   ${color} 0,

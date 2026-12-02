@@ -17,6 +17,7 @@ import { CopyForAI } from "@/components/copy-for-ai";
 import { HouseAd } from "@/components/house-ad";
 import { useSlidingPill } from "@/components/library-transitions";
 import { getPlayground } from "@/components/playground/loader";
+import type { PreviewScene } from "@/lib/preview-scenes";
 
 export function ComponentWorkbench({
   title,
@@ -35,7 +36,13 @@ export function ComponentWorkbench({
 }: {
   title: string;
   previewSize: [number, number];
-  stageSupport: { slow: boolean; reduceMotion: boolean };
+  stageSupport: {
+    slow: boolean;
+    reduceMotion: boolean;
+    responsive?: boolean;
+    fill?: boolean;
+    scenes?: PreviewScene[];
+  };
   description: string;
   story: string;
   sourceId: string;
