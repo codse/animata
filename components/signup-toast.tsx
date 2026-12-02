@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Loader2, X } from "lucide-react";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import { Icons } from "@/components/icons";
 import useNewsletterSubscription from "@/hooks/use-newsletter-subscription";
@@ -13,6 +13,8 @@ const DELAY_SECONDS = 90;
 const SNOOZE_MS = 30 * 24 * 60 * 60 * 1000;
 const STORAGE_KEY = "animata-signup-toast";
 const ELAPSED_KEY = "animata-signup-toast-elapsed";
+/** The exit keyframes in styles/library.css. */
+const EXIT = "signup-toast-out";
 
 /** Subscribed from any form, or dismissed within the snooze window. */
 function isSettled() {
@@ -103,6 +105,22 @@ function SignupCard({
   const { isLoading, error, success, addSubscriber, setEmail, email } =
     useNewsletterSubscription("signup_toast");
 
+  const cardRef = useRef<HTMLElement>(null);
+  const isExit = (event: AnimationEvent) =>
+    closing && event.target === cardRef.current && event.animationName === EXIT;
+
+  // A cancelled exit ends the card too, as when reduced motion turns on mid-exit. React has no
+  // prop for animationcancel. Only the exit counts: closing during the entrance cancels that one.
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!closing || !card) return;
+    const cancel = (event: AnimationEvent) => {
+      if (isExit(event)) onExited();
+    };
+    card.addEventListener("animationcancel", cancel);
+    return () => card.removeEventListener("animationcancel", cancel);
+  });
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
     addSubscriber();
@@ -115,8 +133,9 @@ function SignupCard({
       className="signup-toast"
       data-state={closing ? "closed" : "open"}
       inert={closing}
+      ref={cardRef}
       onAnimationEnd={(event) => {
-        if (closing && event.target === event.currentTarget) onExited();
+        if (isExit(event.nativeEvent)) onExited();
       }}
       onKeyDown={(event) => {
         if (event.key === "Escape") (success ? onClose : onDismiss)();
