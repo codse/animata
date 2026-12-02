@@ -15,7 +15,7 @@ type DemoChildProps = { className?: string };
  */
 export function TextAnimatorListDemo({ children }: { children: React.ReactNode }) {
   return (
-    <div className={TEXT_ANIMATOR_INDEX_FRAME_CLASS} data-text-animator-demo="">
+    <div className={TEXT_ANIMATOR_INDEX_FRAME_CLASS}>
       {isValidElement<DemoChildProps>(children)
         ? cloneElement(children, {
             className: cn("h-full w-full min-h-0", children.props.className),
