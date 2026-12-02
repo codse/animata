@@ -30,6 +30,7 @@ import { CopyProxy } from "@/components/copy-proxy";
 import { AnimataRenderer } from "@/components/dynamic-animata";
 import { FrameworkDocs } from "@/components/framework-docs";
 import { InView } from "@/components/in-view";
+import { InstallTabs } from "@/components/install-tabs";
 import PreviewContainer from "@/components/preview-container";
 import { PropsTable } from "@/components/props-table";
 import { RegistryInstall } from "@/components/registry-install";
@@ -278,6 +279,45 @@ const groupFileWindows = () => (tree: UnistTree) => {
   });
 };
 
+function textOf(node: UnistNode): string {
+  if (node.type === "text") return node.value ?? "";
+  if (node.type === "element" && node.properties?.className?.toString().includes("anchor"))
+    return "";
+  return (node.children ?? []).map(textOf).join("");
+}
+
+function isHeading(node: UnistNode, text?: string) {
+  if (node.type !== "element" || !/^h[1-3]$/.test(node.tagName ?? "")) return false;
+  return text === undefined || (node.tagName === "h3" && textOf(node).trim() === text);
+}
+
+/**
+ * The "### CLI" and "### Manual" sections of an install guide become two tabs, so a page shows
+ * one way to install at a time. The Markdown copy keeps both sections.
+ */
+const groupInstallTabs = () => (tree: UnistTree) => {
+  const children = (tree as UnistNode).children;
+  if (!children) return;
+  const cli = children.findIndex((node) => isHeading(node, "CLI"));
+  const manual = children.findIndex((node, index) => index > cli && isHeading(node, "Manual"));
+  if (cli === -1 || manual === -1) return;
+  if (children.slice(cli + 1, manual).some((node) => isHeading(node))) return;
+  let end = children.findIndex((node, index) => index > manual && isHeading(node));
+  if (end === -1) end = children.length;
+  const panel = (nodes: UnistNode[]): UnistNode => ({
+    type: "element",
+    tagName: "div",
+    properties: {},
+    children: nodes,
+  });
+  children.splice(cli, end - cli, {
+    type: "element",
+    tagName: "installtabs",
+    properties: {},
+    children: [panel(children.slice(cli + 1, manual)), panel(children.slice(manual + 1, end))],
+  });
+};
+
 function Step({ className, ...props }: ComponentProps<"h3">) {
   return (
     <h3
@@ -434,6 +474,7 @@ const components = {
   CodeBlockWrapper: ({ ...props }) => <CodeBlockWrapper className="rounded-md border" {...props} />,
   Step,
   codetabs: CodeTabs,
+  installtabs: InstallTabs,
   Steps: ({ ...props }) => (
     <div
       className="[&>h3]:step steps mb-12 ml-4 border-l border-border pl-8 [counter-reset:step]"
@@ -582,6 +623,7 @@ const mdxOptions: Omit<CompileOptions, "outputFormat" | "providerImportSource"> 
     ],
     postProcess,
     groupFileWindows,
+    groupInstallTabs,
   ],
 };
 

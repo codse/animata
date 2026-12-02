@@ -72,7 +72,7 @@ export function ComponentWorkbench({
     requestAnimationFrame(() => {
       const target =
         panelRef.current?.querySelector<HTMLElement>(
-          ".workbench-source .component-files-summary",
+          ".workbench-source :is(.code-tabs, .code-window)",
         ) ?? informationRef.current;
       if (!target) return;
       // Scroll the page only: scrollIntoView would also shift the sliding panels sideways.

@@ -128,6 +128,19 @@ pre[data-theme="dark"] {
 .code-tab .code-window-file {
   color: inherit;
 }
+/* A lone file's full path gives way from the start, so the file name and copy button stay put. */
+.code-window-bar > .code-tab {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.code-window-bar > .code-tab .code-window-file {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  direction: rtl;
+  text-align: left;
+}
 button.code-tab:hover {
   color: var(--code-foreground);
 }

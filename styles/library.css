@@ -2158,6 +2158,12 @@ html[data-sidebar="collapsed"] .collection-filter-bars {
 .component-files .component-files-needs {
   margin-top: 12px;
 }
+/* Phones paste one file at a time from the Source tab; a copy-everything button is desktop work. */
+@container page (max-width: 600px) {
+  .component-files-copy-all {
+    display: none;
+  }
+}
 @media (max-width: 600px) {
   .workbench-breadcrumb {
     padding-inline: 16px;
@@ -3265,4 +3271,43 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
   margin-left: 6px;
   border-radius: 50%;
   background: #ffcc00;
+}
+
+/* Install: CLI or Manual, one at a time, as quiet underlined tabs under the heading. */
+.install-tabbar {
+  display: flex;
+  gap: 20px;
+  margin-top: 12px;
+  border-bottom: 1px solid hsl(var(--border));
+}
+.install-tab {
+  position: relative;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--app-ui-label-size, 13px);
+  font-weight: var(--app-ui-medium, 500);
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+}
+.install-tab:hover,
+.install-tab[aria-selected="true"] {
+  color: hsl(var(--foreground));
+}
+.install-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: hsl(var(--foreground));
+}
+.install-tab:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+.install-panel > :first-child {
+  margin-top: 16px;
 }

@@ -18,8 +18,10 @@ function FileName({ path, full = false }: { path: string; full?: boolean }) {
     <>
       <span className="code-tab-dot" data-ext={name.split(".").pop()} aria-hidden />
       <span className="code-window-file">
-        {full && dir && <span className="code-window-dir">{dir}</span>}
-        {name}
+        <bdi>
+          {full && dir && <span className="code-window-dir">{dir}</span>}
+          {name}
+        </bdi>
       </span>
     </>
   );

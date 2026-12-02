@@ -100,7 +100,7 @@ function CopyAllFiles() {
   return (
     <button
       type="button"
-      className="component-files-copy"
+      className="component-files-copy component-files-copy-all"
       onClick={() => {
         navigator.clipboard.writeText(formatSourceFiles(files, dependencies));
         setCopied(true);
@@ -121,89 +121,6 @@ function ComponentLinks({ components }: { components: SourceDependencies["compon
       <Link href={component.href}>{component.title}</Link>
     </span>
   ));
-}
-
-function UtilsNote() {
-  return (
-    <>
-      <code>cn()</code> from <code>@/lib/utils</code>, which shadcn/ui projects already have (
-      <Link href={UTILS_HREF}>set it up</Link> if yours does not)
-    </>
-  );
-}
-
-/** One line under the Source tab's heading: everything the files need, or that they need nothing. */
-function NeedsLine({ dependencies }: { dependencies: SourceDependencies }) {
-  const { packages, components, ui, utils } = dependencies;
-  const parts = [
-    packages.length > 0 && (
-      <span key="packages">
-        {packages.map((name, index) => (
-          <span key={name}>
-            {index > 0 && ", "}
-            <code>{name}</code>
-          </span>
-        ))}{" "}
-        from npm
-      </span>
-    ),
-    ui.length > 0 && (
-      <span key="ui">
-        shadcn/ui{" "}
-        {ui.map((name, index) => (
-          <span key={name}>
-            {index > 0 && ", "}
-            <code>{name}</code>
-          </span>
-        ))}
-      </span>
-    ),
-    components.length > 0 && (
-      <span key="components">
-        <ComponentLinks components={components} />
-      </span>
-    ),
-    utils && (
-      <span key="utils">
-        <UtilsNote />
-      </span>
-    ),
-  ].filter(Boolean);
-  if (!parts.length) {
-    return <p className="component-files-needs">Nothing else to install.</p>;
-  }
-  return (
-    <p className="component-files-needs">
-      Needs{" "}
-      {parts.map((part, index) => (
-        <span key={(part as { key: string }).key}>
-          {index > 0 && (index === parts.length - 1 ? " and " : ", ")}
-          {part}
-        </span>
-      ))}
-      .{components.length > 0 && " The CLI command installs the components for you."}
-    </p>
-  );
-}
-
-/** Top of the Source tab: what the files need, and one button to copy them all. */
-export function SourceSummary() {
-  const value = useComponentFiles();
-  if (!value?.files.length) return null;
-  const { files, dependencies } = value;
-  return (
-    <div className="component-files-summary">
-      <div className="component-files-head">
-        <p>
-          {files.length === 1
-            ? "Add this file to your project."
-            : `Add these ${files.length} files to your project.`}
-        </p>
-        <CopyAllFiles />
-      </div>
-      <NeedsLine dependencies={dependencies} />
-    </div>
-  );
 }
 
 function InstallCommand({ dependencies }: { dependencies: SourceDependencies }) {
@@ -244,7 +161,7 @@ export function ComponentFiles() {
   const value = useComponentFiles();
   if (!value?.files.length) return null;
   const { files, dependencies, showSource } = value;
-  const { packages, components, ui, utils } = dependencies;
+  const { packages, components, ui } = dependencies;
   const installs = packages.length > 0 || ui.length > 0;
   return (
     <>
@@ -277,11 +194,6 @@ export function ComponentFiles() {
             </li>
           ))}
         </ul>
-        {utils && (
-          <p className="component-files-needs">
-            Uses <UtilsNote />.
-          </p>
-        )}
         <div className="component-files-actions">
           {showSource && (
             <button

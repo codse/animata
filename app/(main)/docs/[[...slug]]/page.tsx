@@ -4,7 +4,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import NavMenu from "@/app/(main)/docs/[[...slug]]/nav-menu";
 import CarbonAds from "@/components/ads";
-import { SourceSummary } from "@/components/component-files";
 import { ComponentWorkbench } from "@/components/component-workbench";
 import { DocDemoLinks } from "@/components/doc-demo-links";
 import { DocJsonLd } from "@/components/doc-json-ld";
@@ -153,10 +152,7 @@ export default async function DocPage({ params }: DocPageProps) {
           }
           source={
             componentSource ? (
-              <>
-                <SourceSummary />
-                <Mdx code={componentSource.markdown} filePath={getMdxFilePath(doc)} />
-              </>
+              <Mdx code={componentSource.markdown} filePath={getMdxFilePath(doc)} />
             ) : undefined
           }
         />
