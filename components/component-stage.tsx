@@ -135,13 +135,15 @@ function ResizeHandle({
   onResize: (width: number) => void;
 }) {
   const start = useRef<{ x: number; width: number }>(undefined);
-  const clamp = (value: number) => Math.round(Math.max(MIN_FRAME, Math.min(value, max)));
+  // A stage narrower than the minimum lets the frame shrink to fit it.
+  const min = Math.min(MIN_FRAME, max);
+  const clamp = (value: number) => Math.round(Math.max(min, Math.min(value, max)));
   return (
     <div
       role="separator"
       aria-orientation="vertical"
       aria-label="Preview width"
-      aria-valuemin={MIN_FRAME}
+      aria-valuemin={min}
       aria-valuemax={max}
       aria-valuenow={width}
       tabIndex={0}
