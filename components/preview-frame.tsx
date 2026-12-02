@@ -75,7 +75,8 @@ function adoptPrototypes(source: Window, target: Window) {
  */
 function forwardKeys(target: Document) {
   const forward = (event: KeyboardEvent) => {
-    if (event.defaultPrevented) return;
+    // A dialog open in the preview keeps its keys, as the page's own dialogs do.
+    if (event.defaultPrevented || target.querySelector("[role='dialog'], dialog[open]")) return;
     const origin = event.target as Element | null;
     if (
       origin?.closest?.("input, textarea, select, [contenteditable=''], [contenteditable='true']")
