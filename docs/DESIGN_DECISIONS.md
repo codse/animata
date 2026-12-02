@@ -60,8 +60,9 @@ When sources disagree, trust them in this order:
 - Controls sit in a reserved strip at the top of the stage, so they never cover a preview. Do not float controls over the canvas.
 - There is no control bar and no dropdowns. Every option is one click.
 - **A component page is one 800px column, with the sponsor beside it.** The title, description, preview, tabs and docs share one width from the gutter, so every edge lines up. The preview and its props are one object: a shade tray with 20px squircle corners, the preview sitting on the page color 4px inside it, and the props filling the tray under the preview at full width, with fields in the preview color so they read as part of the stage. The Props button in the control strip shows and hides them. They are absent when a component has no editable props.
-- **The control strip has two fixed groups.** Left is what you see: Replay, Desktop and Phone, then Slow, Reduce motion and the scale when they apply. Right is what you do: Copy code (an icon that turns into a check once copied) and Props. Neither group moves when the panel opens or closes. The panel has no footer; Reset sits in its header once a prop changes.
-- **A narrow stage favors the component.** Below a 560px stage the canvas turns 4:5 (capped at `60svh`) with a 12px frame, and a stage narrower than a phone opens at Phone width. The playback toggles wrap under Replay so Copy code and Props keep the top right.
+- **The control strip has two fixed groups.** Left is what you see: Replay, the window widths when the component has them, then Slow, Reduce motion and the scale when they apply. Right is what you do: Copy code (an icon that turns into a check once copied) and Props. Neither group moves when the panel opens or closes. The panel has no footer; Reset sits in its header once a prop changes.
+- **Window widths only where the layout changes.** A component whose layout changes at breakpoints sets `responsive: true` in its doc frontmatter and gets Desktop (1280px), Tablet (768px) and Phone (390px). Each renders in a same-origin iframe at that width, scaled to fit, so its media queries answer to the frame and show the layout a visitor on that device gets. Desktop fits the whole component; Tablet and Phone scroll like the device. The strip shows the width and the scale. Every other component has no width control: a button has no phone layout, and a narrower box around it said nothing. A plain box at 390px never worked, because breakpoints read the browser window, not the box. Scripts still run in the page, so code that reads `window` size or scroll reads the page's; flag only components whose layout change is in CSS.
+- **A narrow stage favors the component.** Below a 560px stage the canvas turns 4:5 (capped at `60svh`) with a 12px frame, and a responsive component opens at Phone width there. The playback toggles wrap under Replay so Copy code and Props keep the top right.
 - On phone-width pages (500px and under) the preview follows the title and the sponsor sits under the preview, before the Guide tabs.
 - **Reset appears only after a prop changes.**
 - The scale shows only when a component has to shrink to fit.
@@ -105,7 +106,7 @@ Use these exact words in the interface.
 | Replay | Restart, Play again | Run the animation from the start |
 | Slow | Slow-mo, Speed, Rate | Play the preview at quarter speed |
 | Reduce motion | Accessibility mode, Calm mode | Show the reduced-motion version |
-| Desktop, Phone | Viewport, Device, Size | The width the preview renders at |
+| Desktop, Tablet, Phone | Viewport, Device, Size, Mobile | The window width the preview renders at |
 | Props | Settings, Controls, Customize | Show or hide the Props column |
 | Preset | Template, Example, Variant | A saved set of props |
 | Reset | Clear, Restore, Revert | Return every prop to its default |

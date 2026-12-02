@@ -26,7 +26,7 @@ export function ComponentWorkbench({
 }: {
   title: string;
   previewSize: [number, number];
-  stageSupport: { slow: boolean; reduceMotion: boolean };
+  stageSupport: { slow: boolean; reduceMotion: boolean; responsive?: boolean };
   description: string;
   story: string;
   sourceId: string;

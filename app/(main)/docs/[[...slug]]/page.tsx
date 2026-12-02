@@ -111,7 +111,7 @@ export default async function DocPage({ params }: DocPageProps) {
           description={doc.description}
           story={component.story}
           previewSize={getPreviewSize(component)}
-          stageSupport={getStageSupport(component)}
+          stageSupport={{ ...getStageSupport(component), responsive: doc.responsive }}
           sourceId={doc.slugAsParams}
           sourceCode={sourceCode}
           markdownHref={`/docs/${doc.slugAsParams}.md`}

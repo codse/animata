@@ -145,23 +145,30 @@
     margin: 0 12px 12px;
   }
 }
-/* One row as tall as the canvas, so the phone screen's percentage height resolves and it scrolls
-   inside the canvas instead of growing past it. */
-.stage-canvas[data-view="phone"] {
+/* One row as tall as the canvas, so the frame's percentage height resolves and it scrolls inside
+   the canvas instead of growing past it. */
+.stage-canvas[data-view="frame"] {
   grid-template-rows: minmax(0, 1fr);
   place-items: stretch center;
 }
-.stage-viewport {
+.stage-viewport,
+.stage-frame {
   transform-origin: top left;
 }
-.stage-canvas[data-view="phone"] .stage-fit,
-.stage-canvas[data-view="phone"] .stage-viewport {
+.stage-canvas[data-view="frame"] .stage-fit {
   height: 100%;
 }
-.stage-canvas[data-view="phone"] .stage-viewport {
-  overflow: auto;
+.stage-frame {
+  display: block;
+  border: 0;
   outline: 1px solid hsl(var(--border));
   border-radius: var(--radius-container, 12px);
+  background: hsl(var(--background));
+  color-scheme: normal;
+}
+/* Inside the frame the viewport is the window: it fills it and the window scrolls. */
+.preview-frame-root > .stage-viewport {
+  min-height: 100%;
 }
 .stage-specimen,
 .stage-story {
@@ -171,10 +178,12 @@
   width: 100%;
   height: 100%;
 }
-/* The phone screen scrolls. A story taller than it starts at the top and overflows downward,
-   where it can be scrolled to; a shorter one stays centred. */
-.stage-canvas[data-view="phone"] .stage-specimen,
-.stage-canvas[data-view="phone"] .stage-story {
+/* The frame scrolls. A story taller than it starts at the top and overflows downward, where it
+   can be scrolled to; a shorter one stays centred. */
+.preview-frame-root .stage-specimen,
+.preview-frame-root .stage-story {
+  min-height: 100vh;
+  height: auto;
   align-items: safe center;
 }
 /* Browsers can't force the reduced-motion media query, so end motion directly. */

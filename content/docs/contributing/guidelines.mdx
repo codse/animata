@@ -63,6 +63,8 @@ cn({
 
 Ensure that the components are responsive and look good at different sizes.
 
+If the component changes its layout at Tailwind breakpoints (`sm:`, `md:`, `lg:`), for example a grid that stacks on phones, add `responsive: true` to its doc's frontmatter. The preview then offers Desktop, Tablet and Phone, each rendered at that window width so the breakpoints apply. Leave it out when the breakpoints only nudge a font size or spacing.
+
 ## Helper Functions
 
 Move helper functions out of the component. Do not write all the helper logic inside the render function. You can and should move them out of the component.
