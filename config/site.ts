@@ -3,7 +3,8 @@ import type { SidebarNavItem } from "@/types";
 /**
  * Everything that names or links this site, in one place: the wordmark, the brand in page titles,
  * the repository behind "Edit on GitHub", the sidebar's utility links, and any extra docs sections.
- * A site built from this codebase changes this file (and the home page) instead of the shell.
+ * A site built from this codebase changes this file, `config/home.tsx` and `config/sitemap.ts`
+ * instead of the shell.
  */
 export const siteConfig = {
   /** Lowercase wordmark shown in the header, sidebar and footer. */

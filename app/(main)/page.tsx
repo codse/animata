@@ -1,9 +1,5 @@
-import { getHomeStats } from "@/app/(main)/_landing/get-home-stats";
-import HomePage from "@/app/(main)/_landing/home-page";
-import { homePageMetadata } from "@/lib/metadata";
+import { homeMetadata, SiteHome } from "@/config/home";
 
-export const metadata = homePageMetadata;
+export const metadata = homeMetadata;
 
-export default function IndexPage() {
-  return <HomePage stats={getHomeStats()} />;
-}
+export default SiteHome;

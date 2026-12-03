@@ -8,6 +8,8 @@ const stalePreviews = existsSync(".preview-stale.json")
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Serves the site under a sub-path when NEXT_BASE_PATH is set. Unset, it is served at the root.
+  basePath: process.env.NEXT_BASE_PATH || undefined,
   env: { NEXT_PUBLIC_PREVIEW_STALE: stalePreviews.join(",") },
   output: process.env.NODE_ENV === "production" ? "export" : undefined,
   reactStrictMode: true,
