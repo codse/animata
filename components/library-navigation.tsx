@@ -4,11 +4,11 @@ import * as Dialog from "@radix-ui/react-dialog";
 import {
   BookOpen,
   ChevronRight,
-  Compass,
   FileClock,
   Github,
   Grid2X2,
   Handshake,
+  House,
   Menu,
   PanelLeft,
   Search,
@@ -315,8 +315,8 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
             className="sidebar-link"
             aria-current={pathname === "/" ? "page" : undefined}
           >
-            <Compass aria-hidden="true" />
-            Explore
+            <House aria-hidden="true" />
+            Home
           </Link>
           <Link
             href="/components"
