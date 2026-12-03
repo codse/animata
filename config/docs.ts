@@ -8,6 +8,7 @@ import { publishedCategoryItemCount } from "@/lib/published-docs";
 import type { MainNavItem, SidebarNavItem } from "@/types";
 
 const defaultDemoHref = DEFAULT_DEMO_HREF;
+const hiddenSections = new Set(siteConfig.docs.hiddenSections);
 
 interface DocsConfig {
   mainNav: MainNavItem[];
@@ -148,7 +149,7 @@ const sidebarNav: SidebarNavItem[] = [
     items: createLinks(slug),
   })),
 ]
-  .filter((category) => !siteConfig.docs.hiddenSections.includes(category.title))
+  .filter((category) => !hiddenSections.has(category.title))
   .filter((category) => hasPublishedCategoryItems(category))
   .sort((a, b) => {
     if (a.title === "Getting Started") {
