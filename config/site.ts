@@ -30,9 +30,12 @@ export const siteConfig = {
     { href: "/docs/contributing", label: "Contribute", icon: "contribute" },
   ] satisfies SidebarLink[],
   docs: {
-    /** Extra docs sections, listed after Getting Started and Contributing. */
+    /** Extra docs sections. They always show, sorted with the categories after Getting Started and Contributing. */
     extraSections: [] as SidebarNavItem[],
-    /** Docs sections to leave out of the sidebar, by title. */
+    /**
+     * Docs sections to leave out, by title. A hidden section is also left out of search, the footer,
+     * the component listings and the sitemap, since they all read the same list.
+     */
     hiddenSections: [] as string[],
   },
 };

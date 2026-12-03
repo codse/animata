@@ -9,6 +9,7 @@ import type { MainNavItem, SidebarNavItem } from "@/types";
 
 const defaultDemoHref = DEFAULT_DEMO_HREF;
 const hiddenSections = new Set(siteConfig.docs.hiddenSections);
+const extraSections = new Set(siteConfig.docs.extraSections);
 
 interface DocsConfig {
   mainNav: MainNavItem[];
@@ -150,7 +151,8 @@ const sidebarNav: SidebarNavItem[] = [
   })),
 ]
   .filter((category) => !hiddenSections.has(category.title))
-  .filter((category) => hasPublishedCategoryItems(category))
+  // Configured sections always show; the published-docs check is for component categories.
+  .filter((category) => extraSections.has(category) || hasPublishedCategoryItems(category))
   .sort((a, b) => {
     if (a.title === "Getting Started") {
       return -1;
