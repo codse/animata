@@ -25,6 +25,7 @@ import { GitHubStarLink } from "@/components/github-star-link";
 import { Icons } from "@/components/icons";
 import { LibraryBrowseLink as Link } from "@/components/library-transitions";
 import { ModeToggle } from "@/components/mode-toggle";
+import { SidebarPreview } from "@/components/sidebar-preview";
 import { useMounted } from "@/hooks/use-mounted";
 import { brandLabelClassName } from "@/lib/brand-label";
 import {
@@ -103,6 +104,7 @@ function SidebarCategory({
               <Link
                 href={item.href}
                 className="sidebar-item"
+                data-story={item.story || undefined}
                 aria-current={pathname === item.href ? "page" : undefined}
               >
                 {item.title}
@@ -427,6 +429,7 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
         ) : (
           <aside id="library-navigation" className="library-sidebar">
             {navigation}
+            <SidebarPreview navigation={navigationElement} />
             {/* Brings the page's link into view as soon as the sidebar is parsed, so the list
                 doesn't jump once the page hydrates. The effect above does the same afterwards. */}
             <script
