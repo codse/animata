@@ -34,7 +34,8 @@ export const siteConfig = {
     extraSections: [] as SidebarNavItem[],
     /**
      * Docs sections to leave out, by title. A hidden section is also left out of search, the footer,
-     * the component listings and the sitemap, since they all read the same list.
+     * the component listings and the sitemap's category pages, since they all read the same list.
+     * Its doc pages still build and stay in the sitemap.
      */
     hiddenSections: [] as string[],
   },
