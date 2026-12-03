@@ -5,13 +5,15 @@ import { useSyncExternalStore } from "react";
 import { GITHUB_STARS } from "@/config/github-stars";
 import { siteConfig } from "@/config/site";
 
-const REPO_API = siteConfig.links.github.replace("github.com/", "api.github.com/repos/");
+/** The same repository the star links point at, or none when the site's source is not public. */
+const REPO_API = siteConfig.repo?.url.replace("github.com/", "api.github.com/repos/");
 
 let stars = GITHUB_STARS;
 /** One request per page load, started by the first count on screen and shared by the rest. */
 let request: Promise<void> | undefined;
 
 function subscribe(notify: () => void) {
+  if (!REPO_API) return () => {};
   request ??= fetch(REPO_API)
     .then((response) => (response.ok ? response.json() : null))
     .then((repo) => {

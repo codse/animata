@@ -39,7 +39,16 @@ function StarAd({ source }: { source: string }) {
   );
 }
 
-function EmailAd({ source, onAnswered }: { source: string; onAnswered: () => void }) {
+function EmailAd({
+  source,
+  onAnswered,
+  subscribed = false,
+}: {
+  source: string;
+  onAnswered: () => void;
+  /** The visitor already subscribed elsewhere, so the card confirms it instead of asking again. */
+  subscribed?: boolean;
+}) {
   // The card hears the answer in the same update that marks the visitor subscribed, so it keeps
   // this form on screen to show it instead of swapping to the star card.
   const { isLoading, error, success, addSubscriber, setEmail, email } = useNewsletterSubscription(
@@ -58,7 +67,7 @@ function EmailAd({ source, onAnswered }: { source: string; onAnswered: () => voi
         <p className="house-ad-title">Get the next components first.</p>
         <p className="house-ad-body">One short email when a release ships. Nothing else.</p>
       </div>
-      {success ? (
+      {success || subscribed ? (
         <p className="house-ad-done" aria-live="polite">
           You're in. The next release comes to your inbox.
         </p>
@@ -103,7 +112,8 @@ export function HouseAd({ source }: { source: string }) {
   // Only rendered on the client after the ad fails, so a random pick can't mismatch the server.
   // A subscriber is never asked again; they get the star card, and an email card already on screen
   // turns into one when another form subscribes. The card that took the address keeps its answer.
-  // Without a public repository there is nothing to star, so the slot always offers the email.
+  // Without a public repository there is nothing to star, so the slot always shows the email card,
+  // and a subscriber sees it confirm their sign-up rather than ask for the address again.
   const [variant] = useState(() =>
     siteConfig.repo && (isSubscribed() || Math.random() < 0.5) ? "star" : "email",
   );
@@ -113,6 +123,10 @@ export function HouseAd({ source }: { source: string }) {
   return variant === "star" || (siteConfig.repo && subscribed && !answered) ? (
     <StarAd source={`${source}_star`} />
   ) : (
-    <EmailAd source={`${source}_email`} onAnswered={() => setAnswered(true)} />
+    <EmailAd
+      source={`${source}_email`}
+      onAnswered={() => setAnswered(true)}
+      subscribed={subscribed && !answered}
+    />
   );
 }

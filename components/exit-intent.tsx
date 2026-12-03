@@ -34,7 +34,7 @@ export function ExitIntent() {
     // A preview hook for development: ?exit-intent=slots opens that card at once.
     if (process.env.NODE_ENV !== "production") {
       const forced = new URLSearchParams(window.location.search).get("exit-intent");
-      if (forced && (VARIANTS as readonly string[]).includes(forced)) {
+      if (forced && (ACTIVE_VARIANTS as readonly string[]).includes(forced)) {
         setVariant(forced as Variant);
         return;
       }
