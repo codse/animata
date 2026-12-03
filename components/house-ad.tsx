@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { type FormEvent, useId, useState } from "react";
 
 import { GitHubStarLink } from "@/components/github-star-link";
+import { siteConfig } from "@/config/site";
 import { useGitHubStars } from "@/hooks/use-github-stars";
 import useNewsletterSubscription from "@/hooks/use-newsletter-subscription";
 import { isSubscribed, useSubscribed } from "@/lib/visitor";
@@ -102,11 +103,14 @@ export function HouseAd({ source }: { source: string }) {
   // Only rendered on the client after the ad fails, so a random pick can't mismatch the server.
   // A subscriber is never asked again; they get the star card, and an email card already on screen
   // turns into one when another form subscribes. The card that took the address keeps its answer.
-  const [variant] = useState(() => (isSubscribed() || Math.random() < 0.5 ? "star" : "email"));
+  // Without a public repository there is nothing to star, so the slot always offers the email.
+  const [variant] = useState(() =>
+    siteConfig.repo && (isSubscribed() || Math.random() < 0.5) ? "star" : "email",
+  );
   const subscribed = useSubscribed();
   // Set once this card's own form gets an answer (subscribed, or already), so it keeps showing it.
   const [answered, setAnswered] = useState(false);
-  return variant === "star" || (subscribed && !answered) ? (
+  return variant === "star" || (siteConfig.repo && subscribed && !answered) ? (
     <StarAd source={`${source}_star`} />
   ) : (
     <EmailAd source={`${source}_email`} onAnswered={() => setAnswered(true)} />

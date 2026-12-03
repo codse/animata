@@ -7,10 +7,8 @@ import type { DemoSourceFile } from "@/app/demo/generated/demo-sources";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
-const GITHUB_SOURCE_BRANCH = "main";
-
 function githubSourceUrl(path: string) {
-  return `${siteConfig.links.github}/blob/${GITHUB_SOURCE_BRANCH}/${path}`;
+  return siteConfig.repo ? `${siteConfig.repo.url}/blob/${siteConfig.repo.branch}/${path}` : null;
 }
 
 interface DemoSourcePanelProps {
@@ -25,6 +23,7 @@ export function DemoSourcePanel({ files, className }: DemoSourcePanelProps) {
   if (!files.length) return null;
 
   const activeFile = files[activeIndex] ?? files[0];
+  const sourceUrl = githubSourceUrl(activeFile.path);
 
   const copy = async (file: DemoSourceFile) => {
     await navigator.clipboard.writeText(file.code);
@@ -90,18 +89,24 @@ export function DemoSourcePanel({ files, className }: DemoSourcePanelProps) {
         </div>
       </figure>
 
-      <a
-        href={githubSourceUrl(activeFile.path)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="group mt-2 inline-flex max-w-full touch-manipulation items-center gap-1 truncate px-1 font-mono text-[11px] text-foreground/60 transition-colors hover:text-foreground/95"
-      >
-        <span className="truncate">{activeFile.path}</span>
-        <ArrowUpRightIcon
-          aria-hidden="true"
-          className="size-3 shrink-0 opacity-70 transition-opacity duration-150 group-hover:opacity-100"
-        />
-      </a>
+      {sourceUrl ? (
+        <a
+          href={sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group mt-2 inline-flex max-w-full touch-manipulation items-center gap-1 truncate px-1 font-mono text-[11px] text-foreground/60 transition-colors hover:text-foreground/95"
+        >
+          <span className="truncate">{activeFile.path}</span>
+          <ArrowUpRightIcon
+            aria-hidden="true"
+            className="size-3 shrink-0 opacity-70 transition-opacity duration-150 group-hover:opacity-100"
+          />
+        </a>
+      ) : (
+        <p className="mt-2 max-w-full truncate px-1 font-mono text-[11px] text-foreground/60">
+          {activeFile.path}
+        </p>
+      )}
     </div>
   );
 }
