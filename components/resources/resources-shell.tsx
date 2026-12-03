@@ -30,16 +30,18 @@ export function ResourcesShell() {
         <p className="text-sm leading-relaxed text-[hsl(var(--text-secondary))]">
           {RESOURCES_CLOSING}
         </p>
-        <p className="mt-4">
-          <Link
-            href={withOutboundRef(`${siteConfig.repo.url}/issues/new`)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sm text-foreground underline decoration-foreground/20 underline-offset-4 hover:decoration-foreground/50"
-          >
-            Suggest it on GitHub
-          </Link>
-        </p>
+        {siteConfig.repo ? (
+          <p className="mt-4">
+            <Link
+              href={withOutboundRef(`${siteConfig.repo.url}/issues/new`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm text-foreground underline decoration-foreground/20 underline-offset-4 hover:decoration-foreground/50"
+            >
+              Suggest it on GitHub
+            </Link>
+          </p>
+        ) : null}
         <p className="mt-8 text-xs leading-relaxed text-muted-foreground">{RESOURCES_DISCLAIMER}</p>
       </footer>
     </main>

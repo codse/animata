@@ -113,16 +113,18 @@ export default async function BlogPage({ params }: BlogPageProps) {
         <div className="pb-12">
           <Mdx code={blog.body} filePath={`content/${blog.path}.mdx`} />
 
-          <div className="my-3 text-right">
-            <Link
-              href={`${siteConfig.repo.url}/edit/${siteConfig.repo.branch}/content/blog/${blog.slugAsParams}.mdx`}
-              target="_blank"
-              rel="noreferrer"
-              className="text-sm text-secondary-foreground underline"
-            >
-              Edit this page on GitHub
-            </Link>
-          </div>
+          {siteConfig.repo ? (
+            <div className="my-3 text-right">
+              <Link
+                href={`${siteConfig.repo.url}/edit/${siteConfig.repo.branch}/content/blog/${blog.slugAsParams}.mdx`}
+                target="_blank"
+                rel="noreferrer"
+                className="text-sm text-secondary-foreground underline"
+              >
+                Edit this page on GitHub
+              </Link>
+            </div>
+          ) : null}
         </div>
         <DocsPager doc={blog} nav={blogSidebarNav} />
       </div>

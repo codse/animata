@@ -77,15 +77,17 @@ export function SiteFooter() {
               </p>
 
               <div className="mt-4 flex items-center gap-3">
-                <a
-                  href={withOutboundRef(siteConfig.links.github)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="GitHub"
-                  className="inline-flex items-center justify-center text-(--footer-ink) hover:text-(--footer-accent) active:text-(--footer-accent)"
-                >
-                  <Icons.gitHub className="size-3.5" />
-                </a>
+                {siteConfig.repo ? (
+                  <a
+                    href={withOutboundRef(siteConfig.repo.url)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub"
+                    className="inline-flex items-center justify-center text-(--footer-ink) hover:text-(--footer-accent) active:text-(--footer-accent)"
+                  >
+                    <Icons.gitHub className="size-3.5" />
+                  </a>
+                ) : null}
                 <a
                   href={withOutboundRef(siteConfig.links.twitter)}
                   target="_blank"

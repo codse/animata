@@ -403,15 +403,12 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
           })}
         </nav>
         <div className="sidebar-colophon">
-          <a
-            className="sidebar-link"
-            href={siteConfig.links.github}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <Github aria-hidden="true" />
-            GitHub
-          </a>
+          {siteConfig.repo ? (
+            <a className="sidebar-link" href={siteConfig.repo.url} target="_blank" rel="noreferrer">
+              <Github aria-hidden="true" />
+              GitHub
+            </a>
+          ) : null}
           <ModeToggle />
         </div>
       </div>

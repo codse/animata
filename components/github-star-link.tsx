@@ -22,9 +22,10 @@ export function GitHubStarLink({
   showIcon = true,
   ...props
 }: GitHubStarLinkProps) {
+  if (!siteConfig.repo) return null;
   return (
     <a
-      href={withOutboundRef(siteConfig.links.github)}
+      href={withOutboundRef(siteConfig.repo.url)}
       target="_blank"
       rel="noopener noreferrer"
       className={cn(className)}

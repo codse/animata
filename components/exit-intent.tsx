@@ -8,10 +8,16 @@ import { CategoryGlyph } from "@/animata/skeleton/category-glyphs";
 import { useLibraryItems } from "@/components/component-chrome";
 import { GitHubStarLink } from "@/components/github-star-link";
 import { LibraryLink as Link } from "@/components/library-transitions";
+import { siteConfig } from "@/config/site";
 import { useGitHubStars } from "@/hooks/use-github-stars";
 
 const VARIANTS = ["slots", "stars", "bookmark", "reel"] as const;
 type Variant = (typeof VARIANTS)[number];
+/** The cards that ask for a GitHub star only show when the site has a public repository. */
+const STAR_VARIANTS: readonly Variant[] = ["stars", "reel"];
+const ACTIVE_VARIANTS = siteConfig.repo
+  ? VARIANTS
+  : VARIANTS.filter((variant) => !STAR_VARIANTS.includes(variant));
 
 const SHOWN_KEY = "animata-exit-intent";
 /** Seconds on the site before leaving counts as leaving. */
@@ -52,7 +58,7 @@ export function ExitIntent() {
         sessionStorage.setItem(SHOWN_KEY, "1");
       } catch {}
       document.documentElement.removeEventListener("mouseleave", leave);
-      setVariant(VARIANTS[Math.floor(Math.random() * VARIANTS.length)]);
+      setVariant(ACTIVE_VARIANTS[Math.floor(Math.random() * ACTIVE_VARIANTS.length)]);
     };
     document.documentElement.addEventListener("mouseleave", leave);
     return () => {

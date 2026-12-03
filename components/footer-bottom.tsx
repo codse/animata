@@ -66,17 +66,19 @@ export function FooterBottom({ className }: { className?: string }) {
         </span>
       </p>
 
-      <p className="mt-3.5 text-sm leading-snug text-[color:color-mix(in_oklab,var(--footer-ink)_72%,transparent)]">
-        many thanks to all these{" "}
-        <Link
-          href={withOutboundRef(`${siteConfig.repo.url}/graphs/contributors`)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-(--footer-ink) underline decoration-[color:color-mix(in_oklab,var(--footer-ink)_35%,transparent)] underline-offset-[3px] transition-colors hover:text-(--footer-accent) hover:decoration-(--footer-accent)"
-        >
-          awesome contributors
-        </Link>
-      </p>
+      {siteConfig.repo ? (
+        <p className="mt-3.5 text-sm leading-snug text-[color:color-mix(in_oklab,var(--footer-ink)_72%,transparent)]">
+          many thanks to all these{" "}
+          <Link
+            href={withOutboundRef(`${siteConfig.repo.url}/graphs/contributors`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-(--footer-ink) underline decoration-[color:color-mix(in_oklab,var(--footer-ink)_35%,transparent)] underline-offset-[3px] transition-colors hover:text-(--footer-accent) hover:decoration-(--footer-accent)"
+          >
+            awesome contributors
+          </Link>
+        </p>
+      ) : null}
 
       <p className="mx-auto mt-6 max-w-3xl text-[10px] leading-[1.55] text-balance text-[color:color-mix(in_oklab,var(--footer-ink)_75%,transparent)]">
         {DISCLAIMER}

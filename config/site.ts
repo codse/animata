@@ -17,11 +17,15 @@ export const siteConfig = {
     twitter: "https://twitter.com/animatadesign",
     github: "https://github.com/codse/animata",
   },
-  /** Repository the docs are edited in. Doc pages link to `${url}/edit/${branch}/<file>`. */
+  /**
+   * Public repository behind the site. It drives "Edit this page on GitHub", the GitHub buttons and
+   * star prompts, the contributors line and the source links on demos. Set it to `null` for a site
+   * whose source is not public: every GitHub link and star prompt is then left out.
+   */
   repo: {
     url: "https://github.com/codse/animata",
     branch: "main",
-  },
+  } as SiteRepo | null,
   /** Utility links under the sidebar's library list. `icon` names a key in `sidebarIcons`. */
   sidebarLinks: [
     { href: "/docs/setup", label: "Getting started", icon: "book" },
@@ -39,6 +43,11 @@ export const siteConfig = {
      */
     hiddenSections: [] as string[],
   },
+};
+
+export type SiteRepo = {
+  url: string;
+  branch: string;
 };
 
 export type SidebarLinkIcon = "book" | "changelog" | "tools" | "contribute";
