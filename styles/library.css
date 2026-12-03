@@ -3213,6 +3213,42 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
   color: inherit;
   text-decoration: none;
 }
+/* The halftone picture fills the space between the kicker and the pitch. Each dot shrinks and
+   grows in turn, so a slow ripple runs across it from the top-left. */
+.studio-ad-dots {
+  position: absolute;
+  top: 48px;
+  left: 14px;
+  z-index: -1;
+  width: calc(100% - 28px);
+  height: auto;
+  fill: hsl(var(--foreground) / 0.5);
+  pointer-events: none;
+}
+.studio-ad-dots circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: studio-ad-dot 4.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes studio-ad-dot {
+  0%,
+  60%,
+  100% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(0.55);
+  }
+}
+/* The narrow slot is all copy, so the field stays out of its way. */
+.workbench-sponsor .studio-ad-dots {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-ad-dots circle {
+    animation: none;
+  }
+}
 .studio-ad:hover .studio-ad-button .house-ad-star-label {
   background: hsl(var(--background) / 0.12);
 }
