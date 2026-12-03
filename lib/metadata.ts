@@ -11,7 +11,7 @@ import {
 import { absoluteUrl } from "@/lib/utils";
 
 const SITE_KEYWORDS = [
-  "Animata",
+  siteConfig.title,
   "animated React components",
   "Tailwind CSS animations",
   "Next.js UI",
@@ -21,7 +21,7 @@ const SITE_KEYWORDS = [
   "React animation library",
 ] as const;
 
-const BRAND_SUFFIX = "Animata";
+const BRAND_SUFFIX = siteConfig.title;
 const COMPONENT_SUFFIX =
   "Copy-paste production-ready React + Tailwind CSS code for Next.js. Open source, MIT licensed.";
 

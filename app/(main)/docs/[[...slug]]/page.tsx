@@ -242,7 +242,7 @@ export default async function DocPage({ params }: DocPageProps) {
             <Mdx code={doc.body} filePath={getMdxFilePath(doc)} />
             <div className="my-3 text-right">
               <Link
-                href={`https://github.com/codse/animata/edit/main/${getMdxFilePath(doc)}`}
+                href={`${siteConfig.repo.url}/edit/${siteConfig.repo.branch}/${getMdxFilePath(doc)}`}
                 target="_blank"
                 rel="noreferrer"
                 className="text-sm text-secondary-foreground underline"

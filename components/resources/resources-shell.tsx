@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { ResourceGrid } from "@/components/resources/resource-grid";
+import { siteConfig } from "@/config/site";
 import { withOutboundRef } from "@/lib/outbound-ref";
 import {
   getResources,
@@ -31,7 +32,7 @@ export function ResourcesShell() {
         </p>
         <p className="mt-4">
           <Link
-            href={withOutboundRef("https://github.com/codse/animata/issues/new")}
+            href={withOutboundRef(`${siteConfig.repo.url}/issues/new`)}
             target="_blank"
             rel="noopener noreferrer"
             className="text-sm text-foreground underline decoration-foreground/20 underline-offset-4 hover:decoration-foreground/50"

@@ -9,6 +9,7 @@ import { useGalleryFilters } from "@/components/gallery-filters";
 import { GallerySort } from "@/components/gallery-sort";
 import { GitHubStarLink } from "@/components/github-star-link";
 import { LibraryLink as Link } from "@/components/library-transitions";
+import { siteConfig } from "@/config/site";
 import type { LibraryCollection } from "@/lib/component-taxonomy";
 
 /** A step in the top bar's trail; the last one is the page itself and is never a link. */
@@ -226,7 +227,7 @@ export function SiteTopBar() {
         <GitHubStarLink
           source="component-bar"
           className="workbench-github"
-          aria-label="Animata on GitHub"
+          aria-label={`${siteConfig.title} on GitHub`}
         >
           <span className="workbench-github-label">GitHub</span>
         </GitHubStarLink>

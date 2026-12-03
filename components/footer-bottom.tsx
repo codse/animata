@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Icons } from "@/components/icons";
+import { siteConfig } from "@/config/site";
 import { withOutboundRef } from "@/lib/outbound-ref";
 import { cn } from "@/lib/utils";
 
@@ -34,7 +35,7 @@ export function FooterBottom({ className }: { className?: string }) {
       >
         <Link href="/" className={cn(attributionLinkClassName, "lowercase tracking-[-0.045em]")}>
           <Icons.logo className="size-4 shrink-0 [&_*]:fill-(--footer-gold)" />
-          <span>animata</span>
+          <span>{siteConfig.name}</span>
         </Link>
         <span>by</span>
         <Link
@@ -68,7 +69,7 @@ export function FooterBottom({ className }: { className?: string }) {
       <p className="mt-3.5 text-sm leading-snug text-[color:color-mix(in_oklab,var(--footer-ink)_72%,transparent)]">
         many thanks to all these{" "}
         <Link
-          href={withOutboundRef("https://github.com/codse/animata/graphs/contributors")}
+          href={withOutboundRef(`${siteConfig.repo.url}/graphs/contributors`)}
           target="_blank"
           rel="noopener noreferrer"
           className="text-(--footer-ink) underline decoration-[color:color-mix(in_oklab,var(--footer-ink)_35%,transparent)] underline-offset-[3px] transition-colors hover:text-(--footer-accent) hover:decoration-(--footer-accent)"

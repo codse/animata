@@ -1,6 +1,7 @@
 import { docs as allDocs } from "#site/content";
 
 import { DEFAULT_DEMO_HREF } from "@/app/demo/default-demo";
+import { siteConfig } from "@/config/site";
 import { componentCategories, getCollectionHref } from "@/lib/component-taxonomy";
 import { hasPublishedCategoryItems } from "@/lib/docs";
 import { publishedCategoryItemCount } from "@/lib/published-docs";
@@ -139,6 +140,7 @@ const sidebarNav: SidebarNavItem[] = [
       },
     ],
   },
+  ...siteConfig.docs.extraSections,
   ...Object.entries(componentCategories).map(([slug, { title, group }]) => ({
     title,
     label: `${publishedCategoryItemCount(slug)}`,
@@ -146,6 +148,7 @@ const sidebarNav: SidebarNavItem[] = [
     items: createLinks(slug),
   })),
 ]
+  .filter((category) => !siteConfig.docs.hiddenSections.includes(category.title))
   .filter((category) => hasPublishedCategoryItems(category))
   .sort((a, b) => {
     if (a.title === "Getting Started") {

@@ -1,5 +1,15 @@
+import type { SidebarNavItem } from "@/types";
+
+/**
+ * Everything that names or links this site, in one place: the wordmark, the brand in page titles,
+ * the repository behind "Edit on GitHub", the sidebar's utility links, and any extra docs sections.
+ * A site built from this codebase changes this file (and the home page) instead of the shell.
+ */
 export const siteConfig = {
+  /** Lowercase wordmark shown in the header, sidebar and footer. */
   name: "animata",
+  /** Brand name used in page titles, structured data and labels such as "Animata home". */
+  title: "Animata",
   url: "https://animata.design",
   ogImage: "https://assets.animata.design/og/animata-og-2026.png",
   description: "Ship stunning UI faster with ready-made React components.",
@@ -7,6 +17,32 @@ export const siteConfig = {
     twitter: "https://twitter.com/animatadesign",
     github: "https://github.com/codse/animata",
   },
+  /** Repository the docs are edited in. Doc pages link to `${url}/edit/${branch}/<file>`. */
+  repo: {
+    url: "https://github.com/codse/animata",
+    branch: "main",
+  },
+  /** Utility links under the sidebar's library list. `icon` names a key in `sidebarIcons`. */
+  sidebarLinks: [
+    { href: "/docs/setup", label: "Getting started", icon: "book" },
+    { href: "/docs/changelog", label: "Changelog", icon: "changelog" },
+    { href: "/resources", label: "Tools & resources", icon: "tools" },
+    { href: "/docs/contributing", label: "Contribute", icon: "contribute" },
+  ] satisfies SidebarLink[],
+  docs: {
+    /** Extra docs sections, listed after Getting Started and Contributing. */
+    extraSections: [] as SidebarNavItem[],
+    /** Docs sections to leave out of the sidebar, by title. */
+    hiddenSections: [] as string[],
+  },
+};
+
+export type SidebarLinkIcon = "book" | "changelog" | "tools" | "contribute";
+
+export type SidebarLink = {
+  href: string;
+  label: string;
+  icon: SidebarLinkIcon;
 };
 
 export type SiteConfig = typeof siteConfig;
