@@ -3,7 +3,6 @@
 import * as Tabs from "@radix-ui/react-tabs";
 import { motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
-import CarbonAds from "@/components/ads";
 import {
   ComponentFilesProvider,
   formatSourceFiles,
@@ -14,9 +13,9 @@ import {
 import { StoryRenderer } from "@/components/component-preview";
 import { ComponentStage, StageProvider } from "@/components/component-stage";
 import { CopyForAI } from "@/components/copy-for-ai";
-import { HouseAd } from "@/components/house-ad";
 import { useSlidingPill } from "@/components/library-transitions";
 import { getPlayground } from "@/components/playground/loader";
+import { SponsorSlot } from "@/components/sponsor-slot";
 import type { PreviewScene } from "@/lib/preview-scenes";
 
 export function ComponentWorkbench({
@@ -121,16 +120,19 @@ export function ComponentWorkbench({
             <h1 className="component-detail-title">{title}</h1>
             <p>{description}</p>
           </div>
-          <div className="workbench-sponsor">
-            {sponsorInRail === false && (
-              <CarbonAds format="classic" fallback={<HouseAd source="component_house_ad" />} />
-            )}
-          </div>
+          {sponsorInRail === false ? (
+            <SponsorSlot
+              format="classic"
+              source="component_sponsor"
+              className="workbench-sponsor-slot"
+              links={false}
+            />
+          ) : (
+            <div className="workbench-sponsor-slot" />
+          )}
         </header>
         <aside ref={railRef} className="workbench-rail" aria-label="Sponsor">
-          {sponsorInRail && (
-            <CarbonAds format="cover" fallback={<HouseAd source="component_rail_house_ad" />} />
-          )}
+          {sponsorInRail && <SponsorSlot format="cover" source="component_rail_sponsor" />}
         </aside>
         <StageProvider
           value={{ title, sourceId, size: previewSize, source: copyableSource, ...stageSupport }}

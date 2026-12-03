@@ -7,7 +7,8 @@ export type Event = {
     | "copy_usage_code"
     | "copy_source_code"
     | "newsletter_subscribe"
-    | "github_star_click";
+    | "github_star_click"
+    | "sponsor_click";
   properties?: Record<string, string | number | boolean | null>;
 };
 

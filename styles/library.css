@@ -1560,7 +1560,8 @@ html[data-browse-query] .collection {
   .workbench-header {
     grid-template-columns: minmax(0, 1fr);
   }
-  .workbench-header .workbench-sponsor {
+  .workbench-header .workbench-sponsor,
+  .workbench-header .workbench-sponsor-slot {
     display: none;
   }
   .workbench-rail {
@@ -1581,6 +1582,10 @@ html[data-browse-query] .collection {
 }
 .workbench-rail .house-ad {
   height: 360px;
+}
+/* With no ad, the studio card takes the rail at a larger size than the house card. */
+.workbench-rail .studio-ad {
+  height: 420px;
 }
 /* Carbon styles its cover unit itself (image above copy in a narrow slot) and sets its theme on
    the unit, so the rail overrides those variables to match the site's type and colors. Without
@@ -3126,4 +3131,88 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
 }
 .install-panel > :first-child {
   margin-top: 16px;
+}
+
+/* A sponsor slot: the ad, a rule, then the studio link. */
+.sponsor-slot {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.workbench-sponsor-slot {
+  width: min(100%, 330px);
+  min-height: 124px;
+}
+.sponsor-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  padding-top: 10px;
+  border-top: 1px solid hsl(var(--border) / 0.6);
+}
+.workbench-rail .sponsor-links {
+  flex-direction: column;
+  gap: 2px;
+}
+.sponsor-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 6px;
+  margin-inline: -6px;
+  border-radius: var(--radius-inner);
+  font-size: 13px;
+  line-height: 16px;
+  color: hsl(var(--foreground));
+  transition: background-color 130ms;
+}
+.workbench-rail .sponsor-link {
+  height: 36px;
+  margin-inline: 0;
+  padding: 0 8px;
+}
+.sponsor-link:hover {
+  background: hsl(var(--shade-hover));
+}
+.sponsor-link:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: -2px;
+}
+.sponsor-link-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.sponsor-link-name {
+  font-weight: var(--app-ui-medium, 500);
+  white-space: nowrap;
+}
+.sponsor-link-note {
+  overflow: hidden;
+  color: hsl(var(--muted-foreground));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sponsor-link-out {
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  color: hsl(var(--muted-foreground));
+}
+/* The studio card already stands in the ad's place, so its link steps aside. */
+.sponsor-slot:has(.studio-ad) .sponsor-links {
+  display: none;
+}
+/* The studio card: the house card as a link. */
+.studio-ad {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: inherit;
+  text-decoration: none;
+}
+.studio-ad:hover .studio-ad-button .house-ad-star-label {
+  background: hsl(var(--background) / 0.12);
 }

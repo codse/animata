@@ -4,13 +4,12 @@ import { ExternalLinkIcon } from "@radix-ui/react-icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import CarbonAds from "@/components/ads";
 import { ComponentWorkbench } from "@/components/component-workbench";
 import { DocDemoLinks } from "@/components/doc-demo-links";
 import { DocJsonLd } from "@/components/doc-json-ld";
-import { HouseAd } from "@/components/house-ad";
 import { Mdx } from "@/components/mdx-components";
 import { DocsPager } from "@/components/pager";
+import { SponsorSlot } from "@/components/sponsor-slot";
 import { DashboardTableOfContents } from "@/components/toc";
 import { badgeVariants } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -207,9 +206,12 @@ export default async function DocPage({ params }: DocPageProps) {
                 </div>
               ) : null}
             </div>
-            <div className="workbench-sponsor">
-              <CarbonAds format="classic" fallback={<HouseAd source="docs_house_ad" />} />
-            </div>
+            <SponsorSlot
+              format="classic"
+              source="docs_sponsor"
+              className="workbench-sponsor-slot"
+              links={false}
+            />
           </header>
           {doc.links ? (
             <div className="flex items-center space-x-2 pt-4">
