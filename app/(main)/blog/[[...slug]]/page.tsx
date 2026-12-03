@@ -10,6 +10,7 @@ import { DashboardTableOfContents } from "@/components/toc";
 import { badgeVariants } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { blogSidebarNav } from "@/config/blog";
+import { siteConfig } from "@/config/site";
 import { buildBlogMetadata } from "@/lib/metadata";
 import { getTableOfContents } from "@/lib/toc";
 import { cn } from "@/lib/utils";
@@ -114,7 +115,7 @@ export default async function BlogPage({ params }: BlogPageProps) {
 
           <div className="my-3 text-right">
             <Link
-              href={`https://github.com/codse/animata/edit/main/content/blog/${blog.slugAsParams}.mdx`}
+              href={`${siteConfig.repo.url}/edit/${siteConfig.repo.branch}/content/blog/${blog.slugAsParams}.mdx`}
               target="_blank"
               rel="noreferrer"
               className="text-sm text-secondary-foreground underline"

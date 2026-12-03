@@ -26,6 +26,7 @@ import { Icons } from "@/components/icons";
 import { LibraryBrowseLink as Link } from "@/components/library-transitions";
 import { ModeToggle } from "@/components/mode-toggle";
 import { SidebarPreview } from "@/components/sidebar-preview";
+import { type SidebarLinkIcon, siteConfig } from "@/config/site";
 import { useMounted } from "@/hooks/use-mounted";
 import { brandLabelClassName } from "@/lib/brand-label";
 import {
@@ -39,6 +40,13 @@ import { cn } from "@/lib/utils";
 import { isNewSince, useNewSince } from "@/lib/visitor";
 
 const mobileQuery = "(max-width: 767px)";
+
+const sidebarIcons: Record<SidebarLinkIcon, typeof BookOpen> = {
+  book: BookOpen,
+  changelog: FileClock,
+  tools: Wrench,
+  contribute: Handshake,
+};
 const SCROLL_TO_CURRENT = `(function(){var n=document.querySelector("#library-navigation .library-sidebar-nav");if(!n)return;var l=n.querySelectorAll('a[aria-current="page"]'),a=l[l.length-1];if(!a)return;var b=n.getBoundingClientRect(),c=a.getBoundingClientRect();if(c.top<b.top||c.bottom>b.bottom)n.scrollTop+=c.top-b.top-n.clientHeight/2})()`;
 
 function subscribeToViewport(onChange: () => void) {
@@ -132,10 +140,11 @@ function HomeBar() {
       <div className="home-bar-inner">
         <Link
           href="/"
-          aria-label="Animata home"
+          aria-label={`${siteConfig.title} home`}
           className={cn("library-wordmark", brandLabelClassName)}
         >
-          animata<span className="brand-period">.</span>
+          {siteConfig.name}
+          <span className="brand-period">.</span>
         </Link>
         <nav aria-label="Library" className="home-bar-links">
           {componentGroups.map((group) => (
@@ -267,16 +276,17 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
       <div className="library-sidebar-brand">
         {/* The drawer shows the mark, like the phone bar; the desktop sidebar keeps the wordmark. */}
         {isMobile ? (
-          <Link href="/" aria-label="Animata home" className="library-drawer-logo">
+          <Link href="/" aria-label={`${siteConfig.title} home`} className="library-drawer-logo">
             <Icons.logo aria-hidden="true" />
           </Link>
         ) : (
           <Link
             href="/"
-            aria-label="Animata home"
+            aria-label={`${siteConfig.title} home`}
             className={cn("library-wordmark", brandLabelClassName)}
           >
-            animata<span className="brand-period">.</span>
+            {siteConfig.name}
+            <span className="brand-period">.</span>
           </Link>
         )}
         {isMobile ? (
@@ -377,27 +387,25 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
       <div className="library-sidebar-bottom">
         <nav aria-label="Resources" className="sidebar-resources">
           <h2 className="sidebar-section-label">Resources</h2>
-          {[
-            { href: "/docs/setup", label: "Getting started", icon: BookOpen },
-            { href: "/docs/changelog", label: "Changelog", icon: FileClock },
-            { href: "/resources", label: "Tools & resources", icon: Wrench },
-            { href: "/docs/contributing", label: "Contribute", icon: Handshake },
-          ].map(({ href, label, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className="sidebar-link"
-              aria-current={pathname === href ? "page" : undefined}
-            >
-              <Icon aria-hidden="true" />
-              {label}
-            </Link>
-          ))}
+          {siteConfig.sidebarLinks.map(({ href, label, icon }) => {
+            const Icon = sidebarIcons[icon];
+            return (
+              <Link
+                key={href}
+                href={href}
+                className="sidebar-link"
+                aria-current={pathname === href ? "page" : undefined}
+              >
+                <Icon aria-hidden="true" />
+                {label}
+              </Link>
+            );
+          })}
         </nav>
         <div className="sidebar-colophon">
           <a
             className="sidebar-link"
-            href="https://github.com/codse/animata"
+            href={siteConfig.links.github}
             target="_blank"
             rel="noreferrer"
           >
@@ -412,7 +420,7 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <header className="library-mobile-bar">
-        <Link href="/" aria-label="Animata home" className="library-mobile-logo">
+        <Link href="/" aria-label={`${siteConfig.title} home`} className="library-mobile-logo">
           <Icons.logo aria-hidden="true" />
         </Link>
         <Dialog.Trigger asChild>

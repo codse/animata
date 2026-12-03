@@ -1,12 +1,15 @@
 import { docs as allDocs } from "#site/content";
 
 import { DEFAULT_DEMO_HREF } from "@/app/demo/default-demo";
+import { siteConfig } from "@/config/site";
 import { componentCategories, getCollectionHref } from "@/lib/component-taxonomy";
 import { hasPublishedCategoryItems } from "@/lib/docs";
 import { publishedCategoryItemCount } from "@/lib/published-docs";
 import type { MainNavItem, SidebarNavItem } from "@/types";
 
 const defaultDemoHref = DEFAULT_DEMO_HREF;
+const hiddenSections = new Set(siteConfig.docs.hiddenSections);
+const extraSections = new Set(siteConfig.docs.extraSections);
 
 interface DocsConfig {
   mainNav: MainNavItem[];
@@ -139,6 +142,7 @@ const sidebarNav: SidebarNavItem[] = [
       },
     ],
   },
+  ...siteConfig.docs.extraSections,
   ...Object.entries(componentCategories).map(([slug, { title, group }]) => ({
     title,
     label: `${publishedCategoryItemCount(slug)}`,
@@ -146,7 +150,9 @@ const sidebarNav: SidebarNavItem[] = [
     items: createLinks(slug),
   })),
 ]
-  .filter((category) => hasPublishedCategoryItems(category))
+  .filter((category) => !hiddenSections.has(category.title))
+  // Configured sections always show; the published-docs check is for component categories.
+  .filter((category) => extraSections.has(category) || hasPublishedCategoryItems(category))
   .sort((a, b) => {
     if (a.title === "Getting Started") {
       return -1;
