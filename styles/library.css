@@ -165,11 +165,6 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
   letter-spacing: -0.03em;
   line-height: 1;
 }
-/* Urbanist's period carries a wide left side bearing; tuck it in to the a. */
-.brand-period {
-  margin-left: -0.02em;
-  color: currentColor;
-}
 /* A flat raised field: the one step up from the sidebar shade, no edge, no shadow. */
 .sidebar-search {
   position: relative;

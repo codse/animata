@@ -144,7 +144,6 @@ function HomeBar() {
           className={cn("library-wordmark", brandLabelClassName)}
         >
           {siteConfig.name}
-          <span className="brand-period">.</span>
         </Link>
         <nav aria-label="Library" className="home-bar-links">
           {componentGroups.map((group) => (
@@ -286,7 +285,6 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
             className={cn("library-wordmark", brandLabelClassName)}
           >
             {siteConfig.name}
-            <span className="brand-period">.</span>
           </Link>
         )}
         {isMobile ? (
