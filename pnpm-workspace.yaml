@@ -29,3 +29,6 @@ overrides:
   "qs@<6.16.1": "^6.16.1"
   "sharp@<0.35.5": "^0.35.5"
   "source-map-js@<1.2.2": "^1.2.2"
+
+patchedDependencies:
+  dialkit@2.2.1: patches/dialkit@2.2.1.patch
