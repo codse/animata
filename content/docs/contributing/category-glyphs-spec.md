@@ -17,8 +17,8 @@ Guidelines for the SVG pictograms on `/components` — one tile per docs categor
 2. Add a category index MDX at `content/docs/<slug>/index.mdx`.
 3. Add an entry to `GLYPHS` in `category-glyphs.tsx` keyed by the **slug** (e.g. `"bento-grid"`, not `"Bento grid"`).
 4. Compose hover motion on animated parts in `category-glyphs.tsx` — Tailwind `motion-safe:group-hover/cg:*` by default (see Hover micro-interactions for CSS exceptions and keyframe loops).
-5. Check the tile on `/components` in light and dark, and hover it.
-6. Confirm `/components` lists the category (via `lib/component-categories.ts` — automatic when published count > 0).
+5. Publish the category's first component. `/components` lists a category only once it has a published component (via `lib/component-categories.ts`).
+6. Check the tile on `/components` in light and dark, and hover it.
 
 ---
 

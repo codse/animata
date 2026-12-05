@@ -268,6 +268,14 @@ const STAGE_CSS = `
   #root>div{width:100%;height:100%;padding:24px !important;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 `;
 
+// The frame shows a short notice instead of the demo when its module fails to load. Throw so the
+// retry and failure handling run, instead of shooting the notice and recording its hash.
+async function assertDemoLoaded(target, item) {
+  if (await target.locator("[data-demo-error]").count()) {
+    throw new Error(`demo did not load: ${item.storyId}`);
+  }
+}
+
 // Load the story, measure its aspect to pick a layout, render the branded card, and leave the
 // page ready to screenshot (demo canvas transparent, brand fonts loaded).
 async function prepareCard(page, item, port) {
@@ -276,6 +284,7 @@ async function prepareCard(page, item, port) {
   // Pass 1 — load the story alone and measure its content's aspect ratio to pick a layout.
   await page.goto(storyUrl, { waitUntil: "networkidle" });
   await page.locator("#root > div > *").first().waitFor({ state: "attached", timeout: 20000 });
+  await assertDemoLoaded(page, item);
   await page.waitForTimeout(250);
   const dim = await page.evaluate(() => {
     const root = document.querySelector("#root");
@@ -302,6 +311,7 @@ async function prepareCard(page, item, port) {
     .first()
     .waitFor({ state: "attached", timeout: 20000 });
   const frame = page.frames().find((f) => f !== page.mainFrame() && f.url().includes("/frame"));
+  if (frame) await assertDemoLoaded(frame, item);
   await frame?.addStyleTag({ content: STAGE_CSS }).catch(() => {});
 
   // Measure the demo's rendered aspect, then size its frame to match — so the demo fills the frame

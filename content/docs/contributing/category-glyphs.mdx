@@ -14,7 +14,7 @@ You only need this when you add a **new component category** (a new sidebar sect
 2. Add `content/docs/<slug>/index.mdx`.
 3. Add `GLYPHS["<slug>"]` in `animata/skeleton/category-glyphs.tsx`.
 4. Wire hover motion on animated parts (Tailwind `group-hover/cg:*` by default; see [Hover animations](#hover-animations) for CSS exceptions and keyframe loops).
-5. Check the tile on `/components` in light and dark, and hover it.
+5. Once the category's first component is published, check the tile on `/components` in light and dark, and hover it.
 
 Once the category has at least one published component, `/components` picks it up automatically via `lib/component-categories.ts`.
 

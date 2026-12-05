@@ -434,7 +434,11 @@ export function StoryRenderer({
     if (layout)
       return layout({ preview: <span className="text-sm text-muted-foreground">{error}</span> });
     if (canvasOnly)
-      return <span className="text-sm text-muted-foreground">Open example to preview</span>;
+      return (
+        <span data-demo-error="" className="text-sm text-muted-foreground">
+          Open example to preview
+        </span>
+      );
     return (
       <div className="preview relative flex min-h-[200px] w-full max-w-full items-center justify-center overflow-x-auto overflow-y-hidden rounded-lg border">
         <div className="text-sm text-muted-foreground">{error}</div>
