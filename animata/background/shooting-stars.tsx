@@ -17,10 +17,13 @@ import "./shooting-stars.css";
  * travels along its angle while fading, then recycles with fresh random params so
  * the field keeps regenerating. Glow is a radial gradient (no CSS filter), so
  * there's no edge flicker. Drop content inside; the sky renders behind it.
+ *
+ * Light theme is a flat pale sky with soft grey streaks; dark theme is the night sky.
+ * Colors live in CSS variables on the root, so each theme only swaps values.
  */
 
-type GradId = "ss-white" | "ss-blue" | "ss-warm";
-const ACCENTS: GradId[] = ["ss-blue", "ss-warm"];
+type GradId = "ss-main" | "ss-blue" | "ss-violet";
+const ACCENTS: GradId[] = ["ss-blue", "ss-violet"];
 
 interface Star {
   id: number;
@@ -70,7 +73,7 @@ function makeStar(id: number, w: number, h: number, firstRun: boolean): Star {
     width: rand(1, 2.4),
     duration: rand(1.3, 3.6),
     delay: firstRun ? rand(0, 4) : rand(0, 1.8),
-    grad: Math.random() < 0.82 ? "ss-white" : ACCENTS[Math.floor(Math.random() * ACCENTS.length)],
+    grad: Math.random() < 0.82 ? "ss-main" : ACCENTS[Math.floor(Math.random() * ACCENTS.length)],
   };
 }
 
@@ -146,36 +149,36 @@ export default function ShootingStars({
   }, []);
 
   return (
-    <div className={cn("relative w-full overflow-hidden", className)}>
+    <div
+      className={cn(
+        "relative w-full overflow-hidden",
+        // light: flat pale sky, soft grey streaks
+        "[--ss-main:#a1a1aa] [--ss-blue:#94a3b8] [--ss-violet:#a5a1c4] [--ss-head:#71717a] [--ss-dot:#a1a1aa] [--ss-glow-o:0.2]",
+        // dark: night sky, white streaks
+        "dark:[--ss-main:#ffffff] dark:[--ss-blue:#cfe0ff] dark:[--ss-violet:#ddd6fe] dark:[--ss-head:#ffffff] dark:[--ss-dot:#ffffff] dark:[--ss-glow-o:0.9]",
+        className,
+      )}
+    >
       <div
         ref={containerRef}
-        className="absolute inset-0 z-0 bg-linear-to-b from-indigo-950 to-[#05050f]"
+        className="absolute inset-0 z-0 bg-zinc-50 dark:bg-linear-to-b dark:from-indigo-950 dark:to-[#05050f]"
       >
-        <div
-          className="absolute inset-x-0 top-1/4 h-3/4 opacity-40"
-          style={{
-            background:
-              "radial-gradient(55% 50% at 50% 45%, rgba(76,82,180,0.4) 0%, rgba(20,22,60,0.22) 45%, rgba(5,5,15,0) 100%)",
-          }}
-        />
+        <div className="absolute inset-x-0 top-1/4 h-3/4 hidden dark:block dark:bg-[radial-gradient(55%_50%_at_50%_45%,rgba(76,82,180,0.16)_0%,rgba(20,22,60,0.09)_45%,transparent_100%)]" />
 
-        <svg className="absolute inset-0 h-full w-full" aria-hidden>
+        <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
           <defs>
-            <linearGradient id="ss-white" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
-              <stop offset="100%" stopColor="#ffffff" stopOpacity="1" />
-            </linearGradient>
-            <linearGradient id="ss-blue" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#9ec1ff" stopOpacity="0" />
-              <stop offset="100%" stopColor="#cfe0ff" stopOpacity="1" />
-            </linearGradient>
-            <linearGradient id="ss-warm" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#ffd9a8" stopOpacity="0" />
-              <stop offset="100%" stopColor="#ffe9cf" stopOpacity="1" />
-            </linearGradient>
+            {(["ss-main", "ss-blue", "ss-violet"] as const).map((id) => (
+              <linearGradient key={id} id={id} x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" style={{ stopColor: `var(--${id})`, stopOpacity: 0 }} />
+                <stop offset="100%" style={{ stopColor: `var(--${id})`, stopOpacity: 1 }} />
+              </linearGradient>
+            ))}
             <radialGradient id="ss-glow">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+              <stop
+                offset="0%"
+                style={{ stopColor: "var(--ss-head)", stopOpacity: "var(--ss-glow-o)" }}
+              />
+              <stop offset="100%" style={{ stopColor: "var(--ss-head)", stopOpacity: 0 }} />
             </radialGradient>
           </defs>
 
@@ -185,7 +188,7 @@ export default function ShootingStars({
               cx={d.x}
               cy={d.y}
               r={d.r}
-              fill="#fff"
+              fill="var(--ss-dot)"
               style={
                 {
                   "--o": d.o,
@@ -220,7 +223,7 @@ export default function ShootingStars({
                   />
                   {/* soft glow + bright core at the head — pure paint, no filter */}
                   <circle cx={0} cy={0} r={Math.max(5, s.width * 3.5)} fill="url(#ss-glow)" />
-                  <circle cx={0} cy={0} r={Math.max(1.4, s.width * 1.05)} fill="#ffffff" />
+                  <circle cx={0} cy={0} r={Math.max(1.4, s.width * 1.05)} fill="var(--ss-head)" />
                 </g>
               </g>
             </g>
