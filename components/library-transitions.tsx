@@ -100,7 +100,13 @@ export function LibraryLink({
             event.preventDefault();
           },
         });
-        if (prevented || typeof href !== "string") return;
+        if (prevented) {
+          // Handled in place (a browse filter on the page on screen): the shell stays on this page.
+          setPendingPath(undefined);
+          endLeaving();
+          return;
+        }
+        if (typeof href !== "string") return;
         const target = new URL(href, window.location.href);
         if (target.pathname === window.location.pathname) {
           // Back to the page on screen before another one arrived: the shell follows it.
