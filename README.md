@@ -2,14 +2,14 @@
   <a href="https://animata.design/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="public/animata-logo-smil-dark.svg" />
-      <img alt="Animata" src="public/animata-logo-smil.svg" width="360" />
+      <img alt="Animata" src="public/animata-logo-smil.svg" width="320" />
     </picture>
   </a>
 
-  <h3>Animated React components for real products.<br />Copy one in, or let your agent do it.</h3>
+  <h1>Animated React components your coding agent can install</h1>
 
-  <p>167 free, open-source components, effects and sections built with React, Tailwind CSS and Motion.<br />
-  Install with the shadcn CLI, read every page as Markdown, and own the code.</p>
+  <p>167 free components and effects for dashboards, forms and landing pages.<br />
+  React, Tailwind CSS v4 and Motion. Own the code, or hand your agent one URL.</p>
 
   <p>
     <a href="https://github.com/codse/animata/stargazers">
@@ -18,36 +18,26 @@
         <img alt="GitHub stars" src="https://shieldcn.dev/github/codse/animata/stars.svg?variant=secondary&size=sm&mode=light" />
       </picture>
     </a>
-    <a href="https://github.com/codse/animata/blob/main/LICENSE.md">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/codse/animata/license.svg?variant=secondary&size=sm&mode=dark" />
-        <img alt="MIT license" src="https://shieldcn.dev/github/codse/animata/license.svg?variant=secondary&size=sm&mode=light" />
-      </picture>
-    </a>
-    <a href="https://animata.design/components">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/components-167-000.svg?variant=secondary&size=sm&mode=dark&logo=react" />
-        <img alt="167 components" src="https://shieldcn.dev/badge/components-167-000.svg?variant=secondary&size=sm&mode=light&logo=react" />
-      </picture>
-    </a>
     <a href="https://animata.design/llms.txt">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/agents-llms.txt-000.svg?variant=secondary&size=sm&mode=dark&logo=markdown" />
-        <img alt="llms.txt for agents" src="https://shieldcn.dev/badge/agents-llms.txt-000.svg?variant=secondary&size=sm&mode=light&logo=markdown" />
+        <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/agents-llms.txt-000.svg?logo=markdown&variant=secondary&size=sm&mode=dark" />
+        <img alt="llms.txt for coding agents" src="https://shieldcn.dev/badge/agents-llms.txt-000.svg?logo=markdown&variant=secondary&size=sm&mode=light" />
       </picture>
     </a>
     <a href="https://discord.gg/7wf528yXPq">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/Discord-join-000.svg?variant=secondary&size=sm&mode=dark&logo=discord" />
-        <img alt="Join the Discord" src="https://shieldcn.dev/badge/Discord-join-000.svg?variant=secondary&size=sm&mode=light&logo=discord" />
+        <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/Discord-join-000.svg?logo=discord&variant=secondary&size=sm&mode=dark" />
+        <img alt="Join the Discord" src="https://shieldcn.dev/badge/Discord-join-000.svg?logo=discord&variant=secondary&size=sm&mode=light" />
       </picture>
     </a>
   </p>
 
+```sh
+npx shadcn@latest add https://animata.design/r/graphs/ring-chart.json
+```
+
   <p>
-    <a href="https://animata.design/components"><b>Browse the library</b></a> ·
-    <a href="https://animata.design/docs/setup">Get started</a> ·
-    <a href="#install-in-one-command">Install</a> ·
+    <a href="https://animata.design/components"><b>Browse all 167 components</b></a> ·
     <a href="#built-for-agents">For agents</a> ·
     <a href="https://animata.design/docs/changelog">Changelog</a>
   </p>
@@ -55,141 +45,207 @@
 
 <br />
 
-## Why Animata
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <a href="https://animata.design/docs/widget/flight-widget">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/widget-flight-widget--primary.dark.a21f1b22ec1c0023.webp" />
+          <img alt="Flight widget" src="https://assets.animata.design/previews/widget-flight-widget--primary.light.a21f1b22ec1c0023.webp" width="100%" />
+        </picture>
+      </a>
+      <br /><sub>Flight widget</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://animata.design/docs/graphs/ring-chart">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/graphs-ring-chart--primary.dark.de475c5eda37ff98.webp" />
+          <img alt="Ring chart" src="https://assets.animata.design/previews/graphs-ring-chart--primary.light.de475c5eda37ff98.webp" width="100%" />
+        </picture>
+      </a>
+      <br /><sub>Ring chart</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://animata.design/docs/widget/music-widget">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/widget-music-widget--primary.dark.44113a6b0d2208fb.webp" />
+          <img alt="Music widget" src="https://assets.animata.design/previews/widget-music-widget--primary.light.44113a6b0d2208fb.webp" width="100%" />
+        </picture>
+      </a>
+      <br /><sub>Music widget</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://animata.design/docs/navigation/fluid-tabs">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/navigation-fluid-tabs--primary.dark.9922cc0b32979c83.webp" />
+          <img alt="Fluid tabs" src="https://assets.animata.design/previews/navigation-fluid-tabs--primary.light.9922cc0b32979c83.webp" width="100%" />
+        </picture>
+      </a>
+      <br /><sub>Fluid tabs</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="25%">
+      <a href="https://animata.design/docs/image/halftone-image">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/image-halftone-image--primary.dark.b7427a04bfc16cbb.webp" />
+          <img alt="Halftone image" src="https://assets.animata.design/previews/image-halftone-image--primary.light.b7427a04bfc16cbb.webp" width="100%" />
+        </picture>
+      </a>
+      <br /><sub>Halftone image</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://animata.design/docs/list/transaction-list">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/list-transaction-list--primary.dark.bffed8681a2bf1b4.webp" />
+          <img alt="Transaction list" src="https://assets.animata.design/previews/list-transaction-list--primary.light.bffed8681a2bf1b4.webp" width="100%" />
+        </picture>
+      </a>
+      <br /><sub>Transaction list</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://animata.design/docs/card/card-stack">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/card-card-stack--primary.dark.a45030918a8184c5.webp" />
+          <img alt="Card stack" src="https://assets.animata.design/previews/card-card-stack--primary.light.a45030918a8184c5.webp" width="100%" />
+        </picture>
+      </a>
+      <br /><sub>Card stack</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://animata.design/docs/widget/sleep-tracker">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/widget-sleep-tracker--primary.dark.2f2681fac2f90aa7.webp" />
+          <img alt="Sleep tracker" src="https://assets.animata.design/previews/widget-sleep-tracker--primary.light.2f2681fac2f90aa7.webp" width="100%" />
+        </picture>
+      </a>
+      <br /><sub>Sleep tracker</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="25%">
+      <a href="https://animata.design/docs/image/dither-image">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/image-dither-image--primary.dark.4a2d1c0f18463d0b.webp" />
+          <img alt="Dither image" src="https://assets.animata.design/previews/image-dither-image--primary.light.4a2d1c0f18463d0b.webp" width="100%" />
+        </picture>
+      </a>
+      <br /><sub>Dither image</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://animata.design/docs/loading/vertical-tiles">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/loading-vertical-tiles--primary.dark.d03d94cb47528c95.webp" />
+          <img alt="Vertical tiles" src="https://assets.animata.design/previews/loading-vertical-tiles--primary.light.d03d94cb47528c95.webp" width="100%" />
+        </picture>
+      </a>
+      <br /><sub>Vertical tiles</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://animata.design/docs/background/shooting-stars">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/background-shooting-stars--primary.dark.5782bb139094a191.webp" />
+          <img alt="Shooting stars" src="https://assets.animata.design/previews/background-shooting-stars--primary.light.5782bb139094a191.webp" width="100%" />
+        </picture>
+      </a>
+      <br /><sub>Shooting stars</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://animata.design/docs/hero/shape-shifter">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/hero-shape-shifter--primary.dark.c3793ec43ec17b13.webp" />
+          <img alt="Shape shifter" src="https://assets.animata.design/previews/hero-shape-shifter--primary.light.c3793ec43ec17b13.webp" width="100%" />
+        </picture>
+      </a>
+      <br /><sub>Shape shifter</sub>
+    </td>
+  </tr>
+</table>
 
-- **Made for apps, not only landing pages.** Dashboards, widgets, charts, inputs, navigation and
-  loading states sit next to heroes and bento grids. The motion is there to explain what changed,
-  not to decorate.
-- **You own the code.** Every component is one or two plain files. No package to update, no runtime
-  to learn, no lock-in. Change anything.
-- **Agent-ready.** Every page is published as Markdown, the whole library is in `llms.txt`, and every
-  component is a shadcn registry item. Point your coding agent at a URL and it installs the right
-  files with the right dependencies.
-- **Light and dark, out of the box.** Components follow your theme tokens, so they look at home in
-  your product on day one.
-
-## What's inside
-
-| Group | Count | What you get |
-| --- | --- | --- |
-| [Components](https://animata.design/components) | 85 | Buttons, inputs, cards, widgets, charts, lists, navigation, overlays and loading states |
-| [Effects](https://animata.design/effects) | 75 | Text animations, image effects, backgrounds, scroll, cursor and motion |
-| [Sections](https://animata.design/sections) | 7 | Heroes, features and bento grids |
-
-Every component has a live preview and its full source on its page.
-
-## Install in one command
-
-Pick a component on [animata.design](https://animata.design/components) and add it with the
-shadcn CLI. The registry item brings its dependencies with it. New project? Run
-`npx shadcn@latest init` first: it creates `components.json` and the `cn()` helper.
-
-```sh
-npx shadcn@latest add https://animata.design/r/text/bold-copy.json
-```
-
-Every component follows the same URL: `https://animata.design/r/{category}/{name}.json`.
-
-Prefer to paste? Each page has the source and the exact `npm install` line. The
-[setup guide](https://animata.design/docs/setup) covers the `cn()` helper and the folder layout the
-code expects.
-
-**Requirements:** React, [Tailwind CSS v4](https://tailwindcss.com/docs/installation), and
-[Motion](https://motion.dev/) for the components that use it. Icons come from
-[Lucide](https://lucide.dev/), and any icon set works.
+<p align="center"><sub>Every tile opens the component. Light and dark follow your GitHub theme.
+<a href="https://github.com/codse/animata/stargazers">Star the repo</a> to get new components as they ship.</sub></p>
 
 ## Built for agents
 
-Animata is written to be read by people and by coding agents.
-
-| Resource | URL |
-| --- | --- |
-| Index of every component | [`animata.design/llms.txt`](https://animata.design/llms.txt) |
-| The whole library in one file | [`animata.design/llms-full.txt`](https://animata.design/llms-full.txt) |
-| Any docs page as Markdown | `https://animata.design/docs/{category}/{name}.md` |
-| Installable registry item | `https://animata.design/r/{category}/{name}.json` |
-
-Give your agent a prompt like this:
+Give your coding agent one line:
 
 ```text
 Read https://animata.design/llms.txt, pick a loading state that fits our dashboard,
 and install it with the shadcn CLI.
 ```
 
-Each component page also has a copy menu: copy the page as Markdown, copy the install command, or
-open the component straight in your AI assistant.
+| What | Where |
+| --- | --- |
+| Index of every component | [`animata.design/llms.txt`](https://animata.design/llms.txt) |
+| The whole library in one file | [`animata.design/llms-full.txt`](https://animata.design/llms-full.txt) |
+| Any component page as Markdown | `https://animata.design/docs/{category}/{name}.md` |
+| Installable registry item | `https://animata.design/r/{category}/{name}.json` |
 
-## Built with
+**Rules for agents**
 
-<p>
-  <a href="https://nextjs.org/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/Next.js-16-000.svg?variant=secondary&size=sm&mode=dark&logo=nextdotjs" />
-      <img alt="Next.js 16" src="https://shieldcn.dev/badge/Next.js-16-000.svg?variant=secondary&size=sm&mode=light&logo=nextdotjs" />
-    </picture>
-  </a>
-  <a href="https://react.dev/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/React-19-000.svg?variant=secondary&size=sm&mode=dark&logo=react" />
-      <img alt="React 19" src="https://shieldcn.dev/badge/React-19-000.svg?variant=secondary&size=sm&mode=light&logo=react" />
-    </picture>
-  </a>
-  <a href="https://tailwindcss.com/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/Tailwind_CSS-v4-000.svg?variant=secondary&size=sm&mode=dark&logo=tailwindcss" />
-      <img alt="Tailwind CSS v4" src="https://shieldcn.dev/badge/Tailwind_CSS-v4-000.svg?variant=secondary&size=sm&mode=light&logo=tailwindcss" />
-    </picture>
-  </a>
-  <a href="https://motion.dev/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/Motion-12-000.svg?variant=secondary&size=sm&mode=dark&logo=framer" />
-      <img alt="Motion 12" src="https://shieldcn.dev/badge/Motion-12-000.svg?variant=secondary&size=sm&mode=light&logo=framer" />
-    </picture>
-  </a>
-  <a href="https://www.typescriptlang.org/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/TypeScript-5-000.svg?variant=secondary&size=sm&mode=dark&logo=typescript" />
-      <img alt="TypeScript 5" src="https://shieldcn.dev/badge/TypeScript-5-000.svg?variant=secondary&size=sm&mode=light&logo=typescript" />
-    </picture>
-  </a>
-  <a href="https://ui.shadcn.com/docs/registry">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/shadcn-registry-000.svg?variant=secondary&size=sm&mode=dark&logo=shadcnui" />
-      <img alt="shadcn registry" src="https://shieldcn.dev/badge/shadcn-registry-000.svg?variant=secondary&size=sm&mode=light&logo=shadcnui" />
-    </picture>
-  </a>
-</p>
+- There is no npm package. Never run `npm install animata`; install with the registry URL.
+- Only URLs listed in `llms.txt` exist. Do not guess component names.
+- Files land under your `components` alias and import `cn()` from `@/lib/utils`.
+- Animated components import from `motion/react`, not `framer-motion`.
+
+Every component page has a copy menu: copy the page as Markdown, copy the install command, or open
+it in ChatGPT, Claude or v0.
+
+## Install
+
+New project? Run `npx shadcn@latest init` once. It creates `components.json` and the `cn()` helper.
+Then add any component by its URL:
+
+```sh
+npx shadcn@latest add https://animata.design/r/{category}/{name}.json
+```
+
+Each registry item lists its npm packages and the Animata parts it uses, so the CLI installs them
+with the files. Prefer to paste? Every page has the full source and its `npm install` line, and the
+[setup guide](https://animata.design/docs/setup) covers the folder layout.
+
+**Requirements:** React 19, Tailwind CSS v4, `clsx` and `tailwind-merge`. Some components also use
+`motion` and `lucide-react`, and two use `@radix-ui/react-icons`.
+
+## What's inside
+
+| Group | Count | Categories |
+| --- | --- | --- |
+| [Components](https://animata.design/components) | 85 | [Widgets](https://animata.design/components/widgets), [cards](https://animata.design/components/cards), [buttons](https://animata.design/components/buttons), [loading](https://animata.design/components/loading), [lists](https://animata.design/components/lists), [navigation](https://animata.design/components/navigation), [charts](https://animata.design/components/charts), inputs and overlays |
+| [Effects](https://animata.design/effects) | 75 | [Text](https://animata.design/effects/text), [images](https://animata.design/effects/images), [backgrounds](https://animata.design/effects/backgrounds), scroll, motion and cursor |
+| [Sections](https://animata.design/sections) | 7 | Heroes, features and bento grids |
+
+- **One or two files each.** No package, no runtime, nothing to upgrade.
+- **Light and dark** through Tailwind `dark:` variants and your theme tokens.
+- **App UI first.** Widgets, charts and inputs, not only landing page effects.
 
 ## Contributing
 
-New components, fixes and better demos are all welcome. Start with the
-[contributing guide](https://animata.design/docs/contributing), then run the site and Storybook
-locally:
+New components, fixes and better demos are welcome. Read the
+[contributing guide](https://animata.design/docs/contributing), then:
 
 ```sh
 pnpm install
-pnpm dev
+pnpm dev        # site
+pnpm storybook  # component workbench
 ```
 
-Questions or ideas? Join us on [Discord](https://discord.gg/7wf528yXPq). If Animata saves you time,
-a [star](https://github.com/codse/animata/stargazers) helps other people find it.
+Questions? Join us on [Discord](https://discord.gg/7wf528yXPq).
 
 <a href="https://github.com/codse/animata/graphs/contributors">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/contributors/codse/animata.svg?title=false&preset=transparent&border=false&mode=dark" />
-    <img alt="Contributors" src="https://shieldcn.dev/contributors/codse/animata.svg?title=false&preset=transparent&border=false&mode=light" />
+    <img alt="Avatars of Animata contributors" src="https://shieldcn.dev/contributors/codse/animata.svg?title=false&preset=transparent&border=false&mode=light" />
   </picture>
 </a>
 
-## Made by codse
-
-Animata is built and maintained by [codse](https://codse.com), a product studio. We design and build
-web and mobile apps, SaaS products, dashboards and full-stack systems that scale, and we review and
-fix AI-generated code before it ships.
-
-**Need a team for your next product?** [Talk to codse](https://codse.com).
-
 ## License
 
-MIT. See [LICENSE](https://github.com/codse/animata/blob/main/LICENSE.md). Use it in personal and
+MIT. See [LICENSE](https://github.com/codse/animata/blob/main/LICENSE.md). Free for personal and
 commercial projects.
+
+## Made by codse
+
+Animata is built and maintained by [codse](https://codse.com), a product studio. We build web and
+mobile apps, SaaS products and dashboards, and review AI-generated code before it ships.
+[Work with us](https://codse.com).
