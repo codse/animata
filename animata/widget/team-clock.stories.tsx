@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import TeamClock from "@/animata/widget/team-clock";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const testTeamClockProps = {
   users: [
@@ -32,10 +32,6 @@ const testTeamClockProps = {
 const meta = {
   title: "Widget/Team Clock",
   component: TeamClock,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof TeamClock>;
 

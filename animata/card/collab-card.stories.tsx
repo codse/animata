@@ -1,14 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
-
 import CollabCard from "@/animata/card/collab-card";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Card/Collab Card",
   component: CollabCard,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     greeting: { control: "text" },
     eyebrow: { control: "text" },

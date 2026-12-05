@@ -1,5 +1,5 @@
-// Branded 1200x630 OG card that frames a real component (loaded in an iframe from the
-// statically-built Storybook preview).
+// Branded 1200x630 OG card that frames a real component (loaded in an iframe from the built
+// site's /frame page).
 //   layout:  "stacked" (logo top, full-width demo, title below — WIDE components)
 //        or  "side"    (tall demo left fills height, branding right — TALL/square components).
 //   variant: "a" warm editorial (smoke glow + serif title glow)

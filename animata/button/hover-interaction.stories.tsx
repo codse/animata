@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import HoverInteraction from "@/animata/button/hover-interaction";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Button/Hover Interaction",
   component: HoverInteraction,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof HoverInteraction>;
 

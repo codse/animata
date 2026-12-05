@@ -1,11 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import DeliveryCard from "@/animata/widget/delivery-card";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Widget/Delivery Card",
   component: DeliveryCard,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
 } satisfies Meta<typeof DeliveryCard>;
 
 export default meta;

@@ -5,7 +5,7 @@ New components have four separate responsibilities:
 | File | Responsibility | Distributed to consumers |
 | --- | --- | --- |
 | `name.tsx` and `.css` | Typed public props, accessible behavior, scoped styling | Yes |
-| `name.stories.tsx` | Canonical gallery and Storybook examples, meaningful variants | No |
+| `name.stories.tsx` | Canonical gallery and docs examples, meaningful variants | No |
 | `name.playground.tsx` | DialKit configuration, mapping controls to real props, demo callbacks | No |
 | `content/docs/category/name.mdx` | Installation, public contract, boundaries and details | Documentation |
 

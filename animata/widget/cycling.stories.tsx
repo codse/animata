@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import Cycling from "@/animata/widget/cycling";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Widget/Cycling",
   component: Cycling,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof Cycling>;
 

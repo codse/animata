@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import DonutChart from "@/animata/graphs/donut-chart";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Graphs/Donut Chart",
   component: DonutChart,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof DonutChart>;
 

@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import FlipCard from "@/animata/card/flip-card";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Card/Flip Card",
   component: FlipCard,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     rotate: { control: { type: "select" }, options: ["x", "y"] },
   },

@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import {
   Codepen,
   Facebook,
@@ -10,14 +9,11 @@ import {
   Youtube,
 } from "lucide-react";
 import FlowerMenu from "@/animata/navigation/flower-menu";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Navigation/Flower Menu",
   component: FlowerMenu,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof FlowerMenu>;
 

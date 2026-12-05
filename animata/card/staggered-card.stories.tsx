@@ -1,14 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import StaggeredCard from "@/animata/card/staggered-card";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Card/Staggered Card",
   component: StaggeredCard,
 
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof StaggeredCard>;
 
@@ -17,7 +13,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {
   render: ({ ...args }) => (
-    <div className="storybook-fix min-h-80 w-full">
+    <div className="min-h-80 w-full">
       <StaggeredCard className="mx-auto" {...args} />
     </div>
   ),

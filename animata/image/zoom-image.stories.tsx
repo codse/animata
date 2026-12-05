@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import ZoomImage from "@/animata/image/zoom-image";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Image/Zoom Image",
   component: ZoomImage,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     zoom: {
       control: { type: "select" },

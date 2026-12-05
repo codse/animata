@@ -1,11 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import BoidsEcosystem from "@/animata/background/boids-ecosystem";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Background/Boids Ecosystem",
   component: BoidsEcosystem,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
   argTypes: {
     count: { control: { type: "number", min: 20, max: 400, step: 10 } },
     cursorRadius: { control: { type: "number", min: 20, max: 260, step: 10 } },

@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import AlgoliaBlueButton from "@/animata/button/algolia-blue-button";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Button/Algolia Blue Button",
   component: AlgoliaBlueButton,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof AlgoliaBlueButton>;
 

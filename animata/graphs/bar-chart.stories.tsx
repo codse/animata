@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import BarChart from "@/animata/graphs/bar-chart";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Graphs/Bar Chart",
   component: BarChart,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof BarChart>;
 

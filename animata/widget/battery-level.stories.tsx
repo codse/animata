@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import BatteryLevel from "@/animata/widget/battery-level";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Widget/Battery Level",
   component: BatteryLevel,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof BatteryLevel>;
 

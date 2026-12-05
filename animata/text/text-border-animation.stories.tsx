@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import TextBorderAnimation from "@/animata/text/text-border-animation";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Text/Text Border Animation",
   component: TextBorderAnimation,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof TextBorderAnimation>;
 

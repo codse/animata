@@ -1,15 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import { Inbox, Landmark, PieChart, Wallet } from "lucide-react";
-
 import FluidTabs from "@/animata/navigation/fluid-tabs";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Navigation/Fluid Tabs",
   component: FluidTabs,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   args: {
     children: null,
   },

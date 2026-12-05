@@ -1,11 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import VpnConnection from "@/animata/widget/vpn-widget";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Widget/VPN Connection",
   component: VpnConnection,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
 } satisfies Meta<typeof VpnConnection>;
 
 export default meta;

@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import ToggleSwitch from "@/animata/inputs/toggle-switch";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Inputs/Toggle Switch",
   component: ToggleSwitch,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof ToggleSwitch>;
 

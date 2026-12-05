@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import CaseStudyCard from "@/animata/card/case-study-card";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Card/Case Study Card",
   component: CaseStudyCard,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     type: {
       control: { type: "select" },

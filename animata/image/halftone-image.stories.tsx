@@ -1,12 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
-
 import HalftoneImage from "@/animata/image/halftone-image";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Image/Halftone Image",
   component: HalftoneImage,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
   argTypes: {
     pattern: { control: "inline-radio", options: ["dots", "lines", "waves", "cross"] },
     size: { control: { type: "range", min: 3, max: 24, step: 1 } },

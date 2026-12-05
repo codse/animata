@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import TextExplodeIMessage from "@/animata/text/text-explode-imessage";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Text/Text Explode Imessage",
   component: TextExplodeIMessage,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     mode: {
       control: { type: "select" },

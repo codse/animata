@@ -1,12 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
-
 import RollText from "@/animata/text/roll-text";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Text/Roll Text",
   component: RollText,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
   argTypes: {
     stagger: {
       control: "select",

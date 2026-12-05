@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import Animatedtimeline, { type TimelineEvent } from "@/animata/list/animatedtimeline";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "List/Animatedtimeline",
   component: Animatedtimeline,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof Animatedtimeline>;
 

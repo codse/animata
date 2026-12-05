@@ -6,7 +6,7 @@ Animata is a free, open-source library of animated React components built with N
 
 ## Key conventions
 
-- Components go in `animata/<category>/<name>.tsx` with a matching `<name>.stories.tsx`
+- Components go in `animata/<category>/<name>.tsx` with a matching `<name>.stories.tsx` demo file (types from `@/types/demo`)
 - Use `cn()` from `@/lib/utils` for class merging — never raw string concatenation
 - Tailwind for layout, color, spacing, and transitions on the component itself
 - Co-located `<name>.css` imported from the TSX for keyframes, pseudo-elements, and selectors Tailwind cannot express (see `roll-text.tsx`, `metis-text.tsx`)
@@ -25,7 +25,7 @@ Read `docs/DESIGN_DECISIONS.md` before changing site UI. It covers color, type, 
 
 ## Public text stays public-safe
 
-This repo is open source. Everything that leaves the machine is public: PR titles and descriptions, PR, review, and issue comments, commit messages, branch names, code comments, docs, changelogs, demo copy, and Storybook stories. Public text describes the work on its own terms — what changed and why it helps people using Animata. Nothing else.
+This repo is open source. Everything that leaves the machine is public: PR titles and descriptions, PR, review, and issue comments, commit messages, branch names, code comments, docs, changelogs, demo copy, and demo files. Public text describes the work on its own terms — what changed and why it helps people using Animata. Nothing else.
 
 Keep out of public text:
 
@@ -130,6 +130,5 @@ styles/globals.css     # Tailwind v4 theme tokens
 
 ```bash
 pnpm dev        # Next.js dev server
-pnpm storybook  # Component workbench
 pnpm build      # Production build
 ```

@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import AnimatedBorderTrail from "@/animata/motion/animated-border-trail";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Motion/Animated Border Trail",
   component: AnimatedBorderTrail,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     children: {
       table: {

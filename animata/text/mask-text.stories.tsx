@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import MaskText from "@/animata/text/mask-text";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Text/Mask Text",
   component: MaskText,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof MaskText>;
 

@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import VerticalTiles from "@/animata/loading/vertical-tiles";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Loading/Vertical Tiles",
   component: VerticalTiles,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     tileClassName: { control: "text" },
     minTileWidth: { control: { type: "number", min: 20, max: 200, step: 1 } },

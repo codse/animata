@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import GetStartedButton from "@/animata/button/get-started-button";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Button/Get Started Button",
   component: GetStartedButton,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof GetStartedButton>;
 

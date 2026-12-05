@@ -14,7 +14,7 @@ You only need this when you add a **new component category** (a new sidebar sect
 2. Add `content/docs/<slug>/index.mdx`.
 3. Add `GLYPHS["<slug>"]` in `animata/skeleton/category-glyphs.tsx`.
 4. Wire hover motion on animated parts (Tailwind `group-hover/cg:*` by default; see [Hover animations](#hover-animations) for CSS exceptions and keyframe loops).
-5. Add a story in `category-skeleton.stories.tsx`. The decorator already wraps stories in `group/cg`.
+5. Once the category's first component is published, check the tile on `/components` in light and dark, and hover it.
 
 Once the category has at least one published component, `/components` picks it up automatically via `lib/component-categories.ts`.
 
@@ -62,7 +62,7 @@ Round caps and joins on all strokes.
 className={cn("cg-motion", "motion-safe:group-hover/cg:scale-[1.06]")}
 ```
 
-The parent tile must be `group/cg` (the `Link` on `/components`, or the Storybook decorator) or `group-hover/cg:*` never runs.
+The parent tile must be `group/cg` (the `Link` on `/components`) or `group-hover/cg:*` never runs.
 
 **Keyframe loops** (hero bounce, features twinkle): use `cg-motion-frame` plus Tailwind animation utilities:
 
@@ -114,4 +114,4 @@ Pick motion that fits the category: scroll rows slide, button pills swell, conta
 - Stroke weight matches importance
 - One clear INK focal element
 - Hover matches the category when you can
-- Story added; checked in light and dark on `/components`
+- Checked in light and dark on `/components`

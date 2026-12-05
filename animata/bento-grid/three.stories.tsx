@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import Three from "@/animata/bento-grid/three";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Bento Grid/Three",
   component: Three,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof Three>;
 

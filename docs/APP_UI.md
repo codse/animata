@@ -16,7 +16,7 @@ Never use copper, rust, bronze, or brown-orange accents. Prefer charcoal and coo
 | Switch | 24×14px track, 10px thumb, `#0077E6` when on |
 | Text | `#333333` default, `#777777` subtle on light surfaces |
 
-`styles/app-ui.css` defines the `--app-ui-*` tokens. Installable component CSS includes exact fallbacks, so copied components do not depend on the site stylesheet. Consumers should load Inter and can override the shared variables in their own scope. The site and Storybook load Inter locally.
+`styles/app-ui.css` defines the `--app-ui-*` tokens. Installable component CSS includes exact fallbacks, so copied components do not depend on the site stylesheet. Consumers should load Inter and can override the shared variables in their own scope. The site loads Inter locally.
 
 Display headlines, metric readouts, illustration geometry, and circular participant controls retain their own scale. Sidebar navigation retains its 28px rows. Dark surfaces keep their existing contrast-aware text colors. Badges have secondary, destructive, and outline variants for states that should not imply success.
 

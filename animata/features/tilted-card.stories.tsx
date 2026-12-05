@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import TiltedCard from "@/animata/features/tilted-card";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Features/Tilted Card",
   component: TiltedCard,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof TiltedCard>;
 

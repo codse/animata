@@ -1,15 +1,10 @@
 import { Code, List, SquaresFour } from "@phosphor-icons/react";
-import type { Meta, StoryObj } from "@storybook/react";
-
 import GooeyTabs from "@/animata/navigation/gooey-tabs";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Navigation/Gooey Tabs",
   component: GooeyTabs,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   args: {
     children: null,
   },

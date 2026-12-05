@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import CardSpread from "@/animata/card/card-spread";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Card/Card Spread",
   component: CardSpread,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof CardSpread>;
 

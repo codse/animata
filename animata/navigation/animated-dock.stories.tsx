@@ -1,14 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import { Bell, Home, Search, User } from "lucide-react";
 import AnimatedDock from "@/animata/navigation/animated-dock";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Navigation/Animated Dock",
   component: AnimatedDock,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     largeClassName: { control: "text" },
     smallClassName: { control: "text" },

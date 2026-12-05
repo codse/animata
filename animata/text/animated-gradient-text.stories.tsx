@@ -1,15 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import { ArrowRight, Combine } from "lucide-react";
 import AnimatedGradientText from "@/animata/text/animated-gradient-text";
 import { Separator } from "@/components/ui/separator";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Text/Animated Gradient Text",
   component: AnimatedGradientText,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof AnimatedGradientText>;
 

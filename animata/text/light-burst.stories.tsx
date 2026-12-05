@@ -1,12 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
-
 import LightBurst from "@/animata/text/light-burst";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Text/Light Burst",
   component: LightBurst,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
   argTypes: {
     spread: { control: { type: "range", min: 0, max: 1, step: 0.01 } },
     rays: { control: { type: "range", min: 4, max: 120, step: 1 } },

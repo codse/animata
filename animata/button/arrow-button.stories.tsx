@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import ArrowButton from "@/animata/button/arrow-button";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Button/Arrow Button",
   component: ArrowButton,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof ArrowButton>;
 

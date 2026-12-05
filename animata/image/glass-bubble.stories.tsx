@@ -1,12 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
-
 import GlassBubble from "@/animata/image/glass-bubble";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Image/Glass Bubble",
   component: GlassBubble,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
   argTypes: {
     size: { control: { type: "range", min: 0.1, max: 1, step: 0.01 } },
     thickness: { control: { type: "range", min: 0, max: 2, step: 0.01 } },

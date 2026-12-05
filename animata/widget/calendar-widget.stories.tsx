@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import CalendarWidget from "@/animata/widget/calendar-widget";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Widget/Calendar Widget",
   component: CalendarWidget,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     initialSelectedDate: {
       control: { type: "number", min: 1, max: 30 },

@@ -1,11 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import WeatherCard from "@/animata/widget/weather-card";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Widget/Weather Card",
   component: WeatherCard,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
 } satisfies Meta<typeof WeatherCard>;
 
 export default meta;

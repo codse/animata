@@ -1,11 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import AlarmClock from "@/animata/widget/alarm-clock";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Widget/Alarm Clock",
   component: AlarmClock,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
 } satisfies Meta<typeof AlarmClock>;
 
 export default meta;

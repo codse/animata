@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import ExternalLinkButton from "@/animata/button/external-link-button";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Button/External link",
   component: ExternalLinkButton,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof ExternalLinkButton>;
 

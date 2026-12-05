@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import BoldCopy from "@/animata/text/bold-copy";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Text/Bold Copy",
   component: BoldCopy,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     size: {
       options: ["sm", "md", "xl"],

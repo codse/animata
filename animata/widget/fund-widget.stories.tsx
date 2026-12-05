@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import FundWidget from "@/animata/widget/fund-widget";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Widget/Fund Widget",
   component: FundWidget,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof FundWidget>;
 

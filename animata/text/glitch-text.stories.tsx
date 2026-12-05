@@ -1,12 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
-
 import GlitchText from "@/animata/text/glitch-text";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Text/Glitch Text",
   component: GlitchText,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
 } satisfies Meta<typeof GlitchText>;
 
 export default meta;

@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import CursorTracker from "@/animata/cursor/cursor-tracker";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Cursor/Cursor Tracker",
   component: CursorTracker,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof CursorTracker>;
 

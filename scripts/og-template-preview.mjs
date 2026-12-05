@@ -8,11 +8,10 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 import { brandedTemplate, ogFontBaseUrl } from "./lib/og-template.mjs";
-import { previewServerPort, startPreviewServer } from "./lib/preview-server.mjs";
+import { previewServerPort, startStaticServer } from "./lib/preview-server.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const OUT = join(ROOT, ".og-out", "templates");
-const PREVIEW_DIR = join(ROOT, "public", "preview");
 
 const SAMPLES = [
   {
@@ -40,7 +39,7 @@ async function main() {
     throw new Error("public/og-fonts/ missing — run `pnpm og:fonts:sync` first.");
   }
   mkdirSync(OUT, { recursive: true });
-  const server = await startPreviewServer(PREVIEW_DIR);
+  const server = await startStaticServer(join(ROOT, "public"));
   const port = previewServerPort(server);
   const fontBaseUrl = ogFontBaseUrl(port);
   const browser = await chromium.launch();

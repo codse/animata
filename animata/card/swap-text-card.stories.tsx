@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import SwapTextCard from "@/animata/card/swap-text-card";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Card/Swap Text Card",
   component: SwapTextCard,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof SwapTextCard>;
 

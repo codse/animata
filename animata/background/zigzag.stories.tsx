@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import Zigzag from "@/animata/background/zigzag";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Background/Zigzag",
   component: Zigzag,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     size: {
       control: {

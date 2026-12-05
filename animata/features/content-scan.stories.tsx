@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import ContentScan from "@/animata/features/content-scan";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Features/Content Scan",
   component: ContentScan,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof ContentScan>;
 

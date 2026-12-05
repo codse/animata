@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import DirectionCard, { testDirectionProps } from "@/animata/widget/direction-card";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Widget/Direction Card",
   component: DirectionCard,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof DirectionCard>;
 

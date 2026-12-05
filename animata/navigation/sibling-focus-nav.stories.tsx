@@ -1,8 +1,7 @@
 import { ArrowRight } from "@phosphor-icons/react";
-import type { Meta, StoryObj } from "@storybook/react";
-
 import SiblingFocusNav from "@/animata/navigation/sibling-focus-nav";
 import { cn } from "@/lib/utils";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const FOOTER_LINKS = ["Docs", "Changelog", "GitHub", "Terms", "Privacy"] as const;
 
@@ -36,10 +35,6 @@ function FooterGradientFrame({ children }: { children: React.ReactNode }) {
 const meta = {
   title: "Navigation/Sibling Focus Nav",
   component: SiblingFocusNav,
-  parameters: {
-    layout: "fullscreen",
-  },
-  tags: ["autodocs"],
 } satisfies Meta<typeof SiblingFocusNav>;
 
 export default meta;

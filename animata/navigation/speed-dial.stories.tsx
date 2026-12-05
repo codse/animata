@@ -1,14 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import { Copy, Edit, Share2, Trash } from "lucide-react";
 import SpeedDial from "@/animata/navigation/speed-dial";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Navigation/Speed Dial",
   component: SpeedDial,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     direction: {
       control: { type: "select" },

@@ -1,12 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
-
 import AsciiImage from "@/animata/image/ascii-image";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Image/ASCII Image",
   component: AsciiImage,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
   argTypes: {
     charset: { control: "inline-radio", options: ["ascii", "blocks", "braille"] },
     size: { control: { type: "range", min: 6, max: 32, step: 1 } },

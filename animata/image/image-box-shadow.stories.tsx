@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import ImageBoxShadow from "@/animata/image/image-box-shadow";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Image/Image Box Shadow",
   component: ImageBoxShadow,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof ImageBoxShadow>;
 

@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import WorkButton from "@/animata/button/work-button";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Button/Work Button",
   component: WorkButton,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof WorkButton>;
 

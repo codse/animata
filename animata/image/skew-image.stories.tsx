@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import SkewImage from "@/animata/image/skew-image";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Image/Skew Image",
   component: SkewImage,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof SkewImage>;
 

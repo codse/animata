@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import Report from "@/animata/loading/report";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Loading/Report",
   component: Report,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof Report>;
 

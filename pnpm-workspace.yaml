@@ -23,7 +23,6 @@ overrides:
   "@babel/plugin-transform-modules-systemjs@<7.29.4": "^7.29.4"
   "baseline-browser-mapping@<2.11.0": "^2.11.0"
   "fflate@<0.4.9": "^0.4.9"
-  "fork-ts-checker-webpack-plugin>minimatch": "^11.0.1"
   "pbkdf2@<3.1.7": "^3.1.7"
   "postcss-selector-parser@>=6 <6.1.5": "^6.1.5"
   "postcss-selector-parser@>=7 <7.1.6": "^7.1.6"

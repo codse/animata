@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@/types/demo";
 
 import ApertureReveal from "./aperture-reveal";
 
@@ -52,15 +52,7 @@ function Scene({ lead, trail, src, alt, text, action, hint, viewportHeight, leng
 const meta = {
   title: "Scroll/Aperture Reveal",
   component: Scene,
-  parameters: { layout: "centered" },
   args: ridge,
-  decorators: [
-    (Story) => (
-      <div style={{ width: "min(1040px, calc(100vw - 32px))" }}>
-        <Story />
-      </div>
-    ),
-  ],
 } satisfies Meta<typeof Scene>;
 
 export default meta;

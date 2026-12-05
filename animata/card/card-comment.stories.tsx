@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import { CardComment } from "@/animata/card/card-comment";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Card/Card Comment",
   component: CardComment,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof CardComment>;
 

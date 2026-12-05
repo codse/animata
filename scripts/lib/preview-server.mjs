@@ -1,6 +1,6 @@
 import { createReadStream, existsSync, realpathSync } from "node:fs";
 import { createServer } from "node:http";
-import { dirname, extname, relative, resolve, sep } from "node:path";
+import { extname, relative, resolve, sep } from "node:path";
 
 const MIME = {
   ".html": "text/html",
@@ -23,10 +23,11 @@ const MIME = {
   ".txt": "text/plain",
 };
 
-/** Parse pathname from a request URL; null on malformed input. */
+/** Decoded pathname from a request URL (`[[...slug]]` chunks arrive as `%5B%5B...slug%5D%5D`);
+ * null on malformed input. */
 function parseRequestPath(req) {
   try {
-    return new URL(req.url || "/", "http://127.0.0.1").pathname;
+    return decodeURIComponent(new URL(req.url || "/", "http://127.0.0.1").pathname);
   } catch {
     return null;
   }
@@ -53,13 +54,10 @@ function resolveUnderRoot(rootReal, urlPath) {
   return filePath;
 }
 
-/** Static server for `public/preview` (Storybook build). Storybook iframes need http://, not file://.
- * Falls back to the Next `public/` root so component demos that reference local assets like
- * `/music.jpg` or `/jumping-man.png` (not copied into the Storybook build) still resolve. */
-export function startPreviewServer(previewDir) {
-  const publicRoot = dirname(previewDir); // public/preview -> public
-  const previewRoot = realpathSync(resolve(previewDir));
-  const publicRootReal = realpathSync(resolve(publicRoot));
+/** Static server for a folder of plain files, such as `public/` for the self-hosted OG fonts.
+ * Pages loaded into a browser need http://, not file://. */
+export function startStaticServer(dir) {
+  const root = realpathSync(resolve(dir));
 
   return new Promise((resolvePromise) => {
     const server = createServer((req, res) => {
@@ -69,8 +67,7 @@ export function startPreviewServer(previewDir) {
         res.end("bad request");
         return;
       }
-      const filePath =
-        resolveUnderRoot(previewRoot, urlPath) ?? resolveUnderRoot(publicRootReal, urlPath);
+      const filePath = resolveUnderRoot(root, urlPath);
       if (!filePath) {
         res.writeHead(404);
         res.end("not found");

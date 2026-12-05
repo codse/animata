@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import ShiningButton from "@/animata/button/shining-button";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Button/Shining Button",
   component: ShiningButton,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof ShiningButton>;
 

@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import AnimatedBeam from "@/animata/background/animated-beam";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Background/Animated Beam",
   component: AnimatedBeam,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof AnimatedBeam>;
 

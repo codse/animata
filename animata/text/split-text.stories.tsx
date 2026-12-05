@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import SplitText from "@/animata/text/split-text";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Text/Split Text",
   component: SplitText,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof SplitText>;
 

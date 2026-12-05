@@ -1,12 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
-
 import RisoPrint from "@/animata/image/riso-print";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Image/Riso Print",
   component: RisoPrint,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
   argTypes: {
     misregistration: { control: { type: "range", min: 0, max: 8, step: 0.5 } },
     grain: { control: { type: "range", min: 0, max: 1, step: 0.01 } },

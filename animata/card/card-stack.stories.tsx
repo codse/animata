@@ -1,6 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import { ArrowRight } from "lucide-react";
-
 import CardStack, { useCardStack } from "@/animata/card/card-stack";
 import {
   CARD_STACK_MASK_IDS,
@@ -9,6 +7,7 @@ import {
   CardStackProfileLiveRegion,
   CardStackProfileMasks,
 } from "@/animata/card/card-stack-profile";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const demoCards: CardStackProfileItem[] = [
   {
@@ -75,10 +74,6 @@ function StoryLiveRegion() {
 const meta = {
   title: "Card/Card Stack",
   component: CardStack,
-  parameters: {
-    layout: "fullscreen",
-  },
-  tags: ["autodocs"],
   argTypes: {
     items: { control: false },
     depth: { control: { type: "number", min: 1, max: 3 } },

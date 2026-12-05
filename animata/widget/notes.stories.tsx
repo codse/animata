@@ -1,11 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import Notes from "@/animata/widget/notes";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Widget/Notes",
   component: Notes,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
 } satisfies Meta<typeof Notes>;
 
 export default meta;

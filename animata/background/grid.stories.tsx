@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import Grid from "@/animata/background/grid";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Background/Grid",
   component: Grid,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     children: {
       table: {

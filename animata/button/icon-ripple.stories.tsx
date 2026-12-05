@@ -1,14 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import { Mic } from "lucide-react";
 import IconRipple from "@/animata/button/icon-ripple";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Button/Icon Ripple",
   component: IconRipple,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     icon: { control: false },
   },

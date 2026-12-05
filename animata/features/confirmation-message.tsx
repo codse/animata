@@ -36,12 +36,7 @@ export default function ConfirmationMessage({
   containerClassName,
 }: ConfirmationMessageProps) {
   return (
-    <div
-      className={cn(
-        "storybook-fix group flex items-center justify-center py-24",
-        containerClassName,
-      )}
-    >
+    <div className={cn("group flex items-center justify-center py-24", containerClassName)}>
       <div
         className={cn(
           "absolute inset-0 -z-10 h-full w-full items-center bg-linear-to-r from-teal-100 to-green-300 dark:from-teal-950 dark:to-green-900",

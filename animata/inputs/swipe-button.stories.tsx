@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import SwipeButton from "@/animata/inputs/swipe-button";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Inputs/Swipe Button",
   component: SwipeButton,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof SwipeButton>;
 

@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import WaveReveal from "@/animata/text/wave-reveal";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Text/Wave Reveal",
   component: WaveReveal,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     direction: {
       control: { type: "select" },

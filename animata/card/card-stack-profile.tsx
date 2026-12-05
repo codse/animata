@@ -195,7 +195,7 @@ interface CardStackProfileCardProps {
   showMetrics?: boolean;
 }
 
-/** Profile-style card for demos and Storybook — not part of the core stack API. */
+/** Profile-style card for demos — not part of the core stack API. */
 export function CardStackProfileCard({
   item,
   index,

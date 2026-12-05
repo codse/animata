@@ -168,7 +168,7 @@ export default function InteractiveGrid({
   return (
     <div
       className={cn(
-        "storybook-fix relative h-full w-full overflow-hidden rounded-xl bg-linear-135 from-[rgb(200,215,255)] to-[rgb(214,222,255)] dark:from-[rgb(16,20,44)] dark:to-[rgb(26,30,64)]",
+        "relative h-full w-full overflow-hidden rounded-xl bg-linear-135 from-[rgb(200,215,255)] to-[rgb(214,222,255)] dark:from-[rgb(16,20,44)] dark:to-[rgb(26,30,64)]",
         className,
       )}
     >

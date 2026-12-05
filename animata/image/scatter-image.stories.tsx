@@ -1,12 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
-
 import ScatterImage from "@/animata/image/scatter-image";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Image/Scatter Image",
   component: ScatterImage,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
   argTypes: {
     gap: { control: { type: "range", min: 2, max: 16, step: 1 } },
     radius: { control: { type: "range", min: 20, max: 200, step: 5 } },

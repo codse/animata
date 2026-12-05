@@ -1,13 +1,9 @@
 import {{PlaceholderComponent}} from "@/animata/{{TypePath}}/{{Filename}}";
-import { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "{{StoryTitle}}",
   component: {{PlaceholderComponent}},
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof {{PlaceholderComponent}}>;
 

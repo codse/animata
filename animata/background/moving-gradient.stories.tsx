@@ -1,14 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import { BadgeAlert } from "lucide-react";
 import MovingGradient from "@/animata/background/moving-gradient";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Background/Moving Gradient",
   component: MovingGradient,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof MovingGradient>;
 
