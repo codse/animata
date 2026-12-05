@@ -10,7 +10,7 @@ const DISCLAIMER =
   "Disclaimer: All trademarks, logos and brand names are the property of their respective owners. All company, product and service names used in this website are for identification purposes only. Use of these names, trademarks and brands does not imply endorsement.";
 
 const attributionRowClassName =
-  "text-sm leading-none text-[color:color-mix(in_oklab,var(--footer-ink)_88%,transparent)] font-(family-name:--font-brand) ";
+  "text-sm leading-none text-[color:color-mix(in_oklab,var(--footer-ink)_88%,transparent)]";
 
 const attributionItemClassName = "inline-flex items-center gap-1.5";
 
