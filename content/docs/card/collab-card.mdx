@@ -40,7 +40,9 @@ Animation is CSS only. The host cursor loops the dashed frame. Collaborator curs
 
 With `prefers-reduced-motion: reduce`, animations stop. Cursors and bursts stay visible at rest so the card still reads offline.
 
-Defaults borrow Figma's `#0D99FF` frame and the usual violet/coral collaborator colors. Background glows use `color-mix(in oklch, …)` on the dark canvas.
+Defaults borrow Figma's `#0D99FF` frame and the usual violet/coral collaborator colors. Background glows use `color-mix(in oklch, …)` on a canvas that follows the theme: off-white in light mode, near-black in dark mode.
+
+The avatar stack draws an illustrated person on each presence color. Pass `avatars` with image URLs to show real photos instead.
 
 ## Reskinning
 
@@ -95,7 +97,10 @@ Defaults borrow Figma's `#0D99FF` frame and the usual violet/coral collaborator 
     Next to the green live dot.
   </PropsTable.Row>
   <PropsTable.Row prop="presenceColors" type="string[]" default="Figma swatches">
-    Hex fills for stack avatars, left to right.
+    Backdrop colors for stack avatars, left to right.
+  </PropsTable.Row>
+  <PropsTable.Row prop="avatars" type="string[]">
+    Image URLs for the avatar stack, left to right. Without them, each slot shows an illustrated person.
   </PropsTable.Row>
   <PropsTable.Row prop="extraCount" type="number" default="2">
     Shown as +N on the avatar stack.
@@ -104,7 +109,7 @@ Defaults borrow Figma's `#0D99FF` frame and the usual violet/coral collaborator 
     name, pill, optional pillText, and cursor per person.
   </PropsTable.Row>
   <PropsTable.Row prop="backgroundUrl" type="string">
-    Cover image; without it, dark canvas and dot grid.
+    Cover image, shown with the dark-theme text colors; without it, a themed canvas and dot grid.
   </PropsTable.Row>
   <PropsTable.Row prop="className" type="string">
     On the outer wrapper (size, radius).
@@ -118,3 +123,7 @@ Cursors and bursts are `aria-hidden`. Screen readers still get the greeting, eye
 Reduced motion turns animations off; layout stays the same.
 
 The frame is a dashed `border`, not a background image, so it holds up in forced-colors mode.
+
+## Changelog
+
+- **2026-12**: Added a light theme; the dark canvas now shows in dark mode only. The avatar stack draws illustrated people instead of flat color dots, and the new `avatars` prop takes image URLs.
