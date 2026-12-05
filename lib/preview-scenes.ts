@@ -1,7 +1,7 @@
 /**
- * Ways the component page stage can show a component besides on its own. Each category offers
- * the contexts its components are used in; a doc can replace the list with `previews` in its
- * frontmatter, and an empty list shows no control.
+ * Ways the component page stage can show a component besides on its own. Scenes are opt-in: a doc
+ * lists the ones it offers with `previews` in its frontmatter, designed around that demo's use.
+ * A category can also set a default list below; none does today.
  */
 export const PREVIEW_SCENES = [
   // The component on its own. Each category names it in its own terms.
@@ -18,12 +18,9 @@ export const PREVIEW_SCENES = [
 ] as const;
 export type PreviewScene = (typeof PREVIEW_SCENES)[number];
 
-const categoryScenes: Record<string, PreviewScene[]> = {
-  background: ["canvas", "hero", "tile", "mobile"],
-  button: ["solo", "card", "form"],
-  loading: ["solo", "card"],
-  card: ["single", "grid"],
-};
+// Category defaults, for example `button: ["solo", "card", "form"]`. Empty: no scene shows unless
+// a doc asks for it.
+const categoryScenes: Record<string, PreviewScene[]> = {};
 
 const known = new Set<string>(PREVIEW_SCENES);
 
