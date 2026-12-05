@@ -8,7 +8,7 @@
 
   <h3>Animated React components for real products.<br />Copy one in, or let your agent do it.</h3>
 
-  <p>211 free, open-source components, effects and sections built with React, Tailwind CSS and Motion.<br />
+  <p>167 free, open-source components, effects and sections built with React, Tailwind CSS and Motion.<br />
   Install with the shadcn CLI, read every page as Markdown, and own the code.</p>
 
   <p>
@@ -26,8 +26,8 @@
     </a>
     <a href="https://animata.design/components">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/components-211-000.svg?variant=secondary&size=sm&mode=dark&logo=react" />
-        <img alt="211 components" src="https://shieldcn.dev/badge/components-211-000.svg?variant=secondary&size=sm&mode=light&logo=react" />
+        <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/components-167-000.svg?variant=secondary&size=sm&mode=dark&logo=react" />
+        <img alt="167 components" src="https://shieldcn.dev/badge/components-167-000.svg?variant=secondary&size=sm&mode=light&logo=react" />
       </picture>
     </a>
     <a href="https://animata.design/llms.txt">
@@ -58,7 +58,7 @@
 ## Why Animata
 
 - **Made for apps, not only landing pages.** Dashboards, widgets, charts, inputs, navigation and
-  loading states sit next to heroes and pricing tables. The motion is there to explain what changed,
+  loading states sit next to heroes and bento grids. The motion is there to explain what changed,
   not to decorate.
 - **You own the code.** Every component is one or two plain files. No package to update, no runtime
   to learn, no lock-in. Change anything.
@@ -72,16 +72,17 @@
 
 | Group | Count | What you get |
 | --- | --- | --- |
-| [Components](https://animata.design/components) | 104 | Buttons, inputs, cards, widgets, charts, lists, navigation, overlays, loading states and carousels |
-| [Effects](https://animata.design/effects) | 81 | Text animations, image effects, backgrounds, scroll, cursor and motion |
-| [Sections](https://animata.design/sections) | 26 | Heroes, features, bento grids, pricing and FAQ |
+| [Components](https://animata.design/components) | 85 | Buttons, inputs, cards, widgets, charts, lists, navigation, overlays and loading states |
+| [Effects](https://animata.design/effects) | 75 | Text animations, image effects, backgrounds, scroll, cursor and motion |
+| [Sections](https://animata.design/sections) | 7 | Heroes, features and bento grids |
 
 Every component has a live preview and its full source on its page.
 
 ## Install in one command
 
 Pick a component on [animata.design](https://animata.design/components) and add it with the
-shadcn CLI. The registry item brings its dependencies with it.
+shadcn CLI. The registry item brings its dependencies with it. New project? Run
+`npx shadcn@latest init` first: it creates `components.json` and the `cn()` helper.
 
 ```sh
 npx shadcn@latest add https://animata.design/r/text/bold-copy.json
