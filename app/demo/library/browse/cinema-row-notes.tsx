@@ -72,7 +72,7 @@ export function CinemaRowNotes() {
         id="demo-notes-title"
         eyebrow="Recipe"
         title="Stream browse"
-        description="Apple TV-style page: gradient hero, scrolling poster rail, craft panel with two vertical still columns. TMDB posters, demo only."
+        description="Streaming-style page: gradient hero, scrolling poster rail, craft panel with two vertical still columns. TMDB posters, demo only."
       />
 
       <DemoNotes.Section id="concept" index={1} title="Concept">

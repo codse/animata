@@ -28,7 +28,7 @@ Guidelines for the SVG pictograms on `/components` — one tile per docs categor
 - **ViewBox:** `0 0 64 64`
 - **Optical center:** `(32, 32)` — balance mass around this point, not just the bounding box.
 - **Safe area:** keep meaningful ink inside ~`(8, 8)`–`(56, 56)` so the glyph survives scale on the card.
-- **Style:** stroke-first, Apple-style pictograms. Literal symbol of the category (carousel = slide + peeks, overlay = modal over page), not abstract decoration.
+- **Style:** stroke-first pictograms. Literal symbol of the category (carousel = slide + peeks, overlay = modal over page), not abstract decoration.
 
 ---
 

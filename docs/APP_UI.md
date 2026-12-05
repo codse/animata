@@ -2,7 +2,7 @@
 
 App chrome, live controls, and the controls inside published components use the same scale.
 
-User direction: never use copper, rust, bronze, or brown-orange accents. Prefer charcoal and cool neutral surfaces with blue interaction color. Use green for success and restrained red for errors. Avoid paper-folder styling for file transfers.
+Never use copper, rust, bronze, or brown-orange accents. Prefer charcoal and cool neutral surfaces with blue interaction color. Use green for success and restrained red for errors. Avoid paper-folder styling for file transfers.
 
 | Element | Specification |
 | --- | --- |
