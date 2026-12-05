@@ -1,139 +1,161 @@
-<section id="logo" align="center">
+<div align="center">
   <a href="https://animata.design/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="public/animata-logo-smil-dark.svg" />
-      <img alt="Animata Logo" src="public/animata-logo-smil.svg" width="512" height="215" />
+      <img alt="Animata" src="public/animata-logo-smil.svg" width="360" />
     </picture>
   </a>
-  <section>
+
+  <h3>Animated React components for real products.<br />Copy one in, or let your agent do it.</h3>
+
+  <p>211 free, open-source components, effects and sections built with React, Tailwind CSS and Motion.<br />
+  Install with the shadcn CLI, read every page as Markdown, and own the code.</p>
+
+  <p>
+    <a href="https://github.com/codse/animata/stargazers">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/codse/animata/stars.svg?variant=secondary&size=sm&mode=dark" />
+        <img alt="GitHub stars" src="https://shieldcn.dev/github/codse/animata/stars.svg?variant=secondary&size=sm&mode=light" />
+      </picture>
+    </a>
+    <a href="https://github.com/codse/animata/blob/main/LICENSE.md">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/codse/animata/license.svg?variant=secondary&size=sm&mode=dark" />
+        <img alt="MIT license" src="https://shieldcn.dev/github/codse/animata/license.svg?variant=secondary&size=sm&mode=light" />
+      </picture>
+    </a>
+    <a href="https://animata.design/components">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/components-211-000.svg?variant=secondary&size=sm&mode=dark&logo=react" />
+        <img alt="211 components" src="https://shieldcn.dev/badge/components-211-000.svg?variant=secondary&size=sm&mode=light&logo=react" />
+      </picture>
+    </a>
+    <a href="https://animata.design/llms.txt">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/agents-llms.txt-000.svg?variant=secondary&size=sm&mode=dark&logo=markdown" />
+        <img alt="llms.txt for agents" src="https://shieldcn.dev/badge/agents-llms.txt-000.svg?variant=secondary&size=sm&mode=light&logo=markdown" />
+      </picture>
+    </a>
     <a href="https://discord.gg/STYEh3UW">
-      <img src="https://img.shields.io/badge/discord-join-7289DA.svg?logo=discord&longCache=true&style=flat" />
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/discord/members/STYEh3UW.svg?variant=secondary&size=sm&mode=dark" />
+        <img alt="Discord" src="https://shieldcn.dev/discord/members/STYEh3UW.svg?variant=secondary&size=sm&mode=light" />
+      </picture>
     </a>
-  </section>
-  <p>Handcrafted ✍️ interaction animations and visual effects sourced from across the internet 🛜, ready for you to copy and paste into your project seamlessly.</p>
-  <section id="padges" margin="50">
-    <h3>Built with</h3>
-    <a href="https://nextjs.org/?ref=animata.design">
-      <img alt="Next.js" src="https://img.shields.io/badge/Next.js-000?logo=nextdotjs&logoColor=fff&style=for-the-badge"/>
-    </a>
-    <a href="https://reactjs.org/?ref=animata.design">
-      <img alt="React.js" src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB"/>
-    </a>
-    <a href="https://tailwindcss.com/?ref=animata.design">
-      <img alt="Tailwind" src="https://img.shields.io/badge/Tailwind_CSS-0b1120?style=for-the-badge&logo=tailwind-css&logoColor=38bdf8"/>
-    </a>
-    <a href="https://www.framer.com/motion/?ref=animata.design">
-      <img alt="Framer Motion" src="https://img.shields.io/badge/Framer-1a1a1a?style=for-the-badge&logo=framer&logoColor=white"/>
-    </a>
-    <a href="https://www.typescriptlang.org/?ref=animata.design">
-      <img alt="Typescript" src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white"/>
-    </a>
-    <a href="https://vercel.com/?ref=animata.design">
-      <img alt="Vercel" src="https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white"/>
-    </a>
-  </section>
-</section>
-<br>
+  </p>
 
-### Table of Contents
-1. [Introduction](#introduction)
-   - [What is Animata?](#what-is-animata)
-   - [What is not Animata?](#what-is-not-animata)
-2. [Getting Started](#getting-started)
-   - [Requirements](#requirements)
-   - [Setup Instructions](#setup-instructions)
-     - [Folder Structure (Recommended)](#folder-structure-recommended)
-     - [Install Dependencies](#install-dependencies)
-     - [Create Utility Functions](#create-utility-functions)
-3. [Contributing](#contributing)
-4. [Authors](#authors)
-5. [License](#license)
-   
-## Introduction
+  <p>
+    <a href="https://animata.design/components"><b>Browse the library</b></a> ·
+    <a href="https://animata.design/docs/setup">Get started</a> ·
+    <a href="#install-in-one-command">Install</a> ·
+    <a href="#built-for-agents">For agents</a> ·
+    <a href="https://animata.design/docs/changelog">Changelog</a>
+  </p>
+</div>
 
-### What is Animata?
-Welcome to Animata, a free and open-source collection of hand-crafted animations, effects, and interactions that you can seamlessly integrate into your project with a simple copy and paste. The animations are built using TailwindCSS and React.js, so they can be easily customized to fit your project's design.
+<br />
 
-### What is not Animata?
-Animata is not a full-fledged UI library like Material-UI or Chakra-UI. It is a collection of animations and effects that you can use to enhance your project's design. You can also use Animata alongside other UI libraries or design systems (you will need to set up TailwindCSS for this).
+## Why Animata
 
-## Getting Started
-You don't need to install it as a dependency instead you can simply copy and paste the code, as shadcn/ui, into your project. However, you still need to install the other dependency that the code needs.
+- **Made for apps, not only landing pages.** Dashboards, widgets, charts, inputs, navigation and
+  loading states sit next to heroes and pricing tables. The motion is there to explain what changed,
+  not to decorate.
+- **You own the code.** Every component is one or two plain files. No package to update, no runtime
+  to learn, no lock-in. Change anything.
+- **Agent-ready.** Every page is published as Markdown, the whole library is in `llms.txt`, and every
+  component is a shadcn registry item. Point your coding agent at a URL and it installs the right
+  files with the right dependencies.
+- **Light and dark, out of the box.** Components follow your theme tokens, so they look at home in
+  your product on day one.
 
-### Requirements
-- [TailwindCSS](https://tailwindcss.com/docs/installation): For styling.
-- [Framer Motion](https://www.framer.com/motion/) (Optional): For complex animations.
-- [Lucide Icons](https://lucide.dev/) or [Radix Icons](https://www.radix-ui.com/icons) (Optional): Use for icons, or replace with any other icon library or SVGs.
+## What's inside
 
-### Setup Instructions
-#### Folder Structure (Recommended)
+| Group | Count | What you get |
+| --- | --- | --- |
+| [Components](https://animata.design/components) | 104 | Buttons, inputs, cards, widgets, charts, lists, navigation, overlays, loading states and carousels |
+| [Effects](https://animata.design/effects) | 81 | Text animations, image effects, backgrounds, scroll, cursor and motion |
+| [Sections](https://animata.design/sections) | 26 | Heroes, features, bento grids, pricing and FAQ |
 
-```bash
-/
-  /components
-  /ui
-```
+Every component has a live preview and its full source on its page.
 
-where `/` is the root of your project, `/components` is where you keep your components and the project has been set up using paths in the `tsconfig.json` file.
+## Install in one command
 
-```json
-{
-  "compilerOptions": {
-    "baseUrl": ".",
-    "paths": {
-      "@/*": ["./*"]
-    }
-  }
-}
-```
-#### Install Dependencies
-Install the required dependencies, if you haven't already:
+Pick a component on [animata.design](https://animata.design/components) and add it with the
+shadcn CLI. The registry item brings its dependencies with it.
 
 ```sh
-npm install tailwind-merge clsx lucide-react tailwindcss-animate
+npx shadcn@latest add https://animata.design/r/text/bold-copy.json
 ```
 
-Add `tailwindcss-animate` to plugins in `tailwind.config.js` file:
+Every component follows the same URL: `https://animata.design/r/{category}/{name}.json`.
 
-```js
-module.exports = {
-  plugins: [require("tailwindcss-animate")],
-};
+Prefer to paste? Each page has the source and the exact `npm install` line. The
+[setup guide](https://animata.design/docs/setup) covers the `cn()` helper and the folder layout the
+code expects.
+
+**Requirements:** React, [Tailwind CSS v4](https://tailwindcss.com/docs/installation), and
+[Motion](https://motion.dev/) for the components that use it. Icons come from
+[Lucide](https://lucide.dev/), and any icon set works.
+
+## Built for agents
+
+Animata is written to be read by people and by coding agents.
+
+| Resource | URL |
+| --- | --- |
+| Index of every component | [`animata.design/llms.txt`](https://animata.design/llms.txt) |
+| The whole library in one file | [`animata.design/llms-full.txt`](https://animata.design/llms-full.txt) |
+| Any docs page as Markdown | `https://animata.design/docs/{category}/{name}.md` |
+| Installable registry item | `https://animata.design/r/{category}/{name}.json` |
+
+Give your agent a prompt like this:
+
+```text
+Read https://animata.design/llms.txt, pick a loading state that fits our dashboard,
+and install it with the shadcn CLI.
 ```
 
-### Create Utility Functions
-Create utils.ts file in the libs folder and paste the following code:
+Each component page also has a copy menu: copy the page as Markdown, copy the install command, or
+open the component straight in your AI assistant.
 
-```ts
-import { type ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
- 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
-```
+## Built with
 
-#### NOTE
-1. If you see something that has been imported but not mentioned in the documentation, then it is a dependency you need to install. If it starts with @/ then it is Animata's component else it is an external dependency. In such a case, you can submit a PR to update the documentation.
-2. If something is not working, the docs probably miss the tailwind.config.js updates. You can look for the entries that have been added to the tailwind.config.js in Animata's source code. You can create an issue or submit a PR to update the documentation.
+<p>
+  <a href="https://nextjs.org/"><img alt="Next.js 16" src="https://shieldcn.dev/badge/Next.js-16-000.svg?variant=outline&size=sm&logo=nextdotjs" /></a>
+  <a href="https://react.dev/"><img alt="React 19" src="https://shieldcn.dev/badge/React-19-000.svg?variant=outline&size=sm&logo=react" /></a>
+  <a href="https://tailwindcss.com/"><img alt="Tailwind CSS v4" src="https://shieldcn.dev/badge/Tailwind_CSS-v4-000.svg?variant=outline&size=sm&logo=tailwindcss" /></a>
+  <a href="https://motion.dev/"><img alt="Motion" src="https://shieldcn.dev/badge/Motion-12-000.svg?variant=outline&size=sm&logo=framer" /></a>
+  <a href="https://www.typescriptlang.org/"><img alt="TypeScript" src="https://shieldcn.dev/badge/TypeScript-5-000.svg?variant=outline&size=sm&logo=typescript" /></a>
+  <a href="https://ui.shadcn.com/docs/registry"><img alt="shadcn registry" src="https://shieldcn.dev/badge/shadcn-registry-000.svg?variant=outline&size=sm&logo=shadcnui" /></a>
+</p>
 
 ## Contributing
 
-Contributions to Animata are always welcome!
+New components, fixes and better demos are all welcome. Start with the
+[contributing guide](https://animata.design/docs/contributing), then run the site and Storybook
+locally:
 
-- 📥 Pull requests and 🌟 Stars are always welcome.
-- Read our [contributing guide](https://animata.design/docs/contributing) to get started,
-  or find us on [Discord](https://discord.gg/STYEh3UW), we will take the time to guide you.
+```sh
+pnpm install
+pnpm dev
+```
 
-## Authors
-Heartfelt gratitude goes to each of you for your amazing contributions to this project. Your hard work, creativity, and dedication have been nothing short of incredible. Whether it was coding, debugging, testing, or sharing ideas, every effort made a significant difference.
+Questions or ideas? Join us on [Discord](https://discord.gg/STYEh3UW). If Animata saves you time,
+a [star](https://github.com/codse/animata/stargazers) helps other people find it.
 
-<section id="#Authors"
-  <a href="https://github.com/codse/animata/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=codse/animata&max=100"/>
-  </a>
-</section>
+<a href="https://github.com/codse/animata/graphs/contributors">
+  <img alt="Contributors" src="https://shieldcn.dev/contributors/codse/animata.svg?title=false&preset=transparent&border=false" />
+</a>
+
+## Made by codse
+
+Animata is built and maintained by [codse](https://codse.com), a product studio. We design and build
+web and mobile apps, SaaS products, dashboards and full-stack systems that scale, and we review and
+fix AI-generated code before it ships.
+
+**Need a team for your next product?** [Talk to codse](https://codse.com).
 
 ## License
 
-This project is licensed under the MIT License. see the [LICENSE](https://github.com/codse/animata/blob/main/LICENSE.md) file for details.
+MIT. See [LICENSE](https://github.com/codse/animata/blob/main/LICENSE.md). Use it in personal and
+commercial projects.
