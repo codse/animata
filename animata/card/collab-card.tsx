@@ -219,6 +219,8 @@ export default function CollabCard({
         "bg-[#f6f6f8] text-zinc-900 shadow-lg ring-1 ring-black/5",
         "dark:bg-[#111114] dark:text-white dark:ring-white/10",
         "@container",
+        // A cover image keeps the light-on-dark text in both themes.
+        backgroundUrl && "dark",
         className,
       )}
       style={

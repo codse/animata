@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -88,6 +88,8 @@ export default function ShootingStars({
   const dims = useRef({ w: 0, h: 0 });
   const nextId = useRef(0);
   const [stars, setStars] = useState<Star[]>([]);
+  // Per-instance gradient ids, so two skies on one page keep their own colors.
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const [dots, setDots] = useState<Dot[]>([]);
 
   useEffect(() => {
@@ -168,12 +170,12 @@ export default function ShootingStars({
         <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
           <defs>
             {(["ss-main", "ss-blue", "ss-violet"] as const).map((id) => (
-              <linearGradient key={id} id={id} x1="0" y1="0" x2="1" y2="0">
+              <linearGradient key={id} id={`${uid}-${id}`} x1="0" y1="0" x2="1" y2="0">
                 <stop offset="0%" style={{ stopColor: `var(--${id})`, stopOpacity: 0 }} />
                 <stop offset="100%" style={{ stopColor: `var(--${id})`, stopOpacity: 1 }} />
               </linearGradient>
             ))}
-            <radialGradient id="ss-glow">
+            <radialGradient id={`${uid}-ss-glow`}>
               <stop
                 offset="0%"
                 style={{ stopColor: "var(--ss-head)", stopOpacity: "var(--ss-glow-o)" }}
@@ -219,10 +221,15 @@ export default function ShootingStars({
                     width={s.len}
                     height={s.width}
                     rx={s.width / 2}
-                    fill={`url(#${s.grad})`}
+                    fill={`url(#${uid}-${s.grad})`}
                   />
                   {/* soft glow + bright core at the head — pure paint, no filter */}
-                  <circle cx={0} cy={0} r={Math.max(5, s.width * 3.5)} fill="url(#ss-glow)" />
+                  <circle
+                    cx={0}
+                    cy={0}
+                    r={Math.max(5, s.width * 3.5)}
+                    fill={`url(#${uid}-ss-glow)`}
+                  />
                   <circle cx={0} cy={0} r={Math.max(1.4, s.width * 1.05)} fill="var(--ss-head)" />
                 </g>
               </g>

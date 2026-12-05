@@ -74,7 +74,7 @@ and install it with the shadcn CLI.
 **Rules for agents**
 
 - There is no npm package. Never run `npm install animata`; install with the registry URL.
-- Only URLs listed in `llms.txt` exist. Do not guess component names.
+- Only components listed in `llms.txt` exist. Build page and registry URLs from those names; do not guess names.
 - Files land under your `components` alias and import `cn()` from `@/lib/utils`.
 - Animated components import from `motion/react`, not `framer-motion`.
 
