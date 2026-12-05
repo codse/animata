@@ -8,13 +8,10 @@ import { ComponentPager } from "@/components/component-pager";
 import { useGalleryFilters } from "@/components/gallery-filters";
 import { GallerySort } from "@/components/gallery-sort";
 import { GitHubStarLink } from "@/components/github-star-link";
-import {
-  LibraryLink as Link,
-  preloadPage,
-  useShellPathname,
-} from "@/components/library-transitions";
+import { LibraryLink as Link, useShellPathname } from "@/components/library-transitions";
 import { siteConfig } from "@/config/site";
 import type { LibraryCollection } from "@/lib/component-taxonomy";
+import { preloadPage } from "@/lib/preload-page";
 
 /** A step in the top bar's trail; the last one is the page itself and is never a link. */
 type Crumb = {

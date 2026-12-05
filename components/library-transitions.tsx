@@ -12,7 +12,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { galleryFilterActions } from "@/components/gallery-filters";
-import { publishedStoryLoaders } from "@/lib/generated/published-loaders";
+import { preloadPage } from "@/lib/preload-page";
 
 /**
  * Navigation answers on the click: the sidebar selection and the top bar move to the next page at
@@ -56,13 +56,6 @@ function endLeaving() {
   clearTimeout(leavingTimer);
   clearTimeout(leavingDelay);
   delete document.documentElement.dataset.libraryLeaving;
-}
-
-/** Fetch a page ahead, and on a component page its demo's code, so both show on the click. */
-export function preloadPage(router: ReturnType<typeof useRouter>, href: string) {
-  router.prefetch(href);
-  const component = href.match(/^\/docs\/([^/?#]+\/[^/?#]+)$/)?.[1];
-  if (component) publishedStoryLoaders[component]?.().catch(() => {});
 }
 
 /**
