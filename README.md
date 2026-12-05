@@ -45,124 +45,14 @@ npx shadcn@latest add https://animata.design/r/graphs/ring-chart.json
 
 <br />
 
-<table>
-  <tr>
-    <td align="center" width="25%">
-      <a href="https://animata.design/docs/widget/flight-widget">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/widget-flight-widget--primary.dark.a21f1b22ec1c0023.webp" />
-          <img alt="Flight widget" src="https://assets.animata.design/previews/widget-flight-widget--primary.light.a21f1b22ec1c0023.webp" width="100%" />
-        </picture>
-      </a>
-      <br /><sub>Flight widget</sub>
-    </td>
-    <td align="center" width="25%">
-      <a href="https://animata.design/docs/graphs/ring-chart">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/graphs-ring-chart--primary.dark.de475c5eda37ff98.webp" />
-          <img alt="Ring chart" src="https://assets.animata.design/previews/graphs-ring-chart--primary.light.de475c5eda37ff98.webp" width="100%" />
-        </picture>
-      </a>
-      <br /><sub>Ring chart</sub>
-    </td>
-    <td align="center" width="25%">
-      <a href="https://animata.design/docs/widget/music-widget">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/widget-music-widget--primary.dark.44113a6b0d2208fb.webp" />
-          <img alt="Music widget" src="https://assets.animata.design/previews/widget-music-widget--primary.light.44113a6b0d2208fb.webp" width="100%" />
-        </picture>
-      </a>
-      <br /><sub>Music widget</sub>
-    </td>
-    <td align="center" width="25%">
-      <a href="https://animata.design/docs/navigation/fluid-tabs">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/navigation-fluid-tabs--primary.dark.9922cc0b32979c83.webp" />
-          <img alt="Fluid tabs" src="https://assets.animata.design/previews/navigation-fluid-tabs--primary.light.9922cc0b32979c83.webp" width="100%" />
-        </picture>
-      </a>
-      <br /><sub>Fluid tabs</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="25%">
-      <a href="https://animata.design/docs/image/halftone-image">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/image-halftone-image--primary.dark.b7427a04bfc16cbb.webp" />
-          <img alt="Halftone image" src="https://assets.animata.design/previews/image-halftone-image--primary.light.b7427a04bfc16cbb.webp" width="100%" />
-        </picture>
-      </a>
-      <br /><sub>Halftone image</sub>
-    </td>
-    <td align="center" width="25%">
-      <a href="https://animata.design/docs/list/transaction-list">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/list-transaction-list--primary.dark.bffed8681a2bf1b4.webp" />
-          <img alt="Transaction list" src="https://assets.animata.design/previews/list-transaction-list--primary.light.bffed8681a2bf1b4.webp" width="100%" />
-        </picture>
-      </a>
-      <br /><sub>Transaction list</sub>
-    </td>
-    <td align="center" width="25%">
-      <a href="https://animata.design/docs/card/card-stack">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/card-card-stack--primary.dark.a45030918a8184c5.webp" />
-          <img alt="Card stack" src="https://assets.animata.design/previews/card-card-stack--primary.light.a45030918a8184c5.webp" width="100%" />
-        </picture>
-      </a>
-      <br /><sub>Card stack</sub>
-    </td>
-    <td align="center" width="25%">
-      <a href="https://animata.design/docs/widget/sleep-tracker">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/widget-sleep-tracker--primary.dark.2f2681fac2f90aa7.webp" />
-          <img alt="Sleep tracker" src="https://assets.animata.design/previews/widget-sleep-tracker--primary.light.2f2681fac2f90aa7.webp" width="100%" />
-        </picture>
-      </a>
-      <br /><sub>Sleep tracker</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="25%">
-      <a href="https://animata.design/docs/image/dither-image">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/image-dither-image--primary.dark.4a2d1c0f18463d0b.webp" />
-          <img alt="Dither image" src="https://assets.animata.design/previews/image-dither-image--primary.light.4a2d1c0f18463d0b.webp" width="100%" />
-        </picture>
-      </a>
-      <br /><sub>Dither image</sub>
-    </td>
-    <td align="center" width="25%">
-      <a href="https://animata.design/docs/loading/vertical-tiles">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/loading-vertical-tiles--primary.dark.d03d94cb47528c95.webp" />
-          <img alt="Vertical tiles" src="https://assets.animata.design/previews/loading-vertical-tiles--primary.light.d03d94cb47528c95.webp" width="100%" />
-        </picture>
-      </a>
-      <br /><sub>Vertical tiles</sub>
-    </td>
-    <td align="center" width="25%">
-      <a href="https://animata.design/docs/background/shooting-stars">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/background-shooting-stars--primary.dark.5782bb139094a191.webp" />
-          <img alt="Shooting stars" src="https://assets.animata.design/previews/background-shooting-stars--primary.light.5782bb139094a191.webp" width="100%" />
-        </picture>
-      </a>
-      <br /><sub>Shooting stars</sub>
-    </td>
-    <td align="center" width="25%">
-      <a href="https://animata.design/docs/hero/shape-shifter">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/previews/hero-shape-shifter--primary.dark.c3793ec43ec17b13.webp" />
-          <img alt="Shape shifter" src="https://assets.animata.design/previews/hero-shape-shifter--primary.light.c3793ec43ec17b13.webp" width="100%" />
-        </picture>
-      </a>
-      <br /><sub>Shape shifter</sub>
-    </td>
-  </tr>
-</table>
+<a href="https://animata.design/components">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.webp" />
+    <img alt="A grid of Animata components: cards, backgrounds, image effects, text effects, buttons and widgets" src=".github/readme/banner-light.webp" width="100%" />
+  </picture>
+</a>
 
-<p align="center"><sub>Every tile opens the component. Light and dark follow your GitHub theme.
+<p align="center"><sub>Click the grid to browse every component. Light and dark follow your GitHub theme.
 <a href="https://github.com/codse/animata/stargazers">Star the repo</a> to get new components as they ship.</sub></p>
 
 ## Built for agents
