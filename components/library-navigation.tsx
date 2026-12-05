@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { DEMO_GROUPS, libraryDemoHref } from "@/app/demo/demos";
 import { CommandMenu } from "@/components/command-menu";
@@ -269,6 +270,29 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
   useEffect(() => {
     if (!isMobile) setOpen(false);
   }, [isMobile]);
+  // A phone has no hover to load pages ahead, so the open drawer loads the links in view, and
+  // the ones scrolled or expanded into view, before a tap. Page data only: demos load on the tap.
+  const router = useRouter();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Re-observe when a category opens.
+  useEffect(() => {
+    if (!isMobile || !open || !navigationElement) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const href = (entry.target as HTMLAnchorElement).getAttribute("href");
+          if (href?.startsWith("/")) router.prefetch(href);
+          observer.unobserve(entry.target);
+        }
+      },
+      { root: navigationElement },
+    );
+    for (const link of navigationElement.querySelectorAll(
+      ".sidebar-items:not([inert]) a, .sidebar-link",
+    ))
+      observer.observe(link);
+    return () => observer.disconnect();
+  }, [isMobile, open, navigationElement, router, openSections]);
   // One selected row at a time: a selected category takes over from the top-level link.
   const componentsActive = pathname === "/components" && !activeSection;
   const navigation = (
