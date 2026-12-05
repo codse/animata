@@ -36,10 +36,10 @@
         <img alt="llms.txt for agents" src="https://shieldcn.dev/badge/agents-llms.txt-000.svg?variant=secondary&size=sm&mode=light&logo=markdown" />
       </picture>
     </a>
-    <a href="https://discord.gg/STYEh3UW">
+    <a href="https://discord.gg/7wf528yXPq">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/discord/members/STYEh3UW.svg?variant=secondary&size=sm&mode=dark" />
-        <img alt="Discord" src="https://shieldcn.dev/discord/members/STYEh3UW.svg?variant=secondary&size=sm&mode=light" />
+        <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/discord/members/7wf528yXPq.svg?variant=secondary&size=sm&mode=dark" />
+        <img alt="Discord" src="https://shieldcn.dev/discord/members/7wf528yXPq.svg?variant=secondary&size=sm&mode=light" />
       </picture>
     </a>
   </p>
@@ -140,7 +140,7 @@ pnpm install
 pnpm dev
 ```
 
-Questions or ideas? Join us on [Discord](https://discord.gg/STYEh3UW). If Animata saves you time,
+Questions or ideas? Join us on [Discord](https://discord.gg/7wf528yXPq). If Animata saves you time,
 a [star](https://github.com/codse/animata/stargazers) helps other people find it.
 
 <a href="https://github.com/codse/animata/graphs/contributors">
