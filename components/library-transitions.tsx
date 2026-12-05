@@ -20,7 +20,6 @@ import { preloadPage } from "@/lib/preload-page";
  * LEAVING_DELAY dims it. The next page fades in when it commits. Keyboard navigation stays
  * instant.
  */
-let leavingTimer: ReturnType<typeof setTimeout> | undefined;
 let leavingDelay: ReturnType<typeof setTimeout> | undefined;
 const LEAVING_DELAY = 120;
 const BROWSE_PATH = /^\/(components\/?)?$/;
@@ -53,7 +52,6 @@ export function useShellPathname() {
 }
 
 function endLeaving() {
-  clearTimeout(leavingTimer);
   clearTimeout(leavingDelay);
   delete document.documentElement.dataset.libraryLeaving;
 }
@@ -104,17 +102,19 @@ export function LibraryLink({
         });
         if (prevented || typeof href !== "string") return;
         const target = new URL(href, window.location.href);
-        if (target.pathname === window.location.pathname) return;
+        if (target.pathname === window.location.pathname) {
+          // Back to the page on screen before another one arrived: the shell follows it.
+          setPendingPath(undefined);
+          endLeaving();
+          return;
+        }
         if (BROWSE_PATH.test(target.pathname)) galleryFilterActions.prime(target);
         setPendingPath(target.pathname);
         const root = document.documentElement;
         root.dataset.libraryNavigated = "";
+        // A slow page keeps the shell on its destination until it commits. A failed load falls
+        // back to a full page load, and back/forward commits a route, so either resets this.
         endLeaving();
-        // A navigation that never commits must not leave the shell on the wrong page.
-        leavingTimer = setTimeout(() => {
-          setPendingPath(undefined);
-          endLeaving();
-        }, 4000);
         if (
           root.dataset.libraryInput === "keyboard" ||
           window.matchMedia("(prefers-reduced-motion: reduce)").matches
