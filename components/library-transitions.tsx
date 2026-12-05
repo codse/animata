@@ -1,7 +1,7 @@
 "use client";
 
 import NextLink from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   type ComponentProps,
   type ReactNode,
@@ -9,45 +9,127 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { galleryFilterActions } from "@/components/gallery-filters";
+import { preloadPage } from "@/lib/preload-page";
 
 /**
- * Pointer navigation fades through: the click starts the route at once, the current page content
- * fades out while it loads, and the next page fades in, so the scroll reset is never seen. Keyboard navigation stays
+ * Navigation answers on the click: the sidebar selection and the top bar move to the next page at
+ * once, and the current page stays put while the next one loads. Only a load slower than
+ * LEAVING_DELAY dims it. The next page fades in when it commits. Keyboard navigation stays
  * instant.
  */
-let leavingTimer: ReturnType<typeof setTimeout> | undefined;
+let leavingDelay: ReturnType<typeof setTimeout> | undefined;
+const LEAVING_DELAY = 120;
 const BROWSE_PATH = /^\/(components\/?)?$/;
 
-export function LibraryLink({ onNavigate, href, ...props }: ComponentProps<typeof NextLink>) {
+/** The path being navigated to, from the click until the next page commits. */
+let pendingPath: string | undefined;
+const pendingListeners = new Set<() => void>();
+function setPendingPath(path: string | undefined) {
+  if (pendingPath === path) return;
+  pendingPath = path;
+  for (const listener of pendingListeners) listener();
+}
+function subscribePending(listener: () => void) {
+  pendingListeners.add(listener);
+  return () => pendingListeners.delete(listener);
+}
+
+/**
+ * The page the shell should show as current: the link just clicked while it loads, else the
+ * route on screen. The shell answers the click before the page content arrives.
+ */
+export function useShellPathname() {
+  const pathname = usePathname();
+  const pending = useSyncExternalStore(
+    subscribePending,
+    () => pendingPath,
+    () => undefined,
+  );
+  return pending ?? pathname;
+}
+
+function endLeaving() {
+  clearTimeout(leavingDelay);
+  delete document.documentElement.dataset.libraryLeaving;
+}
+
+/**
+ * Pages are fetched on intent (pointer over, focus, touch) instead of whenever a link scrolls
+ * into view, so a page full of links doesn't queue every page behind the one clicked. Pass
+ * `prefetch` to opt back into Next's own prefetching.
+ */
+export function LibraryLink({
+  onNavigate,
+  href,
+  prefetch,
+  ...props
+}: ComponentProps<typeof NextLink>) {
+  const router = useRouter();
+  const intent = () => {
+    if (prefetch === undefined && typeof href === "string") preloadPage(router, href);
+  };
   return (
     <NextLink
       {...props}
       href={href}
+      prefetch={prefetch ?? false}
+      onPointerEnter={(event) => {
+        intent();
+        props.onPointerEnter?.(event);
+      }}
+      onFocus={(event) => {
+        intent();
+        props.onFocus?.(event);
+      }}
+      onTouchStart={(event) => {
+        intent();
+        props.onTouchStart?.(event);
+      }}
       onClick={(event) => {
         document.documentElement.dataset.libraryInput = event.detail > 0 ? "pointer" : "keyboard";
         props.onClick?.(event);
       }}
       onNavigate={(event) => {
-        onNavigate?.(event);
+        let prevented = false;
+        onNavigate?.({
+          preventDefault: () => {
+            prevented = true;
+            event.preventDefault();
+          },
+        });
+        if (prevented) {
+          // Handled in place (a browse filter on the page on screen): the shell stays on this page.
+          setPendingPath(undefined);
+          endLeaving();
+          return;
+        }
         if (typeof href !== "string") return;
         const target = new URL(href, window.location.href);
-        if (target.pathname === window.location.pathname) return;
+        if (target.pathname === window.location.pathname) {
+          // Back to the page on screen before another one arrived: the shell follows it.
+          setPendingPath(undefined);
+          endLeaving();
+          return;
+        }
         if (BROWSE_PATH.test(target.pathname)) galleryFilterActions.prime(target);
+        setPendingPath(target.pathname);
         const root = document.documentElement;
         root.dataset.libraryNavigated = "";
+        // A slow page keeps the shell on its destination until it commits. A failed load falls
+        // back to a full page load, and back/forward commits a route, so either resets this.
+        endLeaving();
         if (
           root.dataset.libraryInput === "keyboard" ||
           window.matchMedia("(prefers-reduced-motion: reduce)").matches
         )
           return;
-        // The route starts on the click. The current page fades out while the next one loads,
-        // so the fade never holds back the navigation it covers.
-        root.dataset.libraryLeaving = "";
-        clearTimeout(leavingTimer);
-        // A navigation that never commits must not leave the page hidden.
-        leavingTimer = setTimeout(() => delete root.dataset.libraryLeaving, 2000);
+        // A page that arrives quickly replaces this one with no dimming in between.
+        leavingDelay = setTimeout(() => {
+          root.dataset.libraryLeaving = "";
+        }, LEAVING_DELAY);
       }}
     />
   );
@@ -150,6 +232,12 @@ export function LibraryRoute({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   // Moving between demos keeps one frame, so the demo frame is never torn down and reloaded.
   const key = pathname.startsWith("/demos/") ? "/demos" : pathname;
+  // The route committed (also between demos, which keep one frame): the shell follows it again.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Runs on each committed route.
+  useLayoutEffect(() => {
+    endLeaving();
+    setPendingPath(undefined);
+  }, [pathname]);
   return <RouteFrame key={key}>{children}</RouteFrame>;
 }
 
@@ -161,11 +249,6 @@ function RouteFrame({ children }: { children: ReactNode }) {
     const { libraryNavigated, libraryInput } = document.documentElement.dataset;
     return libraryNavigated !== undefined && libraryInput !== "keyboard";
   });
-  // The next page is in: end the exit before it paints.
-  useLayoutEffect(() => {
-    clearTimeout(leavingTimer);
-    delete document.documentElement.dataset.libraryLeaving;
-  }, []);
   return (
     // The page area is a size container named "page": content lays out by its own width, which
     // changes with the sidebar, not by the viewport.

@@ -8,9 +8,10 @@ import { ComponentPager } from "@/components/component-pager";
 import { useGalleryFilters } from "@/components/gallery-filters";
 import { GallerySort } from "@/components/gallery-sort";
 import { GitHubStarLink } from "@/components/github-star-link";
-import { LibraryLink as Link } from "@/components/library-transitions";
+import { LibraryLink as Link, useShellPathname } from "@/components/library-transitions";
 import { siteConfig } from "@/config/site";
 import type { LibraryCollection } from "@/lib/component-taxonomy";
+import { preloadPage } from "@/lib/preload-page";
 
 /** A step in the top bar's trail; the last one is the page itself and is never a link. */
 type Crumb = {
@@ -86,7 +87,8 @@ export function useLibraryItems() {
 
 function useCurrent() {
   const items = use(ChromeContext);
-  const pathname = usePathname().replace(/\/$/, "");
+  // Follows the click: the trail and the pager move to the next page before it arrives.
+  const pathname = useShellPathname().replace(/\/$/, "");
   return useMemo(() => {
     const index = items.findIndex((item) => item.href === pathname);
     return { items, index, item: items[index] };
@@ -98,7 +100,7 @@ function useCrumbs(): { crumbs: Crumb[]; gallery?: boolean } {
   const { item } = useCurrent();
   const collections = use(CollectionsContext);
   const titles = use(TitlesContext);
-  const pathname = usePathname().replace(/\/$/, "") || "/";
+  const pathname = useShellPathname().replace(/\/$/, "") || "/";
   const filters = useGalleryFilters();
   return useMemo(() => {
     // Groups and categories carry their counts wherever they appear in the trail.
@@ -243,7 +245,7 @@ export function ComponentPagerBar() {
   const nextHref = item ? items[index + 1]?.href : undefined;
   // Back and Next are the likeliest next pages; fetch them now so paging is instant.
   useEffect(() => {
-    for (const href of [nextHref, previousHref]) if (href) router.prefetch(href);
+    for (const href of [nextHref, previousHref]) if (href) preloadPage(router, href);
   }, [router, nextHref, previousHref]);
   if (!item) return null;
   const pick = (entry?: ChromeItem) => entry && { title: entry.title, href: entry.href };

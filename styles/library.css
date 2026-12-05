@@ -2154,7 +2154,28 @@ html[data-browse-query] .collection {
   line-height: 14px;
   color: hsl(var(--muted-foreground));
 }
-.pager-label span {
+/* The shortcut beside Previous and Next, for pointer users to discover. */
+.pager-key {
+  display: inline-block;
+  min-width: 16px;
+  height: 15px;
+  margin-inline: 2px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: hsl(var(--raised));
+  color: hsl(var(--foreground) / 0.7);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 15px;
+  text-align: center;
+  vertical-align: 1px;
+}
+@media (hover: none), (pointer: coarse) {
+  .pager-key {
+    display: none;
+  }
+}
+.pager-label > span {
   overflow: hidden;
   font-size: 14px;
   font-weight: 500;
