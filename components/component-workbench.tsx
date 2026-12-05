@@ -123,13 +123,21 @@ export function ComponentWorkbench({
           </div>
           <div className="workbench-sponsor">
             {sponsorInRail === false && (
-              <CarbonAds format="classic" fallback={<HouseAd source="component_house_ad" />} />
+              <CarbonAds
+                placement="component"
+                format="classic"
+                fallback={<HouseAd source="component_house_ad" />}
+              />
             )}
           </div>
         </header>
         <aside ref={railRef} className="workbench-rail" aria-label="Sponsor">
           {sponsorInRail && (
-            <CarbonAds format="cover" fallback={<HouseAd source="component_rail_house_ad" />} />
+            <CarbonAds
+              placement="component_rail"
+              format="cover"
+              fallback={<HouseAd source="component_rail_house_ad" />}
+            />
           )}
         </aside>
         <StageProvider

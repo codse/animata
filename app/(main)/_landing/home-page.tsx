@@ -68,7 +68,11 @@ function Hero() {
         {/* Above the fold, in the same fixed box as the component pages, so the hero never
             jumps when the ad loads, fails, or comes back a different size. */}
         <div className="workbench-sponsor mx-auto mt-10 text-left">
-          <CarbonAds format="classic" fallback={<HouseAd source="home_house_ad" />} />
+          <CarbonAds
+            placement="home"
+            format="classic"
+            fallback={<HouseAd source="home_house_ad" />}
+          />
         </div>
       </div>
     </section>

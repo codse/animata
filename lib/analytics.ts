@@ -12,6 +12,9 @@ export function loadAnalytics(): Promise<PostHog> | undefined {
     posthog.init(key, {
       api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST,
       person_profiles: "identified_only",
+      // Page changes inside the app count as pageviews too, and leaving a page records time on it.
+      capture_pageview: "history_change",
+      capture_pageleave: true,
     });
     return posthog;
   });

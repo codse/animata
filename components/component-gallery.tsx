@@ -160,7 +160,7 @@ function GallerySponsor() {
           </div>
         </div>
         <div className="collection-stage">
-          <CarbonAds fallback={<HouseAd source="gallery_house_ad" />} />
+          <CarbonAds placement="gallery" fallback={<HouseAd source="gallery_house_ad" />} />
         </div>
       </div>
     </li>
