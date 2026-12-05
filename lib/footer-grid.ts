@@ -7,7 +7,7 @@ export const footerGridClassName = "grid w-full grid-cols-4 gap-y-8 md:grid-cols
 export const footerCategoryColumnsClassName =
   "mt-8 md:mt-12 lg:mt-16 hidden w-full md:flex md:flex-row md:gap-0";
 
-/** Mobile accordion — Apple-style bordered rows */
+/** Mobile accordion — bordered rows */
 export const footerCategoryAccordionClassName = cn(
   "mt-8 md:mt-12 lg:mt-16 w-full border-t md:hidden",
   "border-[color:color-mix(in_oklab,var(--footer-ink)_14%,transparent)]",

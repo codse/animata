@@ -59,24 +59,22 @@ For teams that want tight craft and motion as product language on marketing surf
 
 Animata targets **product UI polish**: buttons, cards, text, bento grids, scroll patterns, and other chrome people use repeatedly inside the app—not only on the marketing homepage. Accessibility is part of the paste surface: **keyboard focus, screen-reader labels, and reduced-motion fallbacks** are included before you copy. Tailwind is required; `cn` via `clsx` + `tailwind-merge`. Motion is **optionally required for some complex animations**—not a promise of zero Motion forever. Setup docs spell that out: [docs/setup](https://animata.design/docs/setup).
 
-Worth knowing before you quote a single component count: the homepage currently frames **155+** components ([animata.design](https://animata.design/)), while the agent catalog at [llms.txt](https://animata.design/llms.txt) summarizes the library as **~130**. Prefer the live page you care about at publish. Same for Motion—check the component page before assuming every paste is CSS-only.
+The homepage lists **155+** components ([animata.design](https://animata.design/)), while the agent catalog at [llms.txt](https://animata.design/llms.txt) summarizes the library as **~130**. Check the component page before assuming a paste is CSS-only.
 
-Framework fit includes Next.js, Remix, Vite, Astro, Gatsby, and TanStack. The homepage claims **2,802+ GitHub stars** (verified against GitHub 2026-09-14; prefer linking the [GitHub repo](https://github.com/codse/animata) and re-verify if citing metrics).
+Framework fit includes Next.js, Remix, Vite, Astro, Gatsby, and TanStack. The [GitHub repo](https://github.com/codse/animata) had **2,802+ stars** as of 2026-09-14.
 
 ## Side-by-side
 
 | Dimension | Aceternity UI | Magic UI | Animata |
 | --- | --- | --- | --- |
 | **Primary use case** | Cinematic landing pages and high-impact marketing blocks | Polished marketing micro-interactions; Design Engineer craft | In-app / product UI animated chrome with ownership |
-| **License / paid tier** | Free components; All-Access for premium blocks/templates (verify pricing on site) | Free OSS core (150+); Pro for 50+ blocks/templates (verify pricing on site) | MIT; free forever |
+| **License / paid tier** | Free components; All-Access for premium blocks/templates | Free OSS core (150+); Pro for 50+ blocks/templates | MIT; free forever |
 | **Install model** | Copy/paste; MCP/AI agent workflow | Copy/paste style animated components; Pro for kits | Copy file and own it (shadcn-like); registry `shadcn add` URLs |
 | **Tailwind** | Yes | Yes | Required; `cn` via clsx + tailwind-merge |
 | **Motion** | Core to the high-impact aesthetic | Used for marketing-grade animation | Optional for some complex animations |
 | **Bundle / effect weight** | Some effects are heavier (shaders, globe-style, canvas-style visuals)—scope per component | Generally marketing effects; check per component | Lean product chrome; Motion when a complex animation needs it |
 | **Accessibility / reduced motion** | Verify after paste: focus, labels, contrast, reduced motion | Verify for product contexts; catalog is marketing-first | Focus, screen-reader labels, reduced-motion fallbacks before copy; still verify in your app |
 | **Best paired with** | Marketing sites, launch pages, studio/SaaS templates | shadcn/ui + marketing sections | shadcn primitives for forms/data + Animata for animated product chrome |
-
-*Cells that depend on vendor pricing pages or exact dependency trees should be re-checked at publish.*
 
 ## When to use each
 
@@ -186,7 +184,7 @@ For **in-app product chrome** with ownership and accessibility/reduced-motion as
 
 ### How many components / stars should I trust?
 
-Prefer vendor pages at publish: Aceternity **200+** components/blocks/templates; Magic **150+** free; Animata **155+** on the homepage ([animata.design](https://animata.design/)). The agent catalog noted above may list a different approximate count (~130)—treat counts as verify-at-publish, not frozen marketing. Animata has **2,802+** GitHub stars ([github.com/codse/animata](https://github.com/codse/animata), checked 2026-09-14). Magic Pro is currently framed as **50+** blocks and templates—confirm on the vendor site.
+Each library's own site has the current numbers: Aceternity **200+** components/blocks/templates; Magic **150+** free; Animata **155+** on the homepage ([animata.design](https://animata.design/)). The agent catalog noted above lists an approximate count (~130). Animata has **2,802+** GitHub stars ([github.com/codse/animata](https://github.com/codse/animata), checked 2026-09-14). Magic Pro lists **50+** blocks and templates.
 
 ## Bottom line
 

@@ -33,15 +33,13 @@ const PRESETS: Preset[] = [
   {
     id: "soft-blur-in",
     title: "Soft Blur",
-    description:
-      "Per-character fade-in with a gentle blur and upward motion. Apple's signature hero-title reveal.",
+    description: "Per-character fade-in with a gentle blur and upward motion.",
     Component: SoftBlurIn,
   },
   {
     id: "per-character-rise",
     title: "Per-Character Rise",
-    description:
-      "Letters slide up from below with no blur — crisp, deliberate, kinetic. Apple's clean tvOS-style reveal.",
+    description: "Letters slide up from below with no blur — crisp, deliberate, kinetic.",
     Component: PerCharacterRise,
   },
   {

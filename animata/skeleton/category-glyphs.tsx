@@ -1,6 +1,6 @@
 /**
  * Category tile glyphs — 64×64 viewBox, visually centered on (32, 32).
- * Stroke-first, Apple-style pictograms. Each glyph is a literal symbol of the
+ * Stroke-first pictograms. Each glyph is a literal symbol of the
  * category so users can recognize it at a glance.
  *
  * Shading uses three tokens on the parent SVG (--cg-ink / --cg-soft / --cg-faint).
