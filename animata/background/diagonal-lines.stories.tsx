@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import DiagonalLines from "@/animata/background/diagonal-lines";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Background/Diagonal Lines",
   component: DiagonalLines,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     spacing: {
       control: {

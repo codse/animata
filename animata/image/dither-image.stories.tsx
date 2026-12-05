@@ -1,12 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
-
 import DitherImage from "@/animata/image/dither-image";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Image/Dither Image",
   component: DitherImage,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
   argTypes: {
     matrix: { control: "inline-radio", options: [2, 4, 8] },
     size: { control: { type: "range", min: 1, max: 12, step: 1 } },

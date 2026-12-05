@@ -102,7 +102,7 @@ export default function HoverInteraction({
 
   return (
     <motion.div
-      className="storybook-fix group/icon relative flex min-h-[120px] w-full cursor-pointer items-center justify-center"
+      className="group/icon relative flex min-h-[120px] w-full cursor-pointer items-center justify-center"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >

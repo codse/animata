@@ -1,7 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import { Inter, Space_Grotesk } from "next/font/google";
-
 import { cn } from "@/lib/utils";
+import type { Meta, StoryObj } from "@/types/demo";
 
 import StackedSections from "./stacked-sections";
 
@@ -35,10 +34,6 @@ const paneDark = "bg-[#1a1a1a] text-[#f4f0e8] dark:bg-[#f4f0e8] dark:text-[#1a1a
 const meta = {
   title: "Scroll/Stacked Sections",
   component: StackedSections,
-  parameters: {
-    layout: "fullscreen",
-  },
-  tags: ["autodocs"],
   args: {
     withDramaEffect: true,
     stackOffset: STACK_OFFSET,

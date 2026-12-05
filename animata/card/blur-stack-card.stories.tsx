@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import BlurStackCard from "@/animata/card/blur-stack-card";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Card/Blur Stack Card",
   component: BlurStackCard,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof BlurStackCard>;
 

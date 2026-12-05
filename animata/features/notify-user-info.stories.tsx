@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import NotifyUserInfo from "@/animata/features/notify-user-info";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Features/Notify User Info",
   component: NotifyUserInfo,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof NotifyUserInfo>;
 

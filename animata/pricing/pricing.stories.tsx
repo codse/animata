@@ -1,14 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@/types/demo";
 
 import Pricing from "./pricing";
 
 const meta = {
   title: "Pricing/Pricing",
   component: Pricing,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     width: {
       control: { type: "select" },

@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import Rings from "@/animata/graphs/ring-chart";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Graphs/Ring Chart",
   component: Rings,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof Rings>;
 

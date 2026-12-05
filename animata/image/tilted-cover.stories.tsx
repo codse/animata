@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import TiltedCover from "@/animata/image/tilted-cover";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Image/Tilted Cover",
   component: TiltedCover,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     direction: {
       control: { type: "select" },

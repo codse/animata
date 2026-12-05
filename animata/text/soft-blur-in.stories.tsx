@@ -1,12 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import SoftBlurIn from "@/animata/text/soft-blur-in";
 import { TEXT_ANIMATOR_PRESET_STORY_ARGS } from "@/animata/text/text-animator-preset.stories-shared";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Text/Soft Blur In",
   component: SoftBlurIn,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
 } satisfies Meta<typeof SoftBlurIn>;
 
 export default meta;

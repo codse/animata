@@ -121,11 +121,13 @@ Bucket and public base default to `animata` / `https://assets.animata.design`; o
 
 <Steps>
 
-<Step>Build the previews</Step>
+<Step>Build the site</Step>
+
+The script screenshots each demo on the built site's `/frame` page, so build it first.
 
 ```bash
-pnpm storybook:build
 pnpm og:fonts:sync   # once after install — copies self-hosted fonts to public/og-fonts/
+pnpm build
 ```
 
 <Step>Preview the card without uploading</Step>
@@ -146,8 +148,8 @@ pnpm og:build --only=background-shooting-stars
 
 </Steps>
 
-`--only` matches a story id or doc slug, so `--only=shooting-stars` works too. Do several new
-components in one pass with a comma-separated list: `pnpm og:build --only=card-a,card-b`. Re-running
+`--only` matches a demo id (such as `background-shooting-stars--primary`) or doc slug, so
+`--only=shooting-stars` works too. Do several new components in one pass with a comma-separated list: `pnpm og:build --only=card-a,card-b`. Re-running
 is cheap — unchanged components are skipped via a content hash, so only what actually changed is
 re-shot and re-uploaded.
 
@@ -165,6 +167,6 @@ on R2 and regenerate the manifest. Use `--dry-run` first to inspect, or `--no-up
 
 ## Proposing pull requests
 
-- **Making changes**: implement your bug fix or feature and write stories to cover different use cases. Then commit your changes, push your bug fix/feature branch to the origin (your forked repo) and open a pull request to the upstream (the repository you originally forked)‘s main branch.
+- **Making changes**: implement your bug fix or feature and add demos to cover different use cases. Then commit your changes, push your bug fix/feature branch to the origin (your forked repo) and open a pull request to the upstream (the repository you originally forked)‘s main branch.
 
 If you have any questions, feel free to reach out to us.

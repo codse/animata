@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import ClockWithPhoto from "@/animata/widget/clock-with-photo";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Widget/Clock With Photo",
   component: ClockWithPhoto,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof ClockWithPhoto>;
 

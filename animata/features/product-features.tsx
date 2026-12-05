@@ -72,7 +72,7 @@ export default function ProductFeatures() {
   const yOffset = 30;
 
   return (
-    <section className="storybook-fix flex w-full flex-col items-center gap-4 bg-orange-50 py-10">
+    <section className="flex w-full flex-col items-center gap-4 bg-orange-50 py-10">
       <motion.header
         initial={{
           y: 100,

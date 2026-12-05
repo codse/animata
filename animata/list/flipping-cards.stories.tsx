@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import { PlusCircle } from "lucide-react";
 import FlippingCards, { getFlippingCardsAccent } from "@/animata/list/flipping-cards";
 import Marquee from "@/animata/motion/marquee";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const demoItems = [
   {
@@ -45,10 +45,6 @@ const demoItems = [
 const meta = {
   title: "List/Flipping Cards",
   component: FlippingCards,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
 } satisfies Meta<typeof FlippingCards>;
 
 export default meta;

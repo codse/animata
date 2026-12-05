@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import ImagesReveal from "@/animata/image/images-reveal";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Image/Images Reveal",
   component: ImagesReveal,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof ImagesReveal>;
 

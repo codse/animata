@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import Flightwidget from "@/animata/widget/flight-widget";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Widget/Flight widget",
   component: Flightwidget,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof Flightwidget>;
 

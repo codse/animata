@@ -1,12 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
-
 import VhsTape from "@/animata/image/vhs-tape";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Image/VHS Tape",
   component: VhsTape,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
   argTypes: {
     wear: { control: { type: "range", min: 0, max: 1, step: 0.01 } },
     bleed: { control: { type: "range", min: 0, max: 32, step: 1 } },

@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import Counter, { Formatter } from "@/animata/text/counter";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Text/Counter",
   component: Counter,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     direction: {
       control: { type: "select" },

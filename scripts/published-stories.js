@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-/** Storybook and the site share the MDX publication boundary. */
+/** Demo files published by MDX: a doc with a <ComponentPreview> and no `published: false`. */
 export function publishedStories(root = process.cwd()) {
   const stories = new Set();
   function visit(directory) {

@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import SecurityAlert from "@/animata/widget/security-alert";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Widget/Security Alert",
   component: SecurityAlert,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof SecurityAlert>;
 

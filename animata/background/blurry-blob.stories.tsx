@@ -1,15 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@/types/demo";
 
 import BlurryBlob from "./blurry-blob";
 
 const meta = {
   title: "Background/Blurry Blob",
   component: BlurryBlob,
-  tags: ["autodocs"],
   argTypes: {},
-  parameters: {
-    layout: "centered",
-  },
 } satisfies Meta<typeof BlurryBlob>;
 
 export default meta;

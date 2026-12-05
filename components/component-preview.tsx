@@ -10,7 +10,7 @@ import "@/components/playground/playground.css";
 
 interface ComponentPreviewProps extends React.HTMLAttributes<HTMLDivElement> {
   name: string;
-  /** When false, hides additional Storybook exports (e.g. blog grids). Default true. */
+  /** When false, hides the demo file's other exports (e.g. blog grids). Default true. */
   showOtherStories?: boolean | string;
 }
 
@@ -85,7 +85,7 @@ function storyPropCount(name: string) {
 // Props that shouldn't appear in the editor
 const HIDDEN_PROPS = new Set(["children", "className", "style", "key", "ref"]);
 
-// Storybook internal exports to skip when collecting other stories
+// Exports that are not demos, skipped when collecting other demos
 const INTERNAL_EXPORTS = new Set(["default", "__namedExportsOrder"]);
 
 type ArgType = {
@@ -283,7 +283,7 @@ function formatStoryName(exportName: string): string {
   return exportName.replace(/([A-Z])/g, " $1").trim();
 }
 
-/** Storybook slug `with-icons` → export `WithIcons`. */
+/** Demo slug `with-icons` → export `WithIcons`. */
 function storySlugToExportName(slug: string): string {
   return slug
     .split("-")

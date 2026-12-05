@@ -1,14 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
-
 import ShootingStars from "@/animata/background/shooting-stars";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Background/Shooting Stars",
   component: ShootingStars,
-  parameters: {
-    layout: "fullscreen",
-  },
-  tags: ["autodocs"],
 } satisfies Meta<typeof ShootingStars>;
 
 export default meta;

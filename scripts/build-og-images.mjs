@@ -1,4 +1,5 @@
-// Generate per-component-doc OG images: screenshot each component's primary Storybook story
+// Generate per-component-doc OG images: screenshot each component's primary demo (the /frame page
+// of the built site)
 // inside a branded 1200x630 card, upload to Cloudflare R2 via wrangler, and write the
 // slug -> { url, hash } manifest (lib/og-manifest.json), which is committed.
 //
@@ -11,7 +12,7 @@
 // --animate — `ffmpeg` on PATH.
 //
 // Typical flow when you add or change a component:
-//   pnpm storybook:build                          # (re)build the previews
+//   pnpm build                                    # (re)build the site into ./out
 //   pnpm og:build --only=<id|slug> --dry-run      # render to ./.og-out — open and eyeball it
 //   pnpm og:build --only=<id|slug>                # upload to R2 + update lib/og-manifest.json
 //   git add lib/og-manifest.json                  # commit the new URL
@@ -21,7 +22,7 @@
 // --only= line to re-run), so failures aren't missed before you commit.
 //
 // Backfill without wrangler — render everything and upload to R2 by hand:
-//   pnpm storybook:build
+//   pnpm build
 //   pnpm og:build --no-upload                      # writes ./.og-out/og/<key> + the manifest URLs
 //   # sync ./.og-out/og/ to the bucket root (keys match), THEN commit lib/og-manifest.json
 //
@@ -59,12 +60,19 @@ import { promisify } from "node:util";
 import { chromium } from "playwright";
 import sharp from "sharp";
 
-import { brandedTemplate, ogFontBaseUrl, ogTemplate, pickBrandedFlavor, TEMPLATE_VERSION } from "./lib/og-template.mjs";
-import { previewServerPort, startPreviewServer } from "./lib/preview-server.mjs";
+import {
+  brandedTemplate,
+  ogFontBaseUrl,
+  ogTemplate,
+  pickBrandedFlavor,
+  TEMPLATE_VERSION,
+} from "./lib/og-template.mjs";
+import { previewServerPort, startSiteServer } from "./lib/preview-server.mjs";
 
 const pexec = promisify(execFile);
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const PREVIEW_DIR = join(ROOT, "public", "preview");
+const SITE_DIR = join(ROOT, "out");
+const LOADERS = join(ROOT, "lib", "generated", "published-loaders.ts");
 const DOCS_JSON = join(ROOT, ".velite", "docs.json");
 const MANIFEST = join(ROOT, "lib", "og-manifest.json");
 const OUT_DIR = join(ROOT, ".og-out");
@@ -125,13 +133,6 @@ const CLIP = { x: 0, y: 0, width: 1200, height: 630 };
 
 const readJSON = (p) => JSON.parse(readFileSync(p, "utf8"));
 
-// Per-slug story id overrides for docs whose <ComponentPreview name> doesn't match any Storybook
-// id (name drift) — the auto-resolver can't guess these.
-const STORY_OVERRIDES = {
-  // doc references widget-vpn-widget--connected, but the story title is "VPN Connection"
-  "/docs/widget/vpn-widget": "widget-vpn-connection--connected",
-};
-
 // HYBRID FALLBACK — components that don't capture well as a still (scroll-driven, interaction-only,
 // idle-empty) render the branded typographic template instead of a component screenshot. Add slugs
 // here (or whole categories) as the gallery review surfaces weak captures. Flavor is auto-varied per
@@ -153,18 +154,49 @@ const CONTAIN_CATEGORIES = new Set(["button"]);
 // On the light card, dark demo content is already readable, so no inner surface card is needed.
 const SURFACE_CATEGORIES = new Set([]);
 
+// Published demo files by path ("widget/vpn-widget" -> its .stories.tsx), the same list the
+// site loads (lib/generated/published-loaders.ts, written by velite).
+function publishedDemoFiles() {
+  const source = readFileSync(LOADERS, "utf8");
+  const block = source.slice(0, source.indexOf("publishedComponentLoaders"));
+  const files = new Map();
+  for (const m of block.matchAll(/"([^"]+)": \(\) => import\("@\/animata\/([^"]+)\.stories"\)/g)) {
+    files.set(m[1], `./animata/${m[2]}.stories.tsx`);
+  }
+  return files;
+}
+
+// Resolve a <ComponentPreview name> ("<category>-<name>--<demo>") the way the site does: split
+// the id part at the hyphen that names a published demo file.
+function resolveDemo(storyId, demos) {
+  const [idPart] = storyId.split("--");
+  for (let i = idPart.indexOf("-"); i !== -1; i = idPart.indexOf("-", i + 1)) {
+    const importPath = demos.get(`${idPart.slice(0, i)}/${idPart.slice(i + 1)}`);
+    if (!importPath) continue;
+    // The component file counts toward the hash when the demo's meta names an imported component.
+    const source = readFileSync(join(ROOT, importPath), "utf8");
+    const component = /^\s{2}component: (\w+),/m.exec(source)?.[1];
+    const imported =
+      component &&
+      new RegExp(`^import (type )?\\{?[^;]*\\b${component}\\b[^;]*from`, "m").test(source);
+    const componentPath = importPath.replace(/\.stories\.tsx$/, ".tsx");
+    return {
+      importPath,
+      componentPath: imported && existsSync(join(ROOT, componentPath)) ? componentPath : undefined,
+    };
+  }
+  return null;
+}
+
 // Collect published component docs (/docs/<cat>/<name>) that embed a <ComponentPreview>.
 function collectItems() {
   const docs = readJSON(DOCS_JSON);
-  const index = readJSON(join(PREVIEW_DIR, "index.json"));
-  const entries = index.entries || index.stories || {};
-  const ids = new Set(Object.keys(entries));
+  const demos = publishedDemoFiles();
 
-  // Back-fill only components that are actually published — i.e. their doc source is committed in
-  // git. The `published` frontmatter flag alone is not enough: untracked WIP drafts in the working
-  // tree inherit published:true but aren't live yet, and must be skipped.
   const tracked = new Set(
-    execSync("git ls-files content/docs", { cwd: ROOT, encoding: "utf8" }).split("\n").filter(Boolean),
+    execSync("git ls-files content/docs", { cwd: ROOT, encoding: "utf8" })
+      .split("\n")
+      .filter(Boolean),
   );
 
   const items = [];
@@ -177,21 +209,13 @@ function collectItems() {
 
     const match = /<ComponentPreview\s+name="([^"]+)"/.exec(doc.body || "");
     if (!match) continue;
-    let storyId = STORY_OVERRIDES[doc.slug] || match[1];
-    if (!ids.has(storyId)) {
-      const guess = `${category}-${name}--primary`;
-      storyId = ids.has(guess)
-        ? guess
-        : Object.keys(entries).find(
-            (id) => id.startsWith(`${category}-${name}--`) && entries[id].type === "story",
-          );
-    }
-    if (!storyId) {
-      console.warn(`skip ${doc.slug}: no matching story for "${match[1]}"`);
+    const storyId = match[1];
+    const demo = resolveDemo(storyId, demos);
+    if (!demo) {
+      console.warn(`skip ${doc.slug}: no published demo for "${storyId}"`);
       continue;
     }
 
-    const entry = entries[storyId] || {};
     items.push({
       slug: doc.slug,
       category,
@@ -200,8 +224,8 @@ function collectItems() {
       description: doc.description || "",
       labels: doc.labels || [],
       storyId,
-      componentPath: entry.componentPath,
-      importPath: entry.importPath,
+      componentPath: demo.componentPath,
+      importPath: demo.importPath,
       template: useTemplate(doc.slug, category),
     });
   }
@@ -232,35 +256,31 @@ function hashItem(item) {
   return h.digest("hex").slice(0, 16);
 }
 
-// Inside the story iframe: make the canvas transparent AND replace Storybook's shrink-wrapping
-// `layout:"centered"` + the ThemeWrapper's 4rem padding with a definite full-size centered stage.
-// Without this, `w-full`/container-query demos (collab-card) collapse to ~0 and short/wide demos
-// (marquee) float in whitespace and clip. The stage gives every demo the full frame to fill.
+// Inside the demo iframe: make the canvas transparent AND give the demo a definite full-size
+// centered stage. Without this, `w-full`/container-query demos (collab-card) collapse to ~0 and
+// short/wide demos (marquee) float in whitespace and clip. The stage gives every demo the full
+// frame to fill.
 const STAGE_CSS = `
-  html,body,.sb-show-main,#storybook-root,#root{background:transparent !important}
+  html,body,#root{background:transparent !important}
   html,body{width:100% !important;height:100% !important;margin:0 !important;overflow:hidden !important}
-  .sb-show-main{display:flex !important;align-items:center;justify-content:center;width:100% !important;height:100% !important;min-height:0 !important;padding:0 !important;box-sizing:border-box}
-  #storybook-root,#root{width:100% !important;height:100% !important;display:flex !important;align-items:center;justify-content:center}
-  /* ThemeWrapper decorator (its inline 4rem padding) — let demos fill the stage instead */
-  #storybook-root>div,#root>div{width:100%;height:100%;padding:24px !important;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+  #root{width:100% !important;height:100% !important;min-height:0 !important;display:flex !important;align-items:center;justify-content:center}
+  /* The frame wrapper's padding — let demos fill the stage instead */
+  #root>div{width:100%;height:100%;padding:24px !important;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 `;
 
 // Load the story, measure its aspect to pick a layout, render the branded card, and leave the
-// page ready to screenshot (Storybook canvas transparent, brand fonts loaded).
+// page ready to screenshot (demo canvas transparent, brand fonts loaded).
 async function prepareCard(page, item, port) {
-  const storyUrl = `http://127.0.0.1:${port}/iframe.html?id=${item.storyId}&viewMode=story`;
+  const storyUrl = `http://127.0.0.1:${port}/frame?id=${encodeURIComponent(item.storyId)}`;
 
   // Pass 1 — load the story alone and measure its content's aspect ratio to pick a layout.
   await page.goto(storyUrl, { waitUntil: "networkidle" });
-  await page
-    .locator("#storybook-root, #root")
-    .first()
-    .waitFor({ state: "visible", timeout: 20000 });
+  await page.locator("#root > div > *").first().waitFor({ state: "attached", timeout: 20000 });
   await page.waitForTimeout(250);
   const dim = await page.evaluate(() => {
-    const root = document.querySelector("#storybook-root") || document.querySelector("#root");
+    const root = document.querySelector("#root");
     if (!root) return { w: 1, h: 1 };
-    const wrap = root.firstElementChild; // ThemeWrapper (padding) decorator
+    const wrap = root.firstElementChild; // padded frame wrapper
     const el = wrap?.firstElementChild || wrap || root;
     const r = el.getBoundingClientRect();
     return { w: Math.max(1, r.width), h: Math.max(1, r.height) };
@@ -278,13 +298,10 @@ async function prepareCard(page, item, port) {
   );
   await page
     .frameLocator("iframe")
-    .locator("#storybook-root, #root")
+    .locator("#root > div > *")
     .first()
-    .waitFor({ state: "visible", timeout: 20000 });
-  // the child iframe only — after setContent the main frame's URL is also …/iframe.html
-  const frame = page
-    .frames()
-    .find((f) => f !== page.mainFrame() && f.url().includes("/iframe.html"));
+    .waitFor({ state: "attached", timeout: 20000 });
+  const frame = page.frames().find((f) => f !== page.mainFrame() && f.url().includes("/frame"));
   await frame?.addStyleTag({ content: STAGE_CSS }).catch(() => {});
 
   // Measure the demo's rendered aspect, then size its frame to match — so the demo fills the frame
@@ -294,7 +311,7 @@ async function prepareCard(page, item, port) {
     ? null
     : await frame
         ?.evaluate(() => {
-          const root = document.querySelector("#storybook-root") || document.querySelector("#root");
+          const root = document.querySelector("#root");
           const demo = root?.firstElementChild?.firstElementChild;
           const r = demo?.getBoundingClientRect();
           return r && r.width && r.height ? r.width / r.height : null;
@@ -302,41 +319,44 @@ async function prepareCard(page, item, port) {
         .catch(() => null);
 
   await page
-    .evaluate(({ a, isContain, hasSurface }) => {
-      const region = document.querySelector(".frame-region");
-      const frameEl = document.querySelector(".frame");
-      if (!region || !frameEl) return;
-      if (isContain) {
-        // Contained demo sits in the square region. Surface categories (text, list) get a light
-        // rounded card so dark content reads on the dark bg; buttons stay transparent (no ghost box).
-        if (hasSurface) {
-          frameEl.style.background = "#f2f2f5"; // light neutral — readable for dark text, gives white-bg demos contrast
-          frameEl.style.borderRadius = "24px";
-        } else {
-          frameEl.style.boxShadow = "none";
+    .evaluate(
+      ({ a, isContain, hasSurface }) => {
+        const region = document.querySelector(".frame-region");
+        const frameEl = document.querySelector(".frame");
+        if (!region || !frameEl) return;
+        if (isContain) {
+          // Contained demo sits in the square region. Surface categories (text, list) get a light
+          // rounded card so dark content reads on the dark bg; buttons stay transparent (no ghost box).
+          if (hasSurface) {
+            frameEl.style.background = "#f2f2f5"; // light neutral — readable for dark text, gives white-bg demos contrast
+            frameEl.style.borderRadius = "24px";
+          } else {
+            frameEl.style.boxShadow = "none";
+          }
+          return;
         }
-        return;
-      }
-      if (!a) return;
-      const rw = region.clientWidth;
-      const rh = region.clientHeight;
-      let w = rw;
-      let h = rw / a;
-      if (h > rh) {
-        h = rh;
-        w = rh * a;
-      }
-      frameEl.style.width = `${Math.round(w)}px`;
-      frameEl.style.height = `${Math.round(h)}px`;
-    }, { a: aspect, isContain: contain, hasSurface: surface })
+        if (!a) return;
+        const rw = region.clientWidth;
+        const rh = region.clientHeight;
+        let w = rw;
+        let h = rw / a;
+        if (h > rh) {
+          h = rh;
+          w = rh * a;
+        }
+        frameEl.style.width = `${Math.round(w)}px`;
+        frameEl.style.height = `${Math.round(h)}px`;
+      },
+      { a: aspect, isContain: contain, hasSurface: surface },
+    )
     .catch(() => {});
   await page.waitForTimeout(150); // let the iframe reflow at the new frame size
 
   // Fill the (aspect-matched) frame, or — for buttons — contain the demo centered in the square frame.
   await frame
     ?.evaluate((contain) => {
-      const root = document.querySelector("#storybook-root") || document.querySelector("#root");
-      const wrap = root?.firstElementChild; // ThemeWrapper (flex-centered, full-size stage)
+      const root = document.querySelector("#root");
+      const wrap = root?.firstElementChild; // frame wrapper (flex-centered, full-size stage)
       const demo = wrap?.firstElementChild; // the demo's root element
       if (!demo) return;
       wrap.style.padding = "0";
@@ -384,7 +404,10 @@ async function prepareCard(page, item, port) {
 // `.png({ palette: true, quality: 82, dither: 1, effort: 10 })`.)
 const still = async (page) => {
   const buf = await page.screenshot({ clip: CLIP, animations: "disabled", type: "png" });
-  return sharp(buf).resize(1200, 630, { fit: "fill" }).png({ compressionLevel: 9, effort: 10 }).toBuffer();
+  return sharp(buf)
+    .resize(1200, 630, { fit: "fill" })
+    .png({ compressionLevel: 9, effort: 10 })
+    .toBuffer();
 };
 
 // Mean grayscale delta between two frames (0–255). Sensitive to thin/faint motion.
@@ -508,7 +531,9 @@ async function preflight() {
     try {
       await pexec("ffmpeg", ["-version"]);
     } catch {
-      throw new Error("--animate needs `ffmpeg` on PATH (not found). Install it, or drop --animate.");
+      throw new Error(
+        "--animate needs `ffmpeg` on PATH (not found). Install it, or drop --animate.",
+      );
     }
   }
   if (!DRY_RUN && !NO_UPLOAD) {
@@ -575,7 +600,9 @@ function writeManifestFile(manifest, items) {
     }
   }
   mkdirSync(join(ROOT, "lib"), { recursive: true });
-  const sorted = Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)));
+  const sorted = Object.fromEntries(
+    Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)),
+  );
   writeFileSync(MANIFEST, `${JSON.stringify(sorted, null, 2)}\n`);
   console.log(`OG: wrote ${MANIFEST}`);
   return pruned;
@@ -604,7 +631,9 @@ async function migrateFromFlat(items) {
     const asset = await readFlatAsset(item);
     if (!asset) {
       failedItems.push(item.slug);
-      console.warn(`  MISSING flat asset for ${item.slug} (expected ${flatAssetName(item, "png")})`);
+      console.warn(
+        `  MISSING flat asset for ${item.slug} (expected ${flatAssetName(item, "png")})`,
+      );
       continue;
     }
     const key = contentAddressedKey(item, hash, asset.ext);
@@ -643,8 +672,11 @@ async function migrateFromFlat(items) {
 }
 
 async function main() {
-  if (!existsSync(join(PREVIEW_DIR, "index.json"))) {
-    throw new Error("public/preview/index.json missing — run `pnpm storybook:build` first");
+  if (
+    !existsSync(join(SITE_DIR, "frame.html")) &&
+    !existsSync(join(SITE_DIR, "frame", "index.html"))
+  ) {
+    throw new Error("out/frame.html missing — run `pnpm build` first");
   }
   const items = collectItems();
   if (MIGRATE_FROM_FLAT) {
@@ -658,7 +690,7 @@ async function main() {
   await preflight();
   if (DRY_RUN || NO_UPLOAD) mkdirSync(OUT_DIR, { recursive: true });
 
-  const server = await startPreviewServer(PREVIEW_DIR);
+  const server = await startSiteServer(SITE_DIR);
   const port = previewServerPort(server);
   const browser = await chromium.launch();
   const context = await browser.newContext({
@@ -688,7 +720,10 @@ async function main() {
         // CDN/scrapers will never refetch.
         const key = contentAddressedKey(item, hash, ext);
         if (DRY_RUN) {
-          const out = join(OUT_DIR, `${item.category}__${item.name}__${VARIANT}_${OG_VERSION}.${ext}`);
+          const out = join(
+            OUT_DIR,
+            `${item.category}__${item.name}__${VARIANT}_${OG_VERSION}.${ext}`,
+          );
           writeFileSync(out, buf);
           console.log(`  rendered ${item.storyId} -> ${out} (${(buf.length / 1024).toFixed(0)}KB)`);
         } else if (NO_UPLOAD) {

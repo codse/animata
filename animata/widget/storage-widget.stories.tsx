@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import StorageWidget from "@/animata/widget/storage-widget";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Widget/Storage Widget",
   component: StorageWidget,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof StorageWidget>;
 

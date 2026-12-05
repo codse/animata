@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import TransitionList from "@/animata/list/transition-list";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "List/Transition List",
   component: TransitionList,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof TransitionList>;
 

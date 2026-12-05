@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import RippleButton from "@/animata/button/ripple-button";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Button/Ripple Button",
   component: RippleButton,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     children: { control: "text" },
   },

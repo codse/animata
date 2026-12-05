@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import Modal from "@/animata/overlay/modal";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Overlay/Modal",
   component: Modal,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     modalSize: {
       control: { type: "select" },

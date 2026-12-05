@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import CalendarEvent from "@/animata/widget/calendar-event";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const workdayEvents = [
   { title: "Design critique", time: "10:00 – 10:45", variant: "violet" as const },
@@ -11,8 +11,6 @@ const workdayEvents = [
 const meta = {
   title: "Widget/Calendar Event",
   component: CalendarEvent,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
   args: {
     date: new Date(2026, 4, 30),
     events: workdayEvents,

@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import ShapeShifter from "@/animata/hero/shape-shifter";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Hero/Shape Shifter",
   component: ShapeShifter,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof ShapeShifter>;
 

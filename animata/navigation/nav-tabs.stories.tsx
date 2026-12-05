@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import NavTabs from "@/animata/navigation/nav-tabs";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Navigation/Nav Tabs",
   component: NavTabs,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof NavTabs>;
 

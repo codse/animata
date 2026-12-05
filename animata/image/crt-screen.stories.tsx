@@ -1,12 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
-
 import CrtScreen from "@/animata/image/crt-screen";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Image/CRT Screen",
   component: CrtScreen,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
   argTypes: {
     mask: { control: "inline-radio", options: ["aperture", "slot", "dot"] },
     scanline: { control: { type: "range", min: 0, max: 1, step: 0.01 } },

@@ -1,12 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import SpringScaleIn from "@/animata/text/spring-scale-in";
 import { TEXT_ANIMATOR_PRESET_STORY_ARGS } from "@/animata/text/text-animator-preset.stories-shared";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Text/Spring Scale In",
   component: SpringScaleIn,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
 } satisfies Meta<typeof SpringScaleIn>;
 
 export default meta;

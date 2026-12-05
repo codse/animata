@@ -1,12 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
-
 import MetisText from "@/animata/text/metis-text";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Text/Metis Text",
   component: MetisText,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
 } satisfies Meta<typeof MetisText>;
 
 export default meta;

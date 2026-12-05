@@ -64,7 +64,7 @@ const HeroSectionTextHover: React.FC<HeroCardProps> = ({ className }) => {
   return (
     <div
       className={cn(
-        "storybook-fix relative flex min-h-[100px] w-full flex-col items-center justify-center rounded-xl border border-border py-6 md:min-h-[200px]",
+        "relative flex min-h-[100px] w-full flex-col items-center justify-center rounded-xl border border-border py-6 md:min-h-[200px]",
         className,
       )}
     >

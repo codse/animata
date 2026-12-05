@@ -1,14 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import ReminderScheduler from "@/animata/features/reminder-scheduler";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Features/Reminder Scheduler",
   component: ReminderScheduler,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     isRepeating: { control: "boolean" },
     repeatInterval: { control: "text" },

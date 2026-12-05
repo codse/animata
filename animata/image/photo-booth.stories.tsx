@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import PhotoBooth from "@/animata/image/photo-booth";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Image/Photo Booth",
   component: PhotoBooth,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof PhotoBooth>;
 

@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import SleepTracker, { testSleepTrackerProps } from "@/animata/widget/sleep-tracker";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Widget/Sleep Tracker",
   component: SleepTracker,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof SleepTracker>;
 

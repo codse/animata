@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import StaggeredLetter from "@/animata/text/staggered-letter";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Text/Staggered Letter",
   component: StaggeredLetter,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     direction: {
       control: { type: "select" },

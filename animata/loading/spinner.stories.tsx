@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import Spinner from "@/animata/loading/spinner";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Loading/Spinner",
   component: Spinner,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof Spinner>;
 

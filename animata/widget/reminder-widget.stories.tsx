@@ -1,11 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import ReminderWidget from "@/animata/widget/reminder-widget";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Widget/Reminder Widget",
   component: ReminderWidget,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
 } satisfies Meta<typeof ReminderWidget>;
 
 export default meta;

@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import Faq from "@/animata/faq/faq";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const faqData = [
   {
@@ -36,10 +36,6 @@ const faqData = [
 const meta = {
   title: "Faq/Faq",
   component: Faq,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof Faq>;
 

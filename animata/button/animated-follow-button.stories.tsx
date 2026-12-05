@@ -1,11 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import AnimatedFollowButton from "@/animata/button/animated-follow-button";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta: Meta<typeof AnimatedFollowButton> = {
   title: "Button/Animated Follow Button",
   component: AnimatedFollowButton,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
   argTypes: {
     initialText: { control: "text" },
     changeText: { control: "text" },

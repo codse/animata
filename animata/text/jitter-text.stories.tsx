@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import JitterText from "@/animata/text/jitter-text";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Text/Jitter Text",
   component: JitterText,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof JitterText>;
 

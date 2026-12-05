@@ -10,7 +10,6 @@ Guidelines for the SVG pictograms on `/components` — one tile per docs categor
 | `animata/skeleton/category-glyphs.css` | Motion base classes, SVG scale/rotate hover exceptions, transition defaults |
 | `styles/globals.css` (`@theme`) | `--animate-cg-*` tokens and `@keyframes cg-*` for glyph keyframe loops |
 | `animata/skeleton/category-skeleton.tsx` | Card frame; shade tokens on the tile SVG; scales glyph into the tile |
-| `animata/skeleton/category-skeleton.stories.tsx` | Storybook preview per variant (`group/cg` decorator) |
 
 **When you need a new glyph**
 
@@ -18,7 +17,7 @@ Guidelines for the SVG pictograms on `/components` — one tile per docs categor
 2. Add a category index MDX at `content/docs/<slug>/index.mdx`.
 3. Add an entry to `GLYPHS` in `category-glyphs.tsx` keyed by the **slug** (e.g. `"bento-grid"`, not `"Bento grid"`).
 4. Compose hover motion on animated parts in `category-glyphs.tsx` — Tailwind `motion-safe:group-hover/cg:*` by default (see Hover micro-interactions for CSS exceptions and keyframe loops).
-5. Add a Storybook story in `category-skeleton.stories.tsx`.
+5. Check the tile on `/components` in light and dark, and hover it.
 6. Confirm `/components` lists the category (via `lib/component-categories.ts` — automatic when published count > 0).
 
 ---
@@ -113,7 +112,7 @@ Most glyphs: `className={cn("cg-motion", …)}` plus `motion-safe:group-hover/cg
 className={cn("cg-motion", "motion-safe:group-hover/cg:scale-[1.06]")}
 ```
 
-The tile ancestor must be **`group/cg`** (`Link` on `/components`, Storybook decorator) so `group-hover/cg:*` variants fire.
+The tile ancestor must be **`group/cg`** (`Link` on `/components`) so `group-hover/cg:*` variants fire.
 
 ### 2. Tailwind keyframe loops
 
@@ -165,7 +164,7 @@ Animation should **mimic the component category** (button swells, scroll rows tr
 - [ ] Layer story is clear (which element is focal?)
 - [ ] Hover behavior matches category semantics; correct pattern (Tailwind / keyframe / CSS exception)
 - [ ] Decorative SVGs in stories: include `<title>` if Biome `noSvgWithoutTitle` fires
-- [ ] Story added; spot-check light + dark on `/components`
+- [ ] Spot-checked light + dark on `/components`
 
 ---
 

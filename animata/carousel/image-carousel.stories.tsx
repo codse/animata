@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import ImageCarousel from "@/animata/carousel/image-carousel";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Carousel/Image Carousel",
   component: ImageCarousel,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof ImageCarousel>;
 

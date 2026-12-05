@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import Profile from "@/animata/widget/profile";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Widget/Profile",
   component: Profile,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof Profile>;
 

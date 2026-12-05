@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import Progress from "@/animata/graphs/progress";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Graphs/Progress",
   component: Progress,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     progress: {
       control: {

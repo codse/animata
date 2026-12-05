@@ -1,14 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
-
 import ShiftTabs from "@/animata/navigation/shift-tabs";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Navigation/Shift Tabs",
   component: ShiftTabs,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   args: {
     children: null,
   },

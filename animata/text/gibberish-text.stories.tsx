@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import GibberishText from "@/animata/text/gibberish-text";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Text/Gibberish Text",
   component: GibberishText,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof GibberishText>;
 

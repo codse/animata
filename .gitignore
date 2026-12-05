@@ -44,8 +44,6 @@ yarn-error.log*
 next-env.d.ts
 .velite
 
-*storybook.log
-public/preview
 public/r
 public/docs
 public/llms.txt

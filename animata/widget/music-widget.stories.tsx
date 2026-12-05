@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import MusicWidget from "@/animata/widget/music-widget";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Widget/Music Widget",
   component: MusicWidget,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof MusicWidget>;
 

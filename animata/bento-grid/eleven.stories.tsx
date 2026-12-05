@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import Eleven from "@/animata/bento-grid/eleven";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Bento Grid/Eleven",
   component: Eleven,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof Eleven>;
 

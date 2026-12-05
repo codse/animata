@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import RevealImageList from "@/animata/list/reveal-image";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "List/Reveal image",
   component: RevealImageList,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof RevealImageList>;
 

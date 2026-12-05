@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import CookieBanner from "@/animata/loading/cookie-banner";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Loading/Cookie Banner",
   component: CookieBanner,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof CookieBanner>;
 

@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import CircularText from "@/animata/text/circular-text";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Text/Circular Text",
   component: CircularText,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof CircularText>;
 

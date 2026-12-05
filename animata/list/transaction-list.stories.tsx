@@ -1,14 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import { ChefHat, Receipt, Signal } from "lucide-react";
 import TransactionList from "@/animata/list/transaction-list";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "List/Transaction List",
   component: TransactionList,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: { transactions: { control: { type: "object" } } },
 } satisfies Meta<typeof TransactionList>;
 

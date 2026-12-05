@@ -1,7 +1,7 @@
-import type { Meta, StoryFn } from "@storybook/react";
 import UnderlineHoverText, {
   type UnderlineHoverTextProps,
 } from "@/animata/text/underline-hover-text";
+import type { Meta, StoryFn } from "@/types/demo";
 
 export default {
   title: "text/Underline hover text",
@@ -15,7 +15,6 @@ export default {
     fontWeight: { control: "text" },
     className: { control: "text" },
   },
-  tags: ["autodocs"],
 } satisfies Meta<typeof UnderlineHoverText>;
 
 const Template: StoryFn<UnderlineHoverTextProps> = (args) => <UnderlineHoverText {...args} />;

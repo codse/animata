@@ -1,11 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import { WebHooks } from "@/animata/card/WebHooks-card";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Card/Web Hooks",
   component: WebHooks,
-  parameters: {},
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof WebHooks>;
 

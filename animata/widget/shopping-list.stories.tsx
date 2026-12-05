@@ -1,11 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import ShoppingList from "@/animata/widget/shopping-list";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Widget/Shopping List",
   component: ShoppingList,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
 } satisfies Meta<typeof ShoppingList>;
 
 export default meta;

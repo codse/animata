@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import Ticker from "@/animata/text/ticker";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Text/Ticker",
   component: Ticker,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof Ticker>;
 

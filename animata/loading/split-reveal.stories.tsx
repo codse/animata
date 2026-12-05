@@ -1,6 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react";
-
 import SplitReveal from "@/animata/loading/split-reveal";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const SAMPLE_IMAGES = [
   "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=900&h=1125&q=85",
@@ -12,10 +11,6 @@ const SAMPLE_IMAGES = [
 const meta = {
   title: "Loading/Split Reveal",
   component: SplitReveal,
-  parameters: {
-    layout: "fullscreen",
-  },
-  tags: ["autodocs"],
   argTypes: {
     revealDuration: { control: { type: "number", min: 0.2, max: 2, step: 0.05 } },
     progressFadeMs: { control: { type: "number", min: 0, max: 800, step: 20 } },

@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import SubscribeCard from "@/animata/features/subscribe-card";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Features/Subscribe Card",
   component: SubscribeCard,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof SubscribeCard>;
 

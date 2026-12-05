@@ -1,12 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
-
 import SmearImage from "@/animata/image/smear-image";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Image/Smear Image",
   component: SmearImage,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
   argTypes: {
     preset: { control: "inline-radio", options: ["storm", "drift", "ghost"] },
     direction: { control: "inline-radio", options: [undefined, "horizontal", "vertical"] },

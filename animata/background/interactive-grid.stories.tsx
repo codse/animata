@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import InteractiveGrid from "@/animata/background/interactive-grid";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Background/Interactive Grid",
   component: InteractiveGrid,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof InteractiveGrid>;
 

@@ -1,14 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import { Package, Sparkles, Zap } from "lucide-react";
 import AnnouncementRibbon from "@/animata/motion/announcement-ribbon";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Motion/Announcement Ribbon",
   component: AnnouncementRibbon,
-  parameters: {
-    layout: "fullscreen",
-  },
-  tags: ["autodocs"],
   argTypes: {
     badge: { control: "text" },
     ctaText: { control: "text" },

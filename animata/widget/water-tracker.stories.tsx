@@ -1,11 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import WaterTracker from "@/animata/widget/water-tracker";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Widget/Water Tracker",
   component: WaterTracker,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
 } satisfies Meta<typeof WaterTracker>;
 
 export default meta;

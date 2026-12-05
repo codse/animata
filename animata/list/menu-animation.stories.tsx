@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import MenuAnimation from "@/animata/list/menu-animation";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "List/Menu Animation",
   component: MenuAnimation,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof MenuAnimation>;
 

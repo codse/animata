@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import Dot from "@/animata/background/dot";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Background/Dot",
   component: Dot,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     children: {
       table: {

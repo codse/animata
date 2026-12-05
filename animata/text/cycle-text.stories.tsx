@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import CycleText from "@/animata/text/cycle-text";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Text/Cycle Text",
   component: CycleText,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof CycleText>;
 

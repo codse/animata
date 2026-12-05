@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import GaugeChart from "@/animata/graphs/gauge-chart";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Graphs/Gauge Chart",
   component: GaugeChart,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof GaugeChart>;
 

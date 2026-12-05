@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import NoticeCard from "@/animata/card/notice-card";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Card/Notice Card",
   component: NoticeCard,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {
     acceptText: { control: "text" },
     title: { control: "text" },

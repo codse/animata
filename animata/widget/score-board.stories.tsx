@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import ScoreBoard from "@/animata/widget/score-board";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Widget/Score Board",
   component: ScoreBoard,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof ScoreBoard>;
 

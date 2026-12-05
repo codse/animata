@@ -1,12 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
-
 import GlassImage from "@/animata/image/glass-image";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Image/Glass Image",
   component: GlassImage,
-  parameters: { layout: "centered" },
-  tags: ["autodocs"],
   argTypes: {
     pattern: { control: "inline-radio", options: ["tiles", "reeds", "slices"] },
     size: { control: { type: "range", min: 8, max: 80, step: 1 } },

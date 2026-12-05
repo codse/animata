@@ -1,13 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import DoubleUnderline from "@/animata/text/double-underline";
+import type { Meta, StoryObj } from "@/types/demo";
 
 const meta = {
   title: "Text/Double Underline",
   component: DoubleUnderline,
-  parameters: {
-    layout: "centered",
-  },
-  tags: ["autodocs"],
   argTypes: {},
 } satisfies Meta<typeof DoubleUnderline>;
 
