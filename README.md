@@ -38,8 +38,8 @@
     </a>
     <a href="https://discord.gg/7wf528yXPq">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/discord/members/7wf528yXPq.svg?variant=secondary&size=sm&mode=dark" />
-        <img alt="Discord" src="https://shieldcn.dev/discord/members/7wf528yXPq.svg?variant=secondary&size=sm&mode=light" />
+        <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/Discord-join-000.svg?variant=secondary&size=sm&mode=dark&logo=discord" />
+        <img alt="Join the Discord" src="https://shieldcn.dev/badge/Discord-join-000.svg?variant=secondary&size=sm&mode=light&logo=discord" />
       </picture>
     </a>
   </p>
@@ -121,12 +121,42 @@ open the component straight in your AI assistant.
 ## Built with
 
 <p>
-  <a href="https://nextjs.org/"><img alt="Next.js 16" src="https://shieldcn.dev/badge/Next.js-16-000.svg?variant=outline&size=sm&logo=nextdotjs" /></a>
-  <a href="https://react.dev/"><img alt="React 19" src="https://shieldcn.dev/badge/React-19-000.svg?variant=outline&size=sm&logo=react" /></a>
-  <a href="https://tailwindcss.com/"><img alt="Tailwind CSS v4" src="https://shieldcn.dev/badge/Tailwind_CSS-v4-000.svg?variant=outline&size=sm&logo=tailwindcss" /></a>
-  <a href="https://motion.dev/"><img alt="Motion" src="https://shieldcn.dev/badge/Motion-12-000.svg?variant=outline&size=sm&logo=framer" /></a>
-  <a href="https://www.typescriptlang.org/"><img alt="TypeScript" src="https://shieldcn.dev/badge/TypeScript-5-000.svg?variant=outline&size=sm&logo=typescript" /></a>
-  <a href="https://ui.shadcn.com/docs/registry"><img alt="shadcn registry" src="https://shieldcn.dev/badge/shadcn-registry-000.svg?variant=outline&size=sm&logo=shadcnui" /></a>
+  <a href="https://nextjs.org/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/Next.js-16-000.svg?variant=secondary&size=sm&mode=dark&logo=nextdotjs" />
+      <img alt="Next.js 16" src="https://shieldcn.dev/badge/Next.js-16-000.svg?variant=secondary&size=sm&mode=light&logo=nextdotjs" />
+    </picture>
+  </a>
+  <a href="https://react.dev/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/React-19-000.svg?variant=secondary&size=sm&mode=dark&logo=react" />
+      <img alt="React 19" src="https://shieldcn.dev/badge/React-19-000.svg?variant=secondary&size=sm&mode=light&logo=react" />
+    </picture>
+  </a>
+  <a href="https://tailwindcss.com/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/Tailwind_CSS-v4-000.svg?variant=secondary&size=sm&mode=dark&logo=tailwindcss" />
+      <img alt="Tailwind CSS v4" src="https://shieldcn.dev/badge/Tailwind_CSS-v4-000.svg?variant=secondary&size=sm&mode=light&logo=tailwindcss" />
+    </picture>
+  </a>
+  <a href="https://motion.dev/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/Motion-12-000.svg?variant=secondary&size=sm&mode=dark&logo=framer" />
+      <img alt="Motion 12" src="https://shieldcn.dev/badge/Motion-12-000.svg?variant=secondary&size=sm&mode=light&logo=framer" />
+    </picture>
+  </a>
+  <a href="https://www.typescriptlang.org/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/TypeScript-5-000.svg?variant=secondary&size=sm&mode=dark&logo=typescript" />
+      <img alt="TypeScript 5" src="https://shieldcn.dev/badge/TypeScript-5-000.svg?variant=secondary&size=sm&mode=light&logo=typescript" />
+    </picture>
+  </a>
+  <a href="https://ui.shadcn.com/docs/registry">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/shadcn-registry-000.svg?variant=secondary&size=sm&mode=dark&logo=shadcnui" />
+      <img alt="shadcn registry" src="https://shieldcn.dev/badge/shadcn-registry-000.svg?variant=secondary&size=sm&mode=light&logo=shadcnui" />
+    </picture>
+  </a>
 </p>
 
 ## Contributing
@@ -144,7 +174,10 @@ Questions or ideas? Join us on [Discord](https://discord.gg/7wf528yXPq). If Anim
 a [star](https://github.com/codse/animata/stargazers) helps other people find it.
 
 <a href="https://github.com/codse/animata/graphs/contributors">
-  <img alt="Contributors" src="https://shieldcn.dev/contributors/codse/animata.svg?title=false&preset=transparent&border=false" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/contributors/codse/animata.svg?title=false&preset=transparent&border=false&mode=dark" />
+    <img alt="Contributors" src="https://shieldcn.dev/contributors/codse/animata.svg?title=false&preset=transparent&border=false&mode=light" />
+  </picture>
 </a>
 
 ## Made by codse
