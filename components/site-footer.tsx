@@ -5,12 +5,12 @@ import { usePathname } from "next/navigation";
 
 import SiblingFocusNav from "@/animata/navigation/sibling-focus-nav";
 import NewsletterSection from "@/app/(main)/_landing/newsletter";
+import { BrandLockup } from "@/components/brand-lockup";
 import { FooterBottom } from "@/components/footer-bottom";
 import { FooterCategoryGrid } from "@/components/footer-category-grid";
 import { Icons } from "@/components/icons";
 import { docsConfig } from "@/config/docs";
 import { siteConfig } from "@/config/site";
-import { brandLabelClassName } from "@/lib/brand-label";
 import { getFooterCategories } from "@/lib/docs";
 import {
   footerColBrandClassName,
@@ -60,17 +60,8 @@ export function SiteFooter() {
           {/* Row 1 — brand, links, newsletter */}
           <div className={cn(footerGridClassName, "overflow-visible md:gap-y-0")}>
             <div className={cn(footerColBrandClassName, "min-w-0 pe-3")}>
-              <Link
-                href="/"
-                className={cn(
-                  "inline-flex items-center gap-0.5 text-[1.35rem] -translate-x-0.5 text-(--footer-accent)",
-                  brandLabelClassName,
-                )}
-              >
-                <Icons.logo className="h-[1.35em] w-[1.35em] shrink-0 [&_*]:fill-(--footer-accent)" />
-                <span className="leading-relaxed" style={{ textBoxTrim: "trim-start" }}>
-                  animata
-                </span>
+              <Link href="/" className="inline-flex text-[1.35rem] text-(--footer-accent)">
+                <BrandLockup markClassName="[&_*]:fill-(--footer-accent)" />
               </Link>
               <p className="mt-3 max-w-sm text-[13px] text-balance leading-[1.4] tracking-[0.01em] text-(--footer-ink)">
                 {siteConfig.description}

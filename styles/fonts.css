@@ -7,8 +7,8 @@
  *   --font-mono    = Paper Mono (OFL, self-hosted)
  * Knile and Alcyone are licensed webfonts for animata.design only. They are served from the
  * assets CDN, which only allows the site's own origins; local copies in public/fonts/atipo/
- * (gitignored) are the second source. Without either, the site falls back to Instrument Sans,
- * IBM Plex Sans, and Outfit.
+ * (gitignored) are the second source. Without either, the site falls back to Instrument Sans
+ * and IBM Plex Sans. The wordmark uses Urbanist (--font-brand).
  */
 @font-face {
   font-family: "Knile";
@@ -141,8 +141,7 @@
   --font-display:
     "Knile", "Knile Fallback", "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --font-brand:
-    "Alcyone", "Alcyone Fallback", var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-brand: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* No faux bold; faux italic stays on for fallback families that ship upright faces only. */

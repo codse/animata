@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { Icons } from "@/components/icons";
+import { BrandLockup } from "@/components/brand-lockup";
 import { siteConfig } from "@/config/site";
 import { withOutboundRef } from "@/lib/outbound-ref";
 import { cn } from "@/lib/utils";
@@ -10,7 +10,7 @@ const DISCLAIMER =
   "Disclaimer: All trademarks, logos and brand names are the property of their respective owners. All company, product and service names used in this website are for identification purposes only. Use of these names, trademarks and brands does not imply endorsement.";
 
 const attributionRowClassName =
-  "text-sm leading-none text-[color:color-mix(in_oklab,var(--footer-ink)_88%,transparent)] font-(family-name:--font-brand) ";
+  "text-sm leading-none text-[color:color-mix(in_oklab,var(--footer-ink)_88%,transparent)]";
 
 const attributionItemClassName = "inline-flex items-center gap-1.5";
 
@@ -33,9 +33,8 @@ export function FooterBottom({ className }: { className?: string }) {
           attributionRowClassName,
         )}
       >
-        <Link href="/" className={cn(attributionLinkClassName, "lowercase tracking-[-0.045em]")}>
-          <Icons.logo className="size-4 shrink-0 [&_*]:fill-(--footer-gold)" />
-          <span>{siteConfig.name}</span>
+        <Link href="/" className={cn(attributionLinkClassName, "items-baseline")}>
+          <BrandLockup label={siteConfig.name} markClassName="[&_*]:fill-(--footer-gold)" />
         </Link>
         <span>by</span>
         <Link

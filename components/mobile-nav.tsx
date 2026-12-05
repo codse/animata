@@ -3,15 +3,13 @@
 import Link, { type LinkProps } from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
-
+import { BrandLockup } from "@/components/brand-lockup";
 import { CategoryNavAccordion } from "@/components/category-nav-accordion";
-import { Icons } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { docsConfig } from "@/config/docs";
 import { siteConfig } from "@/config/site";
-import { brandLabelClassName } from "@/lib/brand-label";
 import { getFooterCategories } from "@/lib/docs";
 import { cn } from "@/lib/utils";
 
@@ -68,15 +66,9 @@ export function MobileNav() {
           <MobileLink
             href="/"
             onOpenChange={setOpen}
-            className={cn(
-              "inline-flex items-center gap-0.5 text-[1.35rem] -translate-x-0.5 text-(--footer-accent)",
-              brandLabelClassName,
-            )}
+            className="inline-flex text-[1.35rem] text-(--footer-accent)"
           >
-            <Icons.logo className="h-[1.35em] w-[1.35em] shrink-0 [&_*]:fill-(--footer-accent)" />
-            <span className="leading-relaxed" style={{ textBoxTrim: "trim-start" }}>
-              {siteConfig.name}
-            </span>
+            <BrandLockup label={siteConfig.name} markClassName="[&_*]:fill-(--footer-accent)" />
           </MobileLink>
         </div>
         <ScrollArea className="min-h-0 flex-1">

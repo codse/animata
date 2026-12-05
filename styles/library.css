@@ -161,12 +161,9 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
   align-items: baseline;
   font-family: var(--font-brand);
   font-size: 22px;
-  font-weight: 650;
-  letter-spacing: -0.06em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   line-height: 1;
-}
-.brand-period {
-  color: currentColor;
 }
 /* A flat raised field: the one step up from the sidebar shade, no edge, no shadow. */
 .sidebar-search {

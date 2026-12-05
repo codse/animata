@@ -33,6 +33,8 @@ When sources disagree, trust them in this order:
 - `--font-display` is Knile, for titles and display text.
 - `--font-sans` is Alcyone, for the interface and body text.
 - `--font-mono` is Paper Mono, for values and prop names.
+- `--font-brand` is Urbanist (Google Fonts, OFL), for the lowercase "animata" wordmark only, with no trailing period. Weight 600, tracking `-0.03em`.
+- Wordmark lockup: the mark's ink is as tall as the wordmark's ascenders (0.69em) and drops 0.06em below the baseline, an optical offset so the tilted mark reads as centred on the lowercase. The gap is 0.1em. Use `BrandLockup`, not a hand-sized `Icons.logo`.
 - Component page titles use Knile Medium (500), with tracking of `-0.012em`. Other display text still uses Knile Bold.
 - Prefer one size and weight changes for hierarchy. Keep interface text near reading size.
 - Knile and Alcyone are licensed web fonts. Keep them gitignored under `public/fonts/atipo/`, and load them with `@font-face`. Never install them on a system or commit them.
