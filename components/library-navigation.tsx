@@ -16,14 +16,13 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { DEMO_GROUPS, libraryDemoHref } from "@/app/demo/demos";
 import { CommandMenu } from "@/components/command-menu";
 import { useGalleryFilters } from "@/components/gallery-filters";
 import { GitHubStarLink } from "@/components/github-star-link";
 import { Icons } from "@/components/icons";
-import { LibraryBrowseLink as Link } from "@/components/library-transitions";
+import { LibraryBrowseLink as Link, useShellPathname } from "@/components/library-transitions";
 import { ModeToggle } from "@/components/mode-toggle";
 import { SidebarPreview } from "@/components/sidebar-preview";
 import { type SidebarLinkIcon, siteConfig } from "@/config/site";
@@ -170,7 +169,8 @@ function HomeBar() {
 }
 
 export function LibraryNavigation({ collections }: { collections: LibraryCollection[] }) {
-  const pathname = usePathname().replace(/\/$/, "") || "/";
+  // The selection moves on the click, before the next page arrives.
+  const pathname = useShellPathname().replace(/\/$/, "") || "/";
   const mounted = useMounted();
   // Mounted on every page, so this also stamps the visit for next time.
   const newSince = useNewSince();

@@ -18,13 +18,23 @@ type PagerItem = { title: string; href: string };
 const LINE = { intensity: 1.7, limit: 48, rest: 1, current: 1.8 };
 const SPRING = { stiffness: 600, damping: 45 };
 
-function isEditable(target: EventTarget | null) {
+/** Typing, an editor, or a live demo keeps its keys: [ and ] page only from the page itself. */
+function ownsKeys(target: EventTarget | null) {
   return (
     target instanceof HTMLElement &&
     Boolean(
-      target.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']"),
+      target.closest(
+        "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role='textbox'], .component-stage, .cm-editor, .monaco-editor",
+      ),
     )
   );
+}
+
+/** [ and ] by the key they print, and by position for layouts that print something else there. */
+function pagerKey(event: KeyboardEvent) {
+  if (event.key === "[" || (event.key.length !== 1 && event.code === "BracketLeft")) return -1;
+  if (event.key === "]" || (event.key.length !== 1 && event.code === "BracketRight")) return 1;
+  return 0;
 }
 
 function ScrubberLine({
@@ -78,7 +88,7 @@ function ScrubberLine({
 
 /**
  * Footer pager for component pages: Back and Next stay on screen while the page scrolls, and a
- * scrubber shows every component in the category. ← and → page between components.
+ * scrubber shows every component in the category. [ and ] page between components.
  */
 export function ComponentPager({
   previous,
@@ -100,19 +110,18 @@ export function ComponentPager({
     const onKeyDown = (event: KeyboardEvent) => {
       if (
         event.defaultPrevented ||
+        event.repeat ||
+        event.isComposing ||
         event.altKey ||
         event.ctrlKey ||
         event.metaKey ||
         event.shiftKey
       )
         return;
-      if (isEditable(event.target) || document.querySelector("[role='dialog']")) return;
-      const link =
-        event.key === "ArrowLeft"
-          ? previousRef.current
-          : event.key === "ArrowRight"
-            ? nextRef.current
-            : null;
+      const step = pagerKey(event);
+      if (!step) return;
+      if (ownsKeys(event.target) || document.querySelector("[role='dialog']")) return;
+      const link = step < 0 ? previousRef.current : nextRef.current;
       if (!link) return;
       event.preventDefault();
       link.click();
@@ -129,12 +138,15 @@ export function ComponentPager({
           href={previous.href}
           className="pager-step"
           aria-label={`Previous: ${previous.title}`}
+          aria-keyshortcuts="["
         >
           <span className="pager-arrow" aria-hidden="true">
             <ArrowLeft size={18} />
           </span>
           <span className="pager-label">
-            <small>Previous</small>
+            <small>
+              Previous <kbd className="pager-key">[</kbd>
+            </small>
             <span>{previous.title}</span>
           </span>
         </Link>
@@ -142,7 +154,7 @@ export function ComponentPager({
         <span className="pager-step" data-empty aria-hidden="true" />
       )}
 
-      {/* Pointer shortcut only: keyboard users page with arrows, and the sidebar lists every component. */}
+      {/* Pointer shortcut only: keyboard users page with [ and ], and the sidebar lists every component. */}
       <div className="pager-scrubber" aria-hidden="true">
         {hint && (
           <span className="pager-hint" style={{ left: hint.left }}>
@@ -178,12 +190,15 @@ export function ComponentPager({
           className="pager-step"
           data-direction="next"
           aria-label={`Next: ${next.title}`}
+          aria-keyshortcuts="]"
         >
           <span className="pager-arrow" aria-hidden="true">
             <ArrowRight size={18} />
           </span>
           <span className="pager-label">
-            <small>Next</small>
+            <small>
+              <kbd className="pager-key">]</kbd> Next
+            </small>
             <span>{next.title}</span>
           </span>
         </Link>
