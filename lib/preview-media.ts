@@ -5,7 +5,7 @@ import manifest from "./preview-media.json";
  * of the recording and whether the component moves on its own. Components that move only on
  * hover or click get a still; the rest get a short loop. Both come in light and dark.
  */
-export type PreviewMediaEntry = { hash: string; video: boolean };
+export type PreviewMediaEntry = { hash: string; video: boolean; source?: string };
 
 export type PreviewTheme = "light" | "dark";
 

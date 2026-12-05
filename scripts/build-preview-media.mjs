@@ -26,6 +26,8 @@
 //
 //   pnpm previews:build --check                    # list components whose take is out of date
 //   pnpm previews:build --prune                    # after deploying, delete takes the site dropped
+//   pnpm previews:build --accept [--only=a,b]      # keep the current takes after a source change
+//                                                  # that does not change how the tile looks
 //
 // Upload BEFORE deploying the manifest: an entry is used even if its files 404. Flags: --force
 // (film unchanged components too), --only=a,b (match story or slug), --jobs=N (tiles filmed at
@@ -90,6 +92,7 @@ const UPLOAD = args.includes("--upload");
 const CHECK = args.includes("--check");
 const WRITE_STALE = args.includes("--write-stale");
 const PRUNE = args.includes("--prune");
+const ACCEPT = args.includes("--accept");
 // Upload every take in the run, not only those marked "Looks good" on the review page.
 const ALL = args.includes("--all");
 // Verdicts from the review page (pnpm previews:review).
@@ -184,6 +187,10 @@ function hashItem(item) {
   for (const file of item.files) h.update(readFileSync(file));
   return h.digest("hex").slice(0, 16);
 }
+
+// The source hash a manifest entry's take matches. It is the file hash unless --accept kept the
+// take through a source change that does not change how the tile looks (a type-only edit, say).
+const sourceOf = (entry) => entry?.source ?? entry?.hash;
 
 const keyFor = (story, theme, hash, ext) => `previews/${story}.${theme}.${hash}.${ext}`;
 
@@ -760,7 +767,7 @@ async function main() {
     : all;
   const todo = items
     .map((item) => ({ ...item, hash: hashItem(item) }))
-    .filter((item) => FORCE || manifest[item.story]?.hash !== item.hash);
+    .filter((item) => FORCE || sourceOf(manifest[item.story]) !== item.hash);
   console.log(`${todo.length} of ${items.length} components to film`);
 
   // The hash covers the sources on disk, but the browser films ./out. A source edited after the
@@ -974,7 +981,8 @@ function check() {
   for (const item of collectItems()) {
     const entry = manifest[item.story];
     if (!entry) missing.push(item.story);
-    else if (entry.hash !== hashItem({ ...item, plan: plans[item.story] })) stale.push(item.story);
+    else if (sourceOf(entry) !== hashItem({ ...item, plan: plans[item.story] }))
+      stale.push(item.story);
   }
   if (WRITE_STALE) writeFileSync(STALE, `${JSON.stringify(stale.sort())}\n`);
   const annotate = process.env.GITHUB_ACTIONS === "true";
@@ -988,6 +996,31 @@ function check() {
   console.log(
     `${stale.length} out of date, ${missing.length} not filmed. Film them with pnpm previews:build.`,
   );
+}
+
+/**
+ * Keep the current takes of stale components (all, or those in --only) by recording their new
+ * source hash in the manifest. The file names stay the same, so nothing is filmed or uploaded.
+ * Use it only when the change does not alter how the tile looks.
+ */
+function accept() {
+  if (!existsSync(DOCS_JSON)) throw new Error("No .velite/docs.json. Run `pnpm velite` first.");
+  const manifest = readJSON(MANIFEST);
+  const plans = existsSync(CHOREOGRAPHY) ? readJSON(CHOREOGRAPHY) : {};
+  let count = 0;
+  for (const item of collectItems()) {
+    const entry = manifest[item.story];
+    if (!entry) continue;
+    if (ONLY && !ONLY.some((t) => item.story.includes(t) || item.slug.includes(t))) continue;
+    const source = hashItem({ ...item, plan: plans[item.story] });
+    if (sourceOf(entry) === source) continue;
+    manifest[item.story] = { hash: entry.hash, video: entry.video };
+    if (source !== entry.hash) manifest[item.story].source = source;
+    console.log(`accepted ${item.story}`);
+    count++;
+  }
+  writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
+  console.log(`kept ${count} takes; wrote ${MANIFEST}`);
 }
 
 /** Delete takes from the bucket that the deployed manifest no longer uses. */
@@ -1095,9 +1128,10 @@ document.addEventListener("change", update);
   );
 }
 
-(CHECK ? Promise.resolve().then(check) : PRUNE ? prune() : UPLOAD ? upload() : main()).catch(
-  (error) => {
+const command = CHECK ? check : ACCEPT ? accept : PRUNE ? prune : UPLOAD ? upload : main;
+Promise.resolve()
+  .then(command)
+  .catch((error) => {
     console.error(error);
     process.exit(1);
-  },
-);
+  });

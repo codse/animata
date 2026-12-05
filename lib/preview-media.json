@@ -1,15 +1,18 @@
 {
   "background-animated-beam--primary": {
     "hash": "5b5988688cdac417",
-    "video": true
+    "video": true,
+    "source": "828625113c7d15a0"
   },
   "background-blurry-blob--primary": {
     "hash": "b3f76647d4e0f6d1",
-    "video": true
+    "video": true,
+    "source": "1f4ebdd4590fac6c"
   },
   "background-boids-ecosystem--primary": {
     "hash": "31013aff05081996",
-    "video": true
+    "video": true,
+    "source": "0df1ef56b0907f8a"
   },
   "background-diagonal-lines--primary": {
     "hash": "a6cfa164f7cac2de",
@@ -25,15 +28,18 @@
   },
   "background-interactive-grid--primary": {
     "hash": "53210d585b9c77a2",
-    "video": true
+    "video": true,
+    "source": "f4f01b0aef13dd44"
   },
   "background-moving-gradient--primary": {
     "hash": "48524ff8879089fb",
-    "video": true
+    "video": true,
+    "source": "8e7e9f5db6acc29e"
   },
   "background-shooting-stars--primary": {
     "hash": "5782bb139094a191",
-    "video": true
+    "video": true,
+    "source": "247522cc2c809184"
   },
   "background-zigzag--primary": {
     "hash": "d0327434c5faf382",
@@ -41,630 +47,787 @@
   },
   "bento-grid-eight--primary": {
     "hash": "bf20a39a9d1cbf32",
-    "video": true
+    "video": true,
+    "source": "7ab87c42c27068ca"
   },
   "bento-grid-gradient--primary": {
     "hash": "75a8e641ec34650c",
-    "video": true
+    "video": true,
+    "source": "ca9500ef03f814af"
   },
   "bento-grid-three--primary": {
     "hash": "95c784b337a629a5",
-    "video": true
+    "video": true,
+    "source": "5c561518dc70acba"
   },
   "button-ai-button--primary": {
     "hash": "96625280d865b521",
-    "video": true
+    "video": true,
+    "source": "ef59346ab54a7257"
   },
   "button-algolia-blue-button--primary": {
     "hash": "2947171308c46c04",
-    "video": true
+    "video": true,
+    "source": "b6c96c3790da90d4"
   },
   "button-algolia-white-button--primary": {
     "hash": "2da43b39cec020ae",
-    "video": true
+    "video": true,
+    "source": "f0bc884eaff9e8ec"
   },
   "button-animated-follow-button--primary": {
     "hash": "f0a044a80b240f69",
-    "video": true
+    "video": true,
+    "source": "f4ad8af0ddec92a9"
   },
   "button-duolingo--primary": {
     "hash": "21453027154191f1",
-    "video": true
+    "video": true,
+    "source": "46eda5b9026e59a8"
   },
   "button-get-started-button--primary": {
     "hash": "85991e8c2d4eec8a",
-    "video": true
+    "video": true,
+    "source": "3672bd8bb0e5a72e"
   },
   "button-hover-interaction--primary": {
     "hash": "dfd41a57714886c9",
-    "video": true
+    "video": true,
+    "source": "1c47deed3c71f1f6"
   },
   "button-icon-ripple--primary": {
     "hash": "bdc5e9773f1aa53a",
-    "video": true
+    "video": true,
+    "source": "369564ea0d30a54e"
   },
   "button-ripple-button--primary": {
     "hash": "e49965256ebe56dc",
-    "video": true
+    "video": true,
+    "source": "017c9b0a2e0d9276"
   },
   "button-shining-button--primary": {
     "hash": "51f7f80c853a31af",
-    "video": true
+    "video": true,
+    "source": "1827c87dac7045b6"
   },
   "button-slide-arrow-button--primary": {
     "hash": "335044718c55e7a4",
-    "video": true
+    "video": true,
+    "source": "f77d6aaf725b2feb"
   },
   "button-status-button--primary": {
     "hash": "f98b3090c0a33e7e",
-    "video": true
+    "video": true,
+    "source": "c7050ce700712d37"
   },
   "button-work-button--primary": {
     "hash": "86730cd79adb8a86",
-    "video": true
+    "video": true,
+    "source": "132d16d7de1a5edd"
   },
   "card-card-comment--primary": {
     "hash": "db4cce5be732e380",
-    "video": true
+    "video": true,
+    "source": "3fea62434066bd1a"
   },
   "card-card-spread--primary": {
     "hash": "2a0a21e0e6f93a83",
-    "video": true
+    "video": true,
+    "source": "c2d2afe104ad5055"
   },
   "card-card-stack--primary": {
     "hash": "a45030918a8184c5",
-    "video": true
+    "video": true,
+    "source": "194566882a0d7fca"
   },
   "card-case-study-card--primary": {
     "hash": "57310118282da5c0",
-    "video": true
+    "video": true,
+    "source": "2ed856d6d26696c2"
   },
   "card-collab-card--primary": {
     "hash": "db203ae1cf915a71",
-    "video": true
+    "video": true,
+    "source": "330a3b54dd206c60"
   },
   "card-flip-card--primary": {
     "hash": "514ed474f1f52dfb",
-    "video": true
+    "video": true,
+    "source": "08c708fd97d42960"
   },
   "card-github-card-shiny--primary": {
     "hash": "a06ad1f06d9cf5af",
-    "video": true
+    "video": true,
+    "source": "522502fe0172ddb2"
   },
   "card-github-card-skew--primary": {
     "hash": "1afd657b9b023f8e",
-    "video": true
+    "video": true,
+    "source": "a1cba03324f0c7f2"
   },
   "card-glowing-card--primary": {
     "hash": "de7b02055e5b17e1",
-    "video": true
+    "video": true,
+    "source": "fd154fd594ab0fbd"
   },
   "card-led-board--primary": {
     "hash": "d42b1517767188cc",
-    "video": true
+    "video": true,
+    "source": "3efffe47e62302e4"
   },
   "card-swap-text-card--primary": {
     "hash": "ffdb091bf1809c43",
-    "video": true
+    "video": true,
+    "source": "70c0b0f44a15762b"
   },
   "cursor-cursor-tracker--primary": {
     "hash": "2802ce2b328b9cfd",
-    "video": true
+    "video": true,
+    "source": "c1722cdf44996c56"
   },
   "cursor-trailing-image--primary": {
     "hash": "26ec35638210631e",
-    "video": true
+    "video": true,
+    "source": "8d91140368a08d35"
   },
   "features-product-features--primary": {
     "hash": "ee74529f797a229d",
-    "video": true
+    "video": true,
+    "source": "d23ef42c1ac9d741"
   },
   "graphs-bar-chart--primary": {
     "hash": "dced64288c2ca9cc",
-    "video": true
+    "video": true,
+    "source": "cbc2ce9e128fecec"
   },
   "graphs-donut-chart--primary": {
     "hash": "6f8580fe4b38120e",
-    "video": true
+    "video": true,
+    "source": "767e02479af99a3a"
   },
   "graphs-gauge-chart--primary": {
     "hash": "b7a3b2fc59f0f236",
-    "video": true
+    "video": true,
+    "source": "e4c03211eec22602"
   },
   "graphs-progress--primary": {
     "hash": "0a8931fd23bf9434",
-    "video": true
+    "video": true,
+    "source": "39f4e89fecaaa8c4"
   },
   "graphs-ring-chart--primary": {
     "hash": "de475c5eda37ff98",
-    "video": true
+    "video": true,
+    "source": "56fcc0f2114ca37e"
   },
   "hero-hero-section-text-hover--primary": {
     "hash": "fdc645bc03603f65",
-    "video": true
+    "video": true,
+    "source": "9eb66640c1a43d74"
   },
   "hero-shape-shifter--primary": {
     "hash": "c3793ec43ec17b13",
-    "video": true
+    "video": true,
+    "source": "1d6114c223f2f250"
   },
   "hero-slack-intro--primary": {
     "hash": "7c5f3faaa9f773e7",
-    "video": true
+    "video": true,
+    "source": "b09fe5e584eaf302"
   },
   "image-ascii-image--primary": {
     "hash": "dd0e2342b59d637c",
-    "video": true
+    "video": true,
+    "source": "923b82fd5ea9cc6a"
   },
   "image-crt-screen--primary": {
     "hash": "e330c65345382ab4",
-    "video": true
+    "video": true,
+    "source": "c8b4f52f724d7abd"
   },
   "image-disclose-image--primary": {
     "hash": "b4910f98d67ba9b5",
-    "video": true
+    "video": true,
+    "source": "6547c9ca2ba9c432"
   },
   "image-dither-image--primary": {
     "hash": "4a2d1c0f18463d0b",
-    "video": true
+    "video": true,
+    "source": "de9ba329f07df87f"
   },
   "image-glass-bubble--primary": {
     "hash": "5b59240acde84607",
-    "video": true
+    "video": true,
+    "source": "0e8789c4222923da"
   },
   "image-glass-image--primary": {
     "hash": "e48b5b4ff8cb440c",
-    "video": true
+    "video": true,
+    "source": "7e506b4b2977cc46"
   },
   "image-halftone-image--primary": {
     "hash": "b7427a04bfc16cbb",
-    "video": true
+    "video": true,
+    "source": "bcef4d60b1379871"
   },
   "image-images-reveal--primary": {
     "hash": "224e9b4c8aabe1ed",
-    "video": true
+    "video": true,
+    "source": "f69b72b2627a9d7c"
   },
   "image-riso-print--primary": {
     "hash": "528b1c75475b2c21",
-    "video": true
+    "video": true,
+    "source": "6e394833f91515ca"
   },
   "image-scatter-image--primary": {
     "hash": "a98a5b7b5a59b1d2",
-    "video": true
+    "video": true,
+    "source": "05450cbd7c14727f"
   },
   "image-shattered-glass--primary": {
     "hash": "38f765b0adac62a2",
-    "video": true
+    "video": true,
+    "source": "68afd52fbe299794"
   },
   "image-skew-image--primary": {
     "hash": "0b36ea8b90b2184b",
-    "video": true
+    "video": true,
+    "source": "293b73b4ecb76ab9"
   },
   "image-smear-image--primary": {
     "hash": "d3324f7b781d036c",
-    "video": true
+    "video": true,
+    "source": "5dbd325c2528a969"
   },
   "image-tilted-cover--primary": {
     "hash": "4ff488c055cf837d",
-    "video": true
+    "video": true,
+    "source": "63723e3d600cff99"
   },
   "image-vhs-tape--primary": {
     "hash": "646bbd7ca965af60",
-    "video": true
+    "video": true,
+    "source": "208ba5d681690600"
   },
   "inputs-swipe-button--primary": {
     "hash": "8de808a8f22500c6",
-    "video": true
+    "video": true,
+    "source": "b03393f43a302f20"
   },
   "inputs-toggle-switch--primary": {
     "hash": "622e04a93e86acfc",
-    "video": true
+    "video": true,
+    "source": "2eb05fa644cf1162"
   },
   "list-animatedtimeline--primary": {
     "hash": "11a411edc4f38d85",
-    "video": true
+    "video": true,
+    "source": "32912c7548dd9c0e"
   },
   "list-avatar-list--primary": {
     "hash": "bd3cd8ab238e96fb",
-    "video": true
+    "video": true,
+    "source": "ed30c2bb2822445f"
   },
   "list-flipping-cards--primary": {
     "hash": "7e9e53f3415c3c6f",
-    "video": true
+    "video": true,
+    "source": "897cac79382baf62"
   },
   "list-menu-animation--primary": {
     "hash": "536ea7001b6a78cb",
-    "video": true
+    "video": true,
+    "source": "9882772ba8d4fc6f"
   },
   "list-orbiting-items--primary": {
     "hash": "c5453ef0b82f0331",
-    "video": true
+    "video": true,
+    "source": "7cc4f03d079bce28"
   },
   "list-orbiting-items-3-d--primary": {
     "hash": "7f5b3706b854d0ce",
-    "video": true
+    "video": true,
+    "source": "749322ab413080ff"
   },
   "list-reveal-image--primary": {
     "hash": "9f519f5bf9a2caba",
-    "video": true
+    "video": true,
+    "source": "843a1401d5d4f3e4"
   },
   "list-transaction-list--primary": {
     "hash": "bffed8681a2bf1b4",
-    "video": true
+    "video": true,
+    "source": "4839d0921f73bd3e"
   },
   "loading-code--primary": {
     "hash": "a55f6b393042dcbf",
-    "video": false
+    "video": false,
+    "source": "37b31c7bf3be03d4"
   },
   "loading-cookie-banner--primary": {
     "hash": "f66f857f707b28d0",
-    "video": false
+    "video": false,
+    "source": "b5991226cb812d79"
   },
   "loading-list--primary": {
     "hash": "3f8a214701c6bea8",
-    "video": false
+    "video": false,
+    "source": "e3d403c60c8dc5d8"
   },
   "loading-receipt--primary": {
     "hash": "81f43c5ec8dba3f0",
-    "video": false
+    "video": false,
+    "source": "a29fee1179aeef72"
   },
   "loading-report--primary": {
     "hash": "2e9a85437d79a2e8",
-    "video": false
+    "video": false,
+    "source": "6078ad9c1cc83a63"
   },
   "loading-spinner--primary": {
     "hash": "aef3c81f9938b1d8",
-    "video": true
+    "video": true,
+    "source": "641bf3af60a161f7"
   },
   "loading-split-reveal--primary": {
     "hash": "c088e4903809ccda",
-    "video": true
+    "video": true,
+    "source": "7914721ddc11c5e7"
   },
   "loading-vertical-tiles--primary": {
     "hash": "d03d94cb47528c95",
-    "video": true
+    "video": true,
+    "source": "38d6fe8ce0d9df84"
   },
   "loading-wide-card--primary": {
     "hash": "ee77d0210dd33934",
-    "video": false
+    "video": false,
+    "source": "f726b9c7ab33baf0"
   },
   "motion-animated-border-trail--primary": {
     "hash": "afb01f8a711f6fc7",
-    "video": true
+    "video": true,
+    "source": "d1125007c840bde1"
   },
   "motion-announcement-ribbon--primary": {
     "hash": "5b55b7201786a19e",
-    "video": true
+    "video": true,
+    "source": "25d3b0de2dc12c55"
   },
   "motion-marquee--primary": {
     "hash": "f98a503f6fc8f20a",
-    "video": true
+    "video": true,
+    "source": "711502b988e80484"
   },
   "navigation-flower-menu--primary": {
     "hash": "90feee9f24cf44b9",
-    "video": true
+    "video": true,
+    "source": "2bf204aed8b0fb79"
   },
   "navigation-fluid-tabs--primary": {
     "hash": "9922cc0b32979c83",
-    "video": true
+    "video": true,
+    "source": "34a34658c91c499a"
   },
   "navigation-gooey-tabs--primary": {
     "hash": "e02fb46fd3638fb3",
-    "video": true
+    "video": true,
+    "source": "b9111d52fbca6b13"
   },
   "navigation-shift-tabs--primary": {
     "hash": "bf3b25d5faf0344b",
-    "video": true
+    "video": true,
+    "source": "314104c676a786e2"
   },
   "navigation-sibling-focus-nav--primary": {
     "hash": "724f0a4597e7e6a8",
-    "video": true
+    "video": true,
+    "source": "dd674ba38017aaf8"
   },
   "navigation-speed-dial--primary": {
     "hash": "d20e4fd80ded4eac",
-    "video": true
+    "video": true,
+    "source": "68b5b20f31611e3e"
   },
   "overlay-modal--primary": {
     "hash": "55854a45ec9610a7",
-    "video": true
+    "video": true,
+    "source": "2ce8e0714e698598"
   },
   "scroll-aperture-reveal--primary": {
     "hash": "e60e53f97e1df460",
-    "video": true
+    "video": true,
+    "source": "ffc4dc1c19e3d2d8"
   },
   "scroll-scroll-reveal--primary": {
     "hash": "9a8418494085fa84",
-    "video": true
+    "video": true,
+    "source": "1c11328c97ee8b81"
   },
   "scroll-stacked-sections--primary": {
     "hash": "b1970fccbfdb674a",
-    "video": true
+    "video": true,
+    "source": "683420b00883bd08"
   },
   "text-animated-gradient-text--primary": {
     "hash": "7f2bed68be3dc5dc",
-    "video": true
+    "video": true,
+    "source": "4aef6624bdb7bccc"
   },
   "text-blur-out-up--primary": {
     "hash": "4ab55e4779b49965",
-    "video": true
+    "video": true,
+    "source": "09de725c70c48d2d"
   },
   "text-bold-copy--primary": {
     "hash": "b0d5e84ac1e2e92a",
-    "video": true
+    "video": true,
+    "source": "a5a8c9aab5abf737"
   },
   "text-bottom-up-letters--primary": {
     "hash": "c2748bbe4bc27684",
-    "video": true
+    "video": true,
+    "source": "11d40837f8177ddc"
   },
   "text-circular-text--primary": {
     "hash": "2380952a46252a6c",
-    "video": true
+    "video": true,
+    "source": "8f57cdf5e7f6da88"
   },
   "text-counter--primary": {
     "hash": "e467b5b2ce6133bf",
-    "video": true
+    "video": true,
+    "source": "66afbe5ea9b3bd3a"
   },
   "text-cycle-text--primary": {
     "hash": "8b1a56053a9799ed",
-    "video": true
+    "video": true,
+    "source": "03cd3ad8dc6e2592"
   },
   "text-double-underline--primary": {
     "hash": "d85c733db2782d19",
-    "video": true
+    "video": true,
+    "source": "278e7f4c1caaf458"
   },
   "text-fade-through--primary": {
     "hash": "fadcd6013b52b93e",
-    "video": true
+    "video": true,
+    "source": "459ed325d7983dc5"
   },
   "text-focus-blur-resolve--primary": {
     "hash": "93dad11fafdcfeaf",
-    "video": true
+    "video": true,
+    "source": "cbd0fa6f54d88cb7"
   },
   "text-gibberish-text--primary": {
     "hash": "1664e7ef1050b37e",
-    "video": true
+    "video": true,
+    "source": "017ae45b59acbc73"
   },
   "text-glitch-text--primary": {
     "hash": "f967e678398ca8a9",
-    "video": true
+    "video": true,
+    "source": "b1ef7084686965bb"
   },
   "text-jitter-text--primary": {
     "hash": "6c5e73b80eec6751",
-    "video": true
+    "video": true,
+    "source": "c15b8802ba0e89fe"
   },
   "text-jumping-text-instagram--primary": {
     "hash": "a673ca8c04fbbef1",
-    "video": true
+    "video": true,
+    "source": "a10e648dfbd1aa3c"
   },
   "text-kinetic-center-build--primary": {
     "hash": "1563ba4fe31a564a",
-    "video": true
+    "video": true,
+    "source": "8ccb43e35453dfb6"
   },
   "text-light-burst--primary": {
     "hash": "b306cc276a24b04e",
-    "video": true
+    "video": true,
+    "source": "4d9ee17bb60455da"
   },
   "text-line-by-line-slide--primary": {
     "hash": "61b7a825a4b20289",
-    "video": true
+    "video": true,
+    "source": "f6a8e86085e4474d"
   },
   "text-mask-reveal-up--primary": {
     "hash": "761ac5bb8b1c204f",
-    "video": true
+    "video": true,
+    "source": "6ac673d0bcf28254"
   },
   "text-metis-text--primary": {
     "hash": "753ffd6702a100f7",
-    "video": true
+    "video": true,
+    "source": "689b2ba608a7e08a"
   },
   "text-micro-scale-fade--primary": {
     "hash": "62c986b7a40a9983",
-    "video": true
+    "video": true,
+    "source": "152293bc9c380747"
   },
   "text-mirror-text--primary": {
     "hash": "fb91754d0e86aad2",
-    "video": true
+    "video": true,
+    "source": "16ae93aaeac48fe5"
   },
   "text-per-character-rise--primary": {
     "hash": "255eaef90c493d2e",
-    "video": true
+    "video": true,
+    "source": "da79207ca1d01405"
   },
   "text-per-word-crossfade--primary": {
     "hash": "01d1b9052e8569ef",
-    "video": true
+    "video": true,
+    "source": "e1625ca0fa47798c"
   },
   "text-roll-text--primary": {
     "hash": "8cd3ecab28f037a2",
-    "video": true
+    "video": true,
+    "source": "80b82718449303ee"
   },
   "text-scale-down-fade--primary": {
     "hash": "5b84e27e291c1f76",
-    "video": true
+    "video": true,
+    "source": "b9ebe2ab315ab2c6"
   },
   "text-shared-axis-y--primary": {
     "hash": "53fbd938601c102b",
-    "video": true
+    "video": true,
+    "source": "f75c6dedd3c0c120"
   },
   "text-shared-axis-z--primary": {
     "hash": "d85a95ed6ece8395",
-    "video": true
+    "video": true,
+    "source": "b5c6aed445f5965c"
   },
   "text-shimmer-sweep--primary": {
     "hash": "90441c7e07548930",
-    "video": true
+    "video": true,
+    "source": "b9783962ef2b9f1b"
   },
   "text-short-slide-down--primary": {
     "hash": "91d416bea74692aa",
-    "video": true
+    "video": true,
+    "source": "56aa0476b6941c3d"
   },
   "text-short-slide-right--primary": {
     "hash": "54c2096920db1c3b",
-    "video": true
+    "video": true,
+    "source": "ea43c54478d1c28f"
   },
   "text-soft-blur-in--primary": {
     "hash": "66686f23afc74672",
-    "video": true
+    "video": true,
+    "source": "9157e886b404012e"
   },
   "text-split-text--primary": {
     "hash": "4ada9aca7dfef25f",
-    "video": true
+    "video": true,
+    "source": "c2c1934b17d24fa8"
   },
   "text-spring-scale-in--primary": {
     "hash": "011f108b569836cf",
-    "video": true
+    "video": true,
+    "source": "b08af108c190a54a"
   },
   "text-swap-text--primary": {
     "hash": "4d7895a67c24fc27",
-    "video": true
+    "video": true,
+    "source": "a6618b571a30cf70"
   },
   "text-text-border-animation--primary": {
     "hash": "6a7c488756f08c1d",
-    "video": true
+    "video": true,
+    "source": "193b140de1f14e0b"
   },
   "text-text-explode-imessage--primary": {
     "hash": "3b2ca46423584a2e",
-    "video": true
+    "video": true,
+    "source": "75509d12ebdb0181"
   },
   "text-text-flip--primary": {
     "hash": "6a95dcef8bb4aff0",
-    "video": true
+    "video": true,
+    "source": "850a9362194cc6ef"
   },
   "text-ticker--primary": {
     "hash": "68d159e377e0f58a",
-    "video": true
+    "video": true,
+    "source": "bcc80c7cda1a7cdf"
   },
   "text-top-down-letters--primary": {
     "hash": "e91a7539da3759a4",
-    "video": true
+    "video": true,
+    "source": "07fe86e1a0f2150c"
   },
   "text-typing-text--primary": {
     "hash": "026ea86bc37b47c3",
-    "video": true
+    "video": true,
+    "source": "21690ac241da79b2"
   },
   "text-underline-hover-text--primary": {
     "hash": "2979defed4d39a78",
-    "video": true
+    "video": true,
+    "source": "f27fffc10c12599c"
   },
   "text-wave-reveal--primary": {
     "hash": "f94e6bcc1df261dd",
-    "video": true
+    "video": true,
+    "source": "c490eb2150971c9d"
   },
   "widget-alarm-clock--weekday-routine": {
     "hash": "4b718e18c18017b6",
-    "video": true
+    "video": true,
+    "source": "6647a06dfbfa2643"
   },
   "widget-battery--primary": {
     "hash": "8c888c4c8cfd5f78",
-    "video": true
+    "video": true,
+    "source": "2ae0fd1743d38a5e"
   },
   "widget-battery-level--primary": {
     "hash": "e908ad84d465a382",
-    "video": true
+    "video": true,
+    "source": "413b811821e5a591"
   },
   "widget-calendar-event--workday-glance": {
     "hash": "12c31eb11e827c71",
-    "video": true
+    "video": true,
+    "source": "987f93b597d9a40d"
   },
   "widget-calorie-counter--primary": {
     "hash": "abbc36bf39055c6d",
-    "video": true
+    "video": true,
+    "source": "e9ef8c4d8c83fbea"
   },
   "widget-clock-with-photo--primary": {
     "hash": "a41fe5cae783cb1e",
-    "video": true
+    "video": true,
+    "source": "2f421b31b9a0af6f"
   },
   "widget-cycling--primary": {
     "hash": "e9f03dc61b0c371b",
-    "video": true
+    "video": true,
+    "source": "9c3bcb2a9acec89c"
   },
   "widget-delivery-card--out-for-delivery": {
     "hash": "bfa6aa90e3b6af4f",
-    "video": true
+    "video": true,
+    "source": "6b518ebbf3c78091"
   },
   "widget-direction-card--primary": {
     "hash": "b450803b8e8abd93",
-    "video": true
+    "video": true,
+    "source": "ca304fe445f8ea01"
   },
   "widget-expense-tracker--primary": {
     "hash": "b892a3a6ab7c308c",
-    "video": true
+    "video": true,
+    "source": "4881ed97487f436a"
   },
   "widget-flight-widget--primary": {
     "hash": "a21f1b22ec1c0023",
-    "video": true
+    "video": true,
+    "source": "97c1b3f91edb4521"
   },
   "widget-fund-widget--primary": {
     "hash": "7c8900abf77e8d1b",
-    "video": true
+    "video": true,
+    "source": "f161caa41cad2941"
   },
   "widget-live-score--primary": {
     "hash": "a0f1c32b37cacf61",
-    "video": true
+    "video": true,
+    "source": "381d4804fac2be73"
   },
   "widget-mobile-detail--primary": {
     "hash": "53cefd512f3b321f",
-    "video": true
+    "video": true,
+    "source": "1c6560531e7f7917"
   },
   "widget-music-widget--primary": {
     "hash": "44113a6b0d2208fb",
-    "video": true
+    "video": true,
+    "source": "3f539228e7f1ef5d"
   },
   "widget-notes--primary": {
     "hash": "f11b8ebf3e4c41d8",
-    "video": false
+    "video": false,
+    "source": "e3237b1a0e6e5303"
   },
   "widget-profile--primary": {
     "hash": "4ae3aeba34c9729d",
-    "video": true
+    "video": true,
+    "source": "153a477964d8b93c"
   },
   "widget-reminder--standup-in-30": {
     "hash": "c4bba118e6210c5b",
-    "video": true
+    "video": true,
+    "source": "d9fddc64206a79e1"
   },
   "widget-reminder-widget--primary": {
     "hash": "61e9cbb279686ef7",
-    "video": true
+    "video": true,
+    "source": "fe1d2f4f9b13fb7b"
   },
   "widget-score-board--primary": {
     "hash": "d4ea3ef5e6a443d8",
-    "video": true
+    "video": true,
+    "source": "96e9df8a48bcbcb1"
   },
   "widget-security-alert--primary": {
     "hash": "0d345737780dea85",
-    "video": true
+    "video": true,
+    "source": "e924403e03598cec"
   },
   "widget-shopping-list--primary": {
     "hash": "1c7ccb81271a4f26",
-    "video": true
+    "video": true,
+    "source": "89ae906d15096446"
   },
   "widget-sleep-tracker--primary": {
     "hash": "2f2681fac2f90aa7",
-    "video": true
+    "video": true,
+    "source": "b7976e020a87542c"
   },
   "widget-storage-status--primary": {
     "hash": "bd4bb640a62d5beb",
-    "video": true
+    "video": true,
+    "source": "944c7e6ae7b84896"
   },
   "widget-storage-widget--primary": {
     "hash": "3ea871cb9532142b",
-    "video": true
+    "video": true,
+    "source": "7ba4983ee62ad375"
   },
   "widget-study-timer--primary": {
     "hash": "03f7de3e5937c261",
-    "video": true
+    "video": true,
+    "source": "bc142da04ca89fef"
   },
   "widget-vpn-widget--connected": {
     "hash": "af3e5e2418721ff3",
-    "video": true
+    "video": true,
+    "source": "d9fc313e50b89696"
   },
   "widget-water-tracker--morning-start": {
     "hash": "fab59202c999ea3a",
-    "video": true
+    "video": true,
+    "source": "0e5d858a1b2ec76f"
   },
   "widget-weather-card--tokyo-morning": {
     "hash": "fbba52e1e905bbcd",
-    "video": true
+    "video": true,
+    "source": "360398617fd0663e"
   },
   "widget-weekly-progress--primary": {
     "hash": "244b87981530dbbb",
-    "video": true
+    "video": true,
+    "source": "fb65499f405b2c05"
   }
 }
