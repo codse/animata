@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { Icons } from "@/components/icons";
+import { BrandLockup } from "@/components/brand-lockup";
 import { siteConfig } from "@/config/site";
 import { withOutboundRef } from "@/lib/outbound-ref";
 import { cn } from "@/lib/utils";
@@ -33,9 +33,8 @@ export function FooterBottom({ className }: { className?: string }) {
           attributionRowClassName,
         )}
       >
-        <Link href="/" className={cn(attributionLinkClassName, "lowercase tracking-[-0.045em]")}>
-          <Icons.logo className="size-4 shrink-0 [&_*]:fill-(--footer-gold)" />
-          <span>{siteConfig.name}</span>
+        <Link href="/" className={cn(attributionLinkClassName, "items-baseline")}>
+          <BrandLockup label={siteConfig.name} markClassName="[&_*]:fill-(--footer-gold)" />
         </Link>
         <span>by</span>
         <Link

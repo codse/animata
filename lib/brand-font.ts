@@ -1,13 +1,11 @@
-import { Outfit } from "next/font/google";
+import { Urbanist } from "next/font/google";
 
-/** Brand wordmark — logo label, OG cards, footer wordmark */
-export const brandFont = Outfit({
+/** Brand wordmark: the "animata." label beside the logo mark (sidebar, home bar, footer). */
+export const brandFont = Urbanist({
   subsets: ["latin"],
-  weight: ["400", "600"],
-  variable: "--font-outfit",
+  weight: ["600"],
+  variable: "--font-urbanist",
   display: "swap",
-  // Fallback behind Alcyone; preloading it would compete with the fonts that render.
-  preload: false,
 });
 
 export { brandLabelClassName } from "@/lib/brand-label";

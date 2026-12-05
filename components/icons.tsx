@@ -2,9 +2,12 @@ import { Combine, RectangleHorizontal, TableCellsSplit, Type } from "lucide-reac
 
 type IconProps = React.HTMLAttributes<SVGElement>;
 
-export const Icons = {
-  logo: (props: IconProps) => (
-    <svg viewBox="0 0 132.292 132.292" xmlns="http://www.w3.org/2000/svg" {...props}>
+/** Ink bounds of the mark inside its 132.292 square (both layers, transforms applied). */
+const LOGO_MARK_VIEWBOX = "13.4 19.2 103.6 92.8";
+
+function LogoPaths() {
+  return (
+    <>
       <g fill="#d4aa00" transform="translate(.617 -5.527)">
         <rect
           fill="#d4aa00"
@@ -57,6 +60,20 @@ export const Icons = {
           d="M102.613 69.028a49.995 49.995 0 0 1-23.928 4.418c-25.89-1.601-35.3-20.516-41.124-20.877a7.937 7.937 0 0 0-8.412 7.433c-.077 1.888.457 3.884 1.635 5.388 11.252 13.619 27.898 22.724 46.921 23.9 11.198.693 20.369-.764 29.911-5.114l7.41-12.2z"
         />
       </g>
+    </>
+  );
+}
+
+export const Icons = {
+  logo: (props: IconProps) => (
+    <svg viewBox="0 0 132.292 132.292" xmlns="http://www.w3.org/2000/svg" {...props}>
+      <LogoPaths />
+    </svg>
+  ),
+  /** The mark cropped to its ink, for lockups that size it against type. */
+  logoMark: (props: IconProps) => (
+    <svg viewBox={LOGO_MARK_VIEWBOX} xmlns="http://www.w3.org/2000/svg" {...props}>
+      <LogoPaths />
     </svg>
   ),
   bento: (props: IconProps) => <TableCellsSplit {...props} />,
