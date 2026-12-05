@@ -41,7 +41,7 @@ function HeroShell({ children }: { children: React.ReactNode }) {
       <div className="relative z-10 mx-auto max-w-5xl px-6 pb-20 pt-14">
         {children}
         <div className="mt-6 flex justify-center border-t border-border pt-5 lg:hidden">
-          <CarbonAds />
+          <CarbonAds placement="archive" />
         </div>
       </div>
     </section>
@@ -70,7 +70,7 @@ export function HeroVariantA() {
           </p>
           <HeroCTAs />
           <div className="mt-7 hidden lg:block">
-            <CarbonAds />
+            <CarbonAds placement="archive" />
           </div>
         </div>
 
@@ -220,7 +220,7 @@ export function HeroVariantB() {
       </div>
 
       <div className="mt-6 flex justify-center">
-        <CarbonAds />
+        <CarbonAds placement="archive" />
       </div>
     </HeroShell>
   );
@@ -249,7 +249,7 @@ export function HeroVariantC() {
           </p>
           <HeroCTAs />
           <div className="mt-7 hidden lg:block">
-            <CarbonAds />
+            <CarbonAds placement="archive" />
           </div>
         </div>
 

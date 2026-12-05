@@ -69,7 +69,7 @@ export default function Hero() {
             </div>
 
             <div className="mt-5 hidden lg:block">
-              <CarbonAds />
+              <CarbonAds placement="archive" />
             </div>
           </div>
 
@@ -128,7 +128,7 @@ export default function Hero() {
         </div>
 
         <div className="mt-6 flex justify-center border-t border-border pt-5 lg:hidden">
-          <CarbonAds />
+          <CarbonAds placement="archive" />
         </div>
       </div>
     </section>

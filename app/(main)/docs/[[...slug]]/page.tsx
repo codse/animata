@@ -208,7 +208,11 @@ export default async function DocPage({ params }: DocPageProps) {
               ) : null}
             </div>
             <div className="workbench-sponsor">
-              <CarbonAds format="classic" fallback={<HouseAd source="docs_house_ad" />} />
+              <CarbonAds
+                placement="docs"
+                format="classic"
+                fallback={<HouseAd source="docs_house_ad" />}
+              />
             </div>
           </header>
           {doc.links ? (
