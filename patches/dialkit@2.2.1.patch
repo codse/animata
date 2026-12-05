@@ -1,0 +1,40 @@
+diff --git a/dist/index.cjs b/dist/index.cjs
+index e81cceae3eb41b96d604f062c6a02dae22e45b28..0bf995c1d59456c6468026b518ff6c0724528aaf 100644
+--- a/dist/index.cjs
++++ b/dist/index.cjs
+@@ -3499,8 +3499,13 @@ function getDropdownPosition(trigger, portalRoot, options = {}) {
+   const width = Math.min(options.width ?? triggerRect.width, Math.max(0, viewportWidth - margin * 2));
+   let left = Math.max(viewportLeft + margin, Math.min(triggerRect.left, viewportLeft + viewportWidth - width - margin));
+   let top = Math.max(viewportTop + margin, above ? triggerRect.top - height - gap : triggerRect.bottom + gap);
+-  if (options.preferSide) {
+-    const sideRect = trigger.closest(".dialkit-panel-inner")?.getBoundingClientRect() ?? triggerRect;
++  const sidePanel = trigger.closest(".dialkit-panel-inner");
++  if (options.preferSide && sidePanel?.classList.contains("dialkit-panel-inline")) {
++    // An inline panel sits in the page, so its side is not beside the control: anchor the
++    // popover to the control instead, its right edge on the control's right edge.
++    left = Math.max(viewportLeft + margin, Math.min(triggerRect.right - width, viewportLeft + viewportWidth - width - margin));
++  } else if (options.preferSide) {
++    const sideRect = sidePanel?.getBoundingClientRect() ?? triggerRect;
+     const before = sideRect.left - width - gap;
+     const after = sideRect.right + gap;
+     if (before >= viewportLeft + margin) left = before;
+diff --git a/dist/index.js b/dist/index.js
+index 7022ca6be3f7b7fe9344995177aed111f6b78f0e..5b9990cdb3dbaadd52d0aaa4a4f7647d440252f5 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -3449,8 +3449,13 @@ function getDropdownPosition(trigger, portalRoot, options = {}) {
+   const width = Math.min(options.width ?? triggerRect.width, Math.max(0, viewportWidth - margin * 2));
+   let left = Math.max(viewportLeft + margin, Math.min(triggerRect.left, viewportLeft + viewportWidth - width - margin));
+   let top = Math.max(viewportTop + margin, above ? triggerRect.top - height - gap : triggerRect.bottom + gap);
+-  if (options.preferSide) {
+-    const sideRect = trigger.closest(".dialkit-panel-inner")?.getBoundingClientRect() ?? triggerRect;
++  const sidePanel = trigger.closest(".dialkit-panel-inner");
++  if (options.preferSide && sidePanel?.classList.contains("dialkit-panel-inline")) {
++    // An inline panel sits in the page, so its side is not beside the control: anchor the
++    // popover to the control instead, its right edge on the control's right edge.
++    left = Math.max(viewportLeft + margin, Math.min(triggerRect.right - width, viewportLeft + viewportWidth - width - margin));
++  } else if (options.preferSide) {
++    const sideRect = sidePanel?.getBoundingClientRect() ?? triggerRect;
+     const before = sideRect.left - width - gap;
+     const after = sideRect.right + gap;
+     if (before >= viewportLeft + margin) left = before;
