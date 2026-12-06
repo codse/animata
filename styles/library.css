@@ -1564,6 +1564,86 @@ html[data-browse-query] .collection {
   width: 100%;
   height: 100%;
 }
+/* The home page's sponsor slot keeps the ad's 330px box. Our own card instead spans the hero
+   buttons' row, and inline-size containment keeps the slot from widening that row. */
+.home-sponsor {
+  contain: inline-size;
+}
+.home-sponsor:has(.house-row) {
+  width: 100%;
+}
+/* The release email in the home slot: a picture and a line of copy, then the site's usual field
+   and button across the full width, as wide as the buttons above. */
+.house-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-rows: 72px auto;
+  column-gap: 14px;
+  row-gap: 12px;
+  align-items: center;
+  font-size: 15px;
+  line-height: 21px;
+}
+.house-row-image {
+  height: 72px;
+  border-radius: 10px;
+  background: var(--preview-surface);
+  overflow: hidden;
+}
+.house-row-picture {
+  --cg-ink: #76756f;
+  --cg-faint: #e3e3e3;
+  --cg-soft: color-mix(in oklab, var(--cg-ink) 45%, transparent);
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dark .house-row-picture {
+  --cg-ink: #c9c8c2;
+  --cg-faint: #3a3936;
+}
+.house-row-faint {
+  fill: var(--cg-faint);
+}
+.house-row-front {
+  fill: hsl(var(--background));
+  stroke: var(--cg-faint);
+  stroke-width: 1.5;
+}
+.house-row-ink {
+  fill: var(--cg-ink);
+}
+.house-row-soft {
+  fill: var(--cg-soft);
+}
+/* The one coloured mark: the dot that says this tile is new. */
+.house-row-new {
+  fill: hsl(var(--accent));
+}
+.house-row-text {
+  color: hsl(var(--foreground));
+  text-wrap: pretty;
+}
+.house-row:has([aria-invalid]) .house-row-text {
+  color: #c41e3a;
+}
+.dark .house-row:has([aria-invalid]) .house-row-text {
+  color: #ff6b81;
+}
+.workbench-sponsor .house-row-form {
+  grid-column: 1 / -1;
+  grid-template-rows: auto;
+}
+.house-row-form input,
+.house-row-form button {
+  height: 40px;
+  font-size: 14px;
+}
+/* A one-line box, so the label centres on the same line as the field's text. */
+.house-row-form button {
+  min-width: 104px;
+  line-height: 1;
+}
 /* With room beside the column, a 280px rail beside the preview holds a taller sponsor: a cover
    ad, image above its copy. The column gives up width to make room, down to 660px at a 1000px
    page. The rail spans the preview and docs rows, so an ad taller than the preview never pushes
