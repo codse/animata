@@ -8,28 +8,10 @@ import { fileURLToPath } from "node:url";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const OUT = join(ROOT, "public", "og-fonts");
 
-const FILES = [
-  ["@fontsource/outfit/files/outfit-latin-400-normal.woff2", "outfit-latin-400-normal.woff2"],
-  ["@fontsource/outfit/files/outfit-latin-500-normal.woff2", "outfit-latin-500-normal.woff2"],
-  ["@fontsource/outfit/files/outfit-latin-600-normal.woff2", "outfit-latin-600-normal.woff2"],
-  ["@fontsource/outfit/files/outfit-latin-700-normal.woff2", "outfit-latin-700-normal.woff2"],
-  [
-    "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2",
-    "instrument-sans-latin-wght-normal.woff2",
-  ],
-  [
-    "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2",
-    "ibm-plex-sans-latin-400-normal.woff2",
-  ],
-  [
-    "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2",
-    "ibm-plex-sans-latin-500-normal.woff2",
-  ],
-  [
-    "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2",
-    "ibm-plex-sans-latin-600-normal.woff2",
-  ],
-];
+const FILES = [400, 500, 600, 700].map((w) => [
+  `@fontsource/urbanist/files/urbanist-latin-${w}-normal.woff2`,
+  `urbanist-latin-${w}-normal.woff2`,
+]);
 
 mkdirSync(OUT, { recursive: true });
 for (const [from, name] of FILES) {
