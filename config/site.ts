@@ -12,7 +12,7 @@ export const siteConfig = {
   /** Brand name used in page titles, structured data and labels such as "Animata home". */
   title: "Animata",
   url: "https://animata.design",
-  ogImage: "https://assets.animata.design/og/animata-og-2026.png",
+  ogImage: "https://assets.animata.design/og/site.v2.da32bee865956c69.png",
   description: "Ship stunning UI faster with ready-made React components.",
   links: {
     twitter: "https://twitter.com/animatadesign",
