@@ -10,6 +10,7 @@
 // Run this LOCALLY and look at the result before pushing; it is not part of `pnpm build` or CI.
 // Unchanged cards are skipped via the hash recorded in the manifest.
 //
+//   pnpm exec playwright install chromium         # once, if Chromium is not installed
 //   pnpm build                                    # build the site into ./out
 //   pnpm og:build --only=<id|slug> --dry-run      # render to ./.og-out and look at it
 //   pnpm og:build --only=<id|slug>                # upload to R2 + update lib/og-manifest.json
@@ -156,13 +157,14 @@ function collectItems() {
     });
   }
 
-  // A category card shows its newest component's tile (velite lists docs newest first).
+  // A category card shows its newest component's tile, by the dates in config/component-dates.json.
+  const dates = readJSON(join(ROOT, "config", "component-dates.json"));
   const categoryItems = [];
   for (const [category, c] of Object.entries(categories)) {
     const members = components.filter((i) => i.category === category);
     const index = docs.find((d) => d.published && d.slug === `/docs/${category}`);
     if (!members.length || !index) continue;
-    const lead = members[0];
+    const lead = members.reduce((a, b) => ((dates[b.slug] ?? "") > (dates[a.slug] ?? "") ? b : a));
     categoryItems.push({
       kind: "category",
       slug: index.slug,
@@ -178,15 +180,17 @@ function collectItems() {
     });
   }
 
+  // /components lists the whole library; /effects and /sections list their own group.
+  const inGroup = (group, c) => group === "components" || c.group === group;
   const groupItems = Object.entries(GROUPS).map(([group, g]) => ({
     kind: "group",
     slug: `/${group}`,
     key: `og/group/${group}`,
     title: g.title,
     picture: g.picture,
-    count: components.filter((i) => categories[i.category].group === group).length,
+    count: components.filter((i) => inGroup(group, categories[i.category])).length,
     categories: Object.values(categories).filter(
-      (c) => c.group === group && components.some((i) => categories[i.category] === c),
+      (c) => inGroup(group, c) && components.some((i) => categories[i.category] === c),
     ).length,
   }));
 
@@ -208,6 +212,7 @@ function hashItem(item) {
     `${TEMPLATE_VERSION}|${OG_VERSION}|${THEME}|${TEXTURE}|${item.title}|${item.categoryTitle}`,
   );
   h.update(`${item.kind}|${item.count ?? ""}|${item.categories ?? ""}|${item.picture ?? ""}`);
+  h.update(`|${item.storyId ?? ""}|${item.leadTitle ?? ""}|${item.href ?? ""}`);
   if (item.storyId) for (const file of componentSources(item)) h.update(readFileSync(file));
   return h.digest("hex").slice(0, 16);
 }
@@ -330,44 +335,70 @@ async function shootTile(gallery, storyId) {
   await gallery.waitForTimeout(2500);
   const box = await tile.boundingBox();
   if (!box) throw new Error("tile not on the page");
-  // The box the component draws in: the union of every element that paints something (text,
-  // media, a fill, a border or a shadow), within the tile.
-  const ink = await tile.evaluate((frame) => {
-    const t = frame.getBoundingClientRect();
-    const canvas = frame.querySelector(".example-canvas") || frame;
-    let l = Infinity,
-      top = Infinity,
-      r = -Infinity,
-      b = -Infinity;
-    for (const el of canvas.querySelectorAll("*")) {
-      const st = getComputedStyle(el);
-      if (st.visibility === "hidden" || Number(st.opacity) === 0) continue;
-      const paints =
-        /^(IMG|SVG|CANVAS|VIDEO|svg)$/.test(el.tagName) ||
-        [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) ||
-        !/rgba\(0, 0, 0, 0\)|transparent/.test(st.backgroundColor) ||
-        st.backgroundImage !== "none" ||
-        Number.parseFloat(st.borderTopWidth) > 0 ||
-        st.boxShadow !== "none";
-      if (!paints) continue;
-      const e = el.getBoundingClientRect();
-      if (!e.width || !e.height) continue;
-      l = Math.min(l, e.left);
-      top = Math.min(top, e.top);
-      r = Math.max(r, e.right);
-      b = Math.max(b, e.bottom);
-    }
-    if (l === Infinity) return null;
-    // Keep a little of the stage around it, for shadows.
-    const bleed = 16;
-    const x = Math.max(0, l - t.left - bleed);
-    const y = Math.max(0, top - t.top - bleed);
-    const w = Math.min(t.width, r - t.left + bleed) - x;
-    const h = Math.min(t.height, b - t.top + bleed) - y;
-    return { x, y, w, h };
-  });
+  // Measure on both sides of the shot, so a component that keeps moving (a cycling word) stays
+  // inside the crop whichever frame the shot catches.
+  const before = await tile.evaluate(inkBox);
   const png = await gallery.screenshot({ type: "png", clip: box, animations: "allow" });
-  return { png, ink };
+  const after = await tile.evaluate(inkBox);
+  return { png, ink: unionBox(before, after) };
+}
+
+// The box a tile's component paints in: the union of every element that paints something (text,
+// media, a fill, a border or a shadow), clipped by overflow and by the tile. Runs in the page.
+function inkBox(frame) {
+  const t = frame.getBoundingClientRect();
+  const canvas = frame.querySelector(".example-canvas") || frame;
+  let l = Infinity,
+    top = Infinity,
+    r = -Infinity,
+    b = -Infinity;
+  for (const el of canvas.querySelectorAll("*")) {
+    const st = getComputedStyle(el);
+    if (st.visibility === "hidden" || Number(st.opacity) === 0) continue;
+    const paints =
+      /^(IMG|SVG|CANVAS|VIDEO|svg)$/.test(el.tagName) ||
+      [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) ||
+      !/rgba\(0, 0, 0, 0\)|transparent/.test(st.backgroundColor) ||
+      st.backgroundImage !== "none" ||
+      Number.parseFloat(st.borderTopWidth) > 0 ||
+      st.boxShadow !== "none";
+    if (!paints) continue;
+    // Only the part left visible by ancestors that clip their overflow.
+    const e = el.getBoundingClientRect();
+    let [el0, et, er, eb] = [e.left, e.top, e.right, e.bottom];
+    for (let p = el.parentElement; p && p !== frame; p = p.parentElement) {
+      const ps = getComputedStyle(p);
+      if (ps.overflowX === "visible" && ps.overflowY === "visible") continue;
+      const c = p.getBoundingClientRect();
+      if (ps.overflowX !== "visible") [el0, er] = [Math.max(el0, c.left), Math.min(er, c.right)];
+      if (ps.overflowY !== "visible") [et, eb] = [Math.max(et, c.top), Math.min(eb, c.bottom)];
+    }
+    if (er - el0 < 1 || eb - et < 1) continue;
+    l = Math.min(l, el0);
+    top = Math.min(top, et);
+    r = Math.max(r, er);
+    b = Math.max(b, eb);
+  }
+  if (l === Infinity) return null;
+  // Keep a little of the stage around it, for shadows.
+  const bleed = 16;
+  const x = Math.max(0, l - t.left - bleed);
+  const y = Math.max(0, top - t.top - bleed);
+  const w = Math.min(t.width, r - t.left + bleed) - x;
+  const h = Math.min(t.height, b - t.top + bleed) - y;
+  return { x, y, w, h };
+}
+
+function unionBox(a, b) {
+  if (!a || !b) return a || b;
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  return {
+    x,
+    y,
+    w: Math.max(a.x + a.w, b.x + b.w) - x,
+    h: Math.max(a.y + a.h, b.y + b.h) - y,
+  };
 }
 
 // One gallery page serves every worker, one tile at a time.
@@ -405,6 +436,10 @@ async function cropToContent(png, ink) {
 
 // Captured at 2x for crisp text, then downscaled to 1200x630.
 async function renderCard(page, card) {
+  // The worker reuses its page: clear the last card's ready flag so this wait is for this card.
+  await page.evaluate(() => {
+    window.__ogReady = false;
+  });
   await page.setContent(cardTemplate({ ...card, theme: THEME, texture: TEXTURE }), {
     waitUntil: "load",
   });
@@ -498,14 +533,14 @@ async function main() {
     writeFileSync(join(OUT_DIR, name), buf);
     console.log(`OG: wrote .og-out/${name}`);
     if (!DRY_RUN && !NO_UPLOAD) {
+      const siteFile = join(ROOT, "config", "site.ts");
+      const source = readFileSync(siteFile, "utf8");
+      if (!/ogImage: "[^"]*"/.test(source)) throw new Error("config/site.ts has no ogImage line");
       const key = `og/site.${OG_VERSION}.${createHash("sha256").update(buf).digest("hex").slice(0, 16)}.png`;
       await uploadToR2(key, buf, "image/png");
       const url = `${PUBLIC_BASE}/${key}`;
-      const siteFile = join(ROOT, "config", "site.ts");
-      const source = readFileSync(siteFile, "utf8");
       const next = source.replace(/ogImage: "[^"]*"/, `ogImage: "${url}"`);
-      if (next === source) throw new Error("config/site.ts has no ogImage line to update");
-      writeFileSync(siteFile, next);
+      if (next !== source) writeFileSync(siteFile, next);
       console.log(`OG: uploaded ${url} and set it as ogImage in config/site.ts`);
     }
     await browser.close();

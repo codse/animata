@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 
 import { statePictureScript } from "./state-picture.mjs";
 
-export const TEMPLATE_VERSION = "26";
+export const TEMPLATE_VERSION = "27";
 
 const esc = (s) =>
   String(s ?? "").replace(
@@ -95,7 +95,7 @@ const fitText = (start) => `
   const h1 = document.querySelector('h1');
   for (let size = ${start}; size > 40; size -= 2) {
     h1.style.fontSize = size + 'px';
-    if (h1.offsetHeight <= size * 0.95 * 2 + 2) break;
+    if (h1.offsetHeight <= size * 0.95 * 2 + 2 && h1.scrollWidth <= h1.clientWidth) break;
   }
   const lines = document.querySelector('.lines');
   for (let size = 20; size > 14; size -= 1) {
@@ -116,7 +116,9 @@ function fitPanel(w, h) {
   const s = Math.min((PANEL_MAX.w - 2 * MARGIN) / w, (PANEL_MAX.h - 2 * MARGIN) / h, 1.5);
   const iw = Math.round(w * s);
   const ih = Math.round(h * s);
-  return { iw, ih, pw: Math.max(iw + 2 * MARGIN, MIN_PANEL_W), ph: ih + 2 * MARGIN };
+  // A narrow component widens its margin to keep the label strip readable, on every side.
+  const m = Math.max(MARGIN, (MIN_PANEL_W - iw) / 2);
+  return { iw, ih, pw: Math.round(iw + 2 * m), ph: Math.min(Math.round(ih + 2 * m), PANEL_MAX.h) };
 }
 
 // The tray's finish: "plain" is a flat tray; "thread" has no fill, and the thread's line draws
