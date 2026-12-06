@@ -75,9 +75,9 @@ export function ExitIntent() {
         <Dialog.Overlay className="exit-intent-scrim" />
         <Dialog.Content className="exit-intent" aria-describedby={undefined}>
           {variant === "slots" && <SlotsCard onDone={close} />}
-          {variant === "stars" && <StarsCard />}
+          {variant === "stars" && <StarsCard onDone={close} />}
           {variant === "bookmark" && <BookmarkCard onDone={close} />}
-          {variant === "reel" && <ReelCard />}
+          {variant === "reel" && <ReelCard onDone={close} />}
           <Dialog.Close className="exit-intent-close" aria-label="Close">
             <X size={14} strokeWidth={2.25} aria-hidden="true" />
           </Dialog.Close>
@@ -87,9 +87,18 @@ export function ExitIntent() {
   );
 }
 
-function StarButton({ source, children }: { source: string; children: ReactNode }) {
+function StarButton({
+  source,
+  onDone,
+  children,
+}: {
+  source: string;
+  onDone: () => void;
+  children: ReactNode;
+}) {
+  // The star opens GitHub in a new tab, so the card closes behind it.
   return (
-    <GitHubStarLink source={source} className="exit-intent-primary">
+    <GitHubStarLink source={source} className="exit-intent-primary" onClick={onDone}>
       {children}
     </GitHubStarLink>
   );
@@ -159,7 +168,7 @@ function SlotsCard({ onDone }: { onDone: () => void }) {
 
 /* Star counter: the count ticks up by one as the pointer reaches the button. */
 
-function StarsCard() {
+function StarsCard({ onDone }: { onDone: () => void }) {
   const stars = useGitHubStars();
   const next = (stars + 1).toLocaleString("en-US");
   const now = stars.toLocaleString("en-US");
@@ -186,7 +195,9 @@ function StarsCard() {
       </Dialog.Title>
       <p className="exit-intent-text">A star helps other developers find Animata.</p>
       <div className="exit-intent-actions exit-intent-actions-single">
-        <StarButton source="exit_intent_stars">Star on GitHub</StarButton>
+        <StarButton source="exit_intent_stars" onDone={onDone}>
+          Star on GitHub
+        </StarButton>
       </div>
     </div>
   );
@@ -224,7 +235,7 @@ function BookmarkCard({ onDone }: { onDone: () => void }) {
 
 /* Reel: the library's categories scroll past, and the card asks for a star. */
 
-function ReelCard() {
+function ReelCard({ onDone }: { onDone: () => void }) {
   const items = useLibraryItems();
   const categories = useMemo(() => {
     const seen = new Map<string, string>();
@@ -254,7 +265,9 @@ function ReelCard() {
           <Dialog.Title className="exit-intent-title">{`${items.length} components, all free`}</Dialog.Title>
           <p className="exit-intent-text">Star the repo to follow new releases.</p>
         </div>
-        <StarButton source="exit_intent_reel">Star</StarButton>
+        <StarButton source="exit_intent_reel" onDone={onDone}>
+          Star
+        </StarButton>
       </div>
     </>
   );
