@@ -99,6 +99,9 @@ export default function CarbonAds({
         unit.path = path;
         requestNewAd(element);
       }
+      // The ad kept from the last page is a live Carbon ad, so the slot reports it until the new
+      // one replaces it.
+      if (element.querySelector(ADS)) setFilled(true);
     } else {
       // A slot of another format needs its own script; the old unit and its ad are dropped.
       unit?.element.remove();
@@ -122,7 +125,11 @@ export default function CarbonAds({
         if (element.querySelector(ADS)) setFilled(true);
         else fail("timeout");
       }, AD_TIMEOUT);
-    if (hasFallback) script?.addEventListener("error", () => fail("blocked"));
+    // A script that fails to load is never kept, so the next page tries again.
+    script?.addEventListener("error", () => {
+      if (hasFallback) fail("blocked");
+      else if (unit?.element === element) unit = undefined;
+    });
 
     // When a new ad lands, it fades in over the last one, which then leaves. The new one takes
     // the id the site's styles and the sponsor metrics look for.

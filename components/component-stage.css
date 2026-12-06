@@ -233,6 +233,10 @@
 .stage-handle:focus-visible::after {
   background: hsl(var(--foreground));
 }
+.stage-handle:focus-visible::after {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
 .stage-frame {
   display: block;
   border: 0;
