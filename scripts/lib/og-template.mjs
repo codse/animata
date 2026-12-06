@@ -1,7 +1,7 @@
 // The 1200x630 share card (og:image). One frame for every page:
 //   left:  the lockup, the page's name, and a thread that loops into one short line at a time and
 //          ends in a flourish;
-//   right: a tray (light hatch, label strip) holding a 5:4 panel. Component pages show the
+//   right: a tray (label strip) holding a panel. Component pages show the
 //          component's gallery still; pages without one show a State picture (state-picture.mjs).
 // Type is Urbanist only (self-hosted under public/og-fonts/, see scripts/sync-og-fonts.mjs), with
 // hierarchy from weight and size. Colours are the site's neutrals.
@@ -27,8 +27,7 @@ const MARK = `<svg class="mark" viewBox="13.4 19.2 103.6 92.8" aria-hidden="true
 const THEMES = {
   light: {
     bg: "#fdfcfb",
-    tray: "#f2f1ee",
-    hatch: "#e4e2dc",
+    tray: "#ebe9e4",
     ink: "#333333",
     soft: "#6e6e6e",
     thread: "#c4c1ba",
@@ -36,8 +35,7 @@ const THEMES = {
   },
   dark: {
     bg: "#0b0b0a",
-    tray: "#191816",
-    hatch: "#262522",
+    tray: "#1a1917",
     ink: "#f2f1ee",
     soft: "#a09fa6",
     thread: "#4a4743",
@@ -80,19 +78,20 @@ const css = (t) => `
   .lines { position: absolute; left: 122px; top: 310px; display: flex; flex-direction: column; gap: 26px;
     font-size: 20px; font-weight: 500; line-height: 28px; color: ${t.soft}; white-space: nowrap; }
   .lines b { color: ${t.ink}; font-weight: 600; }
-  .tray { position: absolute; left: 600px; top: 72px; width: 544px; height: 487px; border-radius: 22px;
-    padding: 0 4px 4px; display: flex; flex-direction: column; background-color: ${t.tray};
-    background-image: repeating-linear-gradient(108deg, ${t.hatch} 0 1px, transparent 1px 9px); }
+  .tray { position: absolute; border-radius: 22px; padding: 0 4px 4px; display: flex;
+    flex-direction: column; background-color: ${t.tray}; }
   .strip { height: 50px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
     padding: 0 14px; font-size: 18px; }
   .strip b { font-weight: 600; } .strip span { font-weight: 500; color: ${t.soft}; }
-  .panel { width: 536px; height: 429px; border-radius: 18px; overflow: hidden; background: ${t.stage}; }
-  .panel img, .panel canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .panel { border-radius: 18px; overflow: hidden; display: flex; align-items: center;
+    justify-content: center; background: ${t.stage}; }
+  .panel canvas { display: block; width: 100%; height: 100%; }
+  .panel img { display: block; }
 `;
 
 // Shrink the name until it fits in two lines and the small lines until they clear the tray, then
 // mark the card ready once its picture has loaded or been drawn.
-const fit = (start) => `
+const fitText = (start) => `
   const h1 = document.querySelector('h1');
   for (let size = ${start}; size > 40; size -= 2) {
     h1.style.fontSize = size + 'px';
@@ -105,13 +104,37 @@ const fit = (start) => `
   }
 `;
 
+// The area the tray sits in, and the largest panel inside it (the tray adds a 50px label strip
+// and a 4px rim). A component panel hugs its component with the same margin on every side.
+const AREA = { right: 1144, mid: 315, w: 544, h: 487 };
+const PANEL_MAX = { w: AREA.w - 8, h: AREA.h - 54 };
+const MARGIN = 28;
+const MIN_PANEL_W = 300;
+
+/** Panel and image sizes for a trimmed component image of w x h (CSS px). */
+function fitPanel(w, h) {
+  const s = Math.min((PANEL_MAX.w - 2 * MARGIN) / w, (PANEL_MAX.h - 2 * MARGIN) / h, 1.5);
+  const iw = Math.round(w * s);
+  const ih = Math.round(h * s);
+  return { iw, ih, pw: Math.max(iw + 2 * MARGIN, MIN_PANEL_W), ph: ih + 2 * MARGIN };
+}
+
+// The tray's finish: "plain" is a flat tray; "thread" has no fill, and the thread's line draws
+// its outline.
+function trayStyle(texture, t) {
+  return texture === "thread"
+    ? `background: transparent; box-shadow: inset 0 0 0 1.6px ${t.thread};`
+    : "";
+}
+
 /**
  * One share card.
- *   title   the page's name (use "\n" to break it yourself)
- *   lines   up to three { pre, strong, post } lines; strong is set in the ink colour
- *   strip   [left, right] labels on the tray
- *   image   a URL for the panel (component pages), or
- *   picture a State picture name (pages without a component)
+ *   title    the page's name (use "\n" to break it yourself)
+ *   lines    up to three { pre, strong, post } lines; strong is set in the ink colour
+ *   strip    [left, right] labels on the tray
+ *   image    { src, width, height, bg } of the component, trimmed to its content, or
+ *   picture  a State picture name (pages without a component)
+ *   texture  plain | thread
  */
 export function cardTemplate({
   title,
@@ -122,12 +145,18 @@ export function cardTemplate({
   picture,
   seed = 5,
   theme = "light",
+  texture = "plain",
 }) {
   const t = THEMES[theme] || THEMES.light;
   const line = (l) => `<div>${esc(l.pre)}<b>${esc(l.strong)}</b>${esc(l.post)}</div>`;
+  const fit = image ? fitPanel(image.width, image.height) : { pw: PANEL_MAX.w, ph: PANEL_MAX.h };
+  const tw = fit.pw + 8;
+  const th = fit.ph + 54;
+  const trayPos = `left: ${AREA.right - tw}px; top: ${Math.round(AREA.mid - th / 2)}px; width: ${tw}px; height: ${th}px; ${trayStyle(texture, t)}`;
+  const panelStyle = `width: ${fit.pw}px; height: ${fit.ph}px;${image ? ` background: ${esc(image.bg)};` : ""}`;
   const panel = image
-    ? `<img src="${esc(image)}" alt="">`
-    : `<canvas id="sp" width="1680" height="1344"></canvas>`;
+    ? `<img src="${esc(image.src)}" alt="" style="width: ${fit.iw}px; height: ${fit.ih}px">`
+    : `<canvas id="sp" width="1608" height="1299"></canvas>`;
   const ready = image
     ? `const img = document.querySelector('.panel img');
        const done = () => { window.__ogReady = true; };
@@ -142,8 +171,8 @@ export function cardTemplate({
   <div class="brand">${MARK}<span>animata</span></div>
   <h1>${esc(title)}</h1>
   <div class="lines">${lines.slice(0, 3).map(line).join("")}</div>
-  <div class="tray"><div class="strip"><b>${esc(strip[0])}</b><span>${esc(strip[1])}</span></div>
-    <div class="panel">${panel}</div></div>
-  <script>document.fonts.ready.then(() => { ${fit(Number(size) || 76)} ${ready} });</script>
+  <div class="tray" style="${trayPos}"><div class="strip"><b>${esc(strip[0])}</b><span>${esc(strip[1])}</span></div>
+    <div class="panel" style="${panelStyle}">${panel}</div></div>
+  <script>document.fonts.ready.then(() => { ${fitText(Number(size) || 76)} ${ready} });</script>
 </body></html>`;
 }

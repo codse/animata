@@ -18,7 +18,7 @@
 //
 // --no-upload writes ./.og-out/og/<key> (named by R2 key) and the manifest, for uploading by hand.
 // --site renders the home card to ./.og-out/site.png (set config/site.ts ogImage after uploading).
-// --theme=light|dark picks the card theme (default light).
+// --theme=light|dark picks the card theme (default light); --texture=plain|thread the tray.
 //
 // Keys are content-addressed: og/<cat>/<name>.<v>.<hash>.png. Any change to a card produces a new
 // immutable URL that the CDN and social scrapers refetch. OG_VERSION (default v2) re-renders all.
@@ -88,6 +88,7 @@ const DRY_RUN = args.includes("--dry-run");
 const NO_UPLOAD = args.includes("--no-upload");
 const SITE = args.includes("--site");
 const THEME = arg("theme") === "dark" ? "dark" : "light";
+const TEXTURE = arg("texture") || "plain";
 const ONLY = arg("only");
 const ONLY_TERMS = ONLY
   ? ONLY.split(",")
@@ -151,7 +152,9 @@ function componentSources(item) {
 
 function hashItem(item) {
   const h = createHash("sha256");
-  h.update(`${TEMPLATE_VERSION}|${OG_VERSION}|${THEME}|${item.title}|${item.categoryTitle}`);
+  h.update(
+    `${TEMPLATE_VERSION}|${OG_VERSION}|${THEME}|${TEXTURE}|${item.title}|${item.categoryTitle}`,
+  );
   for (const file of componentSources(item)) h.update(readFileSync(file));
   return h.digest("hex").slice(0, 16);
 }
@@ -246,7 +249,44 @@ async function shootTile(gallery, storyId) {
   await gallery.waitForTimeout(2500);
   const box = await tile.boundingBox();
   if (!box) throw new Error("tile not on the page");
-  return gallery.screenshot({ type: "png", clip: box, animations: "allow" });
+  // The box the component draws in: the union of every element that paints something (text,
+  // media, a fill, a border or a shadow), within the tile.
+  const ink = await tile.evaluate((frame) => {
+    const t = frame.getBoundingClientRect();
+    const canvas = frame.querySelector(".example-canvas") || frame;
+    let l = Infinity,
+      top = Infinity,
+      r = -Infinity,
+      b = -Infinity;
+    for (const el of canvas.querySelectorAll("*")) {
+      const st = getComputedStyle(el);
+      if (st.visibility === "hidden" || Number(st.opacity) === 0) continue;
+      const paints =
+        /^(IMG|SVG|CANVAS|VIDEO|svg)$/.test(el.tagName) ||
+        [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) ||
+        !/rgba\(0, 0, 0, 0\)|transparent/.test(st.backgroundColor) ||
+        st.backgroundImage !== "none" ||
+        Number.parseFloat(st.borderTopWidth) > 0 ||
+        st.boxShadow !== "none";
+      if (!paints) continue;
+      const e = el.getBoundingClientRect();
+      if (!e.width || !e.height) continue;
+      l = Math.min(l, e.left);
+      top = Math.min(top, e.top);
+      r = Math.max(r, e.right);
+      b = Math.max(b, e.bottom);
+    }
+    if (l === Infinity) return null;
+    // Keep a little of the stage around it, for shadows.
+    const bleed = 16;
+    const x = Math.max(0, l - t.left - bleed);
+    const y = Math.max(0, top - t.top - bleed);
+    const w = Math.min(t.width, r - t.left + bleed) - x;
+    const h = Math.min(t.height, b - t.top + bleed) - y;
+    return { x, y, w, h };
+  });
+  const png = await gallery.screenshot({ type: "png", clip: box, animations: "allow" });
+  return { png, ink };
 }
 
 // One gallery page serves every worker, one tile at a time.
@@ -255,12 +295,38 @@ async function panelImage(item, gallery) {
   const shoot = async () => shootTile(await gallery(), item.storyId);
   const shot = galleryQueue.then(shoot, shoot);
   galleryQueue = shot;
-  return `data:image/png;base64,${(await shot).toString("base64")}`;
+  const { png, ink } = await shot;
+  return cropToContent(png, ink);
+}
+
+// Crop the tile to the component, so the tray can give it the same margin on every side. Shots
+// are 2x, so the CSS size is half the pixel size. Surfaces that fill the tile keep all of it.
+async function cropToContent(png, ink) {
+  const { data, info } = await sharp(png).raw().toBuffer({ resolveWithObject: true });
+  const px = (3 * info.width + 3) * info.channels;
+  const bg = `#${[0, 1, 2].map((i) => data[px + i].toString(16).padStart(2, "0")).join("")}`;
+  const box = ink
+    ? {
+        left: Math.round(ink.x * 2),
+        top: Math.round(ink.y * 2),
+        width: Math.min(info.width - Math.round(ink.x * 2), Math.round(ink.w * 2)),
+        height: Math.min(info.height - Math.round(ink.y * 2), Math.round(ink.h * 2)),
+      }
+    : { left: 0, top: 0, width: info.width, height: info.height };
+  const cut = await sharp(png).extract(box).png().toBuffer();
+  return {
+    src: `data:image/png;base64,${cut.toString("base64")}`,
+    width: box.width / 2,
+    height: box.height / 2,
+    bg,
+  };
 }
 
 // Captured at 2x for crisp text, then downscaled to 1200x630.
 async function renderCard(page, card) {
-  await page.setContent(cardTemplate({ ...card, theme: THEME }), { waitUntil: "load" });
+  await page.setContent(cardTemplate({ ...card, theme: THEME, texture: TEXTURE }), {
+    waitUntil: "load",
+  });
   await page.waitForFunction(() => window.__ogReady === true, null, { timeout: 20000 });
   const buf = await page.screenshot({ clip: CLIP, animations: "disabled", type: "png" });
   return sharp(buf)
@@ -347,7 +413,7 @@ async function main() {
   if (SITE) {
     const page = await context.newPage();
     const buf = await renderCard(page, siteCard());
-    const name = THEME === "dark" ? "site-dark.png" : "site.png";
+    const name = `site.${THEME}.${TEXTURE}.png`;
     writeFileSync(join(OUT_DIR, name), buf);
     console.log(`OG: wrote .og-out/${name}`);
     if (!DRY_RUN && !NO_UPLOAD) {
@@ -395,7 +461,7 @@ async function main() {
         }
         const key = `og/${item.category}/${item.name}.${OG_VERSION}.${hash}.png`;
         if (DRY_RUN) {
-          const out = join(OUT_DIR, `${item.category}__${item.name}.${THEME}.png`);
+          const out = join(OUT_DIR, `${item.category}__${item.name}.${THEME}.${TEXTURE}.png`);
           writeFileSync(out, buf);
           console.log(`  rendered ${item.storyId} -> ${out} (${(buf.length / 1024).toFixed(0)}KB)`);
         } else if (NO_UPLOAD) {
