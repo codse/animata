@@ -2,7 +2,7 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { Star, X } from "lucide-react";
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { CategoryGlyph } from "@/animata/skeleton/category-glyphs";
 import { useLibraryItems } from "@/components/component-chrome";
@@ -22,6 +22,28 @@ const ACTIVE_VARIANTS = siteConfig.repo
 const SHOWN_KEY = "animata-exit-intent";
 /** Seconds on the site before leaving counts as leaving. */
 const ARM_AFTER_MS = 15_000;
+/** How far back the pointer's path is read when it crosses the top edge. */
+const PATH_WINDOW_MS = 150;
+/** A pointer heading for the tabs travels at least this far up in that window... */
+const MIN_RISE_PX = 40;
+/** ...at this speed or faster (px/ms). Slipping off the header is much slower. */
+const MIN_SPEED = 0.5;
+/** A pointer that comes back within this long only overshot the page's top edge. */
+const GRACE_MS = 250;
+
+type Sample = { t: number; y: number };
+
+/**
+ * Reads the pointer's last moves as it leaves through the top edge: a quick, deliberate climb
+ * means the tabs or the close button; a slow drift off the header does not.
+ */
+function isHeadingOut(samples: readonly Sample[], exitY: number, now: number) {
+  const recent = samples.find((sample) => now - sample.t <= PATH_WINDOW_MS) ?? samples.at(-1);
+  if (!recent) return false;
+  const rise = recent.y - exitY;
+  const elapsed = Math.max(now - recent.t, 16);
+  return rise >= MIN_RISE_PX && rise / elapsed >= MIN_SPEED;
+}
 
 /**
  * A parting card, shown once a session when a desktop pointer heads for the browser's tabs. It
@@ -45,39 +67,85 @@ export function ExitIntent() {
       // Storage is blocked: skip the card rather than risk the layout.
       return;
     }
+    const root = document.documentElement;
     const desktop = window.matchMedia("(min-width: 768px) and (pointer: fine)");
     let armed = false;
+    let pending: number | undefined;
+    let samples: Sample[] = [];
     const arm = window.setTimeout(() => {
       armed = true;
     }, ARM_AFTER_MS);
-    const leave = (event: MouseEvent) => {
-      if (!armed || !desktop.matches || event.clientY > 0) return;
+    const move = (event: PointerEvent) => {
+      // Only the mouse heads for the tabs; touch and pen moves would muddle its path.
+      if (event.pointerType !== "mouse") return;
+      const now = performance.now();
+      samples.push({ t: now, y: event.clientY });
+      // Keep one sample older than the window, so a single long jump still has a start.
+      const start = samples.findIndex((sample) => now - sample.t <= PATH_WINDOW_MS);
+      if (start > 1) samples = samples.slice(start - 1);
+    };
+    const show = () => {
+      pending = undefined;
       // Never stack over another dialog or menu the visitor has open.
       if (document.querySelector('[role="dialog"], [role="menu"]')) return;
       try {
         sessionStorage.setItem(SHOWN_KEY, "1");
       } catch {}
-      document.documentElement.removeEventListener("mouseleave", leave);
+      stop();
       setVariant(ACTIVE_VARIANTS[Math.floor(Math.random() * ACTIVE_VARIANTS.length)]);
     };
-    document.documentElement.addEventListener("mouseleave", leave);
+    const leave = (event: MouseEvent) => {
+      if (!armed || !desktop.matches || event.clientY > 0) return;
+      if (!isHeadingOut(samples, event.clientY, performance.now())) return;
+      window.clearTimeout(pending);
+      pending = window.setTimeout(show, GRACE_MS);
+    };
+    // Back on the page before the grace ran out: it was an overshoot, not a goodbye.
+    const enter = () => {
+      window.clearTimeout(pending);
+      pending = undefined;
+    };
+    const stop = () => {
+      window.removeEventListener("pointermove", move);
+      root.removeEventListener("mouseleave", leave);
+      root.removeEventListener("mouseenter", enter);
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    root.addEventListener("mouseleave", leave);
+    root.addEventListener("mouseenter", enter);
     return () => {
       window.clearTimeout(arm);
-      document.documentElement.removeEventListener("mouseleave", leave);
+      window.clearTimeout(pending);
+      stop();
     };
   }, []);
 
   const close = useCallback(() => setVariant(null), []);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   return (
     <Dialog.Root open={variant !== null} onOpenChange={(open) => !open && close()}>
       <Dialog.Portal>
         <Dialog.Overlay className="exit-intent-scrim" />
-        <Dialog.Content className="exit-intent" aria-describedby={undefined}>
+        <Dialog.Content
+          ref={contentRef}
+          className="exit-intent"
+          aria-describedby={undefined}
+          onOpenAutoFocus={(event) => {
+            // Start on the card's main action, not on the close button.
+            const card = contentRef.current;
+            const target =
+              card?.querySelector<HTMLElement>(".exit-intent-primary") ??
+              card?.querySelector<HTMLElement>(".exit-intent-secondary");
+            if (!target) return;
+            event.preventDefault();
+            target.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
+          }}
+        >
           {variant === "slots" && <SlotsCard onDone={close} />}
-          {variant === "stars" && <StarsCard />}
+          {variant === "stars" && <StarsCard onDone={close} />}
           {variant === "bookmark" && <BookmarkCard onDone={close} />}
-          {variant === "reel" && <ReelCard />}
+          {variant === "reel" && <ReelCard onDone={close} />}
           <Dialog.Close className="exit-intent-close" aria-label="Close">
             <X size={14} strokeWidth={2.25} aria-hidden="true" />
           </Dialog.Close>
@@ -87,9 +155,18 @@ export function ExitIntent() {
   );
 }
 
-function StarButton({ source, children }: { source: string; children: ReactNode }) {
+function StarButton({
+  source,
+  onDone,
+  children,
+}: {
+  source: string;
+  onDone: () => void;
+  children: ReactNode;
+}) {
+  // The star opens GitHub in a new tab, so the card closes behind it.
   return (
-    <GitHubStarLink source={source} className="exit-intent-primary">
+    <GitHubStarLink source={source} className="exit-intent-primary" onClick={onDone}>
       {children}
     </GitHubStarLink>
   );
@@ -159,7 +236,7 @@ function SlotsCard({ onDone }: { onDone: () => void }) {
 
 /* Star counter: the count ticks up by one as the pointer reaches the button. */
 
-function StarsCard() {
+function StarsCard({ onDone }: { onDone: () => void }) {
   const stars = useGitHubStars();
   const next = (stars + 1).toLocaleString("en-US");
   const now = stars.toLocaleString("en-US");
@@ -186,7 +263,9 @@ function StarsCard() {
       </Dialog.Title>
       <p className="exit-intent-text">A star helps other developers find Animata.</p>
       <div className="exit-intent-actions exit-intent-actions-single">
-        <StarButton source="exit_intent_stars">Star on GitHub</StarButton>
+        <StarButton source="exit_intent_stars" onDone={onDone}>
+          Star on GitHub
+        </StarButton>
       </div>
     </div>
   );
@@ -224,7 +303,7 @@ function BookmarkCard({ onDone }: { onDone: () => void }) {
 
 /* Reel: the library's categories scroll past, and the card asks for a star. */
 
-function ReelCard() {
+function ReelCard({ onDone }: { onDone: () => void }) {
   const items = useLibraryItems();
   const categories = useMemo(() => {
     const seen = new Map<string, string>();
@@ -254,7 +333,9 @@ function ReelCard() {
           <Dialog.Title className="exit-intent-title">{`${items.length} components, all free`}</Dialog.Title>
           <p className="exit-intent-text">Star the repo to follow new releases.</p>
         </div>
-        <StarButton source="exit_intent_reel">Star</StarButton>
+        <StarButton source="exit_intent_reel" onDone={onDone}>
+          Star
+        </StarButton>
       </div>
     </>
   );
