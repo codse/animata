@@ -228,6 +228,7 @@ export function LibraryRoute({ children }: { children: ReactNode }) {
     const idle = window.requestIdleCallback ?? ((callback: () => void) => setTimeout(callback, 1));
     const cancel = window.cancelIdleCallback ?? clearTimeout;
     const handle = idle(() => {
+      if (connection?.saveData) return;
       for (const path of HUB_PATHS) router.prefetch(path);
     });
     return () => cancel(handle);
