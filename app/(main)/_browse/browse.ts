@@ -6,7 +6,7 @@ import {
   componentGroups,
   getCollectionHref,
 } from "@/lib/component-taxonomy";
-import { buildCategoryMetadata, createPageMetadata } from "@/lib/metadata";
+import { buildCategoryMetadata, createPageMetadata, ogImageFor } from "@/lib/metadata";
 import { getPublishedDoc, publishedCategoryItemCount } from "@/lib/published-docs";
 
 export type CategoryParams = Promise<{ category: string }>;
@@ -26,6 +26,7 @@ export function groupMetadata(group: ComponentGroupSlug): Metadata {
     title: { absolute: `Animated React ${title} (Tailwind CSS) | Animata` },
     description: `${description} Free to copy into any React or Next.js project. MIT licensed.`,
     path: href,
+    ogImage: ogImageFor(href),
   });
 }
 

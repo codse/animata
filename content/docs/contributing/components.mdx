@@ -108,10 +108,11 @@ to the `animata` R2 bucket (served from `assets.animata.design`), and recorded i
 `lib/og-manifest.json`. A doc without an entry falls back to the site-wide image, so this is
 optional and incremental.
 
-The tray shows the component's recorded gallery still when its recording is current, and otherwise
-a shot of its live gallery tile, so the card matches what people see in the gallery. Cards are
-still PNGs, since link previews do not animate. Pass `--theme=dark` for dark cards, and `--site`
-to render the home page card.
+The tray shows a shot of the component's live gallery tile, framed with an even margin, so the
+card matches what people see in the gallery. Category pages get a card with their newest
+component, and the Components, Effects and Sections pages get a card of their own. Cards are still
+PNGs, since link previews do not animate. Pass `--theme=dark` for dark cards, and `--site` to render
+the home page card (with upload, it also sets `ogImage` in `config/site.ts`).
 
 Generate one **locally and check it before pushing** — screenshots can be flaky (a slow render, an
 odd frame on a canvas component), so a human should eyeball it. Uploads go through `wrangler`, so

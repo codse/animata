@@ -18,8 +18,7 @@ import { siteConfig } from "@/config/site";
 import { collectComponentFiles, extractExamplePackages } from "@/lib/component-files.mjs";
 import { getComponentLibrary } from "@/lib/component-library";
 import { getPreviewSize, getStageSupport } from "@/lib/component-preview-layout";
-import { buildDocMetadata } from "@/lib/metadata";
-import ogManifest from "@/lib/og-manifest.json";
+import { buildDocMetadata, ogImageFor } from "@/lib/metadata";
 import { getPreviewScenes } from "@/lib/preview-scenes";
 import {
   getPublishedDoc,
@@ -103,8 +102,7 @@ export async function generateMetadata({ params }: DocPageProps): Promise<Metada
 
   // Per-component OG screenshot (uploaded to R2 by scripts/build-og-images.mjs); falls back to
   // the site-wide image for slugs without one (and for local builds where the manifest is empty).
-  const ogImage =
-    (ogManifest as Record<string, { url: string }>)[doc.slug]?.url ?? siteConfig.ogImage;
+  const ogImage = ogImageFor(doc.slug);
 
   const metadata = buildDocMetadata(doc, ogImage);
   // Point readers and AI tools at the plain-markdown copy written by scripts/build-docs-markdown.js.

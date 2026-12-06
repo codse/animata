@@ -1,7 +1,9 @@
-// Generate the share cards (og:image, 1200x630) for component docs, upload them to Cloudflare R2
+// Generate the share cards (og:image, 1200x630) for component docs, category pages and the
+// Components / Effects / Sections pages, upload them to Cloudflare R2
 // via wrangler, and write the slug -> { url, hash } manifest (lib/og-manifest.json), which is
 // committed. The card design lives in scripts/lib/og-template.mjs.
 //
+// Category cards show the category's newest component; group cards show a State picture.
 // Each component card shows the component in its tray: a shot of its live gallery tile on the
 // built site, taken at the tray's width, so it is framed the same way as in the gallery.
 //
@@ -17,7 +19,8 @@
 // non-zero if any card fails, and lists them as an --only= line to re-run.
 //
 // --no-upload writes ./.og-out/og/<key> (named by R2 key) and the manifest, for uploading by hand.
-// --site renders the home card to ./.og-out/site.png (set config/site.ts ogImage after uploading).
+// --site renders the home card to ./.og-out/site.<theme>.<texture>.png; with upload it also sets
+// ogImage in config/site.ts, which every page without its own card falls back to.
 // --theme=light|dark picks the card theme (default light); --texture=plain|thread the tray.
 //
 // Keys are content-addressed: og/<cat>/<name>.<v>.<hash>.png. Any change to a card produces a new
@@ -103,25 +106,36 @@ const TILE_WIDTH = 536;
 
 const readJSON = (p) => JSON.parse(readFileSync(p, "utf8"));
 
-/** Category labels from lib/component-taxonomy.ts ("graphs" -> "Charts"). */
-function categoryTitles() {
+/** Categories from lib/component-taxonomy.ts: "graphs" -> { title: "Charts", group, path }. */
+function categoryInfo() {
   const source = readFileSync(TAXONOMY, "utf8");
-  const titles = {};
-  for (const m of source.matchAll(/^\s*"?([\w-]+)"?: \{ title: "([^"]+)"/gm)) titles[m[1]] = m[2];
-  return titles;
+  const info = {};
+  for (const m of source.matchAll(
+    /^\s*"?([\w-]+)"?: \{ title: "([^"]+)", group: "(\w+)", path: "([\w-]+)" \}/gm,
+  ))
+    info[m[1]] = { title: m[2], group: m[3], path: m[4] };
+  return info;
 }
 
-// Collect published component docs (/docs/<cat>/<name>) that embed a <ComponentPreview>.
+// The group pages (/components, /effects, /sections) and the State picture each one shows.
+const GROUPS = {
+  components: { title: "Components", picture: "cursor" },
+  effects: { title: "Effects", picture: "mark" },
+  sections: { title: "Sections", picture: "bars" },
+};
+
+// Every page that gets its own card: component docs (/docs/<cat>/<name>) that embed a
+// <ComponentPreview>, category pages (shown on /docs/<cat> and its browse page), and group pages.
 function collectItems() {
   const docs = readJSON(DOCS_JSON);
-  const titles = categoryTitles();
+  const categories = categoryInfo();
   const tracked = new Set(
     execSync("git ls-files content/docs", { cwd: ROOT, encoding: "utf8" })
       .split("\n")
       .filter(Boolean),
   );
 
-  const items = [];
+  const components = [];
   for (const doc of docs) {
     if (!doc.published) continue;
     const parts = doc.slug.split("/").filter(Boolean); // ["docs","background","animated-beam"]
@@ -129,18 +143,56 @@ function collectItems() {
     const [, category, name] = parts;
     if (!tracked.has(`content/docs/${category}/${name}.mdx`)) continue; // untracked WIP draft
     const storyId = /<ComponentPreview\s+name="([^"]+)"/.exec(doc.body || "")?.[1];
-    if (!storyId) continue;
-    items.push({
+    if (!storyId || !categories[category]) continue;
+    components.push({
+      kind: "component",
       slug: doc.slug,
+      key: `og/${category}/${name}`,
       category,
-      categoryTitle: titles[category] || category,
+      categoryTitle: categories[category].title,
       name,
       title: doc.title,
       storyId,
     });
   }
+
+  // A category card shows its newest component's tile (velite lists docs newest first).
+  const categoryItems = [];
+  for (const [category, c] of Object.entries(categories)) {
+    const members = components.filter((i) => i.category === category);
+    const index = docs.find((d) => d.published && d.slug === `/docs/${category}`);
+    if (!members.length || !index) continue;
+    const lead = members[0];
+    categoryItems.push({
+      kind: "category",
+      slug: index.slug,
+      key: `og/category/${category}`,
+      category,
+      categoryTitle: c.title,
+      title: c.title,
+      count: members.length,
+      group: c.group,
+      href: `/${c.group}/${c.path}`,
+      storyId: lead.storyId,
+      leadTitle: lead.title,
+    });
+  }
+
+  const groupItems = Object.entries(GROUPS).map(([group, g]) => ({
+    kind: "group",
+    slug: `/${group}`,
+    key: `og/group/${group}`,
+    title: g.title,
+    picture: g.picture,
+    count: components.filter((i) => categories[i.category].group === group).length,
+    categories: Object.values(categories).filter(
+      (c) => c.group === group && components.some((i) => categories[i.category] === c),
+    ).length,
+  }));
+
+  const items = [...components, ...categoryItems, ...groupItems];
   return ONLY_TERMS
-    ? items.filter((i) => ONLY_TERMS.some((t) => i.storyId.includes(t) || i.slug.includes(t)))
+    ? items.filter((i) => ONLY_TERMS.some((t) => i.slug.includes(t) || i.storyId?.includes(t)))
     : items;
 }
 
@@ -155,12 +207,41 @@ function hashItem(item) {
   h.update(
     `${TEMPLATE_VERSION}|${OG_VERSION}|${THEME}|${TEXTURE}|${item.title}|${item.categoryTitle}`,
   );
-  for (const file of componentSources(item)) h.update(readFileSync(file));
+  h.update(`${item.kind}|${item.count ?? ""}|${item.categories ?? ""}|${item.picture ?? ""}`);
+  if (item.storyId) for (const file of componentSources(item)) h.update(readFileSync(file));
   return h.digest("hex").slice(0, 16);
 }
 
-/** Lines and labels for a component card. */
-function componentCard(item, image) {
+/** Lines and labels for a card. `image` is the trimmed gallery tile, for cards that show one. */
+function itemCard(item, image) {
+  if (item.kind === "group")
+    return {
+      title: item.title,
+      size: 96,
+      lines: [
+        { pre: "", strong: String(item.count), post: " animated components" },
+        { pre: "In ", strong: String(item.categories), post: " categories" },
+        { pre: "animata.design", strong: item.slug, post: "" },
+      ],
+      strip: [item.title, "animata.design"],
+      picture: item.picture,
+    };
+  if (item.kind === "category")
+    return {
+      title: item.title,
+      size: 96,
+      lines: [
+        {
+          pre: "",
+          strong: String(item.count),
+          post: item.count === 1 ? " component" : " components",
+        },
+        { pre: "Newest: ", strong: item.leadTitle, post: "" },
+        { pre: "animata.design", strong: item.href, post: "" },
+      ],
+      strip: [item.leadTitle, `${item.count} in ${item.title}`],
+      image,
+    };
   return {
     title: item.title,
     lines: [
@@ -419,7 +500,13 @@ async function main() {
     if (!DRY_RUN && !NO_UPLOAD) {
       const key = `og/site.${OG_VERSION}.${createHash("sha256").update(buf).digest("hex").slice(0, 16)}.png`;
       await uploadToR2(key, buf, "image/png");
-      console.log(`OG: uploaded ${PUBLIC_BASE}/${key} (set it as ogImage in config/site.ts)`);
+      const url = `${PUBLIC_BASE}/${key}`;
+      const siteFile = join(ROOT, "config", "site.ts");
+      const source = readFileSync(siteFile, "utf8");
+      const next = source.replace(/ogImage: "[^"]*"/, `ogImage: "${url}"`);
+      if (next === source) throw new Error("config/site.ts has no ogImage line to update");
+      writeFileSync(siteFile, next);
+      console.log(`OG: uploaded ${url} and set it as ogImage in config/site.ts`);
     }
     await browser.close();
     server.close();
@@ -428,7 +515,7 @@ async function main() {
 
   const items = collectItems();
   console.log(
-    `OG: ${items.length} component doc(s)${ONLY ? ` matching "${ONLY}"` : ""}${DRY_RUN ? " [dry-run]" : ""}`,
+    `OG: ${items.length} card(s)${ONLY ? ` matching "${ONLY}"` : ""}${DRY_RUN ? " [dry-run]" : ""}`,
   );
 
   let galleryPage = null;
@@ -452,18 +539,22 @@ async function main() {
         let buf;
         for (let attempt = 0; ; attempt++) {
           try {
-            buf = await renderCard(page, componentCard(item, await panelImage(item, gallery)));
+            const image = item.storyId ? await panelImage(item, gallery) : undefined;
+            buf = await renderCard(page, itemCard(item, image));
             break;
           } catch (err) {
             if (attempt) throw err;
-            console.warn(`  retry ${item.storyId}: ${err.message?.split("\n")[0]}`);
+            console.warn(`  retry ${item.slug}: ${err.message?.split("\n")[0]}`);
           }
         }
-        const key = `og/${item.category}/${item.name}.${OG_VERSION}.${hash}.png`;
+        const key = `${item.key}.${OG_VERSION}.${hash}.png`;
         if (DRY_RUN) {
-          const out = join(OUT_DIR, `${item.category}__${item.name}.${THEME}.${TEXTURE}.png`);
+          const out = join(
+            OUT_DIR,
+            `${item.key.slice(3).replace(/\//g, "__")}.${THEME}.${TEXTURE}.png`,
+          );
           writeFileSync(out, buf);
-          console.log(`  rendered ${item.storyId} -> ${out} (${(buf.length / 1024).toFixed(0)}KB)`);
+          console.log(`  rendered ${item.slug} -> ${out} (${(buf.length / 1024).toFixed(0)}KB)`);
         } else if (NO_UPLOAD) {
           const out = join(OUT_DIR, key);
           mkdirSync(dirname(out), { recursive: true });
@@ -479,7 +570,7 @@ async function main() {
       } catch (err) {
         failedItems.push(item.slug);
         console.warn(
-          `  FAILED ${item.storyId}: ${err.message?.split("\n")[0]} (falls back to og.png)`,
+          `  FAILED ${item.slug}: ${err.message?.split("\n")[0]} (falls back to og.png)`,
         );
       }
     }
