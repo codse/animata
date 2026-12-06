@@ -37,6 +37,11 @@ function makeUnit(format: string) {
   script.src = `//cdn.carbonads.com/carbon.js?serve=CW7ITK77&placement=animatadesign&format=${format}`;
   script.id = "_carbonads_js";
   script.async = true;
+  // A script that fails to load is dropped for good, whichever slot holds it then, so the next
+  // page loads it again.
+  script.addEventListener("error", () => {
+    if (unit?.element === element && !element.querySelector(ADS)) unit = undefined;
+  });
   element.appendChild(script);
   return { element };
 }
@@ -124,12 +129,11 @@ export default function CarbonAds({
         if (element.querySelector(ADS)) setFilled(true);
         else fail("timeout");
       }, AD_TIMEOUT);
-    // A script that fails to load is never kept, so the next page tries again. The listener
-    // belongs to this slot, so a script still loading from the last page reports here.
+    // This slot shows its fallback if the script fails while it is on screen, including a
+    // script still loading from the last page.
     const script = element.querySelector("script");
     const onError = () => {
       if (hasFallback) fail("blocked");
-      else if (unit?.element === element) unit = undefined;
     };
     script?.addEventListener("error", onError);
 
