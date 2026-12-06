@@ -102,16 +102,17 @@ Also update the monthly release file (tier 2), the category index table (tier 3)
 
 ## Social (OG) image
 
-Each component doc can have its own social-share image — a screenshot of the component framed in
-a branded card. These are generated locally with `scripts/build-og-images.mjs`, uploaded to the
-`animata` R2 bucket (served from `assets.animata.design`), and recorded in `lib/og-manifest.json`.
-A doc without an entry falls back to the site-wide image, so this is optional and incremental.
+Each component doc can have its own social-share image: a card with the component's name and its
+gallery preview in a tray. These are generated locally with `scripts/build-og-images.mjs`, uploaded
+to the `animata` R2 bucket (served from `assets.animata.design`), and recorded in
+`lib/og-manifest.json`. A doc without an entry falls back to the site-wide image, so this is
+optional and incremental.
 
-The card layout adapts to the component: wide components get a stacked card (logo on top), and
-tall or square ones get a side layout with the demo filling the height and the branding beside it.
-The card is a still PNG by default — that's what every major link unfurler renders, even for
-animated formats. Pass `--animate` to opt into a small looping GIF for animated components (motion
-is auto-detected; static and interaction-only ones stay a PNG even with the flag).
+The tray shows a shot of the component's live gallery tile, framed with an even margin, so the
+card matches what people see in the gallery. Category pages get a card with their newest
+component, and the Components, Effects and Sections pages get a card of their own. Cards are still
+PNGs, since link previews do not animate. Pass `--theme=dark` for dark cards, and `--site` to render
+the home page card (with upload, it also sets `ogImage` in `config/site.ts`).
 
 Generate one **locally and check it before pushing** — screenshots can be flaky (a slow render, an
 odd frame on a canvas component), so a human should eyeball it. Uploads go through `wrangler`, so
@@ -123,7 +124,7 @@ Bucket and public base default to `animata` / `https://assets.animata.design`; o
 
 <Step>Build the site</Step>
 
-The script screenshots each demo on the built site's `/frame` page, so build it first.
+The script shoots the gallery tiles of the built site, so build it first.
 
 ```bash
 pnpm og:fonts:sync   # once after install — copies self-hosted fonts to public/og-fonts/
@@ -159,11 +160,6 @@ URLs, but uploads nothing — sync `.og-out/og/` to the bucket root (the filenam
 commit `lib/og-manifest.json`. Upload the objects **before** deploying the manifest: a committed
 entry is used even if its URL 404s, so deploying first would serve broken images until the upload
 lands.
-
-If you uploaded the dry-run flat files instead (`background__animated-beam__b_v1.png` at the bucket
-root rather than `og/background/animated-beam.v1.<hash>.png`), run `pnpm og:migrate` to re-key them
-on R2 and regenerate the manifest. Use `--dry-run` first to inspect, or `--no-upload` to write
-`.og-out/og/` locally and sync that tree yourself.
 
 ## Proposing pull requests
 

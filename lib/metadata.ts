@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { siteConfig } from "@/config/site";
 import { getCollectionHref, getComponentPlacement } from "@/lib/component-taxonomy";
+import ogManifest from "@/lib/og-manifest.json";
 import {
   getPublishedCategoryDocs,
   isCategoryIndexDoc,
@@ -205,12 +206,18 @@ export function createPageMetadata({
   };
 }
 
-/** A category's browse page keeps the title and description of its docs index page. */
+/** The share card made by `pnpm og:build` for a page, or the site card when it has none. */
+export function ogImageFor(slug: string): string {
+  return (ogManifest as Record<string, { url: string }>)[slug]?.url ?? siteConfig.ogImage;
+}
+
+/** A category's browse page keeps the title, description and share card of its docs index page. */
 export function buildCategoryMetadata(doc: PublishedDoc, path: string): Metadata {
   return createPageMetadata({
     title: buildDocTitle(doc),
     description: buildDocDescription(doc),
     path,
+    ogImage: ogImageFor(doc.slug),
     keywords: buildDocKeywords(doc),
   });
 }
