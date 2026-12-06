@@ -1324,11 +1324,12 @@ html[data-browse-query] .collection {
 }
 
 .component-detail-title {
-  font-family: var(--font-display);
-  font-size: 40px;
+  /* The description's face, so the two read as one heading; weight sets the title apart. */
+  font-family: var(--font-sans);
+  font-size: 28px;
   font-weight: 500;
-  line-height: 44px;
-  letter-spacing: -0.012em;
+  line-height: 34px;
+  letter-spacing: -0.015em;
 }
 .component-workbench {
   font-family: var(--font-sans);
@@ -1600,7 +1601,7 @@ html[data-browse-query] .collection {
   color: hsl(var(--muted-foreground));
   font-size: 16px;
   line-height: 24px;
-  margin-top: 8px;
+  margin-top: 4px;
   font-weight: 400;
 }
 .workbench-information {
@@ -1987,8 +1988,8 @@ html[data-browse-query] .collection {
     padding: var(--space-lg) var(--gutter) 40px;
   }
   .component-detail-title {
-    font-size: 32px;
-    line-height: 36px;
+    font-size: 24px;
+    line-height: 30px;
   }
 }
 /* Phone-width pages: the preview follows the title, and the sponsor sits under it, before the
