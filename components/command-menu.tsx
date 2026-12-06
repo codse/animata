@@ -18,6 +18,16 @@ export function CommandMenu(props: ComponentPropsWithoutRef<typeof Button>) {
   const [open, setOpen] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
 
+  // Load the palette while the page is idle, so even the first Cmd+K opens at full size.
+  React.useEffect(() => {
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(warm, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(warm, 1500);
+    return () => window.clearTimeout(id);
+  }, []);
+
   React.useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || e.key === "/") {

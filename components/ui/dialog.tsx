@@ -27,10 +27,10 @@ function DialogOverlay({ className, ref, ...props }: React.ComponentPropsWithout
 )
 }
 
-function DialogContent({ className, children, ref, ...props }: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { ref?: React.Ref<React.ElementRef<typeof DialogPrimitive.Content>> }) {
+function DialogContent({ className, overlayClassName, children, ref, ...props }: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { overlayClassName?: string; ref?: React.Ref<React.ElementRef<typeof DialogPrimitive.Content>> }) {
   return (
   <DialogPortal>
-    <DialogOverlay />
+    <DialogOverlay className={overlayClassName} />
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
