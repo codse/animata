@@ -63,7 +63,8 @@ export default function CommandPalette({
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
       <CommandInput placeholder="Type a command or search..." />
-      <CommandList>
+      {/* Fixed height: the box keeps its size while the index loads and while filtering. */}
+      <CommandList className="h-[300px]">
         <CommandEmpty>No results found.</CommandEmpty>
         <CommandGroup heading="Links">
           {(nav?.mainNav ?? []).flatMap((navItem) =>
