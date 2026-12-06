@@ -940,6 +940,8 @@ async function upload() {
     const old = manifest[story];
     if (old && old.hash !== entry.hash) superseded.push({ story, ...old });
     manifest[story] = { hash: entry.hash, video: entry.video };
+    // Uploading the same take again keeps the source hash that --accept recorded for it.
+    if (old?.hash === entry.hash && old.source) manifest[story].source = old.source;
     count++;
   }
   // A full run drops components that are no longer published.
