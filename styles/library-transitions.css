@@ -118,26 +118,6 @@
   }
 }
 
-/*
- * Page changes: the current page stays on screen while the next one loads, and dims only when
- * the load takes longer than a moment (data-library-leaving is set after a short delay). The
- * next page fades up when it commits. Opacity only: nothing moves. The first load stays still.
- */
-@media (prefers-reduced-motion: no-preference) {
-  :root[data-library-leaving] .library-route {
-    opacity: 0.4;
-    transition: opacity 160ms cubic-bezier(0.33, 1, 0.68, 1);
-  }
-  .library-route[data-enter] {
-    animation: library-page-in 180ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  }
-}
-@keyframes library-page-in {
-  from {
-    opacity: 0.4;
-  }
-}
-
 .t-tabs[data-input="keyboard"] {
   --tabs-dur: 0ms;
 }

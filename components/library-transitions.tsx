@@ -8,7 +8,6 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
-  useState,
   useSyncExternalStore,
 } from "react";
 import { galleryFilterActions } from "@/components/gallery-filters";
@@ -16,12 +15,10 @@ import { preloadPage } from "@/lib/preload-page";
 
 /**
  * Navigation answers on the click: the sidebar selection and the top bar move to the next page at
- * once, and the current page stays put while the next one loads. Only a load slower than
- * LEAVING_DELAY dims it. The next page fades in when it commits. Keyboard navigation stays
- * instant.
+ * once, and the current page stays as it is, at full strength, until the next one replaces it.
+ * Home has its own bar instead of the sidebar, so a move to or from home swaps the whole shell
+ * with the page rather than ahead of it.
  */
-let leavingDelay: ReturnType<typeof setTimeout> | undefined;
-const LEAVING_DELAY = 120;
 const BROWSE_PATH = /^\/(components\/?)?$/;
 
 /** The path being navigated to, from the click until the next page commits. */
@@ -51,10 +48,10 @@ export function useShellPathname() {
   return pending ?? pathname;
 }
 
-function endLeaving() {
-  clearTimeout(leavingDelay);
-  delete document.documentElement.dataset.libraryLeaving;
-}
+const normalizePath = (path: string) => path.replace(/\/$/, "") || "/";
+
+/** The pages most links lead back to, loaded ahead once the page on screen is idle. */
+const HUB_PATHS = ["/", "/components"];
 
 /**
  * Pages are fetched on intent (pointer over, focus, touch) instead of whenever a link scrolls
@@ -103,7 +100,6 @@ export function LibraryLink({
         if (prevented) {
           // Handled in place (a browse filter on the page on screen): the shell stays on this page.
           setPendingPath(undefined);
-          endLeaving();
           return;
         }
         if (typeof href !== "string") return;
@@ -111,25 +107,15 @@ export function LibraryLink({
         if (target.pathname === window.location.pathname) {
           // Back to the page on screen before another one arrived: the shell follows it.
           setPendingPath(undefined);
-          endLeaving();
           return;
         }
         if (BROWSE_PATH.test(target.pathname)) galleryFilterActions.prime(target);
-        setPendingPath(target.pathname);
-        const root = document.documentElement;
-        root.dataset.libraryNavigated = "";
-        // A slow page keeps the shell on its destination until it commits. A failed load falls
-        // back to a full page load, and back/forward commits a route, so either resets this.
-        endLeaving();
-        if (
-          root.dataset.libraryInput === "keyboard" ||
-          window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        )
-          return;
-        // A page that arrives quickly replaces this one with no dimming in between.
-        leavingDelay = setTimeout(() => {
-          root.dataset.libraryLeaving = "";
-        }, LEAVING_DELAY);
+        const fromHome = normalizePath(window.location.pathname) === "/";
+        const toHome = normalizePath(target.pathname) === "/";
+        // The shell waits for the page when one of the two is home, so home's bar and the
+        // sidebar never show over the other page's content. A failed load falls back to a full
+        // page load, and back/forward commits a route, so either clears the pending path.
+        setPendingPath(fromHome === toHome ? target.pathname : undefined);
       }}
     />
   );
@@ -227,32 +213,37 @@ export function useSlidingPill(selection: string | undefined) {
   return ref;
 }
 
-/** Keyed by path: each page mounts fresh, and only a page reached by a link plays the fade. */
+/**
+ * Keyed by path: each page mounts fresh and replaces the last one in a single frame. Once the
+ * page is idle, the hub pages load ahead (data and code), so moving to them doesn't wait on the
+ * network.
+ */
 export function LibraryRoute({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  useEffect(() => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
+      .connection;
+    if (connection?.saveData) return;
+    const idle = window.requestIdleCallback ?? ((callback: () => void) => setTimeout(callback, 1));
+    const cancel = window.cancelIdleCallback ?? clearTimeout;
+    const handle = idle(() => {
+      if (connection?.saveData) return;
+      for (const path of HUB_PATHS) router.prefetch(path);
+    });
+    return () => cancel(handle);
+  }, [router]);
   // Moving between demos keeps one frame, so the demo frame is never torn down and reloaded.
   const key = pathname.startsWith("/demos/") ? "/demos" : pathname;
   // The route committed (also between demos, which keep one frame): the shell follows it again.
   // biome-ignore lint/correctness/useExhaustiveDependencies: Runs on each committed route.
   useLayoutEffect(() => {
-    endLeaving();
     setPendingPath(undefined);
   }, [pathname]);
-  return <RouteFrame key={key}>{children}</RouteFrame>;
-}
-
-function RouteFrame({ children }: { children: ReactNode }) {
-  // Read once at mount. The first load (and hydration) never has the flag, so it renders still.
-  // Keyboard navigation stays instant. Deciding here means a page already on screen never refades.
-  const [enter] = useState(() => {
-    if (typeof document === "undefined") return false;
-    const { libraryNavigated, libraryInput } = document.documentElement.dataset;
-    return libraryNavigated !== undefined && libraryInput !== "keyboard";
-  });
   return (
     // The page area is a size container named "page": content lays out by its own width, which
     // changes with the sidebar, not by the viewport.
-    <div className="library-route @container/page min-w-0 flex-1" data-enter={enter || undefined}>
+    <div key={key} className="library-route @container/page min-w-0 flex-1">
       {children}
     </div>
   );
