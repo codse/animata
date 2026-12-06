@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { type FallbackReason, useSponsorMetrics } from "@/hooks/use-sponsor-metrics";
 
@@ -14,6 +14,43 @@ const noSubscription = () => () => {};
 
 /** How long to wait for an ad before showing the fallback. */
 const AD_TIMEOUT = 4000;
+
+/** How long the new ad takes to fade in over the one it replaces. */
+const HANDOVER = 200;
+
+/** Every ad in a unit: Carbon names the first `carbonads` and later ones `carbonads_1` and up. */
+const ADS = ":scope > [id^='carbonads']";
+
+type CarbonGlobal = { reload?: () => void; refresh?: () => void };
+
+/**
+ * The Carbon unit: its script and the ads it places. It is made once and moves from page to
+ * page, into whichever slot is showing, so the network's script loads once per visit. On a new
+ * page Carbon is asked for a new ad, and the slot keeps the last one until it arrives.
+ */
+let unit: { element: HTMLDivElement; format: string; path: string } | undefined;
+
+function makeUnit(format: string) {
+  const element = document.createElement("div");
+  element.className = "carbon-unit";
+  const script = document.createElement("script");
+  script.src = `//cdn.carbonads.com/carbon.js?serve=CW7ITK77&placement=animatadesign&format=${format}`;
+  script.id = "_carbonads_js";
+  script.async = true;
+  element.appendChild(script);
+  return { element, script };
+}
+
+/**
+ * Asks Carbon for a new ad in the unit. `reload` keeps the ad on screen until the new one is
+ * placed; `refresh` removes it first, so it is only the fallback for a script without `reload`.
+ */
+function requestNewAd(element: HTMLElement) {
+  for (const ad of element.querySelectorAll<HTMLElement>(ADS)) ad.dataset.previous = "";
+  const carbon = (window as { _carbonads?: CarbonGlobal })._carbonads;
+  if (typeof carbon?.reload === "function") carbon.reload();
+  else carbon?.refresh?.();
+}
 
 /**
  * A Carbon ad. With a `fallback`, the slot is never empty: when the script fails to load (blocked
@@ -44,41 +81,75 @@ export default function CarbonAds({
     failed,
   );
 
-  useEffect(() => {
+  // Before paint, move the unit into this slot, so the last page's ad shows from the first frame.
+  useLayoutEffect(() => {
     if (isLocalHost()) return;
-    const node = container.current;
-    if (!node) return;
+    const slot = container.current;
+    if (!slot) return;
+    // Another slot on screen holds the unit; Carbon serves one ad per page, so this one waits.
+    if (unit?.element.isConnected) return;
 
-    const fail = () => {
-      if (!node.querySelector("#carbonads")) setFailed((reason) => reason ?? "timeout");
+    const path = window.location.pathname;
+    let element: HTMLDivElement;
+    let script: HTMLScriptElement | undefined;
+    if (unit && unit.format === format) {
+      element = unit.element;
+      slot.appendChild(element);
+      if (unit.path !== path) {
+        unit.path = path;
+        requestNewAd(element);
+      }
+    } else {
+      // A slot of another format needs its own script; the old unit and its ad are dropped.
+      unit?.element.remove();
+      ({ element, script } = makeUnit(format));
+      unit = { element, format, path };
+      slot.appendChild(element);
+    }
+    const shown = () => element.querySelector(`${ADS}:not([data-previous])`) ?? null;
+
+    let timer = 0;
+    const fail = (reason: FallbackReason) => {
+      window.clearTimeout(timer);
+      // A blocked or empty first load leaves nothing worth keeping for the next page.
+      if (unit?.element === element && !element.querySelector(ADS)) unit = undefined;
+      setFailed((current) => current ?? reason);
     };
-    const timer = hasFallback ? window.setTimeout(fail, AD_TIMEOUT) : 0;
-
-    // Carbon places each ad it receives after whichever `#_carbonads_js` is on the page at that
-    // moment. A script from the page just left keeps running after its tag is removed, so its ad
-    // can land here next to this page's own. Keep the first ad in the slot and drop any later one.
-    const dedupe = new MutationObserver(() => {
-      const ads = node.querySelectorAll(":scope > [id^='carbonads']");
-      for (let i = 1; i < ads.length; i++) ads[i].remove();
-      if (ads.length) setFilled(true);
-    });
-    dedupe.observe(node, { childList: true });
-
-    const script = document.createElement("script");
-    script.src = `//cdn.carbonads.com/carbon.js?serve=CW7ITK77&placement=animatadesign&format=${format}`;
-    script.id = "_carbonads_js";
-    script.async = true;
+    // Without a new ad in time, the last page's ad stays if there is one, else the fallback shows.
     if (hasFallback)
-      script.addEventListener("error", () => {
-        window.clearTimeout(timer);
-        setFailed((reason) => reason ?? "blocked");
-      });
-    if (!document.getElementById("_carbonads_js")) node.appendChild(script);
+      timer = window.setTimeout(() => {
+        if (shown()) return;
+        if (element.querySelector(ADS)) setFilled(true);
+        else fail("timeout");
+      }, AD_TIMEOUT);
+    if (hasFallback) script?.addEventListener("error", () => fail("blocked"));
+
+    // When a new ad lands, it fades in over the last one, which then leaves. The new one takes
+    // the id the site's styles and the sponsor metrics look for.
+    const settle = () => {
+      const ads = [...element.querySelectorAll<HTMLElement>(ADS)];
+      const fresh = ads.filter((ad) => !("previous" in ad.dataset));
+      if (!fresh.length) return;
+      const [newest, ...extra] = fresh;
+      for (const ad of extra) ad.remove();
+      for (const ad of ads) {
+        if (!("previous" in ad.dataset) || ad.dataset.previous === "leaving") continue;
+        ad.dataset.previous = "leaving";
+        ad.inert = true;
+        window.setTimeout(() => ad.remove(), HANDOVER);
+      }
+      newest.id = "carbonads";
+      setFilled(true);
+    };
+    settle();
+    const observer = new MutationObserver(settle);
+    observer.observe(element, { childList: true });
 
     return () => {
       window.clearTimeout(timer);
-      dedupe.disconnect();
-      document.getElementById("_carbonads_js")?.remove();
+      observer.disconnect();
+      // The unit leaves with the slot and waits, ad and all, for the next page's slot.
+      element.remove();
     };
   }, [hasFallback, format]);
 
