@@ -918,6 +918,14 @@ async function upload() {
   // The manifest serves both themes, so a take filmed in one theme only cannot go up.
   const complete = (entry) =>
     ["light", "dark"].every((t) => entry.files.some((f) => f.theme === t));
+  const plans = existsSync(CHOREOGRAPHY) ? readJSON(CHOREOGRAPHY) : {};
+  let sources;
+  const currentSource = (story) => {
+    sources ??= new Map(
+      collectItems().map((item) => [item.story, hashItem({ ...item, plan: plans[item.story] })]),
+    );
+    return sources.get(story);
+  };
   let count = 0;
   const held = [];
   const partial = [];
@@ -940,8 +948,10 @@ async function upload() {
     const old = manifest[story];
     if (old && old.hash !== entry.hash) superseded.push({ story, ...old });
     manifest[story] = { hash: entry.hash, video: entry.video };
-    // Uploading the same take again keeps the source hash that --accept recorded for it.
-    if (old?.hash === entry.hash && old.source) manifest[story].source = old.source;
+    // Uploading the same take again keeps the source hash that --accept recorded for it, unless
+    // the sources are back to the ones the take was filmed from.
+    if (old?.hash === entry.hash && old.source && currentSource(story) !== entry.hash)
+      manifest[story].source = old.source;
     count++;
   }
   // A full run drops components that are no longer published.
