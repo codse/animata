@@ -38,7 +38,7 @@ function makeUnit(format: string) {
   script.id = "_carbonads_js";
   script.async = true;
   element.appendChild(script);
-  return { element, script };
+  return { element };
 }
 
 /**
@@ -91,7 +91,6 @@ export default function CarbonAds({
 
     const path = window.location.pathname;
     let element: HTMLDivElement;
-    let script: HTMLScriptElement | undefined;
     if (unit && unit.format === format) {
       element = unit.element;
       slot.appendChild(element);
@@ -105,7 +104,7 @@ export default function CarbonAds({
     } else {
       // A slot of another format needs its own script; the old unit and its ad are dropped.
       unit?.element.remove();
-      ({ element, script } = makeUnit(format));
+      ({ element } = makeUnit(format));
       unit = { element, format, path };
       slot.appendChild(element);
     }
@@ -125,11 +124,14 @@ export default function CarbonAds({
         if (element.querySelector(ADS)) setFilled(true);
         else fail("timeout");
       }, AD_TIMEOUT);
-    // A script that fails to load is never kept, so the next page tries again.
-    script?.addEventListener("error", () => {
+    // A script that fails to load is never kept, so the next page tries again. The listener
+    // belongs to this slot, so a script still loading from the last page reports here.
+    const script = element.querySelector("script");
+    const onError = () => {
       if (hasFallback) fail("blocked");
       else if (unit?.element === element) unit = undefined;
-    });
+    };
+    script?.addEventListener("error", onError);
 
     // When a new ad lands, it fades in over the last one, which then leaves. The new one takes
     // the id the site's styles and the sponsor metrics look for.
@@ -155,6 +157,7 @@ export default function CarbonAds({
     return () => {
       window.clearTimeout(timer);
       observer.disconnect();
+      script?.removeEventListener("error", onError);
       // The unit leaves with the slot and waits, ad and all, for the next page's slot.
       element.remove();
     };
