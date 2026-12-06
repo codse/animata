@@ -182,39 +182,63 @@
   width: 100%;
   height: 100%;
 }
-/* The grip sits just outside the frame's right edge, a pill that darkens while held. */
+/* The grip sits just outside the frame's right edge: a square bar, and a hit area as tall as the
+   frame. On hover the frame's whole right edge lights up with it, so it reads as the edge being
+   dragged; it darkens further while held. */
 .stage-handle {
   position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -14px;
+  width: 14px;
+  cursor: ew-resize;
+  touch-action: none;
+  outline: 0;
+}
+.stage-handle::before,
+.stage-handle::after {
+  content: "";
+  position: absolute;
+  transition:
+    background-color 160ms ease-out,
+    opacity 160ms ease-out;
+}
+/* The frame's edge, drawn over its 1px outline. */
+.stage-handle::before {
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  background: hsl(var(--muted-foreground));
+  opacity: 0;
+}
+.stage-handle::after {
   top: 50%;
-  right: -10px;
+  left: 4px;
   width: 6px;
   height: 48px;
   translate: 0 -50%;
-  border-radius: 999px;
   background: hsl(var(--shade-strong));
-  cursor: ew-resize;
-  touch-action: none;
-  transition: background-color 160ms ease-out;
 }
-.stage-handle::before {
-  /* A wider hit area than the pill. */
-  content: "";
-  position: absolute;
-  inset: -8px -10px;
+.stage-handle:hover::before,
+.stage-handle:active::before,
+.stage-handle:focus-visible::before {
+  opacity: 1;
 }
-.stage-handle:hover,
-.stage-handle:active {
+.stage-handle:hover::after {
   background: hsl(var(--muted-foreground));
 }
-.stage-handle:focus-visible {
-  outline: 2px solid hsl(var(--foreground));
-  outline-offset: 2px;
+.stage-handle:active::before,
+.stage-handle:active::after,
+.stage-handle:focus-visible::after {
+  background: hsl(var(--foreground));
 }
 .stage-frame {
   display: block;
   border: 0;
   outline: 1px solid hsl(var(--border));
-  border-radius: var(--radius-container, 12px);
+  /* Square: the canvas around it already has the rounded corners. */
+  border-radius: 0;
   background: hsl(var(--background));
   color-scheme: normal;
 }
