@@ -5,7 +5,7 @@ import React, { Suspense } from "react";
 
 import CarbonAds from "@/components/ads";
 import { GitHubStarLink } from "@/components/github-star-link";
-import { HouseAd } from "@/components/house-ad";
+import { HouseAdRow } from "@/components/house-ad";
 import { cn } from "@/lib/utils";
 
 import { type HomeStats, HomeStatsContext, useHomeStats } from "./home-stats";
@@ -52,27 +52,31 @@ function Hero() {
           source, and ready to use.
         </p>
 
-        <div className="mt-8 flex w-full max-w-md flex-col gap-3 sm:mx-auto sm:mt-10 sm:max-w-none sm:flex-row sm:justify-center">
-          <Link
-            href={componentsHref}
-            className="inline-flex w-full items-center justify-center rounded-full bg-[hsl(var(--accent))] px-8 py-3.5 text-[15px] font-semibold text-white transition-opacity hover:opacity-90 sm:w-auto"
-          >
-            Explore components
-          </Link>
-          <GitHubStarLink
-            source="hero"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-border bg-background px-8 py-3.5 text-[15px] font-semibold text-foreground transition-colors hover:border-foreground/25 hover:bg-foreground/3 sm:w-auto"
-          />
-        </div>
+        {/* The buttons set this column's width; the sponsor slot below takes it without widening it,
+            so our own card lines up with the buttons' outer edges. */}
+        <div className="mt-8 w-full max-w-md sm:mx-auto sm:mt-10 sm:w-fit sm:max-w-none">
+          <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <Link
+              href={componentsHref}
+              className="inline-flex w-full items-center justify-center rounded-full bg-[hsl(var(--accent))] px-8 py-3.5 text-[15px] font-semibold text-white transition-opacity hover:opacity-90 sm:w-auto"
+            >
+              Explore components
+            </Link>
+            <GitHubStarLink
+              source="hero"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-border bg-background px-8 py-3.5 text-[15px] font-semibold text-foreground transition-colors hover:border-foreground/25 hover:bg-foreground/3 sm:w-auto"
+            />
+          </div>
 
-        {/* Above the fold, in the same fixed box as the component pages, so the hero never
+          {/* Above the fold, in the same fixed box as the component pages, so the hero never
             jumps when the ad loads, fails, or comes back a different size. */}
-        <div className="workbench-sponsor mx-auto mt-10 text-left">
-          <CarbonAds
-            placement="home"
-            format="classic"
-            fallback={<HouseAd source="home_house_ad" />}
-          />
+          <div className="workbench-sponsor home-sponsor mx-auto mt-10 text-left">
+            <CarbonAds
+              placement="home"
+              format="classic"
+              fallback={<HouseAdRow source="home_house_ad" />}
+            />
+          </div>
         </div>
       </div>
     </section>

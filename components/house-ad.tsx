@@ -104,6 +104,85 @@ function EmailAd({
   );
 }
 
+/** A small picture for the slot's image box: a stack of component tiles, the newest in front. */
+function NextReleasePicture() {
+  return (
+    <svg viewBox="0 0 130 100" className="house-row-picture" aria-hidden="true">
+      <rect
+        x="37"
+        y="14"
+        width="56"
+        height="42"
+        rx="7"
+        className="house-row-faint"
+        opacity="0.55"
+      />
+      <rect x="31" y="22" width="68" height="50" rx="8" className="house-row-faint" />
+      <rect x="24.75" y="31.75" width="80.5" height="56.5" rx="9" className="house-row-front" />
+      <rect x="35" y="44" width="30" height="4" rx="2" className="house-row-ink" />
+      <rect x="35" y="55" width="50" height="3" rx="1.5" className="house-row-soft" />
+      <rect x="35" y="63" width="40" height="3" rx="1.5" className="house-row-soft" />
+      <rect x="35" y="74" width="18" height="6" rx="3" className="house-row-soft" />
+      <circle cx="94" cy="46" r="3.5" className="house-row-new" />
+    </svg>
+  );
+}
+
+/**
+ * The release email for the home page's sponsor slot: a picture and a line of copy, with the
+ * site's usual field and button across the full width underneath.
+ */
+export function HouseAdRow({ source }: { source: string }) {
+  const subscribed = useSubscribed();
+  const [answered, setAnswered] = useState(false);
+  const { isLoading, error, success, addSubscriber, setEmail, email } = useNewsletterSubscription(
+    `${source}_email`,
+    () => setAnswered(true),
+  );
+  const inputId = useId();
+  const done = success || (subscribed && !answered);
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    addSubscriber();
+  };
+  return (
+    <div className="house-row" data-done={done ? "" : undefined}>
+      <div className="house-row-image">
+        <NextReleasePicture />
+      </div>
+      <p id={`${inputId}-message`} className="house-row-text" aria-live="polite">
+        {done
+          ? "You're on the list. The next release comes to your inbox."
+          : error || "New components, in one short email when they ship."}
+      </p>
+      {done ? null : (
+        <form className="house-ad-form house-row-form" onSubmit={submit} noValidate>
+          <label htmlFor={inputId} className="sr-only">
+            Email address
+          </label>
+          <input
+            id={inputId}
+            type="email"
+            autoComplete="email"
+            placeholder="you@company.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `${inputId}-message` : undefined}
+          />
+          <button type="submit" disabled={isLoading}>
+            {isLoading ? (
+              <Loader2 className="size-3.5 animate-spin" aria-label="Subscribing" />
+            ) : (
+              "Subscribe"
+            )}
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}
+
 /**
  * Our own card for a sponsor slot, for when no ad loads: either a GitHub star card or a release
  * email sign-up, picked when the slot fills. It fills whatever box the slot gives.
