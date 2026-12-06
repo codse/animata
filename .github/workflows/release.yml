@@ -1,0 +1,86 @@
+name: Release
+
+# Ships main to the live site. Production is fast-forwarded to the current
+# main commit (Cloudflare Pages deploys the production branch), then that
+# commit is tagged and a GitHub release is published with notes since the
+# previous tag.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag, for example v3.5.0"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Check the version and that production can fast-forward
+        id: check
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Version must look like v3.5.0, got '$VERSION'."
+            exit 1
+          fi
+          git fetch --tags --force origin production
+          if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+            echo "::error::Tag $VERSION already exists."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor origin/production HEAD; then
+            echo "::error::Production has commits that main does not." \
+              "Merge production into main through a pull request first."
+            exit 1
+          fi
+          if [ "$(git rev-parse origin/production)" = "$(git rev-parse HEAD)" ]; then
+            echo "::error::Production is already at main. Nothing to release."
+            exit 1
+          fi
+          previous="$(git describe --tags --abbrev=0 HEAD)"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+          echo "Releasing $(git rev-parse --short HEAD) as $VERSION (previous: $previous)."
+          git log --oneline "origin/production..HEAD"
+
+      - name: Fast-forward production to main
+        env:
+          SHA: ${{ steps.check.outputs.sha }}
+        run: git push origin "$SHA:refs/heads/production"
+
+      - name: Tag and publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          SHA: ${{ steps.check.outputs.sha }}
+          PREVIOUS: ${{ steps.check.outputs.previous }}
+        run: |
+          set -euo pipefail
+          notes="$(gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+            -f tag_name="$VERSION" \
+            -f target_commitish="$SHA" \
+            -f previous_tag_name="$PREVIOUS" \
+            --jq .body)"
+          gh api "repos/${GITHUB_REPOSITORY}/releases" \
+            -f tag_name="$VERSION" \
+            -f target_commitish="$SHA" \
+            -f name="$VERSION" \
+            -f body="$notes"
