@@ -2,7 +2,7 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { Star, X } from "lucide-react";
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { CategoryGlyph } from "@/animata/skeleton/category-glyphs";
 import { useLibraryItems } from "@/components/component-chrome";
@@ -76,6 +76,8 @@ export function ExitIntent() {
       armed = true;
     }, ARM_AFTER_MS);
     const move = (event: PointerEvent) => {
+      // Only the mouse heads for the tabs; touch and pen moves would muddle its path.
+      if (event.pointerType !== "mouse") return;
       const now = performance.now();
       samples.push({ t: now, y: event.clientY });
       // Keep one sample older than the window, so a single long jump still has a start.
@@ -119,12 +121,27 @@ export function ExitIntent() {
   }, []);
 
   const close = useCallback(() => setVariant(null), []);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   return (
     <Dialog.Root open={variant !== null} onOpenChange={(open) => !open && close()}>
       <Dialog.Portal>
         <Dialog.Overlay className="exit-intent-scrim" />
-        <Dialog.Content className="exit-intent" aria-describedby={undefined}>
+        <Dialog.Content
+          ref={contentRef}
+          className="exit-intent"
+          aria-describedby={undefined}
+          onOpenAutoFocus={(event) => {
+            // Start on the card's main action, not on the close button.
+            const card = contentRef.current;
+            const target =
+              card?.querySelector<HTMLElement>(".exit-intent-primary") ??
+              card?.querySelector<HTMLElement>(".exit-intent-secondary");
+            if (!target) return;
+            event.preventDefault();
+            target.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
+          }}
+        >
           {variant === "slots" && <SlotsCard onDone={close} />}
           {variant === "stars" && <StarsCard onDone={close} />}
           {variant === "bookmark" && <BookmarkCard onDone={close} />}
