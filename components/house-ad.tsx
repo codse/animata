@@ -150,12 +150,10 @@ export function HouseAdRow({ source }: { source: string }) {
       <div className="house-row-image">
         <NextReleasePicture />
       </div>
-      <p className="house-row-text" aria-live="polite">
-        {error
-          ? error
-          : done
-            ? "You're on the list. The next release comes to your inbox."
-            : "New components, in one short email when they ship."}
+      <p id={`${inputId}-message`} className="house-row-text" aria-live="polite">
+        {done
+          ? "You're on the list. The next release comes to your inbox."
+          : error || "New components, in one short email when they ship."}
       </p>
       {done ? null : (
         <form className="house-ad-form house-row-form" onSubmit={submit} noValidate>
@@ -170,6 +168,7 @@ export function HouseAdRow({ source }: { source: string }) {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `${inputId}-message` : undefined}
           />
           <button type="submit" disabled={isLoading}>
             {isLoading ? (
