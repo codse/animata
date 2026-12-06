@@ -22,6 +22,28 @@ const ACTIVE_VARIANTS = siteConfig.repo
 const SHOWN_KEY = "animata-exit-intent";
 /** Seconds on the site before leaving counts as leaving. */
 const ARM_AFTER_MS = 15_000;
+/** How far back the pointer's path is read when it crosses the top edge. */
+const PATH_WINDOW_MS = 150;
+/** A pointer heading for the tabs travels at least this far up in that window... */
+const MIN_RISE_PX = 40;
+/** ...at this speed or faster (px/ms). Slipping off the header is much slower. */
+const MIN_SPEED = 0.5;
+/** A pointer that comes back within this long only overshot the page's top edge. */
+const GRACE_MS = 250;
+
+type Sample = { t: number; y: number };
+
+/**
+ * Reads the pointer's last moves as it leaves through the top edge: a quick, deliberate climb
+ * means the tabs or the close button; a slow drift off the header does not.
+ */
+function isHeadingOut(samples: readonly Sample[], exitY: number, now: number) {
+  const recent = samples.find((sample) => now - sample.t <= PATH_WINDOW_MS) ?? samples.at(-1);
+  if (!recent) return false;
+  const rise = recent.y - exitY;
+  const elapsed = Math.max(now - recent.t, 16);
+  return rise >= MIN_RISE_PX && rise / elapsed >= MIN_SPEED;
+}
 
 /**
  * A parting card, shown once a session when a desktop pointer heads for the browser's tabs. It
@@ -45,25 +67,54 @@ export function ExitIntent() {
       // Storage is blocked: skip the card rather than risk the layout.
       return;
     }
+    const root = document.documentElement;
     const desktop = window.matchMedia("(min-width: 768px) and (pointer: fine)");
     let armed = false;
+    let pending: number | undefined;
+    let samples: Sample[] = [];
     const arm = window.setTimeout(() => {
       armed = true;
     }, ARM_AFTER_MS);
-    const leave = (event: MouseEvent) => {
-      if (!armed || !desktop.matches || event.clientY > 0) return;
+    const move = (event: PointerEvent) => {
+      const now = performance.now();
+      samples.push({ t: now, y: event.clientY });
+      // Keep one sample older than the window, so a single long jump still has a start.
+      const start = samples.findIndex((sample) => now - sample.t <= PATH_WINDOW_MS);
+      if (start > 1) samples = samples.slice(start - 1);
+    };
+    const show = () => {
+      pending = undefined;
       // Never stack over another dialog or menu the visitor has open.
       if (document.querySelector('[role="dialog"], [role="menu"]')) return;
       try {
         sessionStorage.setItem(SHOWN_KEY, "1");
       } catch {}
-      document.documentElement.removeEventListener("mouseleave", leave);
+      stop();
       setVariant(ACTIVE_VARIANTS[Math.floor(Math.random() * ACTIVE_VARIANTS.length)]);
     };
-    document.documentElement.addEventListener("mouseleave", leave);
+    const leave = (event: MouseEvent) => {
+      if (!armed || !desktop.matches || event.clientY > 0) return;
+      if (!isHeadingOut(samples, event.clientY, performance.now())) return;
+      window.clearTimeout(pending);
+      pending = window.setTimeout(show, GRACE_MS);
+    };
+    // Back on the page before the grace ran out: it was an overshoot, not a goodbye.
+    const enter = () => {
+      window.clearTimeout(pending);
+      pending = undefined;
+    };
+    const stop = () => {
+      window.removeEventListener("pointermove", move);
+      root.removeEventListener("mouseleave", leave);
+      root.removeEventListener("mouseenter", enter);
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    root.addEventListener("mouseleave", leave);
+    root.addEventListener("mouseenter", enter);
     return () => {
       window.clearTimeout(arm);
-      document.documentElement.removeEventListener("mouseleave", leave);
+      window.clearTimeout(pending);
+      stop();
     };
   }, []);
 
