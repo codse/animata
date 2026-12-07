@@ -17,9 +17,9 @@ Without the workflow, the same steps by hand:
 
 ```bash
 git fetch origin --tags
-git push origin origin/main:refs/heads/production   # refused unless it is a fast-forward
-gh release create v3.5.0 --target "$(git rev-parse origin/main)" \
-  --notes-start-tag "$(git describe --tags --abbrev=0 origin/main)" --generate-notes
+git push origin origin/main:refs/heads/production && # refused unless it is a fast-forward
+  gh release create v3.5.0 --target "$(git rev-parse origin/main)" \
+  --notes-start-tag "$(git describe --tags --abbrev=0 origin/main)"   --generate-notes
 ```
 
 ## Rules
