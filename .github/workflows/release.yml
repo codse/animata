@@ -2,8 +2,8 @@ name: Release
 
 # Ships main to the live site. Production is fast-forwarded to the current
 # main commit (Cloudflare Pages deploys the production branch), then that
-# commit is tagged and a GitHub release is published with notes since the
-# previous tag.
+# commit is tagged and a draft GitHub release is written with notes since the
+# previous tag (scripts/release-notes.mjs). Review the draft, then publish it.
 
 on:
   workflow_dispatch:
@@ -66,7 +66,12 @@ jobs:
           SHA: ${{ steps.check.outputs.sha }}
         run: git push origin "$SHA:refs/heads/production"
 
-      - name: Tag and publish the GitHub release
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Tag the release and draft its notes
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
@@ -74,13 +79,22 @@ jobs:
           PREVIOUS: ${{ steps.check.outputs.previous }}
         run: |
           set -euo pipefail
-          notes="$(gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+          # Tag now, so the tag exists even while the release is a draft.
+          gh api "repos/${GITHUB_REPOSITORY}/git/refs" \
+            -f ref="refs/tags/$VERSION" \
+            -f sha="$SHA" >/dev/null
+          gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
             -f tag_name="$VERSION" \
             -f target_commitish="$SHA" \
             -f previous_tag_name="$PREVIOUS" \
-            --jq .body)"
-          gh api "repos/${GITHUB_REPOSITORY}/releases" \
+            --jq .body > "$RUNNER_TEMP/generated.md"
+          since="$(git log -1 --format=%cs "$PREVIOUS")"
+          node scripts/release-notes.mjs --since "$since" \
+            < "$RUNNER_TEMP/generated.md" > "$RUNNER_TEMP/notes.md"
+          url="$(gh api "repos/${GITHUB_REPOSITORY}/releases" \
             -f tag_name="$VERSION" \
-            -f target_commitish="$SHA" \
             -f name="$VERSION" \
-            -f body="$notes"
+            -F draft=true \
+            -F body=@"$RUNNER_TEMP/notes.md" \
+            --jq .html_url)"
+          echo "Draft release: $url" >> "$GITHUB_STEP_SUMMARY"

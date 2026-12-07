@@ -6,12 +6,28 @@
 
 1. Merge the pull requests for the release into `main`. Changelog pages (`content/docs/changelog/`) are written in those pull requests, following the [changelog guide](../content/docs/contributing/changelog.mdx).
 2. Open **Actions → Release → Run workflow**, keep `main` as the branch, and enter the next version, for example `v3.5.0`.
+3. Open the draft release linked from the run's summary (or under **Releases**), read the notes, edit them if needed, and press **Publish release**.
 
 The workflow:
 
 - stops if the tag exists, if `production` is already at `main`, or if `production` has commits that `main` does not;
 - fast-forwards `production` to `main`, which starts the Cloudflare Pages deploy;
-- tags that commit and publishes a GitHub release whose notes list the pull requests merged since the previous tag.
+- tags that commit and writes a **draft** GitHub release. Nothing is announced until it is published.
+
+### Release notes
+
+`scripts/release-notes.mjs` builds the notes from two sources:
+
+- **Highlights**: the summary paragraph for each month since the previous release, taken from `content/docs/changelog/index.mdx`. Write the changelog before releasing and the highlights come for free.
+- **Pull requests**: GitHub's generated list, grouped by the type in each title (`feat: add …` → New components, `feat` → Features and improvements, `fix` → Fixes, `docs` → Docs). `chore`, `ci`, `build`, `refactor`, `test`, `style`, `revert` and dependency updates are folded into Tooling and maintenance. Titles without a type count as features.
+
+To preview the notes for a release before running it:
+
+```bash
+gh api repos/codse/animata/releases/generate-notes -f tag_name=v3.5.0 \
+  -f target_commitish=main -f previous_tag_name="$(git describe --tags --abbrev=0 origin/main)" \
+  --jq .body | node scripts/release-notes.mjs --since "$(git log -1 --format=%cs "$(git describe --tags --abbrev=0 origin/main)")"
+```
 
 Without the workflow, the same steps by hand:
 
@@ -19,7 +35,7 @@ Without the workflow, the same steps by hand:
 git fetch origin --tags
 # The push is refused unless it is a fast-forward; && stops the release then.
 git push origin origin/main:refs/heads/production &&
-  gh release create v3.5.0 --target "$(git rev-parse origin/main)" \
+  gh release create v3.5.0 --draft --target "$(git rev-parse origin/main)" \
     --notes-start-tag "$(git describe --tags --abbrev=0 origin/main)" --generate-notes
 ```
 
