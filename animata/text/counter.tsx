@@ -1,3 +1,5 @@
+"use client";
+
 import { useInView, useMotionValue, useMotionValueEvent, useSpring } from "motion/react";
 import { useEffect, useRef } from "react";
 

@@ -1,3 +1,5 @@
+"use client";
+
 import { type HTMLAttributes, useEffect, useRef, useState } from "react";
 
 import WaveReveal from "@/animata/text/wave-reveal";

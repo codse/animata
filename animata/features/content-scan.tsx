@@ -1,3 +1,5 @@
+"use client";
+
 import { motion, useAnimation } from "motion/react";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";

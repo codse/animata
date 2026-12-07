@@ -12,7 +12,6 @@ import {
   VideoIcon,
 } from "lucide-react";
 import { motion } from "motion/react";
-import type { StaticImageData } from "next/image";
 import { useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -25,9 +24,14 @@ interface SquareDivProps {
   onClick?: () => void;
 }
 
+/** An imported image: a URL string in Vite, an object with `src` in Next.js. */
+type ImageSource = string | { src: string };
+
+const imageUrl = (image: ImageSource) => (typeof image === "string" ? image : image.src);
+
 interface ImageSlotProps {
   minimize: boolean;
-  imageSource: StaticImageData;
+  imageSource: ImageSource;
   imageAlternate: string;
 }
 
@@ -63,7 +67,7 @@ function ImageSlot({ minimize, imageSource, imageAlternate }: ImageSlotProps) {
       className={cn(minimize ? "h-48 w-full" : "h-56 w-56")}
     >
       <img
-        src={imageSource.src}
+        src={imageUrl(imageSource)}
         alt={imageAlternate}
         className="h-full w-full rounded-2xl [corner-shape:squircle] object-cover"
       />
@@ -79,7 +83,7 @@ function YourImageSlot({ minimize, imageSource, imageAlternate }: ImageSlotProps
       className={cn(minimize ? "absolute bottom-2 right-0 h-20 w-20" : "h-56 w-56")}
     >
       <img
-        src={imageSource.src}
+        src={imageUrl(imageSource)}
         alt={imageAlternate}
         className="h-full w-full rounded-2xl [corner-shape:squircle] object-cover"
       />

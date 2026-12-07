@@ -1,3 +1,5 @@
+"use client";
+
 import { type MotionValue, motion, useMotionValue, useTransform } from "motion/react";
 import React, { useCallback, useEffect, useRef } from "react";
 

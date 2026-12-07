@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import type React from "react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
@@ -248,7 +247,7 @@ export default function FlowerMenu({
                   : "rotate(0deg) translateX(0) scale(0.72)",
               }}
             >
-              <Link
+              <a
                 ref={(node) => {
                   itemRefs.current[index] = node;
                 }}
@@ -272,7 +271,7 @@ export default function FlowerMenu({
               >
                 <span className="sr-only">{item.label}</span>
                 <Icon aria-hidden="true" style={{ width: petalIconSize, height: petalIconSize }} />
-              </Link>
+              </a>
             </li>
           );
         })}

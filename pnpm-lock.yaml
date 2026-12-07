@@ -29,6 +29,9 @@ importers:
       '@fontsource-variable/instrument-sans':
         specifier: ^5.2.8
         version: 5.2.8
+      '@fontsource-variable/tourney':
+        specifier: ^5.3.0
+        version: 5.3.0
       '@phosphor-icons/react':
         specifier: ^2.1.10
         version: 2.1.10(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
@@ -783,6 +786,9 @@ packages:
 
   '@fontsource-variable/instrument-sans@5.2.8':
     resolution: {integrity: sha512-mTCaukbdIjjoipj2E3Q5XoZM3ZxJWdzyHevf/LG/0PHlfF9Q85pxOM7B7A9MerFyxmRzz5kVlumgIvgDSG4CPg==}
+
+  '@fontsource-variable/tourney@5.3.0':
+    resolution: {integrity: sha512-EH5xhAm6Dykk8yyFIex7AoBU9LXceQSPdyemxqv9FPvIaFgHVLVRJq5rCTFd1+rBv+MMfeXf0UctZJH72D1vsQ==}
 
   '@fontsource/urbanist@5.3.0':
     resolution: {integrity: sha512-588s006ey+ygDqZtnJ1qehGNzIfNDl49ibAKifeYmU3juExX39LfMuCSkvT4nMktbvc07hg/8zc3qABh8zoxeA==}
@@ -4169,6 +4175,8 @@ snapshots:
   '@floating-ui/utils@0.2.11': {}
 
   '@fontsource-variable/instrument-sans@5.2.8': {}
+
+  '@fontsource-variable/tourney@5.3.0': {}
 
   '@fontsource/urbanist@5.3.0': {}
 
