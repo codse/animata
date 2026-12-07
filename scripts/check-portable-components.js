@@ -9,12 +9,27 @@ import path from "node:path";
 const ROOT = path.resolve("animata");
 
 const NEXT_IMPORT = /(?:from\s+|import\s+)["']next(?:\/[^"']*)?["']/;
-const USE_CLIENT = /^\s*(?:\/\/[^\n]*\n|\/\*[\s\S]*?\*\/\s*)*["']use client["']/;
 const CLIENT_ONLY = [
   /\buse(?:State|Effect|LayoutEffect|InsertionEffect|Ref|Callback|Memo|Reducer|Context|Id|Transition|SyncExternalStore|ImperativeHandle|DeferredValue|Optimistic|ActionState)\s*[(<]/,
   /\son[A-Z]\w*=\{/,
   /from\s+["']motion(?:\/react)?["']/,
 ];
+
+/** True when "use client" opens the file, after any leading comments. */
+function hasUseClient(source) {
+  let rest = source.trimStart();
+  for (;;) {
+    if (rest.startsWith("//")) {
+      const end = rest.indexOf("\n");
+      rest = end === -1 ? "" : rest.slice(end + 1).trimStart();
+    } else if (rest.startsWith("/*")) {
+      const end = rest.indexOf("*/");
+      rest = end === -1 ? "" : rest.slice(end + 2).trimStart();
+    } else {
+      return rest.startsWith('"use client"') || rest.startsWith("'use client'");
+    }
+  }
+}
 
 function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -33,7 +48,7 @@ for (const file of walk(ROOT)) {
   if (NEXT_IMPORT.test(source)) {
     problems.push(`${rel}: imports from Next.js. Use plain React and HTML so it works in any app.`);
   }
-  if (/\.[jt]sx$/.test(file) && !USE_CLIENT.test(source)) {
+  if (/\.[jt]sx$/.test(file) && !hasUseClient(source)) {
     const hit = CLIENT_ONLY.find((pattern) => pattern.test(source));
     if (hit) {
       problems.push(
