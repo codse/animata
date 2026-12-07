@@ -14,6 +14,7 @@
     "validate:demos": "node ./scripts/validate-demo-registry.js",
     "validate:registry": "node ./scripts/validate-registry-install.js",
     "validate:registry:build": "node ./scripts/validate-registry-install.js --build",
+    "test:registry": "node ./scripts/test-registry-apps.mjs",
     "format": "biome format --write .",
     "og:build": "node ./scripts/build-og-images.mjs",
     "og:fonts:sync": "node ./scripts/sync-og-fonts.mjs",
