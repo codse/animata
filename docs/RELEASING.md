@@ -18,7 +18,7 @@ The workflow:
 
 `scripts/release-notes.mjs` builds the notes from two sources:
 
-- **Highlights**: the summary paragraph for each month since the previous release, taken from `content/docs/changelog/index.mdx`. Write the changelog before releasing and the highlights come for free.
+- **Highlights**: the summary paragraph for each month since the previous release, taken from `content/docs/changelog/index.mdx`. Months already moved to **All releases** use their table row. Write the changelog before releasing and the highlights come for free.
 - **Pull requests**: GitHub's generated list, grouped by the type in each title (`feat: add …` → New components, `feat` → Features and improvements, `fix` → Fixes, `docs` → Docs). `chore`, `ci`, `build`, `refactor`, `test`, `style`, `revert` and dependency updates are folded into Tooling and maintenance. Titles without a type count as features.
 
 To preview the notes for a release before running it:
@@ -33,10 +33,11 @@ Without the workflow, the same steps by hand:
 
 ```bash
 git fetch origin --tags
+previous="$(git describe --tags --abbrev=0 origin/main)"
 # The push is refused unless it is a fast-forward; && stops the release then.
 git push origin origin/main:refs/heads/production &&
-  gh release create v3.5.0 --draft --target "$(git rev-parse origin/main)" \
-    --notes-start-tag "$(git describe --tags --abbrev=0 origin/main)" --generate-notes
+  git tag v3.5.0 origin/main && git push origin v3.5.0 &&
+  gh release create v3.5.0 --draft --verify-tag --notes-start-tag "$previous" --generate-notes
 ```
 
 ## Rules

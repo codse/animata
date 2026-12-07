@@ -33,7 +33,7 @@ const absolute = (text) => text.replace(/\]\(\/(?!\/)/g, `](${site}/`);
 
 const sinceMonth = values.since.slice(0, 7);
 const changelog = readFileSync(values.changelog, "utf8");
-const recent = changelog.split(/^## All releases/m)[0];
+const [recent, archive = ""] = changelog.split(/^## All releases/m);
 const months = [];
 for (const section of recent.split(/^### /m).slice(1)) {
   const [heading, ...rest] = section.split("\n");
@@ -43,8 +43,17 @@ for (const section of recent.split(/^### /m).slice(1)) {
     .join("\n")
     .replace(/^---[\s\S]*$/m, "")
     .trim();
-  if (body) months.push({ heading: absolute(heading.trim()), body: absolute(body) });
+  if (body) months.push({ month, heading: absolute(heading.trim()), body: absolute(body) });
 }
+// Older months live only as a table row under "All releases": use the row's highlights.
+for (const row of archive.split("\n")) {
+  const cells = row.match(
+    /^\|\s*(\[[^\]]+\]\(\/docs\/changelog\/(\d{4}-\d{2})\))\s*\|\s*(.+?)\s*\|\s*$/,
+  );
+  if (!cells || cells[2] < sinceMonth || months.some((m) => m.month === cells[2])) continue;
+  months.push({ month: cells[2], heading: absolute(cells[1]), body: `${absolute(cells[3])}.` });
+}
+months.sort((a, b) => b.month.localeCompare(a.month));
 
 // --- Pull requests, grouped by the type in their conventional title -------------------------
 
@@ -62,7 +71,7 @@ for (const raw of generated.split("\n")) {
   const text = typed ? typed[3] : title;
   const entry = `- ${text[0].toUpperCase()}${text.slice(1)} (#${number}, ${author})`;
   // Production syncs from before releases were cut from main carry no change of their own.
-  if (/^(sync|deploy)\b.*\bprod/i.test(text) || maintenance.has(type) || scope === "deps") {
+  if (/^(sync|deploy)\b.*\bprod/i.test(text) || maintenance.has(type) || scope.startsWith("deps")) {
     groups.other.push(entry);
   } else if (type === "feat" && !scope && /^add\b/i.test(text)) groups.components.push(entry);
   else if (type === "fix") groups.fixes.push(entry);
