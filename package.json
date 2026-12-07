@@ -11,6 +11,7 @@
     "lint:fix": "biome check --fix .",
     "check:basics": "node ./scripts/check-component-basics.js",
     "check:portable": "node ./scripts/check-portable-components.js",
+    "bench:site": "node ./scripts/bench/site-bench.mjs",
     "validate:demos": "node ./scripts/validate-demo-registry.js",
     "validate:registry": "node ./scripts/validate-registry-install.js",
     "validate:registry:build": "node ./scripts/validate-registry-install.js --build",
