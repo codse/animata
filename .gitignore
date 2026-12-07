@@ -13,6 +13,7 @@
 # next.js
 /.next/
 /out/
+/dist/
 
 # recorded gallery previews (pnpm previews:build)
 /.preview-out/
