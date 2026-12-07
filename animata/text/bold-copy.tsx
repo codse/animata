@@ -40,7 +40,7 @@ export default function BoldCopy({
     <div
       className={cn(
         "group/bold relative flex items-center justify-center bg-background px-2 py-2 md:px-6 md:py-4",
-        "font-['Tourney_Variable',sans-serif]",
+        "font-[family-name:'Tourney_Variable',sans-serif]",
         className,
       )}
     >

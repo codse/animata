@@ -8,7 +8,7 @@ import path from "node:path";
  */
 const ROOT = path.resolve("animata");
 
-const NEXT_IMPORT = /(?:from\s+|import\s+)["']next(?:\/[^"']*)?["']/;
+const NEXT_IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["']next(?:\/[^"']*)?["']/;
 const CLIENT_ONLY = [
   /\buse(?:State|Effect|LayoutEffect|InsertionEffect|Ref|Callback|Memo|Reducer|Context|Id|Transition|SyncExternalStore|ImperativeHandle|DeferredValue|Optimistic|ActionState)\s*[(<]/,
   /\son[A-Z]\w*=\{/,
