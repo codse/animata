@@ -25,7 +25,7 @@ To preview the notes for a release before running it (from a clean working tree)
 
 ```bash
 git fetch origin --tags && git switch --detach origin/main
-previous="$(git describe --tags --abbrev=0 HEAD)"
+previous="$(git describe --tags --abbrev=0 --exclude v3.5.0 HEAD)"
 gh api repos/codse/animata/releases/generate-notes -f tag_name=v3.5.0 \
   -f target_commitish="$(git rev-parse HEAD)" -f previous_tag_name="$previous" --jq .body |
   node scripts/release-notes.mjs --since "$(git log -1 --format=%cs "$previous")"
@@ -63,7 +63,10 @@ gh api repos/codse/animata/releases/generate-notes -f tag_name=v3.5.0 \
   --jq .body > generated.md
 node scripts/release-notes.mjs --since "$(git log -1 --format=%cs "$previous")" \
   < generated.md > notes.md
-git rev-parse -q --verify refs/tags/v3.5.0 >/dev/null || { git tag v3.5.0 HEAD && git push origin v3.5.0; }
+# Tag only if the remote does not have the tag yet.
+if [ -z "$(git ls-remote --tags origin refs/tags/v3.5.0)" ]; then
+  git tag -f v3.5.0 HEAD && git push origin v3.5.0
+fi
 gh release create v3.5.0 --draft --verify-tag --notes-file notes.md
 )
 ```
