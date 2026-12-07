@@ -390,6 +390,30 @@ button.code-tab:hover {
   counter-reset: line;
   color: var(--code-foreground);
 }
+.code-window-body .t-k {
+  color: var(--code-token-keyword);
+}
+.code-window-body .t-c {
+  color: var(--code-token-constant);
+}
+.code-window-body .t-f {
+  color: var(--code-token-function);
+}
+.code-window-body .t-p {
+  color: var(--code-token-punctuation);
+}
+.code-window-body .t-s {
+  color: var(--code-token-string);
+}
+.code-window-body .t-m {
+  color: var(--code-token-comment);
+}
+.code-window-body .t-a {
+  color: var(--code-token-parameter);
+}
+.code-window-body .t-l {
+  color: var(--code-token-link);
+}
 .code-window-body ::selection {
   background: var(--code-selection);
 }

@@ -1,4 +1,5 @@
 import type { CompileOptions } from "@mdx-js/mdx";
+import { toHtml } from "hast-util-to-html";
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import type React from "react";
@@ -133,6 +134,49 @@ const rehypeEnableLineNumbers = () => (tree: UnistTree) => {
     node.properties["data-line-numbers-max-digits"] = String(lines.length).length;
   });
 };
+
+/**
+ * Sends each highlighted code block's lines as one HTML string instead of a tree of token
+ * elements. A page's data shrinks several times over, so navigating to it is faster.
+ */
+const rehypeCodeToHtml = () => (tree: UnistTree) => {
+  visit(tree, (node: UnistNode, _index, parent?: UnistNode) => {
+    if (node.type !== "element" || node.tagName !== "code" || parent?.tagName !== "pre") return;
+    if (!node.properties?.["data-language"] || !node.children?.length) return;
+    for (const line of node.children) shortenTokens(line);
+    node.properties.__html__ = toHtml({ type: "root", children: node.children } as never);
+    node.children = [];
+  });
+};
+
+/** Token colors as short classes (styles/mdx.css), in place of a long inline style per token. */
+const TOKEN_CLASSES: Record<string, string> = {
+  "--code-token-keyword": "t-k",
+  "--code-token-constant": "t-c",
+  "--code-token-function": "t-f",
+  "--code-token-punctuation": "t-p",
+  "--code-token-string": "t-s",
+  "--code-token-string-expression": "t-s",
+  "--code-token-comment": "t-m",
+  "--code-token-parameter": "t-a",
+  "--code-token-link": "t-l",
+};
+
+function shortenTokens(line: UnistNode) {
+  if (line.type !== "element" || !line.children) return;
+  line.children = line.children.flatMap((token) => {
+    const style = token.type === "element" ? token.properties?.style : undefined;
+    if (typeof style !== "string") return [token];
+    const color = style.match(/^color:\s*var\((--code-[a-z-]+)\);?$/)?.[1];
+    // Code text is already the foreground color, so those tokens need no wrapper.
+    if (color === "--code-foreground") return token.children ?? [];
+    const className = color && TOKEN_CLASSES[color];
+    if (!className || !token.properties) return [token];
+    delete token.properties.style;
+    token.properties.className = [className];
+    return [token];
+  });
+}
 
 const setupCodeSnippet = () => (tree: UnistTree) => {
   visit(tree, (node: UnistNode) => {
@@ -454,7 +498,17 @@ const components = {
       </CodeWindow>
     );
   },
-  code: ({ className, ...props }: HTMLAttributes<HTMLElement>) => {
+  code: ({
+    className,
+    __html__,
+    ...props
+  }: HTMLAttributes<HTMLElement> & { __html__?: string }) => {
+    if (__html__) {
+      return (
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: highlighted at build time from our own docs.
+        <code className={className} {...props} dangerouslySetInnerHTML={{ __html: __html__ }} />
+      );
+    }
     if (!isInlineCodeElement({ className, ...props })) {
       return <code className={className} {...props} />;
     }
@@ -612,6 +666,7 @@ const mdxOptions: Omit<CompileOptions, "outputFormat" | "providerImportSource"> 
       } satisfies PrettyCodeOptions,
     ],
     rehypeEnableLineNumbers,
+    rehypeCodeToHtml,
     [
       rehypeAutolinkHeadings,
       {

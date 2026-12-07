@@ -98,6 +98,9 @@ importers:
       dialkit:
         specifier: ^2.0.2
         version: 2.2.1(patch_hash=f2561ef91ada2196a4f625d615e85652ed1870e7bc398180cb10873a8e8b8a36)(motion@12.38.0(@emotion/is-prop-valid@1.4.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5))(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
+      hast-util-to-html:
+        specifier: ^9.0.5
+        version: 9.0.5
       lenis:
         specifier: ^1.3.26
         version: 1.3.26(react@19.2.5)
