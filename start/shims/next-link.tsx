@@ -28,7 +28,7 @@ const Link = forwardRef<HTMLAnchorElement, NextLinkProps>(function Link(
   const url = toHref(href);
   const local = url.startsWith("/") && !url.startsWith("//");
   const preload = () => {
-    if (local && prefetch !== false) router.preloadRoute({ href: url } as never).catch(() => {});
+    if (local) router.preloadRoute({ href: url } as never).catch(() => {});
   };
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -45,6 +45,8 @@ const Link = forwardRef<HTMLAnchorElement, NextLinkProps>(function Link(
     )
       return;
     event.preventDefault();
+    // Start the page's data and code before anything re-renders for the click.
+    preload();
     let prevented = false;
     onNavigate?.({
       preventDefault: () => {

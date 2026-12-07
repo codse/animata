@@ -243,9 +243,18 @@ export function ComponentPagerBar() {
   const router = useRouter();
   const previousHref = item ? items[index - 1]?.href : undefined;
   const nextHref = item ? items[index + 1]?.href : undefined;
-  // Back and Next are the likeliest next pages; fetch them now so paging is instant.
+  // Back and Next are the likeliest next pages; fetch them once the browser is idle, so they
+  // never compete with the page being opened, and paging after that is instant.
   useEffect(() => {
-    for (const href of [nextHref, previousHref]) if (href) preloadPage(router, href);
+    const preload = () => {
+      for (const href of [nextHref, previousHref]) if (href) preloadPage(router, href);
+    };
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(preload, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(preload, 1000);
+    return () => clearTimeout(id);
   }, [router, nextHref, previousHref]);
   if (!item) return null;
   const pick = (entry?: ChromeItem) => entry && { title: entry.title, href: entry.href };

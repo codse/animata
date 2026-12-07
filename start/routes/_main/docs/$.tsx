@@ -3,14 +3,26 @@ import { ComponentWorkbench } from "@/components/component-workbench";
 import { DocDemoLinks } from "@/components/doc-demo-links";
 import { DocsPager } from "@/components/pager";
 import { DashboardTableOfContents } from "@/components/toc";
+import { publishedStoryLoaders } from "@/lib/generated/published-loaders";
 import { cn } from "@/lib/utils";
 import docsCss from "@/styles/docs.css?url";
 import mdxCss from "@/styles/mdx.css?url";
 import { MdxContent } from "../../../lib/mdx-run";
-import { getDocPage } from "../../../server/docs";
+import { fetchStaticData, readsStaticData } from "../../../lib/static-data";
+import { type DocPageData, getDocPage } from "../../../server/docs";
 
 export const Route = createFileRoute("/_main/docs/$")({
-  loader: ({ params }) => getDocPage({ data: params._splat ?? "" }),
+  loader: async ({ params }) => {
+    const slug = params._splat ?? "";
+    // In the browser, the demo's code loads alongside the page data instead of after it.
+    const story =
+      typeof window === "undefined" ? undefined : publishedStoryLoaders[slug]?.().catch(() => {});
+    const page = readsStaticData
+      ? await fetchStaticData<DocPageData>("docs", slug)
+      : await getDocPage({ data: slug });
+    await story;
+    return page;
+  },
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
@@ -35,7 +47,6 @@ function DocPage() {
     return (
       <div className="docs-shell">
         <ComponentWorkbench
-          key={meta.slug}
           title={meta.title}
           description={meta.description}
           story={workbench.story}

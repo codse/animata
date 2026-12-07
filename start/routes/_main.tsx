@@ -11,11 +11,12 @@ import { LibraryRoute } from "@/components/library-transitions";
 import { SignupToast } from "@/components/signup-toast";
 import libraryCss from "@/styles/library.css?url";
 import transitionsCss from "@/styles/library-transitions.css?url";
-import { getShell } from "../server/shell";
+import { fetchStaticData, readsStaticData } from "../lib/static-data";
+import { getShell, type ShellData } from "../server/shell";
 
 /** The library shell: sidebar, top bar and pager stay mounted while pages change under them. */
 export const Route = createFileRoute("/_main")({
-  loader: () => getShell(),
+  loader: () => (readsStaticData ? fetchStaticData<ShellData>("shell", "") : getShell()),
   head: () => ({
     links: [
       { rel: "stylesheet", href: transitionsCss },

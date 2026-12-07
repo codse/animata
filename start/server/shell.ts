@@ -1,25 +1,26 @@
 import { createServerFn } from "@tanstack/react-start";
-import { staticFunctionMiddleware } from "@tanstack/start-static-server-functions";
-import { blogs } from "#site/content";
-import { getComponentLibrary } from "@/lib/component-library";
-import { getLibraryCollections } from "@/lib/component-taxonomy";
-import { getPublishedDocs } from "@/lib/published-docs";
 
-const pageTitles: Record<string, string> = {
-  "/resources": "Resources",
-  "/credits": "Inspiration",
-  "/text-animations": "Text Animations",
-};
+/** Sidebar and top bar data, also written to /_data/shell/index.json for the browser. */
+export const getShell = createServerFn({ method: "GET" }).handler(async () => {
+  const [{ loadShell }, { writeStaticData }] = await Promise.all([
+    import("./shell.server"),
+    import("./static-data"),
+  ]);
+  const shell = loadShell();
+  await writeStaticData("shell", "", shell);
+  return shell;
+});
 
-/** Sidebar and top bar data, written once at build time as a static JSON file. */
-export const getShell = createServerFn({ method: "GET" })
-  .middleware([staticFunctionMiddleware])
-  .handler(async () => {
-    const collections = getLibraryCollections(getComponentLibrary());
-    const titles: Record<string, string> = Object.fromEntries([
-      ...getPublishedDocs().map((doc) => [doc.slug, doc.title]),
-      ...blogs.map((blog) => [blog.slug, blog.title]),
-      ...Object.entries(pageTitles),
-    ]);
-    return { collections, titles };
-  });
+/** The component gallery's items. */
+export const getGallery = createServerFn({ method: "GET" }).handler(async () => {
+  const [{ loadGallery }, { writeStaticData }] = await Promise.all([
+    import("./shell.server"),
+    import("./static-data"),
+  ]);
+  const gallery = loadGallery();
+  await writeStaticData("gallery", "", gallery);
+  return gallery;
+});
+
+export type ShellData = Awaited<ReturnType<typeof getShell>>;
+export type GalleryData = Awaited<ReturnType<typeof getGallery>>;
