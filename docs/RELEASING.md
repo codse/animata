@@ -10,7 +10,7 @@
 
 The workflow:
 
-- stops if the tag exists, if `production` is already at `main`, or if `production` has commits that `main` does not;
+- stops if the tag exists, if `production` is already at `main`, or if `production` has commits that `main` does not. The one exception is a rerun of a run that stopped part way: when `production` is already at `main`, no release exists for the version, and no other tag is on that commit, it finishes the release;
 - fast-forwards `production` to `main`, which starts the Cloudflare Pages deploy;
 - tags that commit and writes a **draft** GitHub release. Nothing is announced until it is published.
 
