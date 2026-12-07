@@ -27,7 +27,7 @@ export default function DemoIndexPage() {
         </p>
         <Link
           href="/docs/contributing/demos"
-          className="mt-6 inline-flex h-10 items-center rounded-full bg-[hsl(var(--accent))] px-5 text-sm font-semibold text-white"
+          className="mt-6 inline-flex h-10 items-center rounded-full bg-[hsl(var(--accent))] px-5 text-sm font-semibold text-[hsl(var(--accent-foreground))]"
         >
           Contributing demos
         </Link>

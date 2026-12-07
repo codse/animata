@@ -55,11 +55,11 @@ const frameworkItems = [
   { icon: <Icons.tailwind className="h-4 w-4 text-cyan-500 sm:h-5 sm:w-5" />, key: "tw" },
   { icon: <Icons.framerMotion className="h-4 w-4 text-pink-500 sm:h-5 sm:w-5" />, key: "motion" },
   {
-    icon: <span className="text-[10px] font-bold text-amber-500 sm:text-[11px]">Vite</span>,
+    icon: <span className="text-[10px] font-bold text-foreground sm:text-[11px]">Vite</span>,
     key: "vite",
   },
   {
-    icon: <span className="text-[10px] font-bold text-orange-500 sm:text-[11px]">Astro</span>,
+    icon: <span className="text-[10px] font-bold text-foreground sm:text-[11px]">Astro</span>,
     key: "astro",
   },
 ];

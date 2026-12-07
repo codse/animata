@@ -58,7 +58,7 @@ function Hero() {
           <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
             <Link
               href={componentsHref}
-              className="inline-flex w-full items-center justify-center rounded-full bg-[hsl(var(--accent))] px-8 py-3.5 text-[15px] font-semibold text-white transition-opacity hover:opacity-90 sm:w-auto"
+              className="inline-flex w-full items-center justify-center rounded-full bg-[hsl(var(--accent))] px-8 py-3.5 text-[15px] font-semibold text-[hsl(var(--accent-foreground))] transition-opacity hover:opacity-90 sm:w-auto"
             >
               Explore components
             </Link>
@@ -145,7 +145,7 @@ export default function HomePage({ stats }: { stats: HomeStats }) {
   const { componentsHref } = stats;
   return (
     <HomeStatsContext value={stats}>
-      <div id="main-content" className="relative overflow-x-clip bg-background">
+      <main id="main-content" className="relative overflow-x-clip bg-background">
         <Hero />
 
         <StatsBento />
@@ -165,7 +165,7 @@ export default function HomePage({ stats }: { stats: HomeStats }) {
           <div className="mt-4">
             <Link
               href={componentsHref}
-              className="inline-flex items-center justify-center rounded-full bg-[hsl(var(--accent))] px-7 py-3 text-[15px] font-semibold text-white transition-opacity hover:opacity-90"
+              className="inline-flex items-center justify-center rounded-full bg-[hsl(var(--accent))] px-7 py-3 text-[15px] font-semibold text-[hsl(var(--accent-foreground))] transition-opacity hover:opacity-90"
             >
               Explore components
             </Link>
@@ -175,7 +175,7 @@ export default function HomePage({ stats }: { stats: HomeStats }) {
         <LazySection component={FAQSection} className="min-h-96" />
 
         <LazySection component={CallToActionSection} className="min-h-48" />
-      </div>
+      </main>
     </HomeStatsContext>
   );
 }
