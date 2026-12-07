@@ -6,7 +6,7 @@ type MdxModule = { default: ComponentType<{ components?: Record<string, unknown>
 
 /** Evaluates MDX compiled at build time (function-body output). Same as @mdx-js/mdx runSync. */
 function runMdx(code: string): MdxModule {
-  // biome-ignore lint/security/noGlobalEval: our own MDX, compiled at build time.
+  // Our own MDX, compiled at build time.
   return new Function(code)({ ...runtime, baseUrl: "/" }) as MdxModule;
 }
 

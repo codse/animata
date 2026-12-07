@@ -24,16 +24,16 @@ export const Route = createFileRoute("/_main/docs/$")({
     return page;
   },
   head: ({ loaderData }) => ({
-    meta: loaderData
-      ? [
-          { title: `${loaderData.meta.seoTitle ?? loaderData.meta.title} | Animata` },
-          { name: "description", content: loaderData.meta.description },
-        ]
-      : [],
+    meta: loaderData?.head.meta ?? [],
     links: [
+      ...(loaderData?.head.links ?? []),
       { rel: "stylesheet", href: docsCss },
       { rel: "stylesheet", href: mdxCss },
     ],
+    scripts: (loaderData?.head.jsonLd ?? []).map((graph) => ({
+      type: "application/ld+json",
+      children: JSON.stringify(graph),
+    })),
   }),
   component: DocPage,
 });

@@ -73,6 +73,8 @@
       "!**/out",
       "!**/components/ui",
       "!**/lib/generated",
+      "!**/start/routeTree.gen.ts",
+      "!**/dist",
       "!**/pnpm-lock.yaml"
     ]
   }

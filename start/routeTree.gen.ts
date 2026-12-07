@@ -8,139 +8,590 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from "./routes/__root";
-import { Route as MainRouteImport } from "./routes/_main";
-import { Route as MainComponentsRouteImport } from "./routes/_main/components";
-import { Route as MainDocsSplatRouteImport } from "./routes/_main/docs/$";
-import { Route as IndexRouteImport } from "./routes/index";
-import { Route as SearchNavDotjsonRouteImport } from "./routes/search-nav[.]json";
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as R404RouteImport } from './routes/404'
+import { Route as MainRouteImport } from './routes/_main'
+import { Route as FrameRouteImport } from './routes/frame'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SearchNavDotjsonRouteImport } from './routes/search-nav[.]json'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as MainIndexRouteImport } from './routes/_main/index'
+import { Route as MainBlogRouteImport } from './routes/_main/blog'
+import { Route as MainCreditsRouteImport } from './routes/_main/credits'
+import { Route as MainDemosRouteImport } from './routes/_main/demos'
+import { Route as MainResourcesRouteImport } from './routes/_main/resources'
+import { Route as MainTextAnimationsRouteImport } from './routes/_main/text-animations'
+import { Route as DemoIndexRouteImport } from './routes/demo/index'
+import { Route as DemoFullscreenRouteImport } from './routes/demo/fullscreen'
+import { Route as MainBlogSplatRouteImport } from './routes/_main/blog/$'
+import { Route as MainComponentsIndexRouteImport } from './routes/_main/components/index'
+import { Route as MainComponentsCategoryRouteImport } from './routes/_main/components/$category'
+import { Route as MainDemosIndexRouteImport } from './routes/_main/demos/index'
+import { Route as MainDocsSplatRouteImport } from './routes/_main/docs/$'
+import { Route as MainEffectsIndexRouteImport } from './routes/_main/effects/index'
+import { Route as MainEffectsCategoryRouteImport } from './routes/_main/effects/$category'
+import { Route as MainSectionsIndexRouteImport } from './routes/_main/sections/index'
+import { Route as MainSectionsCategoryRouteImport } from './routes/_main/sections/$category'
+import { Route as DemoGroupItemRouteImport } from './routes/demo/$group/$item'
+import { Route as MainDemosGroupItemRouteImport } from './routes/_main/demos/$group/$item'
 
-const IndexRoute = IndexRouteImport.update({
-  id: "/",
-  path: "/",
+const R404Route = R404RouteImport.update({
+  id: '/404',
+  path: '/404',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const MainRoute = MainRouteImport.update({
-  id: "/_main",
+  id: '/_main',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
+const FrameRoute = FrameRouteImport.update({
+  id: '/frame',
+  path: '/frame',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SearchNavDotjsonRoute = SearchNavDotjsonRouteImport.update({
-  id: "/search-nav.json",
-  path: "/search-nav.json",
+  id: '/search-nav.json',
+  path: '/search-nav.json',
   getParentRoute: () => rootRouteImport,
-} as any);
-const MainComponentsRoute = MainComponentsRouteImport.update({
-  id: "/components",
-  path: "/components",
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MainIndexRoute = MainIndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => MainRoute,
-} as any);
+} as any)
+const MainBlogRoute = MainBlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => MainRoute,
+} as any)
+const MainCreditsRoute = MainCreditsRouteImport.update({
+  id: '/credits',
+  path: '/credits',
+  getParentRoute: () => MainRoute,
+} as any)
+const MainDemosRoute = MainDemosRouteImport.update({
+  id: '/demos',
+  path: '/demos',
+  getParentRoute: () => MainRoute,
+} as any)
+const MainResourcesRoute = MainResourcesRouteImport.update({
+  id: '/resources',
+  path: '/resources',
+  getParentRoute: () => MainRoute,
+} as any)
+const MainTextAnimationsRoute = MainTextAnimationsRouteImport.update({
+  id: '/text-animations',
+  path: '/text-animations',
+  getParentRoute: () => MainRoute,
+} as any)
+const DemoIndexRoute = DemoIndexRouteImport.update({
+  id: '/demo/',
+  path: '/demo/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoFullscreenRoute = DemoFullscreenRouteImport.update({
+  id: '/demo/fullscreen',
+  path: '/demo/fullscreen',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MainBlogSplatRoute = MainBlogSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => MainBlogRoute,
+} as any)
+const MainComponentsIndexRoute = MainComponentsIndexRouteImport.update({
+  id: '/components/',
+  path: '/components/',
+  getParentRoute: () => MainRoute,
+} as any)
+const MainComponentsCategoryRoute = MainComponentsCategoryRouteImport.update({
+  id: '/components/$category',
+  path: '/components/$category',
+  getParentRoute: () => MainRoute,
+} as any)
+const MainDemosIndexRoute = MainDemosIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => MainDemosRoute,
+} as any)
 const MainDocsSplatRoute = MainDocsSplatRouteImport.update({
-  id: "/docs/$",
-  path: "/docs/$",
+  id: '/docs/$',
+  path: '/docs/$',
   getParentRoute: () => MainRoute,
-} as any);
+} as any)
+const MainEffectsIndexRoute = MainEffectsIndexRouteImport.update({
+  id: '/effects/',
+  path: '/effects/',
+  getParentRoute: () => MainRoute,
+} as any)
+const MainEffectsCategoryRoute = MainEffectsCategoryRouteImport.update({
+  id: '/effects/$category',
+  path: '/effects/$category',
+  getParentRoute: () => MainRoute,
+} as any)
+const MainSectionsIndexRoute = MainSectionsIndexRouteImport.update({
+  id: '/sections/',
+  path: '/sections/',
+  getParentRoute: () => MainRoute,
+} as any)
+const MainSectionsCategoryRoute = MainSectionsCategoryRouteImport.update({
+  id: '/sections/$category',
+  path: '/sections/$category',
+  getParentRoute: () => MainRoute,
+} as any)
+const DemoGroupItemRoute = DemoGroupItemRouteImport.update({
+  id: '/demo/$group/$item',
+  path: '/demo/$group/$item',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MainDemosGroupItemRoute = MainDemosGroupItemRouteImport.update({
+  id: '/$group/$item',
+  path: '/$group/$item',
+  getParentRoute: () => MainDemosRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
-  "/": typeof IndexRoute;
-  "/search-nav.json": typeof SearchNavDotjsonRoute;
-  "/components": typeof MainComponentsRoute;
-  "/docs/$": typeof MainDocsSplatRoute;
+  '/404': typeof R404Route
+  '/': typeof MainIndexRoute
+  '/frame': typeof FrameRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/search-nav.json': typeof SearchNavDotjsonRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/blog': typeof MainBlogRouteWithChildren
+  '/credits': typeof MainCreditsRoute
+  '/demos': typeof MainDemosRouteWithChildren
+  '/resources': typeof MainResourcesRoute
+  '/text-animations': typeof MainTextAnimationsRoute
+  '/demo/fullscreen': typeof DemoFullscreenRoute
+  '/demo/': typeof DemoIndexRoute
+  '/blog/$': typeof MainBlogSplatRoute
+  '/components/$category': typeof MainComponentsCategoryRoute
+  '/docs/$': typeof MainDocsSplatRoute
+  '/effects/$category': typeof MainEffectsCategoryRoute
+  '/sections/$category': typeof MainSectionsCategoryRoute
+  '/demo/$group/$item': typeof DemoGroupItemRoute
+  '/components/': typeof MainComponentsIndexRoute
+  '/demos/': typeof MainDemosIndexRoute
+  '/effects/': typeof MainEffectsIndexRoute
+  '/sections/': typeof MainSectionsIndexRoute
+  '/demos/$group/$item': typeof MainDemosGroupItemRoute
 }
 export interface FileRoutesByTo {
-  "/": typeof IndexRoute;
-  "/search-nav.json": typeof SearchNavDotjsonRoute;
-  "/components": typeof MainComponentsRoute;
-  "/docs/$": typeof MainDocsSplatRoute;
+  '/404': typeof R404Route
+  '/frame': typeof FrameRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/search-nav.json': typeof SearchNavDotjsonRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/blog': typeof MainBlogRouteWithChildren
+  '/credits': typeof MainCreditsRoute
+  '/resources': typeof MainResourcesRoute
+  '/text-animations': typeof MainTextAnimationsRoute
+  '/demo/fullscreen': typeof DemoFullscreenRoute
+  '/': typeof MainIndexRoute
+  '/demo': typeof DemoIndexRoute
+  '/blog/$': typeof MainBlogSplatRoute
+  '/components/$category': typeof MainComponentsCategoryRoute
+  '/docs/$': typeof MainDocsSplatRoute
+  '/effects/$category': typeof MainEffectsCategoryRoute
+  '/sections/$category': typeof MainSectionsCategoryRoute
+  '/demo/$group/$item': typeof DemoGroupItemRoute
+  '/components': typeof MainComponentsIndexRoute
+  '/demos': typeof MainDemosIndexRoute
+  '/effects': typeof MainEffectsIndexRoute
+  '/sections': typeof MainSectionsIndexRoute
+  '/demos/$group/$item': typeof MainDemosGroupItemRoute
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport;
-  "/": typeof IndexRoute;
-  "/_main": typeof MainRouteWithChildren;
-  "/search-nav.json": typeof SearchNavDotjsonRoute;
-  "/_main/components": typeof MainComponentsRoute;
-  "/_main/docs/$": typeof MainDocsSplatRoute;
+  __root__: typeof rootRouteImport
+  '/404': typeof R404Route
+  '/_main': typeof MainRouteWithChildren
+  '/frame': typeof FrameRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/search-nav.json': typeof SearchNavDotjsonRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/_main/blog': typeof MainBlogRouteWithChildren
+  '/_main/credits': typeof MainCreditsRoute
+  '/_main/demos': typeof MainDemosRouteWithChildren
+  '/_main/resources': typeof MainResourcesRoute
+  '/_main/text-animations': typeof MainTextAnimationsRoute
+  '/demo/fullscreen': typeof DemoFullscreenRoute
+  '/_main/': typeof MainIndexRoute
+  '/demo/': typeof DemoIndexRoute
+  '/_main/blog/$': typeof MainBlogSplatRoute
+  '/_main/components/$category': typeof MainComponentsCategoryRoute
+  '/_main/docs/$': typeof MainDocsSplatRoute
+  '/_main/effects/$category': typeof MainEffectsCategoryRoute
+  '/_main/sections/$category': typeof MainSectionsCategoryRoute
+  '/demo/$group/$item': typeof DemoGroupItemRoute
+  '/_main/components/': typeof MainComponentsIndexRoute
+  '/_main/demos/': typeof MainDemosIndexRoute
+  '/_main/effects/': typeof MainEffectsIndexRoute
+  '/_main/sections/': typeof MainSectionsIndexRoute
+  '/_main/demos/$group/$item': typeof MainDemosGroupItemRoute
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: "/" | "/search-nav.json" | "/components" | "/docs/$";
-  fileRoutesByTo: FileRoutesByTo;
-  to: "/" | "/search-nav.json" | "/components" | "/docs/$";
-  id: "__root__" | "/" | "/_main" | "/search-nav.json" | "/_main/components" | "/_main/docs/$";
-  fileRoutesById: FileRoutesById;
+  fileRoutesByFullPath: FileRoutesByFullPath
+  fullPaths:
+    | '/404'
+    | '/'
+    | '/frame'
+    | '/robots.txt'
+    | '/search-nav.json'
+    | '/sitemap.xml'
+    | '/blog'
+    | '/credits'
+    | '/demos'
+    | '/resources'
+    | '/text-animations'
+    | '/demo/fullscreen'
+    | '/demo/'
+    | '/blog/$'
+    | '/components/$category'
+    | '/docs/$'
+    | '/effects/$category'
+    | '/sections/$category'
+    | '/demo/$group/$item'
+    | '/components/'
+    | '/demos/'
+    | '/effects/'
+    | '/sections/'
+    | '/demos/$group/$item'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/404'
+    | '/frame'
+    | '/robots.txt'
+    | '/search-nav.json'
+    | '/sitemap.xml'
+    | '/blog'
+    | '/credits'
+    | '/resources'
+    | '/text-animations'
+    | '/demo/fullscreen'
+    | '/'
+    | '/demo'
+    | '/blog/$'
+    | '/components/$category'
+    | '/docs/$'
+    | '/effects/$category'
+    | '/sections/$category'
+    | '/demo/$group/$item'
+    | '/components'
+    | '/demos'
+    | '/effects'
+    | '/sections'
+    | '/demos/$group/$item'
+  id:
+    | '__root__'
+    | '/404'
+    | '/_main'
+    | '/frame'
+    | '/robots.txt'
+    | '/search-nav.json'
+    | '/sitemap.xml'
+    | '/_main/blog'
+    | '/_main/credits'
+    | '/_main/demos'
+    | '/_main/resources'
+    | '/_main/text-animations'
+    | '/demo/fullscreen'
+    | '/_main/'
+    | '/demo/'
+    | '/_main/blog/$'
+    | '/_main/components/$category'
+    | '/_main/docs/$'
+    | '/_main/effects/$category'
+    | '/_main/sections/$category'
+    | '/demo/$group/$item'
+    | '/_main/components/'
+    | '/_main/demos/'
+    | '/_main/effects/'
+    | '/_main/sections/'
+    | '/_main/demos/$group/$item'
+  fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute;
-  MainRoute: typeof MainRouteWithChildren;
-  SearchNavDotjsonRoute: typeof SearchNavDotjsonRoute;
+  R404Route: typeof R404Route
+  MainRoute: typeof MainRouteWithChildren
+  FrameRoute: typeof FrameRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SearchNavDotjsonRoute: typeof SearchNavDotjsonRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  DemoFullscreenRoute: typeof DemoFullscreenRoute
+  DemoIndexRoute: typeof DemoIndexRoute
+  DemoGroupItemRoute: typeof DemoGroupItemRoute
 }
 
-declare module "@tanstack/react-router" {
+declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    "/": {
-      id: "/";
-      path: "/";
-      fullPath: "/";
-      preLoaderRoute: typeof IndexRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/_main": {
-      id: "/_main";
-      path: "";
-      fullPath: "/";
-      preLoaderRoute: typeof MainRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/search-nav.json": {
-      id: "/search-nav.json";
-      path: "/search-nav.json";
-      fullPath: "/search-nav.json";
-      preLoaderRoute: typeof SearchNavDotjsonRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/_main/components": {
-      id: "/_main/components";
-      path: "/components";
-      fullPath: "/components";
-      preLoaderRoute: typeof MainComponentsRouteImport;
-      parentRoute: typeof MainRoute;
-    };
-    "/_main/docs/$": {
-      id: "/_main/docs/$";
-      path: "/docs/$";
-      fullPath: "/docs/$";
-      preLoaderRoute: typeof MainDocsSplatRouteImport;
-      parentRoute: typeof MainRoute;
-    };
+    '/404': {
+      id: '/404'
+      path: '/404'
+      fullPath: '/404'
+      preLoaderRoute: typeof R404RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_main': {
+      id: '/_main'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof MainRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/frame': {
+      id: '/frame'
+      path: '/frame'
+      fullPath: '/frame'
+      preLoaderRoute: typeof FrameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search-nav.json': {
+      id: '/search-nav.json'
+      path: '/search-nav.json'
+      fullPath: '/search-nav.json'
+      preLoaderRoute: typeof SearchNavDotjsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_main/': {
+      id: '/_main/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof MainIndexRouteImport
+      parentRoute: typeof MainRoute
+    }
+    '/_main/blog': {
+      id: '/_main/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof MainBlogRouteImport
+      parentRoute: typeof MainRoute
+    }
+    '/_main/credits': {
+      id: '/_main/credits'
+      path: '/credits'
+      fullPath: '/credits'
+      preLoaderRoute: typeof MainCreditsRouteImport
+      parentRoute: typeof MainRoute
+    }
+    '/_main/demos': {
+      id: '/_main/demos'
+      path: '/demos'
+      fullPath: '/demos'
+      preLoaderRoute: typeof MainDemosRouteImport
+      parentRoute: typeof MainRoute
+    }
+    '/_main/resources': {
+      id: '/_main/resources'
+      path: '/resources'
+      fullPath: '/resources'
+      preLoaderRoute: typeof MainResourcesRouteImport
+      parentRoute: typeof MainRoute
+    }
+    '/_main/text-animations': {
+      id: '/_main/text-animations'
+      path: '/text-animations'
+      fullPath: '/text-animations'
+      preLoaderRoute: typeof MainTextAnimationsRouteImport
+      parentRoute: typeof MainRoute
+    }
+    '/demo/': {
+      id: '/demo/'
+      path: '/demo'
+      fullPath: '/demo/'
+      preLoaderRoute: typeof DemoIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo/fullscreen': {
+      id: '/demo/fullscreen'
+      path: '/demo/fullscreen'
+      fullPath: '/demo/fullscreen'
+      preLoaderRoute: typeof DemoFullscreenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_main/blog/$': {
+      id: '/_main/blog/$'
+      path: '/$'
+      fullPath: '/blog/$'
+      preLoaderRoute: typeof MainBlogSplatRouteImport
+      parentRoute: typeof MainBlogRoute
+    }
+    '/_main/components/': {
+      id: '/_main/components/'
+      path: '/components'
+      fullPath: '/components/'
+      preLoaderRoute: typeof MainComponentsIndexRouteImport
+      parentRoute: typeof MainRoute
+    }
+    '/_main/components/$category': {
+      id: '/_main/components/$category'
+      path: '/components/$category'
+      fullPath: '/components/$category'
+      preLoaderRoute: typeof MainComponentsCategoryRouteImport
+      parentRoute: typeof MainRoute
+    }
+    '/_main/demos/': {
+      id: '/_main/demos/'
+      path: '/'
+      fullPath: '/demos/'
+      preLoaderRoute: typeof MainDemosIndexRouteImport
+      parentRoute: typeof MainDemosRoute
+    }
+    '/_main/docs/$': {
+      id: '/_main/docs/$'
+      path: '/docs/$'
+      fullPath: '/docs/$'
+      preLoaderRoute: typeof MainDocsSplatRouteImport
+      parentRoute: typeof MainRoute
+    }
+    '/_main/effects/': {
+      id: '/_main/effects/'
+      path: '/effects'
+      fullPath: '/effects/'
+      preLoaderRoute: typeof MainEffectsIndexRouteImport
+      parentRoute: typeof MainRoute
+    }
+    '/_main/effects/$category': {
+      id: '/_main/effects/$category'
+      path: '/effects/$category'
+      fullPath: '/effects/$category'
+      preLoaderRoute: typeof MainEffectsCategoryRouteImport
+      parentRoute: typeof MainRoute
+    }
+    '/_main/sections/': {
+      id: '/_main/sections/'
+      path: '/sections'
+      fullPath: '/sections/'
+      preLoaderRoute: typeof MainSectionsIndexRouteImport
+      parentRoute: typeof MainRoute
+    }
+    '/_main/sections/$category': {
+      id: '/_main/sections/$category'
+      path: '/sections/$category'
+      fullPath: '/sections/$category'
+      preLoaderRoute: typeof MainSectionsCategoryRouteImport
+      parentRoute: typeof MainRoute
+    }
+    '/demo/$group/$item': {
+      id: '/demo/$group/$item'
+      path: '/demo/$group/$item'
+      fullPath: '/demo/$group/$item'
+      preLoaderRoute: typeof DemoGroupItemRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_main/demos/$group/$item': {
+      id: '/_main/demos/$group/$item'
+      path: '/$group/$item'
+      fullPath: '/demos/$group/$item'
+      preLoaderRoute: typeof MainDemosGroupItemRouteImport
+      parentRoute: typeof MainDemosRoute
+    }
   }
 }
 
+interface MainBlogRouteChildren {
+  MainBlogSplatRoute: typeof MainBlogSplatRoute
+}
+
+const MainBlogRouteChildren: MainBlogRouteChildren = {
+  MainBlogSplatRoute: MainBlogSplatRoute,
+}
+
+const MainBlogRouteWithChildren = MainBlogRoute._addFileChildren(
+  MainBlogRouteChildren,
+)
+
+interface MainDemosRouteChildren {
+  MainDemosIndexRoute: typeof MainDemosIndexRoute
+  MainDemosGroupItemRoute: typeof MainDemosGroupItemRoute
+}
+
+const MainDemosRouteChildren: MainDemosRouteChildren = {
+  MainDemosIndexRoute: MainDemosIndexRoute,
+  MainDemosGroupItemRoute: MainDemosGroupItemRoute,
+}
+
+const MainDemosRouteWithChildren = MainDemosRoute._addFileChildren(
+  MainDemosRouteChildren,
+)
+
 interface MainRouteChildren {
-  MainComponentsRoute: typeof MainComponentsRoute;
-  MainDocsSplatRoute: typeof MainDocsSplatRoute;
+  MainBlogRoute: typeof MainBlogRouteWithChildren
+  MainCreditsRoute: typeof MainCreditsRoute
+  MainDemosRoute: typeof MainDemosRouteWithChildren
+  MainResourcesRoute: typeof MainResourcesRoute
+  MainTextAnimationsRoute: typeof MainTextAnimationsRoute
+  MainIndexRoute: typeof MainIndexRoute
+  MainComponentsCategoryRoute: typeof MainComponentsCategoryRoute
+  MainDocsSplatRoute: typeof MainDocsSplatRoute
+  MainEffectsCategoryRoute: typeof MainEffectsCategoryRoute
+  MainSectionsCategoryRoute: typeof MainSectionsCategoryRoute
+  MainComponentsIndexRoute: typeof MainComponentsIndexRoute
+  MainEffectsIndexRoute: typeof MainEffectsIndexRoute
+  MainSectionsIndexRoute: typeof MainSectionsIndexRoute
 }
 
 const MainRouteChildren: MainRouteChildren = {
-  MainComponentsRoute: MainComponentsRoute,
+  MainBlogRoute: MainBlogRouteWithChildren,
+  MainCreditsRoute: MainCreditsRoute,
+  MainDemosRoute: MainDemosRouteWithChildren,
+  MainResourcesRoute: MainResourcesRoute,
+  MainTextAnimationsRoute: MainTextAnimationsRoute,
+  MainIndexRoute: MainIndexRoute,
+  MainComponentsCategoryRoute: MainComponentsCategoryRoute,
   MainDocsSplatRoute: MainDocsSplatRoute,
-};
+  MainEffectsCategoryRoute: MainEffectsCategoryRoute,
+  MainSectionsCategoryRoute: MainSectionsCategoryRoute,
+  MainComponentsIndexRoute: MainComponentsIndexRoute,
+  MainEffectsIndexRoute: MainEffectsIndexRoute,
+  MainSectionsIndexRoute: MainSectionsIndexRoute,
+}
 
-const MainRouteWithChildren = MainRoute._addFileChildren(MainRouteChildren);
+const MainRouteWithChildren = MainRoute._addFileChildren(MainRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  R404Route: R404Route,
   MainRoute: MainRouteWithChildren,
+  FrameRoute: FrameRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   SearchNavDotjsonRoute: SearchNavDotjsonRoute,
-};
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  DemoFullscreenRoute: DemoFullscreenRoute,
+  DemoIndexRoute: DemoIndexRoute,
+  DemoGroupItemRoute: DemoGroupItemRoute,
+}
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>();
+  ._addFileTypes<FileRouteTypes>()
 
-import type { createStart } from "@tanstack/react-start";
-import type { getRouter } from "./router.tsx";
-
-declare module "@tanstack/react-start" {
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
   interface Register {
-    ssr: true;
-    router: Awaited<ReturnType<typeof getRouter>>;
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
   }
 }

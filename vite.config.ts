@@ -26,9 +26,23 @@ function slimContentForClient(): Plugin {
   };
 }
 
+/** Every /demo/<group>/<item> page, read from the demo list without loading its components. */
+function demoPagePaths() {
+  const source = readFileSync("app/demo/demos.ts", "utf8");
+  const paths: string[] = [];
+  let group = "";
+  for (const [, indent, slug] of source.matchAll(/^( +)slug: "([^"]+)"/gm)) {
+    if (indent.length === 4) group = slug;
+    else if (group) paths.push(`/demo/${group}/${slug}`);
+  }
+  return paths;
+}
+
 export default defineConfig({
   server: { port: 3100 },
   build: { sourcemap: process.env.BUILD_SOURCEMAP === "1" },
+  // Bundled for the server too: its CommonJS entry loses the default export under Node.
+  ssr: { noExternal: ["react-wrap-balancer"] },
   resolve: {
     alias: [
       // Shared site code still imports next/*; on this build those resolve to router shims.
@@ -72,9 +86,18 @@ export default defineConfig({
         concurrency: 8,
         failOnError: false,
       },
+      // Files that no page links to, so the crawl would not find them.
       pages: [
-        { path: "/search-nav.json", prerender: { enabled: true, outputPath: "/search-nav.json" } },
-      ],
+        "/search-nav.json",
+        "/robots.txt",
+        "/sitemap.xml",
+        "/frame",
+        "/404",
+        ...demoPagePaths(),
+      ].map((path) => ({
+        path,
+        prerender: { enabled: true, outputPath: path.includes(".") ? path : `${path}.html` },
+      })),
     }),
     viteReact(),
   ],

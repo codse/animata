@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { compile } from "@mdx-js/mdx";
 import { notFound } from "@tanstack/react-router";
 import { VFile } from "vfile";
@@ -5,11 +7,13 @@ import { collectComponentFiles, extractExamplePackages } from "@/lib/component-f
 import { getComponentLibrary } from "@/lib/component-library";
 import { getPreviewSize, getStageSupport } from "@/lib/component-preview-layout";
 import { mdxOptions, stripImports } from "@/lib/mdx/options";
+import { buildDocDescription, buildDocJsonLd, buildDocMetadata, ogImageFor } from "@/lib/metadata";
 import { getPreviewScenes } from "@/lib/preview-scenes";
 import { getPublishedDoc, isCategoryIndexDoc, type PublishedDoc } from "@/lib/published-docs";
 import { getTableOfContents } from "@/lib/toc";
+import { metadataToHead } from "../lib/metadata-to-head";
 
-async function compileMdx(source: string, path: string) {
+export async function compileMdx(source: string, path: string) {
   const { strippedCode, imports } = stripImports(source);
   const file = await compile(new VFile({ value: strippedCode, path }), {
     ...mdxOptions,
@@ -64,6 +68,13 @@ export async function loadDocPage(slug: string) {
   const doc = getPublishedDoc(slug);
   if (!doc || isCategoryIndexDoc(doc)) throw notFound();
   const path = `content/${doc.path}.mdx`;
+  // Same tags as the Next build: title, description, canonical, social cards, the Markdown copy.
+  const metadata = buildDocMetadata(doc, ogImageFor(doc.slug));
+  const markdownPath = `${doc.slug}.md`;
+  if (existsSync(join(process.cwd(), "public", markdownPath)))
+    metadata.alternates = { ...metadata.alternates, types: { "text/markdown": markdownPath } };
+  const jsonLd = buildDocJsonLd(doc, buildDocDescription(doc));
+  const head = { ...metadataToHead(metadata), jsonLd: Array.isArray(jsonLd) ? jsonLd : [jsonLd] };
   const meta = {
     title: doc.title,
     description: doc.description,
@@ -83,6 +94,7 @@ export async function loadDocPage(slug: string) {
     return {
       kind: "component" as const,
       meta,
+      head,
       workbench: {
         story: component.story,
         previewSize: getPreviewSize(component),
@@ -105,6 +117,7 @@ export async function loadDocPage(slug: string) {
   return {
     kind: "doc" as const,
     meta,
+    head,
     toc: doc.toc ? toc : null,
     body: await compileMdx(doc.body, path),
   };
