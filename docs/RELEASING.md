@@ -63,9 +63,14 @@ gh api repos/codse/animata/releases/generate-notes -f tag_name=v3.5.0 \
   --jq .body > generated.md
 node scripts/release-notes.mjs --since "$(git log -1 --format=%cs "$previous")" \
   < generated.md > notes.md
-# Tag only if the remote does not have the tag yet.
-if [ -z "$(git ls-remote --tags origin refs/tags/v3.5.0)" ]; then
+# Tag if the remote has no tag yet; stop if its tag is on another commit.
+tagged="$(git ls-remote origin 'refs/tags/v3.5.0^{}' | cut -f1)"
+[ -n "$tagged" ] || tagged="$(git ls-remote origin refs/tags/v3.5.0 | cut -f1)"
+if [ -z "$tagged" ]; then
   git tag -f v3.5.0 HEAD && git push origin v3.5.0
+elif [ "$tagged" != "$(git rev-parse HEAD)" ]; then
+  echo "v3.5.0 already points at $tagged, not production. Stopping." >&2
+  exit 1
 fi
 gh release create v3.5.0 --draft --verify-tag --notes-file notes.md
 )
