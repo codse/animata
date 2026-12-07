@@ -24,11 +24,15 @@ The workflow:
 To preview the notes for a release before running it (from a clean working tree):
 
 ```bash
-git fetch origin --tags && git switch --detach origin/main
+(
+set -euo pipefail
+git fetch origin --tags
+git switch --detach origin/main
 previous="$(git describe --tags --abbrev=0 --exclude v3.5.0 HEAD)"
 gh api repos/codse/animata/releases/generate-notes -f tag_name=v3.5.0 \
   -f target_commitish="$(git rev-parse HEAD)" -f previous_tag_name="$previous" --jq .body |
   node scripts/release-notes.mjs --since "$(git log -1 --format=%cs "$previous")"
+)
 ```
 
 Without the workflow, the same steps by hand, from a clean checkout of the commit being released (so the highlights come from its changelog):
@@ -37,7 +41,8 @@ Without the workflow, the same steps by hand, from a clean checkout of the commi
 # In a subshell, so a failed step stops the release without closing your terminal.
 (
 set -euo pipefail
-git fetch origin --tags && git switch --detach origin/main
+git fetch origin --tags
+git switch --detach origin/main
 previous="$(git describe --tags --abbrev=0 --exclude v3.5.0 HEAD)"
 gh api repos/codse/animata/releases/generate-notes -f tag_name=v3.5.0 \
   -f target_commitish="$(git rev-parse HEAD)" -f previous_tag_name="$previous" \
@@ -56,7 +61,9 @@ If a workflow run stops after production moved but before the draft was saved, r
 ```bash
 (
 set -euo pipefail
-git fetch origin --tags && git switch --detach origin/production
+git fetch origin --tags
+git fetch origin +refs/heads/production:refs/remotes/origin/production
+git switch --detach origin/production
 previous="$(git describe --tags --abbrev=0 --exclude v3.5.0 HEAD)"
 gh api repos/codse/animata/releases/generate-notes -f tag_name=v3.5.0 \
   -f target_commitish="$(git rev-parse HEAD)" -f previous_tag_name="$previous" \
