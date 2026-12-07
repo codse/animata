@@ -47,18 +47,26 @@ jobs:
           previous="$(git describe --tags --abbrev=0 --exclude "$VERSION" HEAD)"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "previous=$previous" >> "$GITHUB_OUTPUT"
+          production="$(git rev-parse origin/production)"
+          tagged=""
           if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
-            # A run that shipped and tagged this commit but stopped before the draft
-            # release was written can be run again: it only writes the draft.
+            tagged="$(git rev-parse "$VERSION^{commit}")"
+          fi
+          if [ "$production" = "$sha" ]; then
+            # A run that shipped this commit but stopped before its draft release was
+            # written can be run again with the same version: it finishes the release.
             released="$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
               --jq "[.[] | select(.tag_name == \"$VERSION\")] | length")"
-            if [ "$(git rev-parse "$VERSION^{commit}")" = "$sha" ] &&
-              [ "$(git rev-parse origin/production)" = "$sha" ] &&
-              [ "$released" = "0" ]; then
-              echo "resume=true" >> "$GITHUB_OUTPUT"
-              echo "$VERSION is already tagged and live; writing its draft release only."
+            others="$(git tag --points-at "$sha" | grep -vx "$VERSION" || true)"
+            if [ "$released" = "0" ] && [ -z "$others" ] &&
+              { [ -z "$tagged" ] || [ "$tagged" = "$sha" ]; }; then
+              echo "Production is already at main; finishing the release of $VERSION."
               exit 0
             fi
+            echo "::error::Production is already at main. Nothing to release."
+            exit 1
+          fi
+          if [ -n "$tagged" ]; then
             echo "::error::Tag $VERSION already exists."
             exit 1
           fi
@@ -67,34 +75,23 @@ jobs:
               "Merge production into main through a pull request first."
             exit 1
           fi
-          if [ "$(git rev-parse origin/production)" = "$(git rev-parse HEAD)" ]; then
-            echo "::error::Production is already at main. Nothing to release."
-            exit 1
-          fi
           echo "Releasing $(git rev-parse --short HEAD) as $VERSION (previous: $previous)."
           git log --oneline "origin/production..HEAD"
-
-      - name: Fast-forward production to main
-        if: steps.check.outputs.resume != 'true'
-        env:
-          SHA: ${{ steps.check.outputs.sha }}
-        run: git push origin "$SHA:refs/heads/production"
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: Tag the release and draft its notes
+      # Notes come first, so a failure here leaves production and tags untouched.
+      - name: Write the release notes
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
           SHA: ${{ steps.check.outputs.sha }}
           PREVIOUS: ${{ steps.check.outputs.previous }}
-          RESUME: ${{ steps.check.outputs.resume }}
         run: |
           set -euo pipefail
-          # Write the notes first, so a failure here leaves nothing half done.
           gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
             -f tag_name="$VERSION" \
             -f target_commitish="$SHA" \
@@ -103,8 +100,25 @@ jobs:
           since="$(git log -1 --format=%cs "$PREVIOUS")"
           node scripts/release-notes.mjs --since "$since" \
             < "$RUNNER_TEMP/generated.md" > "$RUNNER_TEMP/notes.md"
+
+      - name: Fast-forward production to main
+        env:
+          SHA: ${{ steps.check.outputs.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$(git rev-parse origin/production)" != "$SHA" ]; then
+            git push origin "$SHA:refs/heads/production"
+          fi
+
+      - name: Tag the release and save it as a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          SHA: ${{ steps.check.outputs.sha }}
+        run: |
+          set -euo pipefail
           # Tag before the draft, so the release commit is tagged even while it is a draft.
-          if [ "$RESUME" != "true" ]; then
+          if ! git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
             gh api "repos/${GITHUB_REPOSITORY}/git/refs" \
               -f ref="refs/tags/$VERSION" \
               -f sha="$SHA" >/dev/null

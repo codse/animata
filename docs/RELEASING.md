@@ -34,11 +34,16 @@ Without the workflow, the same steps by hand:
 ```bash
 git fetch origin --tags
 previous="$(git describe --tags --abbrev=0 origin/main)"
+gh api repos/codse/animata/releases/generate-notes -f tag_name=v3.5.0 \
+  -f target_commitish="$(git rev-parse origin/main)" -f previous_tag_name="$previous" --jq .body |
+  node scripts/release-notes.mjs --since "$(git log -1 --format=%cs "$previous")" > notes.md &&
 # The push is refused unless it is a fast-forward; && stops the release then.
 git push origin origin/main:refs/heads/production &&
   git tag v3.5.0 origin/main && git push origin v3.5.0 &&
-  gh release create v3.5.0 --draft --verify-tag --notes-start-tag "$previous" --generate-notes
+  gh release create v3.5.0 --draft --verify-tag --notes-file notes.md
 ```
+
+If a workflow run stops after production moved but before the draft was saved, run it again with the same version: it skips what is done and saves the draft.
 
 ## Rules
 
