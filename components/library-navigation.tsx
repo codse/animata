@@ -156,7 +156,7 @@ function HomeBar() {
         <div className="home-bar-tools">
           <div className="home-bar-search">
             <Search size={16} aria-hidden="true" />
-            <CommandMenu aria-label="Search components ⌘K" />
+            <CommandMenu />
           </div>
           <ModeToggle />
           <GitHubStarLink source="home_bar" className="home-bar-github">
