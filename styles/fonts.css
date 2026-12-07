@@ -148,12 +148,3 @@
 body {
   font-synthesis: style;
 }
-
-/* Component page titles. Local only until the face is on the font CDN; production falls back to Knile Bold. */
-@font-face {
-  font-family: "Knile";
-  src: url("/fonts/atipo/knile-medium.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
