@@ -1,3 +1,5 @@
+"use client";
+
 import { type HTMLMotionProps, motion, useSpring, useTransform } from "motion/react";
 import type { ReactNode } from "react";
 

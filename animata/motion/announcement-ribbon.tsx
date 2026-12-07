@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import Marquee from "@/animata/motion/marquee";
 import { cn } from "@/lib/utils";
 
@@ -93,7 +91,8 @@ export default function AnnouncementRibbon({
 
       {/* CTA */}
       {ctaText && ctaHref && (
-        <Link
+        // A plain <a> works in any React app; swap in your router's link for client-side navigation.
+        <a
           href={ctaHref}
           className="group/cta relative bg-[#ffcc00] z-30 flex shrink-0 items-center gap-1.5 self-stretch border-l border-black/8 px-4 font-mono text-[10px] font-semibold uppercase tracking-widest text-neutral-800/60 transition-colors hover:text-neutral-900"
         >
@@ -109,7 +108,7 @@ export default function AnnouncementRibbon({
           >
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
           </svg>
-        </Link>
+        </a>
       )}
     </div>
   );

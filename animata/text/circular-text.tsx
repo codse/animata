@@ -1,3 +1,5 @@
+"use client";
+
 import { motion } from "motion/react";
 import { useMemo } from "react";
 import { cn } from "@/lib/utils";

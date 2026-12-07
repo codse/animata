@@ -1,3 +1,5 @@
+"use client";
+
 import { motion } from "motion/react";
 
 const splitText = (text: string, word = false) => {

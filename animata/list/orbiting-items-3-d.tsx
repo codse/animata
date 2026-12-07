@@ -1,3 +1,5 @@
+"use client";
+
 import { Apple, BadgeCent, BadgeInfo, BadgeX, Banana, Bolt } from "lucide-react";
 import { useEffect, useState } from "react";
 

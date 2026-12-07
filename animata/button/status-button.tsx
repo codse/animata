@@ -1,3 +1,5 @@
+"use client";
+
 import { CheckCircle2, CircleDashed } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";

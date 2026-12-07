@@ -1,3 +1,5 @@
+"use client";
+
 import type { ISourceOptions } from "@tsparticles/engine";
 import Particles, { initParticlesEngine } from "@tsparticles/react";
 import { Sparkle } from "lucide-react";

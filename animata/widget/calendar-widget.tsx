@@ -1,3 +1,5 @@
+"use client";
+
 import { Calendar as CalendarIcon, DotIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";

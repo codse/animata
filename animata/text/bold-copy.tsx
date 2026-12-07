@@ -1,10 +1,6 @@
-import { Tourney } from "next/font/google";
+import "@fontsource-variable/tourney";
 
 import { cn } from "@/lib/utils";
-
-const tourney = Tourney({
-  subsets: ["latin"],
-});
 
 const sizePresets = {
   sm: {
@@ -44,7 +40,7 @@ export default function BoldCopy({
     <div
       className={cn(
         "group/bold relative flex items-center justify-center bg-background px-2 py-2 md:px-6 md:py-4",
-        tourney.className,
+        "font-[family-name:'Tourney_Variable',sans-serif]",
         className,
       )}
     >

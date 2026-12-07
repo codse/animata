@@ -1,3 +1,5 @@
+"use client";
+
 import { Menu, X } from "lucide-react"; // Importing icons from lucide-react
 import {
   AnimatePresence,
@@ -7,7 +9,6 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import Link from "next/link"; // Next.js Link component for navigation
 import type React from "react"; // Importing React hooks
 import { useRef, useState } from "react";
 import { cn } from "@/lib/utils"; // Import utility for conditional class names
@@ -95,7 +96,8 @@ function DockIcon({
   const [isHovered, setIsHovered] = useState(false); // State for hover effect
 
   return (
-    <Link href={href}>
+    // A plain <a> works in any React app; swap in your router's link for client-side navigation.
+    <a href={href}>
       <motion.div
         ref={ref} // Reference for measuring
         style={{ width, height }} // Set dynamic width and height
@@ -123,7 +125,7 @@ function DockIcon({
           {icon} {/* Render the icon */}
         </motion.div>
       </motion.div>
-    </Link>
+    </a>
   );
 }
 
@@ -158,13 +160,13 @@ const SmallDock = ({
                 }}
                 transition={{ delay: (items.length - 1 - index) * 0.05 }} // Delay for exit animations
               >
-                <Link
+                <a
                   href={item.href}
                   key={item.title}
                   className="flex h-10 w-10 items-center justify-center rounded-full bg-background/20 text-foreground shadow-lg backdrop-blur-md"
                 >
                   <div className="h-4 w-4">{item.icon}</div> {/* Render the icon */}
-                </Link>
+                </a>
               </motion.div>
             ))}
           </motion.div>

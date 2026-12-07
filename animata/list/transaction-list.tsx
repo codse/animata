@@ -1,3 +1,5 @@
+"use client";
+
 import { ArrowRight, CreditCard, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import type React from "react";
