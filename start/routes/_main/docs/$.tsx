@@ -3,10 +3,8 @@ import { ComponentWorkbench } from "@/components/component-workbench";
 import { DocDemoLinks } from "@/components/doc-demo-links";
 import { DocsPager } from "@/components/pager";
 import { DashboardTableOfContents } from "@/components/toc";
-import { publishedStoryLoaders } from "@/lib/generated/published-loaders";
 import { cn } from "@/lib/utils";
-import docsCss from "@/styles/docs.css?url";
-import mdxCss from "@/styles/mdx.css?url";
+import { DocSource } from "../../../lib/doc-source";
 import { MdxContent } from "../../../lib/mdx-run";
 import { fetchStaticData, readsStaticData } from "../../../lib/static-data";
 import { type DocPageData, getDocPage } from "../../../server/docs";
@@ -15,8 +13,13 @@ export const Route = createFileRoute("/_main/docs/$")({
   loader: async ({ params }) => {
     const slug = params._splat ?? "";
     // In the browser, the demo's code loads alongside the page data instead of after it.
+    // The loader map stays out of the entry bundle: it loads with the first component page.
     const story =
-      typeof window === "undefined" ? undefined : publishedStoryLoaders[slug]?.().catch(() => {});
+      typeof window === "undefined"
+        ? undefined
+        : import("@/lib/generated/published-loaders")
+            .then(({ publishedStoryLoaders }) => publishedStoryLoaders[slug]?.())
+            .catch(() => {});
     const page = readsStaticData
       ? await fetchStaticData<DocPageData>("docs", slug)
       : await getDocPage({ data: slug });
@@ -25,11 +28,7 @@ export const Route = createFileRoute("/_main/docs/$")({
   },
   head: ({ loaderData }) => ({
     meta: loaderData?.head.meta ?? [],
-    links: [
-      ...(loaderData?.head.links ?? []),
-      { rel: "stylesheet", href: docsCss },
-      { rel: "stylesheet", href: mdxCss },
-    ],
+    links: loaderData?.head.links ?? [],
     scripts: (loaderData?.head.jsonLd ?? []).map((graph) => ({
       type: "application/ld+json",
       children: JSON.stringify(graph),
@@ -59,7 +58,7 @@ function DocPage() {
           markdownHref={`/docs/${meta.slugAsParams}.md`}
           demos={<DocDemoLinks docSlug={meta.slugAsParams} className="workbench-demos pt-0" />}
           guide={<MdxContent mdx={page.guide} />}
-          source={page.source ? <MdxContent mdx={page.source} /> : undefined}
+          source={page.hasSource ? <DocSource slug={meta.slugAsParams} /> : undefined}
         />
       </div>
     );

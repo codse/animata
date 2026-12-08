@@ -3,6 +3,7 @@
 import React, { Fragment } from "react";
 
 import { Icons } from "@/components/icons";
+import { engageNow, useFirstInteraction } from "@/hooks/use-first-interaction";
 import { publishedStoryLoaders } from "@/lib/generated/published-loaders";
 import { storyPropCounts } from "@/lib/generated/story-props";
 import { cn } from "@/lib/utils";
@@ -412,6 +413,7 @@ export function StoryRenderer({
     }
   }, [storyData]);
 
+  const interacted = useFirstInteraction();
   // Stage editing: DialKit streams values; the preview remounts once per finished change.
   const [revision, setRevision] = React.useState(0);
   const [resetSignal, setResetSignal] = React.useState(0);
@@ -488,21 +490,26 @@ export function StoryRenderer({
         </div>
       ),
       editor: keys.length ? (
-        // The placeholder rows hold the panel's height until DialKit draws its own.
-        <div className="playground-props">
+        // The placeholder rows hold the panel's height until DialKit draws its own. Pointing at the
+        // panel loads the editor at once instead of after the page's quiet stretch.
+        // biome-ignore lint/a11y/noStaticElementInteractions: a load hint, not an interaction.
+        <div className="playground-props" onPointerEnter={engageNow}>
           <PropsPlaceholder count={keys.length} />
-          <React.Suspense fallback={null}>
-            <StoryDials
-              id={name}
-              title="Props"
-              args={storyData.initialArgs}
-              argTypes={storyData.argTypes}
-              keys={keys}
-              resetSignal={resetSignal}
-              onChange={handleDials}
-              onCommit={handleCommit}
-            />
-          </React.Suspense>
+          {/* The editor's code waits for the first interaction; the rows hold its place. */}
+          {interacted && (
+            <React.Suspense fallback={null}>
+              <StoryDials
+                id={name}
+                title="Props"
+                args={storyData.initialArgs}
+                argTypes={storyData.argTypes}
+                keys={keys}
+                resetSignal={resetSignal}
+                onChange={handleDials}
+                onCommit={handleCommit}
+              />
+            </React.Suspense>
+          )}
         </div>
       ) : undefined,
       footerAction: changed ? (

@@ -1,4 +1,5 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useRouter } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { CSPostHogProvider } from "@/app/(main)/providers";
 import {
   ComponentChromeProvider,
@@ -9,8 +10,11 @@ import { ExitIntent } from "@/components/exit-intent";
 import { LibraryNavigation } from "@/components/library-navigation";
 import { LibraryRoute } from "@/components/library-transitions";
 import { SignupToast } from "@/components/signup-toast";
+import { useFirstInteraction } from "@/hooks/use-first-interaction";
+import docsCss from "@/styles/docs.css?url";
 import libraryCss from "@/styles/library.css?url";
 import transitionsCss from "@/styles/library-transitions.css?url";
+import mdxCss from "@/styles/mdx.css?url";
 import { fetchStaticData, readsStaticData } from "../lib/static-data";
 import { getShell, type ShellData } from "../server/shell";
 
@@ -21,13 +25,37 @@ export const Route = createFileRoute("/_main")({
     links: [
       { rel: "stylesheet", href: transitionsCss },
       { rel: "stylesheet", href: libraryCss },
+      // Docs and component pages need these; loading them with the shell keeps the first move
+      // to such a page from waiting on another round trip for its styles.
+      { rel: "stylesheet", href: docsCss },
+      { rel: "stylesheet", href: mdxCss },
     ],
   }),
   component: MainLayout,
 });
 
+/**
+ * Once the reader has engaged and the page is quiet, the code every component page shares (the
+ * page itself, the MDX runtime, the demo index) loads ahead, so the first move from a gallery or
+ * the home page waits only for that page's own data and demo.
+ */
+function useWarmComponentPages() {
+  const router = useRouter();
+  const ready = useFirstInteraction();
+  useEffect(() => {
+    if (!ready) return;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
+      .connection;
+    if (connection?.saveData) return;
+    const componentPage = router.routesById["/_main/docs/$"];
+    if (componentPage) Promise.resolve(router.loadRouteChunk(componentPage)).catch(() => {});
+    void import("@/lib/generated/published-loaders").catch(() => {});
+  }, [ready, router]);
+}
+
 function MainLayout() {
   const { collections, titles } = Route.useLoaderData();
+  useWarmComponentPages();
   return (
     <CSPostHogProvider>
       <div className="library-shell relative min-h-screen bg-background">

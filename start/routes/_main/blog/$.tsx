@@ -5,7 +5,6 @@ import { badgeVariants } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { blogSidebarNav } from "@/config/blog";
 import { cn } from "@/lib/utils";
-import mdxCss from "@/styles/mdx.css?url";
 import { MdxContent } from "../../../lib/mdx-run";
 import { fetchStaticData, readsStaticData } from "../../../lib/static-data";
 import { type BlogPageData, getBlogPage } from "../../../server/blog";
@@ -19,7 +18,7 @@ export const Route = createFileRoute("/_main/blog/$")({
   },
   head: ({ loaderData }) => ({
     meta: loaderData?.head.meta ?? [],
-    links: [...(loaderData?.head.links ?? []), { rel: "stylesheet", href: mdxCss }],
+    links: loaderData?.head.links ?? [],
     scripts: (loaderData?.head.jsonLd ?? []).map((graph) => ({
       type: "application/ld+json",
       children: JSON.stringify(graph),

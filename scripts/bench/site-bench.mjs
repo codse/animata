@@ -41,6 +41,7 @@ const LABEL = arg("label", "site");
 const RUNS = Number(arg("runs", 5));
 const PORT = Number(arg("port", 4310));
 const ONLY = arg("only", ""); // "load", "nav" or "inp"
+const FROM = arg("from", ""); // only navigation pairs that start at this path
 const SIDEBAR = arg("sidebar", "#library-navigation");
 const RAIL = arg("rail", ".workbench-rail");
 
@@ -468,7 +469,7 @@ async function main() {
     }
     if (!ONLY || ONLY === "nav") {
       report.nav[profile] = {};
-      for (const [from, to] of NAV_PAIRS) {
+      for (const [from, to] of NAV_PAIRS.filter(([start]) => !FROM || start === FROM)) {
         for (const mode of ["hover", "click"]) {
           const runs = [];
           for (let i = 0; i < RUNS; i++)

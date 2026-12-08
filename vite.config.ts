@@ -9,19 +9,34 @@ const shim = (file: string) => fileURLToPath(new URL(`./start/shims/${file}`, im
 
 /**
  * Browser code reads only titles and paths from the content collections (sidebar, pager). The
- * client build gets those fields alone; page bodies reach the browser as each page's own data.
+ * client build gets published entries with those fields alone, rebuilt from compact rows; page
+ * bodies reach the browser as each page's own data.
  */
 function slimContentForClient(): Plugin {
-  const keep = ["title", "slug", "slugAsParams", "published", "url", "path", "date"];
+  const read = (file: string) =>
+    (JSON.parse(readFileSync(file, "utf8")) as Record<string, string & boolean>[]).filter(
+      (item) => item.published,
+    );
   return {
     name: "animata:slim-content",
     enforce: "pre",
     applyToEnvironment: (environment) => environment.name === "client",
     load(id) {
-      if (!/\/\.velite\/(docs|blogs)\.json$/.test(id)) return null;
-      const items = JSON.parse(readFileSync(id, "utf8")) as Record<string, unknown>[];
-      const slim = items.map((item) => Object.fromEntries(keep.map((key) => [key, item[key]])));
-      return JSON.stringify(slim);
+      if (!/\/\.velite\/index\.js$/.test(id)) return null;
+      const dir = id.replace(/index\.js$/, "");
+      const docs = read(`${dir}docs.json`).map((doc) => [doc.title, doc.slugAsParams]);
+      const blogs = read(`${dir}blogs.json`).map((blog) => [
+        blog.title,
+        blog.slugAsParams,
+        blog.date,
+      ]);
+      return `const entry = (base, title, slugAsParams, date) => {
+  const slug = slugAsParams ? base + "/" + slugAsParams : base;
+  return { title, slug, slugAsParams, published: true, url: slug, path: slug.slice(1), date };
+};
+export const docs = ${JSON.stringify(docs)}.map(([t, s]) => entry("/docs", t, s));
+export const blogs = ${JSON.stringify(blogs)}.map(([t, s, d]) => entry("/blog", t, s, d));
+`;
     },
   };
 }

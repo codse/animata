@@ -1,7 +1,6 @@
 "use client";
 
 import * as Tabs from "@radix-ui/react-tabs";
-import { motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import CarbonAds from "@/components/ads";
 import {
@@ -17,10 +16,8 @@ import { CopyForAI } from "@/components/copy-for-ai";
 import { HouseAd } from "@/components/house-ad";
 import { useSlidingPill } from "@/components/library-transitions";
 import { getPlayground } from "@/components/playground/loader";
+import { useFirstInteraction } from "@/hooks/use-first-interaction";
 import type { PreviewScene } from "@/lib/preview-scenes";
-
-/** Set once the first component page has mounted: later pages arrive by client-side moves. */
-let pageMounted = false;
 
 function WorkbenchPage({
   sponsorInRail,
@@ -62,12 +59,12 @@ function WorkbenchPage({
 }) {
   const Playground = getPlayground(sourceId);
   const [panel, setPanel] = useState<"guide" | "source">("guide");
-  // The page that loads first renders its source with it (it is in the HTML). After a client-side
-  // move, the hidden Source tab fills in once the browser is idle, so the move itself stays short.
-  const [sourceMounted, setSourceMounted] = useState(!pageMounted);
+  // The hidden Source tab fills in once the reader has engaged and the browser is idle (or when
+  // it is opened), on the first page and after every move, so neither waits for its code.
+  const [sourceMounted, setSourceMounted] = useState(false);
+  const engaged = useFirstInteraction();
   useEffect(() => {
-    pageMounted = true;
-    if (sourceMounted) return;
+    if (sourceMounted || !engaged) return;
     const show = () => setSourceMounted(true);
     if ("requestIdleCallback" in window) {
       const id = window.requestIdleCallback(show, { timeout: 2000 });
@@ -75,10 +72,9 @@ function WorkbenchPage({
     }
     const id = setTimeout(show, 300);
     return () => clearTimeout(id);
-  }, [sourceMounted]);
+  }, [engaged, sourceMounted]);
   const [panelHeight, setPanelHeight] = useState<number>();
   const [keyboard, setKeyboard] = useState(false);
-  const reducedMotion = useReducedMotion();
   const panelRef = useRef<HTMLDivElement>(null);
   // Measure the contents, then resize their wrapper without scaling text or code.
   // biome-ignore lint/correctness/useExhaustiveDependencies: The active panel changes after tab selection commits.
@@ -108,7 +104,7 @@ function WorkbenchPage({
       const margin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
       window.scrollTo({
         top: target.getBoundingClientRect().top + window.scrollY - margin,
-        behavior: reducedMotion ? "auto" : "smooth",
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
       });
     });
   };
@@ -188,14 +184,10 @@ function WorkbenchPage({
                 sourceCode={copyableSource}
               />
             </div>
-            <motion.div
+            {/* Height eases between tabs in CSS; keyboard input and reduced motion switch at once. */}
+            <div
               ref={panelRef}
-              initial={false}
-              animate={{ height: panelHeight ?? "auto" }}
-              transition={{
-                duration: keyboard || reducedMotion ? 0 : 0.25,
-                ease: [0.22, 1, 0.36, 1],
-              }}
+              style={{ height: panelHeight }}
               className="workbench-panel-slide t-page-slide"
               data-page={panel === "guide" ? "1" : "2"}
               data-input={keyboard ? "keyboard" : "pointer"}
@@ -222,7 +214,7 @@ function WorkbenchPage({
                   {sourceMounted || panel === "source" ? source : null}
                 </Tabs.Content>
               )}
-            </motion.div>
+            </div>
           </Tabs.Root>
         </ComponentFilesProvider>
       </section>

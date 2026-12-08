@@ -2,11 +2,13 @@
 
 import "./sidebar-preview.css";
 
-import { useReducedMotion } from "motion/react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { getPreviewMedia, type PreviewTheme } from "@/lib/preview-media";
+import { usePrefersReducedMotion as useReducedMotion } from "@/hooks/use-prefers-reduced-motion";
+import type { PreviewTheme } from "@/lib/preview-media";
+
+type PreviewMediaModule = typeof import("@/lib/preview-media");
 
 const WIDTH = 240;
 const HEIGHT = 192; // The recordings' 5:4 frame.
@@ -25,9 +27,22 @@ export function SidebarPreview({ navigation }: { navigation: HTMLElement | null 
   const reduceMotion = useReducedMotion();
   const { resolvedTheme } = useTheme();
   const theme: PreviewTheme = resolvedTheme === "dark" ? "dark" : "light";
+  // The recordings' list loads only where a mouse or pen can hover the sidebar.
+  const [previews, setPreviews] = useState<PreviewMediaModule>();
+  useEffect(() => {
+    if (!navigation || !window.matchMedia("(any-hover: hover)").matches) return;
+    let cancelled = false;
+    import("@/lib/preview-media").then((module) => {
+      if (!cancelled) setPreviews(module);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [navigation]);
 
   useEffect(() => {
-    if (!navigation) return;
+    if (!navigation || !previews) return;
+    const { getPreviewMedia } = previews;
     const hide = () => setShown(null);
     const over = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
@@ -61,9 +76,9 @@ export function SidebarPreview({ navigation }: { navigation: HTMLElement | null 
       navigation.removeEventListener("scroll", hide);
       window.removeEventListener("blur", hide);
     };
-  }, [navigation]);
+  }, [navigation, previews]);
 
-  const media = shown && getPreviewMedia(shown.story);
+  const media = shown && previews?.getPreviewMedia(shown.story);
   if (!shown || !media) return null;
   return createPortal(
     <div

@@ -10,6 +10,7 @@ import { GallerySort } from "@/components/gallery-sort";
 import { GitHubStarLink } from "@/components/github-star-link";
 import { LibraryLink as Link, useShellPathname } from "@/components/library-transitions";
 import { siteConfig } from "@/config/site";
+import { useFirstInteraction } from "@/hooks/use-first-interaction";
 import type { LibraryCollection } from "@/lib/component-taxonomy";
 import { preloadPage } from "@/lib/preload-page";
 
@@ -243,9 +244,11 @@ export function ComponentPagerBar() {
   const router = useRouter();
   const previousHref = item ? items[index - 1]?.href : undefined;
   const nextHref = item ? items[index + 1]?.href : undefined;
-  // Back and Next are the likeliest next pages; fetch them once the browser is idle, so they
-  // never compete with the page being opened, and paging after that is instant.
+  // Back and Next are the likeliest next pages; fetch them once the reader engages and the
+  // browser is idle, so they never compete with the page being opened.
+  const interacted = useFirstInteraction();
   useEffect(() => {
+    if (!interacted) return;
     const preload = () => {
       for (const href of [nextHref, previousHref]) if (href) preloadPage(router, href);
     };
@@ -255,7 +258,7 @@ export function ComponentPagerBar() {
     }
     const id = setTimeout(preload, 1000);
     return () => clearTimeout(id);
-  }, [router, nextHref, previousHref]);
+  }, [interacted, router, nextHref, previousHref]);
   if (!item) return null;
   const pick = (entry?: ChromeItem) => entry && { title: entry.title, href: entry.href };
   return (
