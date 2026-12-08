@@ -78,6 +78,33 @@ function docsRoutePreloads(): Plugin {
   };
 }
 
+/**
+ * Adds the pages that only send visitors on (/demos, /demo, /demo/fullscreen) to _redirects, so
+ * the host answers with a redirect instead of a copy of the target page.
+ */
+function demoRedirects(): Plugin {
+  return {
+    name: "animata:demo-redirects",
+    applyToEnvironment: (environment) => environment.name === "client",
+    async generateBundle() {
+      const { DEFAULT_DEMO } = await import("./app/demo/default-demo");
+      const { group, item } = DEFAULT_DEMO;
+      const lines = [
+        `/demos /demos/${group}/${item} 302`,
+        `/demo /demo/${group}/${item} 302`,
+        `/demo/ /demo/${group}/${item} 302`,
+        `/demo/fullscreen /demo/${group}/${item}?fullscreen=1 302`,
+      ];
+      const existing = readFileSync(new URL("./public/_redirects", import.meta.url), "utf8");
+      this.emitFile({
+        type: "asset",
+        fileName: "_redirects",
+        source: `${existing.trimEnd()}\n\n# Pages that only send visitors on.\n${lines.join("\n")}\n`,
+      });
+    },
+  };
+}
+
 function demoPagePaths() {
   const source = readFileSync("app/demo/demos.ts", "utf8");
   const paths: string[] = [];
@@ -152,5 +179,6 @@ export default defineConfig({
     }),
     viteReact(),
     docsRoutePreloads(),
+    demoRedirects(),
   ],
 });

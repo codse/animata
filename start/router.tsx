@@ -1,4 +1,5 @@
 import { createRouter } from "@tanstack/react-router";
+import { NavigationFallback } from "./lib/navigation-safety";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
@@ -10,6 +11,8 @@ export function getRouter() {
     defaultPreloadStaleTime: Number.POSITIVE_INFINITY,
     defaultPreload: "intent",
     defaultPreloadDelay: 0,
+    // A page that can't be shown in place loads from the server instead.
+    defaultErrorComponent: NavigationFallback,
   });
 }
 

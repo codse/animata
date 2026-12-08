@@ -1,4 +1,10 @@
+import Link from "next/link";
 import { cn } from "../lib/utils";
+
+/** A path on this site that is a page (not a file such as a .md or .json download). */
+function isInternalPage(href: string | undefined): boolean {
+  return Boolean(href?.startsWith("/") && !href.startsWith("//") && !/\.\w+(?:[?#]|$)/.test(href));
+}
 
 export const baseComponents = {
   h1: ({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
@@ -43,13 +49,19 @@ export const baseComponents = {
       {...props}
     />
   ),
-  a: ({ className, ...props }: React.HTMLAttributes<HTMLAnchorElement>) => (
-    <a
-      className={cn("font-medium underline underline-offset-4", className)}
-      {...props}
-      target={Reflect.get(props, "href")?.toString().startsWith("http") ? "_blank" : undefined}
-    />
-  ),
+  a: ({ className, href, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => {
+    const linkClass = cn("font-medium underline underline-offset-4", className);
+    // Links to other pages navigate in place and preload on intent, like the rest of the site.
+    if (href && isInternalPage(href)) return <Link href={href} className={linkClass} {...props} />;
+    return (
+      <a
+        className={linkClass}
+        href={href}
+        {...props}
+        target={href?.startsWith("http") ? "_blank" : undefined}
+      />
+    );
+  },
   p: ({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) => (
     <p className={cn("leading-7 [&:not(:first-child)]:mt-6", className)} {...props} />
   ),

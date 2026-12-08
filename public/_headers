@@ -16,3 +16,7 @@
   Content-Type: text/markdown; charset=utf-8
   Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=604800
   Access-Control-Allow-Origin: *
+
+# Built code and CSS have content hashes in their names: a file never changes, so browsers keep it.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

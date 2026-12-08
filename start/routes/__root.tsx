@@ -14,6 +14,7 @@ import {
 import fontsCss from "@/styles/fonts.css?url";
 import globalsCss from "@/styles/globals.css?url";
 import nextFontsCss from "../fonts.css?url";
+import { RouteAnnouncer } from "../lib/navigation-safety";
 
 const PRELOAD_FONTS = [
   "https://assets.animata.design/fonts/atipo/alcyone-regular.v2.woff2",
@@ -107,6 +108,7 @@ function RootDocument({ children }: { children: ReactNode }) {
         >
           {children}
         </ThemeProvider>
+        <RouteAnnouncer />
         <Scripts />
       </body>
     </html>
