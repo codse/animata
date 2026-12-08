@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "node ./scripts/build-demo-sources.js && node ./scripts/build-docs-markdown.js && velite --watch & next dev & wait",
-    "build": "velite && node ./scripts/sync-component-dates.mjs --check && node ./scripts/build-demo-sources.js && node ./scripts/validate-demo-registry.js && node ./scripts/check-portable-components.js && node ./scripts/build-registry.js && node ./scripts/build-docs-markdown.js && node ./scripts/build-llms-txt.js && node ./scripts/build-preview-media.mjs --check --write-stale && next build --webpack",
+    "build": "pnpm build:assets && vite build && rm -rf out && cp -r dist/client out",
+    "build:assets": "velite && node ./scripts/sync-component-dates.mjs --check && node ./scripts/build-demo-sources.js && node ./scripts/validate-demo-registry.js && node ./scripts/check-portable-components.js && node ./scripts/build-registry.js && node ./scripts/build-docs-markdown.js && node ./scripts/build-llms-txt.js && node ./scripts/build-preview-media.mjs --check --write-stale",
+    "build:next": "pnpm build:assets && next build --webpack",
     "start": "next start",
     "lint": "biome check .",
     "lint:fix": "biome check --fix .",
