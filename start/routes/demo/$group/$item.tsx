@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { DemoExperience } from "@/app/demo/demo-experience";
 import { demoThemeColor, findItem } from "@/app/demo/demos";
+import { siteConfig } from "@/config/site";
 
 /** A demo on its own page, outside the library shell. */
 export const Route = createFileRoute("/demo/$group/$item")({
@@ -19,6 +20,11 @@ export const Route = createFileRoute("/demo/$group/$item")({
         { name: "robots", content: "noindex, nofollow" },
         { property: "og:title", content: title },
         { property: "og:description", content: found.group.phrase },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:creator", content: "@animata.design" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: found.group.phrase },
+        { name: "twitter:image", content: siteConfig.ogImage },
         { name: "theme-color", content: demoThemeColor(found.item, found.group) },
       ],
     };
