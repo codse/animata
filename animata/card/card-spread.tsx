@@ -64,7 +64,7 @@ function Card({ card }: { card: SpreadCard }) {
 export default function CardSpread({ className }: { className?: string }) {
   return (
     <div className={cn("card-spread flex flex-col items-center gap-6 py-6", className)}>
-      <label className="card-spread-open relative z-50 inline-flex cursor-pointer select-none items-center rounded-full border border-border bg-background px-3.5 py-1.5 font-medium text-[15px] text-foreground transition-colors hover:bg-accent/10 has-focus-visible:outline-2 has-focus-visible:outline-[#ffcc00] has-focus-visible:outline-offset-2">
+      <label className="card-spread-open relative z-50 inline-flex cursor-pointer select-none items-center rounded-full border border-border bg-background px-3.5 py-1.5 font-medium text-[15px] text-foreground transition-colors hover:bg-accent/10">
         <input type="checkbox" className="card-spread-toggle sr-only" />
         <span className="card-spread-open__text card-spread-open__text--expand">Spread cards</span>
         <span className="card-spread-open__text card-spread-open__text--collapse">Stack cards</span>

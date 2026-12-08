@@ -14,8 +14,9 @@ const CLIENT_ONLY = [
   /\buse(?:State|Effect|LayoutEffect|InsertionEffect|Ref|Callback|Memo|Reducer|Context|Id|Transition|SyncExternalStore|ImperativeHandle|DeferredValue|Optimistic|ActionState)\s*[(<]/,
   /\son[A-Z]\w*=\{/,
   /from\s+["']motion(?:\/react)?["']/,
-  /\bcreateContext\s*[(<]/,
 ];
+/** Context can't be created on the server, so any module that creates one needs "use client". */
+const CREATE_CONTEXT = /\bcreateContext\s*[(<]/;
 
 /** True when "use client" opens the file, after any leading comments. */
 function hasUseClient(source) {
@@ -34,7 +35,8 @@ function hasUseClient(source) {
 }
 
 /** `@reference` / `@import` of anything but Tailwind itself only resolves inside this repo. */
-const SITE_CSS_IMPORT = /@(?:reference|import)\s+["'](?!tailwindcss["'])[^"']+["']/;
+const SITE_CSS_IMPORT =
+  /@(?:reference|import)\s+(?:url\(\s*["']?|["'])(?!tailwindcss["')\s])([^"')\s]+)/;
 /** Site-only tiles for /components; never published to the registry. */
 const SITE_ONLY_DIRS = [path.join(ROOT, "skeleton")];
 
@@ -60,7 +62,9 @@ for (const file of walk(ROOT)) {
       `${rel}: uses the NodeJS namespace. Use ReturnType<typeof setTimeout> and similar.`,
     );
   }
-  if (/\.[jt]sx$/.test(file) && !hasUseClient(source)) {
+  if (CREATE_CONTEXT.test(source) && !hasUseClient(source)) {
+    problems.push(`${rel}: creates a React context without "use client" at the top.`);
+  } else if (/\.[jt]sx$/.test(file) && !hasUseClient(source)) {
     const hit = CLIENT_ONLY.find((pattern) => pattern.test(source));
     if (hit) {
       problems.push(
@@ -75,7 +79,7 @@ for (const file of walk(ROOT, /\.css$/)) {
   const match = fs.readFileSync(file, "utf8").match(SITE_CSS_IMPORT);
   if (match) {
     problems.push(
-      `${path.relative(process.cwd(), file)}: ${match[0]} only resolves in this repo. Use @reference "tailwindcss", or move theme classes to the component.`,
+      `${path.relative(process.cwd(), file)}: imports ${match[1]}, which only resolves in this repo. Use @reference "tailwindcss", or move theme classes to the component.`,
     );
   }
 }

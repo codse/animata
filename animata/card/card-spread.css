@@ -65,6 +65,11 @@
     transition-delay: 30ms;
   }
 
+  .card-spread-open:has(.card-spread-toggle:focus-visible) {
+    outline: 2px solid #ffcc00;
+    outline-offset: 2px;
+  }
+
   .card-spread-open__text--collapse {
     display: none;
   }

@@ -198,14 +198,23 @@ function walk(dir, ext, acc = []) {
 
 function serve(dir) {
   const server = http.createServer((req, res) => {
-    const file = path.join(dir, decodeURIComponent(new URL(req.url, ORIGIN).pathname));
+    let file;
+    try {
+      file = path.join(dir, decodeURIComponent(new URL(req.url, ORIGIN).pathname));
+    } catch {
+      res.writeHead(400).end();
+      return;
+    }
     if (!file.startsWith(dir) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
       res.writeHead(404).end();
       return;
     }
     res.writeHead(200, { "content-type": "application/json" }).end(fs.readFileSync(file));
   });
-  return new Promise((resolve) => server.listen(PORT, () => resolve(server)));
+  return new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(PORT, () => resolve(server));
+  });
 }
 
 /** Imports every installed component so the bundler compiles all of them. */
@@ -258,17 +267,19 @@ async function testApp(name, items) {
     );
   }
 
-  await run("npm", ["install", "--silent", ...app.deps], appDir);
-  await run("npm", ["install", "--silent", "-D", ...app.devDeps], appDir);
-  await run("npx", ["-y", "shadcn@latest", "add", "-y", "-o", ...items], appDir);
+  try {
+    await run("npm", ["install", "--silent", ...app.deps], appDir);
+    await run("npm", ["install", "--silent", "-D", ...app.devDeps], appDir);
+    await run("npx", ["-y", "shadcn@latest", "add", "-y", "-o", ...items], appDir);
 
-  const count = writeEntry(appDir, app);
-  console.log(`[registry-apps] ${name}: ${count} component file(s) installed`);
-  await run("npx", app.typecheck, appDir);
-  await run("npx", app.build, appDir);
-  console.log(`[registry-apps] ${name}: OK`);
-
-  if (!keep) fs.rmSync(appDir, { recursive: true, force: true });
+    const count = writeEntry(appDir, app);
+    console.log(`[registry-apps] ${name}: ${count} component file(s) installed`);
+    await run("npx", app.typecheck, appDir);
+    await run("npx", app.build, appDir);
+    console.log(`[registry-apps] ${name}: OK`);
+  } finally {
+    if (!keep) fs.rmSync(appDir, { recursive: true, force: true });
+  }
 }
 
 async function main() {
@@ -283,9 +294,10 @@ async function main() {
     .sort();
   console.log(`[registry-apps] ${items.length} registry item(s)`);
 
-  const server = await serve(PUBLIC_DIR);
+  let server;
   let failed = false;
   try {
+    server = await serve(PUBLIC_DIR);
     for (const name of appArg ? [appArg] : Object.keys(APPS)) {
       try {
         await testApp(name, items);
@@ -294,8 +306,11 @@ async function main() {
         failed = true;
       }
     }
+  } catch (err) {
+    console.error(`[registry-apps] could not serve the registry on port ${PORT}: ${err.message}`);
+    failed = true;
   } finally {
-    server.close();
+    server?.close();
     // Put the registry back to its normal URLs.
     execFileSync("node", ["./scripts/build-registry.js"], { cwd: ROOT, stdio: "ignore" });
   }
