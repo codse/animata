@@ -1,10 +1,8 @@
-import { type ComponentProps, createContext, use } from "react";
+import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
 export type SiblingFocusNavMode = "opacity" | "blur";
-
-const SiblingFocusNavModeContext = createContext<SiblingFocusNavMode>("opacity");
 
 /** Opacity mode: dim siblings only while a link is hovered or focus-visible. */
 export const siblingFocusNavOpacityGroupClassName = cn(
@@ -65,29 +63,34 @@ function SiblingFocusNavRoot({
   ...props
 }: SiblingFocusNavRootProps) {
   return (
-    <SiblingFocusNavModeContext.Provider value={mode}>
-      <nav
-        className={cn(
-          "flex flex-wrap items-center",
-          siblingFocusNavSpacingClassName(spacingAxis),
-          siblingFocusNavGroupClassName(mode),
-          className,
-        )}
-        {...props}
-      />
-    </SiblingFocusNavModeContext.Provider>
+    <nav
+      className={cn(
+        "flex flex-wrap items-center",
+        siblingFocusNavSpacingClassName(spacingAxis),
+        siblingFocusNavGroupClassName(mode),
+        className,
+      )}
+      {...props}
+    />
   );
 }
+
+/** Without a mode, links transition both opacity and blur, so they follow whichever mode the nav uses. */
+const siblingFocusNavLinkAnyModeClassName = cn(
+  siblingFocusNavLinkBaseClassName,
+  "transition-[opacity,filter] duration-200 ease-out motion-reduce:transition-none",
+);
 
 type SiblingFocusNavLinkProps = ComponentProps<"a"> & {
   mode?: SiblingFocusNavMode;
 };
 
 function SiblingFocusNavLink({ mode, className, ...props }: SiblingFocusNavLinkProps) {
-  const contextMode = use(SiblingFocusNavModeContext);
-  const resolvedMode = mode ?? contextMode;
+  const linkClassName = mode
+    ? siblingFocusNavLinkClassName(mode)
+    : siblingFocusNavLinkAnyModeClassName;
 
-  return <a className={cn(siblingFocusNavLinkClassName(resolvedMode), className)} {...props} />;
+  return <a className={cn(linkClassName, className)} {...props} />;
 }
 
 const SiblingFocusNav = Object.assign(SiblingFocusNavRoot, {

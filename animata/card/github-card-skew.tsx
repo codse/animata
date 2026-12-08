@@ -39,7 +39,7 @@ function calculateCardRotation({
 
 export default function GithubCardSkew({ className }: { className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const resetRef = useRef<NodeJS.Timeout>(undefined);
+  const resetRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const update = useCallback(({ x, y }: { x: number; y: number }) => {
     if (!containerRef.current) {

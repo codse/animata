@@ -26,7 +26,7 @@ stage: fill
 
 The primitive owns the group spotlight mechanic. You own the links — plain `<a>` tags or framework routers, as long as they render as direct `<a>` children.
 
-Pass `mode="opacity"` (default) or `mode="blur"` on the nav. Links pick up the matching transition classes automatically when you use `SiblingFocusNav.Link`.
+Pass `mode="opacity"` (default) or `mode="blur"` on the nav. `SiblingFocusNav.Link` transitions both opacity and blur, so it follows the nav's mode. Pass `mode` on a link to transition only one.
 
 Horizontal rows use `spacingAxis="x"` (default). Stacked navs use `spacingAxis="y"`. Do not use flex `gap` for separation — padding on each link keeps the hover spotlight active while you move between items.
 
@@ -107,4 +107,5 @@ Built by [hari](https://github.com/hari)
 
 ## Changelog
 
+- **2026-12**: Works in Next.js server components. Links follow the nav's mode without a React context: they transition both opacity and blur, and `mode` on a link still picks one.
 - **2026-12**: More space between wrapped rows in the demo.

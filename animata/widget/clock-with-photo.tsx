@@ -21,7 +21,7 @@ export default function ClockWithPhoto({ className }: { className?: string }) {
   const [time, setTime] = useState(getTime);
 
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
+    let timeout: ReturnType<typeof setTimeout>;
     const updateTime = () => {
       const now = new Date();
       const secondsUntilNextMinute = 60 - now.getSeconds();
