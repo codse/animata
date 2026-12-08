@@ -10,7 +10,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from "@/components/ui/lazy-dropdown-menu";
 import { useCopyReset } from "@/hooks/use-copy-reset";
 import { type Event, trackEvent } from "@/lib/events";
 import { cn } from "@/lib/utils";

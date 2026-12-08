@@ -46,6 +46,29 @@ function waitForQuiet() {
   quietTimer = setTimeout(check, QUIET_MS);
 }
 
+/**
+ * Runs the callback once the network has been still for a second and the browser is idle, without
+ * waiting for the reader. For work that costs bandwidth but no main-thread time, like a prefetch.
+ */
+export function whenNetworkStill(callback: () => void) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let cancelled = false;
+  const check = () => {
+    if (cancelled) return;
+    if (document.readyState !== "complete" || sinceLastResponse() < 1000) {
+      timer = setTimeout(check, 500);
+      return;
+    }
+    const idle = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 1));
+    idle(() => cancelled || callback(), { timeout: 2000 });
+  };
+  timer = setTimeout(check, 500);
+  return () => {
+    cancelled = true;
+    clearTimeout(timer);
+  };
+}
+
 function onEngage() {
   if (engaged) return;
   engaged = true;

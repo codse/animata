@@ -72,6 +72,11 @@ const Link = forwardRef<HTMLAnchorElement, NextLinkProps>(function Link(
         if (prefetch !== false) preload();
         props.onFocus?.(event);
       }}
+      // A press comes 50 to 150 ms before the click it ends in: start loading then.
+      onPointerDown={(event) => {
+        if (prefetch !== false && event.button === 0) preload();
+        props.onPointerDown?.(event);
+      }}
       onTouchStart={(event) => {
         if (prefetch !== false) preload();
         props.onTouchStart?.(event);

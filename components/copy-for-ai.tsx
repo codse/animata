@@ -1,9 +1,9 @@
 "use client";
 
-import * as Menu from "@radix-ui/react-dropdown-menu";
 import { Check, ChevronDown, Code2, Copy, FileText, Terminal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ChatGPTIcon, ClaudeIcon, V0Icon } from "@/components/ai-brand-icons";
+import * as Menu from "@/components/ui/lazy-dropdown-menu";
 import { siteConfig } from "@/config/site";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || siteConfig.url).replace(/\/$/, "");

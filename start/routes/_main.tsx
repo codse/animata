@@ -6,16 +6,16 @@ import {
   ComponentPagerBar,
   SiteTopBar,
 } from "@/components/component-chrome";
-import { ExitIntent } from "@/components/exit-intent";
+import { DeferredExitIntent, DeferredSignupToast } from "@/components/deferred-prompts";
 import { LibraryNavigation } from "@/components/library-navigation";
 import { LibraryRoute } from "@/components/library-transitions";
-import { SignupToast } from "@/components/signup-toast";
 import { useFirstInteraction } from "@/hooks/use-first-interaction";
 import docsCss from "@/styles/docs.css?url";
 import libraryCss from "@/styles/library.css?url";
 import transitionsCss from "@/styles/library-transitions.css?url";
 import mdxCss from "@/styles/mdx.css?url";
 import { fetchStaticData, readsStaticData } from "../lib/static-data";
+import { loadStoryLoaders } from "../lib/story-preload";
 import { getShell, type ShellData } from "../server/shell";
 
 /** The library shell: sidebar, top bar and pager stay mounted while pages change under them. */
@@ -49,7 +49,7 @@ function useWarmComponentPages() {
     if (connection?.saveData) return;
     const componentPage = router.routesById["/_main/docs/$"];
     if (componentPage) Promise.resolve(router.loadRouteChunk(componentPage)).catch(() => {});
-    void import("@/lib/generated/published-loaders").catch(() => {});
+    loadStoryLoaders().catch(() => {});
   }, [ready, router]);
 }
 
@@ -74,9 +74,9 @@ function MainLayout() {
             </LibraryRoute>
             <ComponentPagerBar />
           </div>
-          <ExitIntent />
+          <DeferredExitIntent />
         </ComponentChromeProvider>
-        <SignupToast />
+        <DeferredSignupToast />
       </div>
     </CSPostHogProvider>
   );

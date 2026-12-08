@@ -7,10 +7,9 @@ import {
   ComponentPagerBar,
   SiteTopBar,
 } from "@/components/component-chrome";
-import { ExitIntent } from "@/components/exit-intent";
+import { DeferredExitIntent, DeferredSignupToast } from "@/components/deferred-prompts";
 import { LibraryNavigation } from "@/components/library-navigation";
 import { LibraryRoute } from "@/components/library-transitions";
-import { SignupToast } from "@/components/signup-toast";
 import { TailwindIndicator } from "@/components/tailwind-indicator";
 import { getComponentLibrary } from "@/lib/component-library";
 import { getLibraryCollections } from "@/lib/component-taxonomy";
@@ -47,9 +46,9 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
             <LibraryRoute>{children}</LibraryRoute>
             <ComponentPagerBar />
           </div>
-          <ExitIntent />
+          <DeferredExitIntent />
         </ComponentChromeProvider>
-        <SignupToast />
+        <DeferredSignupToast />
       </div>
       <TailwindIndicator />
     </CSPostHogProvider>

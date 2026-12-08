@@ -1,9 +1,9 @@
 "use client";
 
-import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { LibraryBrowseLink as Link } from "@/components/library-transitions";
+import * as DropdownMenu from "@/components/ui/lazy-dropdown-menu";
 import type { LibraryCollection } from "@/lib/component-taxonomy";
 
 /**

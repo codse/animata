@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { ComponentWorkbench } from "@/components/component-workbench";
 import { DocDemoLinks } from "@/components/doc-demo-links";
 import { DocsPager } from "@/components/pager";
@@ -7,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { DocSource } from "../../../lib/doc-source";
 import { MdxContent } from "../../../lib/mdx-run";
 import { fetchStaticData, readsStaticData } from "../../../lib/static-data";
+import { loadStoryLoaders, preloadDocStory } from "../../../lib/story-preload";
 import { type DocPageData, getDocPage } from "../../../server/docs";
 
 export const Route = createFileRoute("/_main/docs/$")({
@@ -14,12 +16,7 @@ export const Route = createFileRoute("/_main/docs/$")({
     const slug = params._splat ?? "";
     // In the browser, the demo's code loads alongside the page data instead of after it.
     // The loader map stays out of the entry bundle: it loads with the first component page.
-    const story =
-      typeof window === "undefined"
-        ? undefined
-        : import("@/lib/generated/published-loaders")
-            .then(({ publishedStoryLoaders }) => publishedStoryLoaders[slug]?.())
-            .catch(() => {});
+    const story = typeof window === "undefined" ? undefined : preloadDocStory(slug);
     const page = readsStaticData
       ? await fetchStaticData<DocPageData>("docs", slug)
       : await getDocPage({ data: slug });
@@ -39,6 +36,11 @@ export const Route = createFileRoute("/_main/docs/$")({
 
 function DocPage() {
   const page = Route.useLoaderData();
+  // The demo map is already in on a component page; holding it lets the next click start the
+  // next demo's code in the same task as its data.
+  useEffect(() => {
+    loadStoryLoaders().catch(() => {});
+  }, []);
   const { meta } = page;
 
   if (page.kind === "component") {

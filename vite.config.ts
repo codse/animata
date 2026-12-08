@@ -42,6 +42,42 @@ export const blogs = ${JSON.stringify(blogs)}.map(([t, s, d]) => entry("/blog", 
 }
 
 /** Every /demo/<group>/<item> page, read from the demo list without loading its components. */
+/**
+ * Writes /_data/preloads/docs.json: the files a docs page needs beyond the shell (its route code,
+ * the modules that code imports, and its CSS). The gallery prefetches them once the network is
+ * still, so the first click into a component downloads only that component.
+ */
+function docsRoutePreloads(): Plugin {
+  return {
+    name: "animata:docs-route-preloads",
+    applyToEnvironment: (environment) => environment.name === "client",
+    generateBundle(_options, bundle) {
+      const chunks = Object.values(bundle).filter((file) => file.type === "chunk");
+      const route = chunks.find((chunk) =>
+        /routes\/_main\/docs\/\$\.tsx\?tsr-split/.test(chunk.facadeModuleId ?? ""),
+      );
+      if (!route) return;
+      const byName = new Map(chunks.map((chunk) => [chunk.fileName, chunk]));
+      const entries = new Set(chunks.filter((chunk) => chunk.isEntry).map((c) => c.fileName));
+      const files = new Set<string>();
+      const visit = (name: string) => {
+        if (files.has(name) || entries.has(name)) return;
+        files.add(name);
+        const chunk = byName.get(name);
+        if (!chunk) return;
+        for (const css of chunk.viteMetadata?.importedCss ?? []) files.add(css);
+        for (const imported of chunk.imports) visit(imported);
+      };
+      visit(route.fileName);
+      this.emitFile({
+        type: "asset",
+        fileName: "_data/preloads/docs.json",
+        source: JSON.stringify([...files].map((file) => `/${file}`)),
+      });
+    },
+  };
+}
+
 function demoPagePaths() {
   const source = readFileSync("app/demo/demos.ts", "utf8");
   const paths: string[] = [];
@@ -115,5 +151,6 @@ export default defineConfig({
       })),
     }),
     viteReact(),
+    docsRoutePreloads(),
   ],
 });

@@ -1,6 +1,5 @@
 "use client";
 
-import * as Dialog from "@radix-ui/react-dialog";
 import {
   BookOpen,
   ChevronRight,
@@ -25,6 +24,7 @@ import { Icons } from "@/components/icons";
 import { LibraryBrowseLink as Link, useShellPathname } from "@/components/library-transitions";
 import { ModeToggle } from "@/components/mode-toggle";
 import { SidebarPreview } from "@/components/sidebar-preview";
+import * as Dialog from "@/components/ui/lazy-dialog";
 import { type SidebarLinkIcon, siteConfig } from "@/config/site";
 import { useMounted } from "@/hooks/use-mounted";
 import { brandLabelClassName } from "@/lib/brand-label";
@@ -435,7 +435,7 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
     </>
   );
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
+    <Dialog.Root open={open} onOpenChange={setOpen} eager={isMobile}>
       <header className="library-mobile-bar">
         <Link href="/" aria-label={`${siteConfig.title} home`} className="library-mobile-logo">
           <Icons.logo aria-hidden="true" />
