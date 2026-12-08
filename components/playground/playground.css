@@ -32,9 +32,53 @@
   padding: 0 16px 10px;
 }
 .playground-props-placeholder > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   height: var(--app-ui-data-row, 40px);
+  padding: 0 12px;
   border-radius: var(--app-ui-button-radius, 10px);
   background: hsl(var(--background));
+  color: hsl(var(--muted-foreground));
+  font-size: var(--app-ui-label-size, 13px);
+  white-space: nowrap;
+}
+/* A number's slider fill, as the panel draws it. */
+.playground-props-placeholder > span {
+  position: relative;
+  overflow: hidden;
+}
+.playground-props-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: rgb(255 255 255 / 0.11);
+}
+:root:not(.dark) .playground-props-fill {
+  background: hsl(var(--shade-strong));
+}
+.playground-props-label,
+.playground-props-value {
+  position: relative;
+}
+.playground-props-placeholder > [data-kind="number"][data-filled] .playground-props-value {
+  color: hsl(var(--foreground));
+  font-weight: 500;
+}
+.playground-props-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.playground-props-switch {
+  flex: none;
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: hsl(var(--muted-foreground) / 0.3);
+}
+.playground-props-switch[data-on] {
+  background: hsl(var(--foreground));
 }
 .playground-props:has(.dialkit-folder-inner > *) > .playground-props-placeholder {
   display: none;
@@ -87,4 +131,17 @@
 }
 .playground-dials :is(.dialkit-panel-header, .dialkit-panel-toolbar) {
   display: none;
+}
+.playground-props-placeholder > [data-kind="select"] .playground-props-value {
+  margin-left: auto;
+}
+.playground-props-placeholder > [data-kind="select"]::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: -4px 4px 0 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
 }

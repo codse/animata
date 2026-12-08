@@ -3,6 +3,7 @@
 import React, { Fragment } from "react";
 
 import { Icons } from "@/components/icons";
+import { numberRange } from "@/components/playground/dial-range";
 import { engageNow, useFirstInteraction } from "@/hooks/use-first-interaction";
 import { publishedStoryLoaders } from "@/lib/generated/published-loaders";
 import { storyPropCounts } from "@/lib/generated/story-props";
@@ -64,15 +65,77 @@ export function preloadStory(name: string) {
 // DialKit loads on component pages only; gallery tiles and MDX previews never pull it in.
 const StoryDials = React.lazy(() => import("@/components/playground/story-dials"));
 
-/** Holds a row for each prop until the props panel loads, laid out the way the panel lays them. */
-function PropsPlaceholder({ count }: { count: number }) {
+/** "targetValue" and "target-value" read as "Target Value", as the props panel labels them. */
+function propLabel(key: string) {
+  return key
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .split(/[\s_-]+/)
+    .filter(Boolean)
+    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+/**
+ * Holds a row for each prop until the props panel loads, laid out the way the panel lays them.
+ * Once the story is in, each row shows its prop's name and value, so the panel reads the same
+ * before and after its editor code arrives.
+ */
+function PropsPlaceholder({
+  count,
+  args,
+  argTypes,
+  keys,
+}: {
+  count: number;
+  args?: Record<string, unknown>;
+  argTypes?: Record<string, ArgType>;
+  keys?: string[];
+}) {
+  const rows = keys ?? Array.from({ length: count }, (_, row) => `row-${row}`);
   return (
     <div className="playground-props-placeholder" aria-hidden="true">
-      {Array.from({ length: count }, (_, row) => `row-${row}`).map((row) => (
-        <span key={row} />
-      ))}
+      {rows.map((key) => {
+        if (!keys) return <span key={key} />;
+        const value = args?.[key];
+        const options = argTypes?.[key]?.options;
+        let fill: number | undefined;
+        if (!options && typeof value === "number") {
+          const [min, max] = numberRange(value, argTypes?.[key]);
+          fill = max > min ? ((value - min) / (max - min)) * 100 : 0;
+        }
+        return (
+          <span
+            key={key}
+            data-kind={options ? "select" : typeof value}
+            data-filled={fill ? "" : undefined}
+          >
+            {fill !== undefined && (
+              <span className="playground-props-fill" style={{ width: `${fill}%` }} />
+            )}
+            <span className="playground-props-label">{propLabel(key)}</span>
+            {typeof value === "boolean" ? (
+              <span className="playground-props-switch" data-on={value || undefined} />
+            ) : typeof value === "string" || typeof value === "number" ? (
+              <span className="playground-props-value">
+                {options ? propLabel(String(value)) : String(value)}
+              </span>
+            ) : null}
+          </span>
+        );
+      })}
     </div>
   );
+}
+
+let storyDialsRequested = false;
+/** Starts the editor's code as soon as a pointer, touch or focus reaches the panel. */
+function loadStoryDials() {
+  engageNow();
+  if (storyDialsRequested) return;
+  storyDialsRequested = true;
+  import("@/components/playground/story-dials").catch(() => {
+    storyDialsRequested = false;
+  });
 }
 
 /** Props panel rows for a story id, known before its code loads (see build-story-props.js). */
@@ -493,8 +556,18 @@ export function StoryRenderer({
         // The placeholder rows hold the panel's height until DialKit draws its own. Pointing at the
         // panel loads the editor at once instead of after the page's quiet stretch.
         // biome-ignore lint/a11y/noStaticElementInteractions: a load hint, not an interaction.
-        <div className="playground-props" onPointerEnter={engageNow}>
-          <PropsPlaceholder count={keys.length} />
+        <div
+          className="playground-props"
+          onPointerEnter={loadStoryDials}
+          onTouchStart={loadStoryDials}
+          onFocus={loadStoryDials}
+        >
+          <PropsPlaceholder
+            count={keys.length}
+            args={storyData.initialArgs}
+            argTypes={storyData.argTypes}
+            keys={keys}
+          />
           {/* The editor's code waits for the first interaction; the rows hold its place. */}
           {interacted && (
             <React.Suspense fallback={null}>
