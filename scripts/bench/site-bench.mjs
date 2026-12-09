@@ -300,7 +300,8 @@ function summarize(runs) {
 
 async function measureLoad(browser, profile, url) {
   return withContext(browser, profile, async ({ page, traffic }) => {
-    await page.goto(ORIGIN + url, { waitUntil: "commit", timeout: 90000 });
+    const response = await page.goto(ORIGIN + url, { waitUntil: "commit", timeout: 90000 });
+    if (!response?.ok()) throw new Error(`${url}: HTTP ${response?.status()}`);
     await settle(page, 2500);
     // Scrolling or input would end LCP; none happens here, so the last entry is the final LCP.
     const m = await page.evaluate(() => {
@@ -337,7 +338,8 @@ async function measureLoad(browser, profile, url) {
 
 async function measureNav(browser, profile, from, to, mode) {
   return withContext(browser, profile, async ({ page, traffic, resetTraffic }) => {
-    await page.goto(ORIGIN + from, { waitUntil: "commit", timeout: 90000 });
+    const response = await page.goto(ORIGIN + from, { waitUntil: "commit", timeout: 90000 });
+    if (!response?.ok()) throw new Error(`${from}: HTTP ${response?.status()}`);
     await settle(page, 2000);
 
     const fromTitle = await page.locator("h1").first().textContent();
@@ -414,19 +416,23 @@ async function measureNav(browser, profile, from, to, mode) {
     const done = await page.evaluate(() => performance.now());
     await settle(page, 1500, 10000);
     const after = await page.evaluate(
-      ({ SIDEBAR, RAIL }) => ({
-        // null when the page had none to keep (phones show the menu only when opened).
-        sidebarKept: window.__shell.sidebar
-          ? window.__shell.sidebar === document.querySelector(SIDEBAR) &&
-            document.contains(window.__shell.sidebar)
-          : null,
-        railKept: window.__shell.rail
-          ? window.__shell.rail === document.querySelector(RAIL) &&
-            document.contains(window.__shell.rail)
-          : null,
-        longtask: window.__bench.longtasks.reduce((s, t) => s + t.duration, 0),
-        cls: window.__bench.cls,
-      }),
+      ({ SIDEBAR, RAIL }) =>
+        // A full reload (the in-place move failed and the page was loaded again) keeps nothing.
+        !window.__shell
+          ? { sidebarKept: false, railKept: false, reloaded: true }
+          : {
+              // null when the page had none to keep (phones show the menu only when opened).
+              sidebarKept: window.__shell.sidebar
+                ? window.__shell.sidebar === document.querySelector(SIDEBAR) &&
+                  document.contains(window.__shell.sidebar)
+                : null,
+              railKept: window.__shell.rail
+                ? window.__shell.rail === document.querySelector(RAIL) &&
+                  document.contains(window.__shell.rail)
+                : null,
+              longtask: window.__bench.longtasks.reduce((s, t) => s + t.duration, 0),
+              cls: window.__bench.cls,
+            },
       { SIDEBAR, RAIL },
     );
     const result = {
@@ -436,6 +442,7 @@ async function measureNav(browser, profile, from, to, mode) {
       kb: traffic.bytes / 1024,
       sidebarKept: after.sidebarKept,
       railKept: after.railKept,
+      reloaded: after.reloaded ?? false,
     };
     return result;
   });
@@ -446,7 +453,8 @@ async function measureNav(browser, profile, from, to, mode) {
 
 async function measureTab(browser, profile, url) {
   return withContext(browser, profile, async ({ page }) => {
-    await page.goto(ORIGIN + url, { waitUntil: "commit", timeout: 90000 });
+    const response = await page.goto(ORIGIN + url, { waitUntil: "commit", timeout: 90000 });
+    if (!response?.ok()) throw new Error(`${url}: HTTP ${response?.status()}`);
     await settle(page, 2000);
     await page.evaluate(() => {
       window.__bench.events = [];

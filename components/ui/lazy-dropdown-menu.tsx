@@ -13,6 +13,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useMemo,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -67,11 +68,12 @@ export function Root({ children, ...props }: ComponentProps<typeof Radix.Root>) 
   const ready = useFirstInteraction();
   const id = useId();
   const [pendingOpen, setPendingOpen] = useState(false);
+  const trigger = useMemo(() => ({ id, opening: pendingOpen }), [id, pendingOpen]);
   useEffect(() => {
     if (ready) load();
   }, [ready]);
   return (
-    <TriggerContext.Provider value={{ id, opening: pendingOpen }}>
+    <TriggerContext.Provider value={trigger}>
       {module ? (
         <module.Root defaultOpen={pendingOpen || props.defaultOpen} {...props}>
           {children}
