@@ -32,9 +32,11 @@ export function SidebarPreview({ navigation }: { navigation: HTMLElement | null 
   useEffect(() => {
     if (!navigation || !window.matchMedia("(any-hover: hover)").matches) return;
     let cancelled = false;
-    import("@/lib/preview-media").then((module) => {
-      if (!cancelled) setPreviews(module);
-    });
+    import("@/lib/preview-media")
+      .then((module) => {
+        if (!cancelled) setPreviews(module);
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
