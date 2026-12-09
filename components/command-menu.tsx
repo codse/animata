@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import type { ComponentPropsWithoutRef } from "react";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
+import { useFirstInteraction } from "@/hooks/use-first-interaction";
 import { cn } from "@/lib/utils";
 
 const loadPalette = () => import("@/components/command-palette");
@@ -18,15 +19,18 @@ export function CommandMenu(props: ComponentPropsWithoutRef<typeof Button>) {
   const [open, setOpen] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
 
-  // Load the palette while the page is idle, so even the first Cmd+K opens at full size.
+  // Load the palette once the reader engages and the page is idle, so even the first Cmd+K
+  // opens at full size without weighing on the first load.
+  const interacted = useFirstInteraction();
   React.useEffect(() => {
+    if (!interacted) return;
     if (typeof window.requestIdleCallback === "function") {
       const id = window.requestIdleCallback(warm, { timeout: 3000 });
       return () => window.cancelIdleCallback(id);
     }
     const id = window.setTimeout(warm, 1500);
     return () => window.clearTimeout(id);
-  }, []);
+  }, [interacted]);
 
   React.useEffect(() => {
     const down = (e: KeyboardEvent) => {

@@ -11,6 +11,8 @@ import {
   useSyncExternalStore,
 } from "react";
 import { galleryFilterActions } from "@/components/gallery-filters";
+import { useFirstInteraction } from "@/hooks/use-first-interaction";
+import { componentCategories } from "@/lib/component-taxonomy";
 import { preloadPage } from "@/lib/preload-page";
 
 /**
@@ -213,15 +215,22 @@ export function useSlidingPill(selection: string | undefined) {
   return ref;
 }
 
+const COMPONENT_PATH = new RegExp(
+  `^/docs/(${Object.keys(componentCategories).join("|")})/[^/]+/?$`,
+);
+const isComponentPath = (pathname: string) => COMPONENT_PATH.test(pathname);
+
 /**
  * Keyed by path: each page mounts fresh and replaces the last one in a single frame. Once the
- * page is idle, the hub pages load ahead (data and code), so moving to them doesn't wait on the
+ * reader engages and the page is idle, the hub pages load ahead (data and code), so moving to them doesn't wait on the
  * network.
  */
 export function LibraryRoute({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const interacted = useFirstInteraction();
   useEffect(() => {
+    if (!interacted) return;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
       .connection;
     if (connection?.saveData) return;
@@ -232,9 +241,15 @@ export function LibraryRoute({ children }: { children: ReactNode }) {
       for (const path of HUB_PATHS) router.prefetch(path);
     });
     return () => cancel(handle);
-  }, [router]);
+  }, [interacted, router]);
   // Moving between demos keeps one frame, so the demo frame is never torn down and reloaded.
-  const key = pathname.startsWith("/demos/") ? "/demos" : pathname;
+  // Component pages share one too: their frame and sponsor rail stay, and only the page inside
+  // (keyed by component in ComponentWorkbench) is replaced.
+  const key = pathname.startsWith("/demos/")
+    ? "/demos"
+    : isComponentPath(pathname)
+      ? "/docs/component"
+      : pathname;
   // The route committed (also between demos, which keep one frame): the shell follows it again.
   // biome-ignore lint/correctness/useExhaustiveDependencies: Runs on each committed route.
   useLayoutEffect(() => {

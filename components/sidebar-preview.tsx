@@ -2,11 +2,13 @@
 
 import "./sidebar-preview.css";
 
-import { useReducedMotion } from "motion/react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { getPreviewMedia, type PreviewTheme } from "@/lib/preview-media";
+import { usePrefersReducedMotion as useReducedMotion } from "@/hooks/use-prefers-reduced-motion";
+import type { PreviewTheme } from "@/lib/preview-media";
+
+type PreviewMediaModule = typeof import("@/lib/preview-media");
 
 const WIDTH = 240;
 const HEIGHT = 192; // The recordings' 5:4 frame.
@@ -25,9 +27,33 @@ export function SidebarPreview({ navigation }: { navigation: HTMLElement | null 
   const reduceMotion = useReducedMotion();
   const { resolvedTheme } = useTheme();
   const theme: PreviewTheme = resolvedTheme === "dark" ? "dark" : "light";
-
+  // The recordings' list loads only where a mouse or pen can hover the sidebar.
+  const [previews, setPreviews] = useState<PreviewMediaModule>();
   useEffect(() => {
     if (!navigation) return;
+    let cancelled = false;
+    // A mouse plugged in later (a tablet with a keyboard case) starts the load then.
+    const hover = window.matchMedia("(any-hover: hover)");
+    const load = () => {
+      if (!hover.matches) return;
+      hover.removeEventListener("change", load);
+      import("@/lib/preview-media")
+        .then((module) => {
+          if (!cancelled) setPreviews(module);
+        })
+        .catch(() => {});
+    };
+    hover.addEventListener("change", load);
+    load();
+    return () => {
+      cancelled = true;
+      hover.removeEventListener("change", load);
+    };
+  }, [navigation]);
+
+  useEffect(() => {
+    if (!navigation || !previews) return;
+    const { getPreviewMedia } = previews;
     const hide = () => setShown(null);
     const over = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
@@ -61,9 +87,9 @@ export function SidebarPreview({ navigation }: { navigation: HTMLElement | null 
       navigation.removeEventListener("scroll", hide);
       window.removeEventListener("blur", hide);
     };
-  }, [navigation]);
+  }, [navigation, previews]);
 
-  const media = shown && getPreviewMedia(shown.story);
+  const media = shown && previews?.getPreviewMedia(shown.story);
   if (!shown || !media) return null;
   return createPortal(
     <div

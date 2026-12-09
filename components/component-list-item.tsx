@@ -1,12 +1,12 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
-import { useInView } from "motion/react";
 import Link from "next/link";
 import type React from "react";
 import { lazy, Suspense, useRef, useState } from "react";
 import { CopyButton } from "@/components/copy-button";
 import { ReloadButton } from "@/components/reload-button";
+import { useInView } from "@/hooks/use-in-view";
 import { cn } from "@/lib/utils";
 
 const extractName = (nameLike?: string) => {

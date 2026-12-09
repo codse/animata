@@ -1,22 +1,30 @@
 "use client";
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import {
-  type MotionValue,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-} from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { LibraryLink as Link } from "@/components/library-transitions";
 
 type PagerItem = { title: string; href: string };
 
 // Proximity scale: base + intensity * (1 - distance / limit)^2, measured in pixels from the pointer
-// so it flows between lines. Each line follows its target through its own spring.
+// so it flows between lines. Each line eases to its target through a short CSS transition.
 const LINE = { intensity: 1.7, limit: 48, rest: 1, current: 1.8 };
-const SPRING = { stiffness: 600, damping: 45 };
+
+/** Sets every line's height from the pointer's x position; NaN puts them back at rest. */
+function scaleLines(container: HTMLElement, x: number) {
+  for (const line of container.querySelectorAll<HTMLElement>(".pager-line")) {
+    if (!Number.isFinite(x)) {
+      line.style.removeProperty("--line-scale");
+      continue;
+    }
+    const rest = line.dataset.current === undefined ? LINE.rest : LINE.current;
+    const bounds = line.getBoundingClientRect();
+    const distance = Math.abs(x - (bounds.left + bounds.width / 2));
+    const near = Math.max(0, 1 - distance / LINE.limit);
+    const target = Math.max(rest, LINE.rest + LINE.intensity * near * near);
+    line.style.setProperty("--line-scale", String(target));
+  }
+}
 
 /** Typing, an editor, or a live demo keeps its keys: [ and ] page only from the page itself. */
 function ownsKeys(target: EventTarget | null) {
@@ -40,48 +48,21 @@ function pagerKey(event: KeyboardEvent) {
 function ScrubberLine({
   item,
   current,
-  pointerX,
   onHover,
 }: {
   item: PagerItem;
   current: boolean;
-  pointerX: MotionValue<number>;
   onHover: (element: HTMLElement) => void;
 }) {
-  const ref = useRef<HTMLAnchorElement>(null);
-  const reduceMotion = useReducedMotion();
-  const rest = current ? LINE.current : LINE.rest;
-  const scaleY = useSpring(rest, SPRING);
-
-  useEffect(() => {
-    const update = (x: number) => {
-      const element = ref.current;
-      let target = rest;
-      if (element && Number.isFinite(x)) {
-        const bounds = element.getBoundingClientRect();
-        const distance = Math.abs(x - (bounds.left + bounds.width / 2));
-        if (distance < LINE.limit) {
-          const near = 1 - distance / LINE.limit;
-          target = Math.max(rest, LINE.rest + LINE.intensity * near * near);
-        }
-      }
-      if (reduceMotion) scaleY.jump(target);
-      else scaleY.set(target);
-    };
-    update(pointerX.get());
-    return pointerX.on("change", update);
-  }, [pointerX, rest, reduceMotion, scaleY]);
-
   return (
     <Link
-      ref={ref}
       href={item.href}
       tabIndex={-1}
       className="pager-line"
       data-current={current || undefined}
       onPointerEnter={(event) => onHover(event.currentTarget)}
     >
-      <motion.span style={{ scaleY }} />
+      <span />
     </Link>
   );
 }
@@ -103,7 +84,6 @@ export function ComponentPager({
 }) {
   const previousRef = useRef<HTMLAnchorElement>(null);
   const nextRef = useRef<HTMLAnchorElement>(null);
-  const pointerX = useMotionValue(Number.NEGATIVE_INFINITY);
   const [hint, setHint] = useState<{ title: string; left: number }>();
 
   useEffect(() => {
@@ -163,9 +143,9 @@ export function ComponentPager({
         )}
         <div
           className="pager-lines"
-          onPointerMove={(event) => pointerX.set(event.clientX)}
-          onPointerLeave={() => {
-            pointerX.set(Number.NEGATIVE_INFINITY);
+          onPointerMove={(event) => scaleLines(event.currentTarget, event.clientX)}
+          onPointerLeave={(event) => {
+            scaleLines(event.currentTarget, Number.NaN);
             setHint(undefined);
           }}
         >
@@ -174,7 +154,6 @@ export function ComponentPager({
               key={item.href}
               item={item}
               current={item.href === currentHref}
-              pointerX={pointerX}
               onHover={(element) =>
                 setHint({ title: item.title, left: element.offsetLeft + element.offsetWidth / 2 })
               }

@@ -1,10 +1,11 @@
 "use client";
 
-import { useInView, useReducedMotion } from "motion/react";
 import { useTheme } from "next-themes";
 import { Component, memo, type ReactNode, useEffect, useRef, useState } from "react";
 import { preloadStory, StoryRenderer } from "@/components/component-preview";
 import { LibraryLink } from "@/components/library-transitions";
+import { useInView } from "@/hooks/use-in-view";
+import { usePrefersReducedMotion as useReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import type { LibraryComponent } from "@/lib/component-library";
 import { getPreviewFraming, type PreviewFraming } from "@/lib/component-preview-layout";
 import { getPreviewMedia, type PreviewTheme } from "@/lib/preview-media";

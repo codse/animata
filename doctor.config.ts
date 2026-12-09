@@ -43,6 +43,11 @@ export default defineConfig({
         rules: ["react-doctor/anchor-has-content"],
       },
       {
+        // Runs the site's own MDX, compiled at build time and served from the same origin.
+        files: ["start/lib/mdx-run.tsx"],
+        rules: ["react-doctor/no-eval"],
+      },
+      {
         files: ["components/component-preview.tsx", "components/dynamic-animata.tsx"],
         rules: ["react-doctor/no-dynamic-import-path"],
       },

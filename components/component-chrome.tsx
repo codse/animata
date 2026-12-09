@@ -10,6 +10,7 @@ import { GallerySort } from "@/components/gallery-sort";
 import { GitHubStarLink } from "@/components/github-star-link";
 import { LibraryLink as Link, useShellPathname } from "@/components/library-transitions";
 import { siteConfig } from "@/config/site";
+import { useFirstInteraction } from "@/hooks/use-first-interaction";
 import type { LibraryCollection } from "@/lib/component-taxonomy";
 import { preloadPage } from "@/lib/preload-page";
 
@@ -243,10 +244,21 @@ export function ComponentPagerBar() {
   const router = useRouter();
   const previousHref = item ? items[index - 1]?.href : undefined;
   const nextHref = item ? items[index + 1]?.href : undefined;
-  // Back and Next are the likeliest next pages; fetch them now so paging is instant.
+  // Back and Next are the likeliest next pages; fetch them once the reader engages and the
+  // browser is idle, so they never compete with the page being opened.
+  const interacted = useFirstInteraction();
   useEffect(() => {
-    for (const href of [nextHref, previousHref]) if (href) preloadPage(router, href);
-  }, [router, nextHref, previousHref]);
+    if (!interacted) return;
+    const preload = () => {
+      for (const href of [nextHref, previousHref]) if (href) preloadPage(router, href);
+    };
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(preload, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(preload, 1000);
+    return () => clearTimeout(id);
+  }, [interacted, router, nextHref, previousHref]);
   if (!item) return null;
   const pick = (entry?: ChromeItem) => entry && { title: entry.title, href: entry.href };
   return (

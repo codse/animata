@@ -1,0 +1,44 @@
+/*
+ * Faces and classes for the fonts that demos ask next/font/google for, self-hosted from
+ * @fontsource. A face downloads only when a page uses it. Class names come from the shim:
+ * nf-<font> sets the family, nf-<font>--<variable> sets that CSS variable to it.
+ */
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/space-grotesk/index.css";
+@import "@fontsource-variable/bricolage-grotesque/index.css";
+@import "@fontsource-variable/geist-mono/index.css";
+@import "@fontsource/syne/latin-800.css";
+
+.nf-inter {
+  font-family: "Inter Variable", sans-serif;
+}
+.nf-inter--font-sans {
+  --font-sans: "Inter Variable", sans-serif;
+}
+.nf-inter--font-demo-notes-sans {
+  --font-demo-notes-sans: "Inter Variable", sans-serif;
+}
+.nf-space-grotesk {
+  font-family: "Space Grotesk Variable", sans-serif;
+}
+.nf-space-grotesk--font-display {
+  --font-display: "Space Grotesk Variable", sans-serif;
+}
+.nf-bricolage-grotesque {
+  font-family: "Bricolage Grotesque Variable", sans-serif;
+}
+.nf-bricolage-grotesque--font-sans {
+  --font-sans: "Bricolage Grotesque Variable", sans-serif;
+}
+.nf-geist-mono {
+  font-family: "Geist Mono Variable", monospace;
+}
+.nf-geist-mono--font-mono {
+  --font-mono: "Geist Mono Variable", monospace;
+}
+.nf-ibm-plex-sans {
+  font-family: "IBM Plex Sans", sans-serif;
+}
+.nf-ibm-plex-sans--font-sans {
+  --font-sans: "IBM Plex Sans", sans-serif;
+}

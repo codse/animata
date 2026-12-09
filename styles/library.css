@@ -1939,6 +1939,12 @@ html[data-browse-query] .collection {
 }
 .workbench-panel-slide {
   overflow: clip;
+  transition: height var(--page-slide-dur) var(--page-slide-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .workbench-panel-slide {
+    transition: none;
+  }
 }
 .workbench-panel-slide[data-input="keyboard"] {
   --page-slide-dur: 0ms;
@@ -2116,6 +2122,46 @@ html[data-browse-query] .collection {
   background: #00000038;
   backdrop-filter: blur(3px);
   z-index: var(--layer-scrim);
+  animation: drawer-fade-in 0.25s ease-out;
+}
+.library-navigation-scrim[data-state="closed"] {
+  animation: drawer-fade-out 0.15s ease-in forwards;
+}
+.library-sidebar-mobile[data-state="open"] {
+  animation: drawer-slide-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.library-sidebar-mobile[data-state="closed"] {
+  animation: drawer-slide-out 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes drawer-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes drawer-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes drawer-slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes drawer-slide-out {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .library-navigation-scrim[data-state="open"],
+  .library-sidebar-mobile[data-state="open"] {
+    animation: drawer-fade-in 0.12s ease-out;
+  }
+  .library-navigation-scrim[data-state="closed"],
+  .library-sidebar-mobile[data-state="closed"] {
+    animation: drawer-fade-out 0.01s forwards;
+  }
 }
 .library-sidebar-mobile {
   display: flex;
@@ -2308,11 +2354,24 @@ html[data-browse-query] .collection {
   width: 8px;
   height: 100%;
 }
+.pager-line {
+  --line-scale: 1;
+}
+.pager-line[data-current] {
+  --line-scale: 1.8;
+}
 .pager-line > span {
   width: 1px;
   height: 10px;
   background: hsl(var(--muted-foreground) / 0.5);
+  transform: scaleY(var(--line-scale));
   transform-origin: 50% 100%;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pager-line > span {
+    transition: none;
+  }
 }
 .pager-line[data-current] > span {
   background: hsl(var(--foreground));

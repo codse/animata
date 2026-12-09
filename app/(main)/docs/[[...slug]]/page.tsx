@@ -141,7 +141,6 @@ export default async function DocPage({ params }: DocPageProps) {
       <>
         <DocJsonLd doc={doc} />
         <ComponentWorkbench
-          key={doc.slug}
           title={doc.title}
           description={doc.description}
           story={component.story}

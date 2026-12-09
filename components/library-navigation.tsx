@@ -1,6 +1,5 @@
 "use client";
 
-import * as Dialog from "@radix-ui/react-dialog";
 import {
   BookOpen,
   ChevronRight,
@@ -15,7 +14,6 @@ import {
   Wrench,
   X,
 } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { DEMO_GROUPS, libraryDemoHref } from "@/app/demo/demos";
@@ -26,6 +24,7 @@ import { Icons } from "@/components/icons";
 import { LibraryBrowseLink as Link, useShellPathname } from "@/components/library-transitions";
 import { ModeToggle } from "@/components/mode-toggle";
 import { SidebarPreview } from "@/components/sidebar-preview";
+import * as Dialog from "@/components/ui/lazy-dialog";
 import { type SidebarLinkIcon, siteConfig } from "@/config/site";
 import { useMounted } from "@/hooks/use-mounted";
 import { brandLabelClassName } from "@/lib/brand-label";
@@ -191,7 +190,6 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
   const activeSection =
     documentSection?.slug ?? legacyView?.section ?? (browsePage ? sectionQuery : "");
   const isMobile = useSyncExternalStore(subscribeToViewport, getMobileSnapshot, getServerSnapshot);
-  const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const collapsed = useSidebarCollapsed();
   // A category opens while it holds the page or is selected; a chevron click overrides that.
@@ -437,17 +435,37 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
     </>
   );
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <header className="library-mobile-bar">
-        <Link href="/" aria-label={`${siteConfig.title} home`} className="library-mobile-logo">
-          <Icons.logo aria-hidden="true" />
-        </Link>
-        <Dialog.Trigger asChild>
-          <button type="button" aria-label="Open navigation">
-            <Menu size={20} />
-          </button>
-        </Dialog.Trigger>
-      </header>
+    <>
+      {/* Only the phone bar and drawer sit inside the dialog: its root changes when the dialog code
+          arrives, which remounts what is inside, so the desktop sidebar (and an open search) stay
+          outside. */}
+      <Dialog.Root open={open} onOpenChange={setOpen} eager={isMobile}>
+        <header className="library-mobile-bar">
+          <Link href="/" aria-label={`${siteConfig.title} home`} className="library-mobile-logo">
+            <Icons.logo aria-hidden="true" />
+          </Link>
+          <Dialog.Trigger asChild>
+            <button type="button" aria-label="Open navigation">
+              <Menu size={20} />
+            </button>
+          </Dialog.Trigger>
+        </header>
+        {/* Radix keeps the drawer mounted until its CSS exit animation ends. */}
+        {isMobile && (
+          <Dialog.Portal>
+            <Dialog.Overlay className="library-navigation-scrim" />
+            <Dialog.Content asChild aria-describedby={undefined}>
+              <aside
+                id="library-navigation"
+                className="library-shell library-sidebar library-sidebar-mobile"
+              >
+                <Dialog.Title className="sr-only">Component library navigation</Dialog.Title>
+                {navigation}
+              </aside>
+            </Dialog.Content>
+          </Dialog.Portal>
+        )}
+      </Dialog.Root>
       {/* Desktop only: phones use the menu bar and drawer, and a second search menu on the home
           page would also answer the shortcut there. */}
       {!isMobile &&
@@ -465,40 +483,6 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
             />
           </aside>
         ))}
-      <AnimatePresence>
-        {open && isMobile && (
-          <Dialog.Portal forceMount>
-            <Dialog.Overlay forceMount asChild>
-              <motion.div
-                className="library-navigation-scrim"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, transition: { duration: reduceMotion ? 0 : 0.15 } }}
-                transition={{ duration: reduceMotion ? 0 : 0.25 }}
-              />
-            </Dialog.Overlay>
-            <Dialog.Content forceMount asChild aria-describedby={undefined}>
-              <motion.aside
-                id="library-navigation"
-                className="library-shell library-sidebar library-sidebar-mobile"
-                initial={{ x: reduceMotion ? 0 : "-100%", opacity: reduceMotion ? 0 : 1 }}
-                animate={{ x: 0, opacity: 1 }}
-                exit={{
-                  x: reduceMotion ? 0 : "-100%",
-                  opacity: reduceMotion ? 0 : 1,
-                  transition: { duration: reduceMotion ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] },
-                }}
-                transition={
-                  reduceMotion ? { duration: 0.12 } : { type: "spring", bounce: 0, duration: 0.32 }
-                }
-              >
-                <Dialog.Title className="sr-only">Component library navigation</Dialog.Title>
-                {navigation}
-              </motion.aside>
-            </Dialog.Content>
-          </Dialog.Portal>
-        )}
-      </AnimatePresence>
-    </Dialog.Root>
+    </>
   );
 }

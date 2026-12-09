@@ -20,10 +20,11 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { PreviewFrame } from "@/components/preview-frame";
 import { SCENES } from "@/components/stage-scenes";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useFirstInteraction } from "@/hooks/use-first-interaction";
 import type { PreviewScene } from "@/lib/preview-scenes";
 import { cn } from "@/lib/utils";
 import "./component-stage.css";
@@ -186,8 +187,51 @@ function ResizeHandle({
   );
 }
 
+type TooltipModule = typeof import("@/components/ui/tooltip");
+let tooltips: TooltipModule | undefined;
+let tooltipsRequested = false;
+const tooltipListeners = new Set<() => void>();
+let refocus: { controls: number; index: number } | null = null;
+
+/** Loads the tooltip code the first time a pointer or focus reaches the controls. */
+function loadTooltips() {
+  if (tooltipsRequested) return;
+  tooltipsRequested = true;
+  import("@/components/ui/tooltip")
+    .then((module) => {
+      // Wrapping the controls in tooltips mounts them anew, so a focused control is focused again.
+      const active = document.activeElement;
+      const controls = active?.closest(".stage-controls");
+      refocus = controls
+        ? {
+            controls: [...document.querySelectorAll(".stage-controls")].indexOf(controls),
+            index: [...controls.querySelectorAll("button")].indexOf(active as never),
+          }
+        : null;
+      tooltips = module;
+      for (const listener of tooltipListeners) listener();
+    })
+    .catch(() => {
+      tooltipsRequested = false;
+    });
+}
+
+function useTooltips() {
+  return useSyncExternalStore(
+    (listener) => {
+      tooltipListeners.add(listener);
+      return () => tooltipListeners.delete(listener);
+    },
+    () => tooltips,
+    () => undefined,
+  );
+}
+
 /** Icon buttons say what they do on hover and focus, below the button. */
 function Tip({ label, children }: { label: string; children: ReactNode }) {
+  const module = useTooltips();
+  if (!module) return children;
+  const { Tooltip, TooltipContent, TooltipTrigger } = module;
   return (
     <Tooltip>
       <TooltipTrigger asChild>{children}</TooltipTrigger>
@@ -196,6 +240,27 @@ function Tip({ label, children }: { label: string; children: ReactNode }) {
       </TooltipContent>
     </Tooltip>
   );
+}
+
+/** The controls' tooltip provider, once the tooltip code is in; until then the bare controls. */
+function TipProvider({ children }: { children: ReactNode }) {
+  const module = useTooltips();
+  const ready = useFirstInteraction();
+  useEffect(() => {
+    if (ready) loadTooltips();
+  }, [ready]);
+  useLayoutEffect(() => {
+    if (!module || !refocus) return;
+    const { controls, index } = refocus;
+    refocus = null;
+    if (document.activeElement !== document.body || index < 0) return;
+    document
+      .querySelectorAll(".stage-controls")
+      [controls]?.querySelectorAll("button")
+      [index]?.focus({ preventScroll: true });
+  }, [module]);
+  if (!module) return children;
+  return <module.TooltipProvider delayDuration={300}>{children}</module.TooltipProvider>;
 }
 
 function CopyCodeButton({
@@ -398,8 +463,9 @@ export function ComponentStage({
       >
         {/* The controls sit on the tray above the preview, like the props below it: the view on the
           left, what you do with it on the right. */}
-        <TooltipProvider delayDuration={300}>
-          <div className="stage-controls">
+        <TipProvider>
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: a load hint for the tooltips. */}
+          <div className="stage-controls" onPointerEnter={loadTooltips} onFocus={loadTooltips}>
             <div className="stage-controls-group stage-controls-address">
               {responsive && (
                 <div className="stage-view stage-widths" role="group" aria-label="Window width">
@@ -502,7 +568,7 @@ export function ComponentStage({
               </Tip>
             </div>
           </div>
-        </TooltipProvider>
+        </TipProvider>
         <div className="stage-area">
           <div
             className="stage-canvas"

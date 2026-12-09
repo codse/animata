@@ -6,20 +6,9 @@ import { useEffect, useMemo, useRef } from "react";
 import "dialkit/styles.css";
 import "./playground.css";
 
-export type StoryArgType = {
-  table?: { disable?: boolean };
-  control?: unknown;
-  options?: string[];
-};
+import { type Control, numberRange, readControl, type StoryArgType } from "./dial-range";
 
-type Control = { type?: string; min?: number; max?: number; step?: number };
-
-function readControl(argType?: StoryArgType): Control {
-  const control = argType?.control;
-  if (typeof control === "string") return { type: control };
-  if (control && typeof control === "object") return control as Control;
-  return {};
-}
+export type { StoryArgType };
 
 const COLOR_NAME = /(colou?r|accent|fill|stroke|tint)$/i;
 const COLOR_VALUE = /^(#[0-9a-f]{3,8}|(rgba?|hsla?|oklch|oklab|lab|lch|color)\()/i;
@@ -38,17 +27,6 @@ function toHex(color: string) {
   context.fillStyle = "#000001";
   context.fillStyle = color;
   return context.fillStyle === "#000001" ? color : context.fillStyle;
-}
-
-/** A range that fits the default when the story does not declare one. */
-function inferRange(value: number): [number, number, number] {
-  if (Number.isInteger(value)) {
-    const max = Math.max(10, Math.abs(value) * 4);
-    return [Math.min(0, value * 4), max, 1];
-  }
-  if (value > 0 && value <= 1) return [0, 1, 0.01];
-  const max = Math.max(1, Math.abs(value) * 4);
-  return [Math.min(0, value * 4), max, max <= 10 ? 0.05 : 0.5];
 }
 
 /** Maps story args to DialKit controls. Args DialKit cannot edit stay out of the panel. */
@@ -71,11 +49,8 @@ export function toDialConfig(
     } else if (typeof value === "boolean") {
       config[key] = value;
     } else if (typeof value === "number") {
-      const [min, max, step] =
-        control.min !== undefined && control.max !== undefined
-          ? [control.min, control.max, control.step ?? (Number.isInteger(value) ? 1 : 0.01)]
-          : inferRange(value);
-      config[key] = [value, Math.min(min, value), Math.max(max, value), step];
+      const [min, max, step] = numberRange(value, argType);
+      config[key] = [value, min, max, step];
     } else if (typeof value === "string") {
       // A declared color gets the picker even when the story uses a name such as "purple".
       config[key] = isColor(key, value, control) ? { type: "color", default: toHex(value) } : value;
