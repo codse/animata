@@ -83,7 +83,7 @@ export default function LiveScore({ className }: { className?: string }) {
   });
 
   useEffect(() => {
-    let timer: NodeJS.Timeout;
+    let timer: ReturnType<typeof setTimeout>;
 
     const updateScore = () => {
       const now = new Date();

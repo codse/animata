@@ -95,7 +95,7 @@ export function DemoOnboardingModal() {
             <button
               type="button"
               onClick={dismiss}
-              className="inline-flex h-10 w-full touch-manipulation items-center justify-center rounded-full bg-[hsl(var(--accent))] text-[14px] font-semibold text-white transition-opacity hover:opacity-90"
+              className="inline-flex h-10 w-full touch-manipulation items-center justify-center rounded-full bg-[hsl(var(--accent))] text-[14px] font-semibold text-[hsl(var(--accent-foreground))] transition-opacity hover:opacity-90"
             >
               Got it
             </button>

@@ -137,7 +137,7 @@ export default function OpenSourceSection() {
       <div className="flex flex-col items-center gap-3 px-6 pb-10 sm:pb-12">
         <GitHubStarLink
           source="open_source"
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-[hsl(var(--accent))] px-8 py-3.5 text-[15px] font-semibold text-white transition-opacity hover:opacity-90"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-[hsl(var(--accent))] px-8 py-3.5 text-[15px] font-semibold text-[hsl(var(--accent-foreground))] transition-opacity hover:opacity-90"
         />
         <a
           href="#join"

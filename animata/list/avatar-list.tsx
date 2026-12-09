@@ -77,6 +77,8 @@ export default function AvatarList({
             <img
               src={item.image}
               alt={item.name}
+              loading="lazy"
+              decoding="async"
               className={cn("rounded-full object-cover", sizes[size] ?? sizes.md)}
             />
           </div>

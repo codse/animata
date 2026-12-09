@@ -73,6 +73,9 @@ Battery, Calendar Event, Delivery Card, Alarm Clock, Reminder Widget, and Storag
 
 ## Fixes
 
+- **Card Spread** builds in any Tailwind v4 project set up for shadcn. Its stylesheet referenced a file that only exists on this site, so the installed component failed to build.
+- **Sibling Focus Nav** works in Next.js server components, where it failed to build.
+- **Split Text**, **GitHub Card - Skew**, **Live score**, and **Clock With Photo** typecheck in Vite apps, which don't load Node.js types.
 - **Counter** digits use tabular figures, so the number keeps a steady width while it counts.
 - **Ticker** digits land on the right number inside scaled containers.
 - **AI Button** hover stars spawn around the button again.

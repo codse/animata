@@ -12,7 +12,7 @@ export default function SplitText({
   className?: string;
 }) {
   const [activeIndex, setIndex] = useState<number>();
-  const timer = useRef<NodeJS.Timeout>(undefined);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const letterClassName =
     "inline h-1/2 select-none overflow-y-hidden leading-none transition-transform duration-300 ease-out whitespace-pre";

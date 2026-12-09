@@ -4,7 +4,8 @@ import path from "node:path";
 /**
  * Components install into any React app: Next.js, TanStack Start, Vite or React Router.
  * Fails the build when a component imports from Next.js, or uses client-only React without
- * "use client" (Next.js needs it; other frameworks ignore it).
+ * "use client" (Next.js needs it; other frameworks ignore it). Also fails on Node-only types
+ * (Vite apps don't load them) and on CSS that pulls in this site's own stylesheets.
  */
 const ROOT = path.resolve("animata");
 
@@ -14,6 +15,8 @@ const CLIENT_ONLY = [
   /\son[A-Z]\w*=\{/,
   /from\s+["']motion(?:\/react)?["']/,
 ];
+/** Context can't be created on the server, so any module that creates one needs "use client". */
+const CREATE_CONTEXT = /\bcreateContext\s*[(<]/;
 
 /** True when "use client" opens the file, after any leading comments. */
 function hasUseClient(source) {
@@ -31,11 +34,17 @@ function hasUseClient(source) {
   }
 }
 
-function walk(dir) {
+/** `@reference` / `@import` of anything but Tailwind itself only resolves inside this repo. */
+const SITE_CSS_IMPORT =
+  /@(?:reference|import)\s+(?:url\(\s*["']?|["'])(?!tailwindcss["')\s])([^"')\s]+)/;
+/** Site-only tiles for /components; never published to the registry. */
+const SITE_ONLY_DIRS = [path.join(ROOT, "skeleton")];
+
+function walk(dir, pattern = /\.(tsx|ts|jsx|js)$/) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) return walk(full);
-    if (!/\.(tsx|ts|jsx|js)$/.test(entry.name)) return [];
+    if (entry.isDirectory()) return walk(full, pattern);
+    if (!pattern.test(entry.name)) return [];
     if (/\.stories\.[jt]sx?$/.test(entry.name)) return [];
     return [full];
   });
@@ -48,13 +57,30 @@ for (const file of walk(ROOT)) {
   if (NEXT_IMPORT.test(source)) {
     problems.push(`${rel}: imports from Next.js. Use plain React and HTML so it works in any app.`);
   }
-  if (/\.[jt]sx$/.test(file) && !hasUseClient(source)) {
+  if (/\bNodeJS\./.test(source)) {
+    problems.push(
+      `${rel}: uses the NodeJS namespace. Use ReturnType<typeof setTimeout> and similar.`,
+    );
+  }
+  if (CREATE_CONTEXT.test(source) && !hasUseClient(source)) {
+    problems.push(`${rel}: creates a React context without "use client" at the top.`);
+  } else if (/\.[jt]sx$/.test(file) && !hasUseClient(source)) {
     const hit = CLIENT_ONLY.find((pattern) => pattern.test(source));
     if (hit) {
       problems.push(
         `${rel}: uses hooks, event handlers or Motion without "use client" at the top.`,
       );
     }
+  }
+}
+
+for (const file of walk(ROOT, /\.css$/)) {
+  if (SITE_ONLY_DIRS.some((dir) => file.startsWith(dir + path.sep))) continue;
+  const match = fs.readFileSync(file, "utf8").match(SITE_CSS_IMPORT);
+  if (match) {
+    problems.push(
+      `${path.relative(process.cwd(), file)}: imports ${match[1]}, which only resolves in this repo. Use @reference "tailwindcss", or move theme classes to the component.`,
+    );
   }
 }
 

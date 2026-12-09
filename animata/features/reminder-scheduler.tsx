@@ -112,7 +112,7 @@ function SwapText({
 }: SwapTextProps) {
   const [active, setActive] = useState<boolean>(!check);
   useEffect(() => {
-    let timeoutId: NodeJS.Timeout;
+    let timeoutId: ReturnType<typeof setTimeout>;
     if (check) {
       timeoutId = setTimeout(() => {
         setActive((current) => !current);

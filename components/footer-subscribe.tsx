@@ -12,7 +12,7 @@ const subscribeInputClassName =
   "w-full border-0 bg-transparent text-sm leading-none text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground focus-visible:outline-none";
 
 const subscribeButtonClassName =
-  "inline-flex h-10 shrink-0 touch-manipulation items-center justify-center rounded-md border border-border bg-[hsl(var(--accent))] px-3.5 text-xs font-semibold text-white shadow-none transition-opacity hover:opacity-90 disabled:pointer-events-none disabled:opacity-40";
+  "inline-flex h-10 shrink-0 touch-manipulation items-center justify-center rounded-md border border-border bg-[hsl(var(--accent))] px-3.5 text-xs font-semibold text-[hsl(var(--accent-foreground))] shadow-none transition-opacity hover:opacity-90 disabled:pointer-events-none disabled:opacity-40";
 
 type FooterSubscribeProps = {
   email: string;
