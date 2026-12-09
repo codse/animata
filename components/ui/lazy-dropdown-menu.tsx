@@ -56,22 +56,31 @@ function useRadix() {
 }
 
 const PendingContext = createContext<((open: boolean) => void) | null>(null);
+/**
+ * Set above the part that is swapped when the code arrives, so the trigger keeps one id across
+ * the swap, and knows whether the menu opens on arrival (then the menu takes focus, not it).
+ */
+const TriggerContext = createContext<{ id: string; opening: boolean } | null>(null);
 
 export function Root({ children, ...props }: ComponentProps<typeof Radix.Root>) {
   const module = useRadix();
   const ready = useFirstInteraction();
+  const id = useId();
   const [pendingOpen, setPendingOpen] = useState(false);
   useEffect(() => {
     if (ready) load();
   }, [ready]);
-  if (module) {
-    return (
-      <module.Root defaultOpen={pendingOpen || props.defaultOpen} {...props}>
-        {children}
-      </module.Root>
-    );
-  }
-  return <PendingContext.Provider value={setPendingOpen}>{children}</PendingContext.Provider>;
+  return (
+    <TriggerContext.Provider value={{ id, opening: pendingOpen }}>
+      {module ? (
+        <module.Root defaultOpen={pendingOpen || props.defaultOpen} {...props}>
+          {children}
+        </module.Root>
+      ) : (
+        <PendingContext.Provider value={setPendingOpen}>{children}</PendingContext.Provider>
+      )}
+    </TriggerContext.Provider>
+  );
 }
 
 const OPEN_KEYS = new Set(["Enter", " ", "ArrowDown"]);
@@ -83,13 +92,17 @@ let focusedTrigger: string | null = null;
 export function Trigger({ asChild, children, ...props }: ComponentProps<typeof Radix.Trigger>) {
   const module = useRadix();
   const setPendingOpen = useContext(PendingContext);
-  const id = useId();
+  const trigger = useContext(TriggerContext);
+  const ownId = useId();
+  const id = trigger?.id ?? ownId;
+  const opening = trigger?.opening ?? false;
   useEffect(() => {
     if (!module || focusedTrigger !== id) return;
     focusedTrigger = null;
+    if (opening) return;
     const element = document.querySelector<HTMLElement>(`[data-menu-trigger="${CSS.escape(id)}"]`);
     if (element && document.activeElement !== element) element.focus({ preventScroll: true });
-  }, [module, id]);
+  }, [module, id, opening]);
   if (module) {
     return (
       <module.Trigger asChild={asChild} data-menu-trigger={id} {...props}>

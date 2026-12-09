@@ -191,6 +191,7 @@ type TooltipModule = typeof import("@/components/ui/tooltip");
 let tooltips: TooltipModule | undefined;
 let tooltipsRequested = false;
 const tooltipListeners = new Set<() => void>();
+let refocus: { controls: number; index: number } | null = null;
 
 /** Loads the tooltip code the first time a pointer or focus reaches the controls. */
 function loadTooltips() {
@@ -198,6 +199,15 @@ function loadTooltips() {
   tooltipsRequested = true;
   import("@/components/ui/tooltip")
     .then((module) => {
+      // Wrapping the controls in tooltips mounts them anew, so a focused control is focused again.
+      const active = document.activeElement;
+      const controls = active?.closest(".stage-controls");
+      refocus = controls
+        ? {
+            controls: [...document.querySelectorAll(".stage-controls")].indexOf(controls),
+            index: [...controls.querySelectorAll("button")].indexOf(active as never),
+          }
+        : null;
       tooltips = module;
       for (const listener of tooltipListeners) listener();
     })
@@ -239,6 +249,16 @@ function TipProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (ready) loadTooltips();
   }, [ready]);
+  useLayoutEffect(() => {
+    if (!module || !refocus) return;
+    const { controls, index } = refocus;
+    refocus = null;
+    if (document.activeElement !== document.body || index < 0) return;
+    document
+      .querySelectorAll(".stage-controls")
+      [controls]?.querySelectorAll("button")
+      [index]?.focus({ preventScroll: true });
+  }, [module]);
   if (!module) return children;
   return <module.TooltipProvider delayDuration={300}>{children}</module.TooltipProvider>;
 }

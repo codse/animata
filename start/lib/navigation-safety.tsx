@@ -13,18 +13,20 @@ export function NavigationFallback({ error }: ErrorComponentProps) {
   const [gaveUp, setGaveUp] = useState(false);
   useEffect(() => {
     const href = location.href;
-    let last: { href: string; at: number } | null = null;
+    // Without storage there is no way to tell a second failure from the first, so no reload.
+    let canReload = true;
     try {
-      last = JSON.parse(sessionStorage.getItem(RELOAD_KEY) ?? "null");
-    } catch {}
-    if (last?.href === href && Date.now() - last.at < 10_000) {
+      const last = JSON.parse(sessionStorage.getItem(RELOAD_KEY) ?? "null");
+      if (last?.href === href && Date.now() - last.at < 10_000) canReload = false;
+      else sessionStorage.setItem(RELOAD_KEY, JSON.stringify({ href, at: Date.now() }));
+    } catch {
+      canReload = false;
+    }
+    if (!canReload) {
       console.error(error);
       setGaveUp(true);
       return;
     }
-    try {
-      sessionStorage.setItem(RELOAD_KEY, JSON.stringify({ href, at: Date.now() }));
-    } catch {}
     location.reload();
   }, [error]);
   if (!gaveUp) return null;

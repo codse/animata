@@ -30,15 +30,24 @@ export function SidebarPreview({ navigation }: { navigation: HTMLElement | null 
   // The recordings' list loads only where a mouse or pen can hover the sidebar.
   const [previews, setPreviews] = useState<PreviewMediaModule>();
   useEffect(() => {
-    if (!navigation || !window.matchMedia("(any-hover: hover)").matches) return;
+    if (!navigation) return;
     let cancelled = false;
-    import("@/lib/preview-media")
-      .then((module) => {
-        if (!cancelled) setPreviews(module);
-      })
-      .catch(() => {});
+    // A mouse plugged in later (a tablet with a keyboard case) starts the load then.
+    const hover = window.matchMedia("(any-hover: hover)");
+    const load = () => {
+      if (!hover.matches) return;
+      hover.removeEventListener("change", load);
+      import("@/lib/preview-media")
+        .then((module) => {
+          if (!cancelled) setPreviews(module);
+        })
+        .catch(() => {});
+    };
+    hover.addEventListener("change", load);
+    load();
     return () => {
       cancelled = true;
+      hover.removeEventListener("change", load);
     };
   }, [navigation]);
 

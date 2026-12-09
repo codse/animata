@@ -435,17 +435,37 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
     </>
   );
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen} eager={isMobile}>
-      <header className="library-mobile-bar">
-        <Link href="/" aria-label={`${siteConfig.title} home`} className="library-mobile-logo">
-          <Icons.logo aria-hidden="true" />
-        </Link>
-        <Dialog.Trigger asChild>
-          <button type="button" aria-label="Open navigation">
-            <Menu size={20} />
-          </button>
-        </Dialog.Trigger>
-      </header>
+    <>
+      {/* Only the phone bar and drawer sit inside the dialog: its root changes when the dialog code
+          arrives, which remounts what is inside, so the desktop sidebar (and an open search) stay
+          outside. */}
+      <Dialog.Root open={open} onOpenChange={setOpen} eager={isMobile}>
+        <header className="library-mobile-bar">
+          <Link href="/" aria-label={`${siteConfig.title} home`} className="library-mobile-logo">
+            <Icons.logo aria-hidden="true" />
+          </Link>
+          <Dialog.Trigger asChild>
+            <button type="button" aria-label="Open navigation">
+              <Menu size={20} />
+            </button>
+          </Dialog.Trigger>
+        </header>
+        {/* Radix keeps the drawer mounted until its CSS exit animation ends. */}
+        {isMobile && (
+          <Dialog.Portal>
+            <Dialog.Overlay className="library-navigation-scrim" />
+            <Dialog.Content asChild aria-describedby={undefined}>
+              <aside
+                id="library-navigation"
+                className="library-shell library-sidebar library-sidebar-mobile"
+              >
+                <Dialog.Title className="sr-only">Component library navigation</Dialog.Title>
+                {navigation}
+              </aside>
+            </Dialog.Content>
+          </Dialog.Portal>
+        )}
+      </Dialog.Root>
       {/* Desktop only: phones use the menu bar and drawer, and a second search menu on the home
           page would also answer the shortcut there. */}
       {!isMobile &&
@@ -463,21 +483,6 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
             />
           </aside>
         ))}
-      {/* Radix keeps the drawer mounted until its CSS exit animation ends. */}
-      {isMobile && (
-        <Dialog.Portal>
-          <Dialog.Overlay className="library-navigation-scrim" />
-          <Dialog.Content asChild aria-describedby={undefined}>
-            <aside
-              id="library-navigation"
-              className="library-shell library-sidebar library-sidebar-mobile"
-            >
-              <Dialog.Title className="sr-only">Component library navigation</Dialog.Title>
-              {navigation}
-            </aside>
-          </Dialog.Content>
-        </Dialog.Portal>
-      )}
-    </Dialog.Root>
+    </>
   );
 }

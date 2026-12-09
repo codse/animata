@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 
 const shim = (file: string) => fileURLToPath(new URL(`./start/shims/${file}`, import.meta.url));
@@ -116,7 +116,31 @@ function demoPagePaths() {
   return paths;
 }
 
-export default defineConfig({
+const PUBLIC_ENV = [
+  "NEXT_PUBLIC_APP_URL",
+  "NEXT_PUBLIC_PLUNK_API_KEY",
+  "NEXT_PUBLIC_POSTHOG_HOST",
+  "NEXT_PUBLIC_POSTHOG_KEY",
+  "NEXT_PUBLIC_PREVIEW_MEDIA_BASE",
+  "NEXT_PUBLIC_PREVIEW_STALE",
+] as const;
+
+/**
+ * Public values for the bundle: shell variables win over .env files, as with Next. The stale
+ * preview list comes from build:assets (.preview-stale.json). Prerender runs in this process, so
+ * the values are copied into process.env for server code too.
+ */
+function publicEnv(mode: string): Record<string, string | undefined> {
+  const env = { ...loadEnv(mode, process.cwd(), "NEXT_PUBLIC_"), ...process.env };
+  if (!env.NEXT_PUBLIC_PREVIEW_STALE && existsSync(".preview-stale.json")) {
+    const stale = JSON.parse(readFileSync(".preview-stale.json", "utf8")) as string[];
+    env.NEXT_PUBLIC_PREVIEW_STALE = stale.join(",");
+  }
+  for (const key of PUBLIC_ENV) if (env[key] !== undefined) process.env[key] = env[key];
+  return env;
+}
+
+export default defineConfig(({ mode }) => ({
   server: { port: 3100 },
   build: { sourcemap: process.env.BUILD_SOURCEMAP === "1" },
   // Bundled for the server too: its CommonJS entry loses the default export under Node.
@@ -134,24 +158,9 @@ export default defineConfig({
       { find: /^@\/components\/framework-docs$/, replacement: shim("framework-docs.tsx") },
     ],
   },
-  define: {
-    "process.env.NEXT_PUBLIC_APP_URL": JSON.stringify(process.env.NEXT_PUBLIC_APP_URL ?? ""),
-    "process.env.NEXT_PUBLIC_PLUNK_API_KEY": JSON.stringify(
-      process.env.NEXT_PUBLIC_PLUNK_API_KEY ?? "",
-    ),
-    "process.env.NEXT_PUBLIC_POSTHOG_HOST": JSON.stringify(
-      process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "",
-    ),
-    "process.env.NEXT_PUBLIC_POSTHOG_KEY": JSON.stringify(
-      process.env.NEXT_PUBLIC_POSTHOG_KEY ?? "",
-    ),
-    "process.env.NEXT_PUBLIC_PREVIEW_MEDIA_BASE": JSON.stringify(
-      process.env.NEXT_PUBLIC_PREVIEW_MEDIA_BASE ?? "",
-    ),
-    "process.env.NEXT_PUBLIC_PREVIEW_STALE": JSON.stringify(
-      process.env.NEXT_PUBLIC_PREVIEW_STALE ?? "",
-    ),
-  },
+  define: Object.fromEntries(
+    PUBLIC_ENV.map((key) => [`process.env.${key}`, JSON.stringify(publicEnv(mode)[key] ?? "")]),
+  ),
   plugins: [
     slimContentForClient(),
     tsconfigPaths(),
@@ -181,4 +190,4 @@ export default defineConfig({
     docsRoutePreloads(),
     demoRedirects(),
   ],
-});
+}));

@@ -11,6 +11,7 @@ import {
   type ReactNode,
   useContext,
   useEffect,
+  useId,
   useSyncExternalStore,
 } from "react";
 import { useFirstInteraction, whenNetworkStill } from "@/hooks/use-first-interaction";
@@ -52,6 +53,11 @@ function useRadix() {
 }
 
 const OpenContext = createContext<((open: boolean) => void) | null>(null);
+/** Set above the swapped part, so the trigger keeps one id when the real one replaces it. */
+const TriggerIdContext = createContext<string | null>(null);
+
+// The trigger that had focus when the dialog code arrived; focus is put back on its replacement.
+let focusedTrigger: string | null = null;
 
 export function Root({
   children,
@@ -68,16 +74,34 @@ export function Root({
   }, [ready, props.open]);
   // A dialog that is the main way around (the phone menu) should open at once on the first tap.
   useEffect(() => (eager ? whenNetworkStill(load) : undefined), [eager]);
-  if (module) return <module.Root {...props}>{children}</module.Root>;
-  return <OpenContext.Provider value={props.onOpenChange ?? null}>{children}</OpenContext.Provider>;
+  const id = useId();
+  return (
+    <TriggerIdContext.Provider value={id}>
+      {module ? (
+        <module.Root {...props}>{children}</module.Root>
+      ) : (
+        <OpenContext.Provider value={props.onOpenChange ?? null}>{children}</OpenContext.Provider>
+      )}
+    </TriggerIdContext.Provider>
+  );
 }
 
 export function Trigger({ asChild, children, ...props }: ComponentProps<typeof Radix.Trigger>) {
   const module = useRadix();
   const setOpen = useContext(OpenContext);
+  const ownId = useId();
+  const id = useContext(TriggerIdContext) ?? ownId;
+  useEffect(() => {
+    if (!module || focusedTrigger !== id) return;
+    focusedTrigger = null;
+    const element = document.querySelector<HTMLElement>(
+      `[data-dialog-trigger="${CSS.escape(id)}"]`,
+    );
+    if (element && document.activeElement === document.body) element.focus({ preventScroll: true });
+  }, [module, id]);
   if (module) {
     return (
-      <module.Trigger asChild={asChild} {...props}>
+      <module.Trigger asChild={asChild} data-dialog-trigger={id} {...props}>
         {children}
       </module.Trigger>
     );
@@ -87,8 +111,15 @@ export function Trigger({ asChild, children, ...props }: ComponentProps<typeof R
     "aria-expanded": false,
     "data-state": "closed",
     onPointerEnter: load,
+    "data-dialog-trigger": id,
     onTouchStart: load,
-    onFocus: load,
+    onFocus: () => {
+      focusedTrigger = id;
+      load();
+    },
+    onBlur: () => {
+      if (focusedTrigger === id) focusedTrigger = null;
+    },
     onClick: (event: MouseEvent<HTMLButtonElement>) => {
       props.onClick?.(event);
       if (event.defaultPrevented) return;

@@ -6,6 +6,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { blogSidebarNav } from "@/config/blog";
 import { cn } from "@/lib/utils";
 import { MdxContent } from "../../../lib/mdx-run";
+import { EditOnGitHub, PageLinks } from "../../../lib/page-extras";
 import { fetchStaticData, readsStaticData } from "../../../lib/static-data";
 import { type BlogPageData, getBlogPage } from "../../../server/blog";
 
@@ -49,8 +50,10 @@ function BlogPage() {
             ))}
           </div>
         </div>
+        <PageLinks links={meta.links} />
         <div className="pb-12">
           <MdxContent mdx={body} />
+          <EditOnGitHub filePath={`content/blog/${meta.slugAsParams}.mdx`} />
         </div>
         <DocsPager doc={{ slug: meta.slug } as never} nav={blogSidebarNav} />
       </div>

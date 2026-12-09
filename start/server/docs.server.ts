@@ -83,6 +83,7 @@ export async function loadDocPage(slug: string) {
     seoTitle: doc.seoTitle ?? null,
     labels: doc.labels ?? [],
     links: doc.links ?? null,
+    filePath: path,
   };
 
   const component = getComponentLibrary().find((item) => item.href === doc.slug);

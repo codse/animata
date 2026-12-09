@@ -11,6 +11,8 @@ const QUIET_MS = 2000;
 let ready = false;
 let engaged = false;
 let quietTimer: ReturnType<typeof setTimeout> | undefined;
+/** Counts quiet stretches, so idle work queued for an earlier one does nothing. */
+let stretch = 0;
 const listeners = new Set<() => void>();
 
 function flip() {
@@ -35,13 +37,14 @@ function sinceLastResponse() {
  */
 function waitForQuiet() {
   clearTimeout(quietTimer);
+  const current = ++stretch;
   const check = () => {
     if (sinceLastResponse() < 1000) {
       quietTimer = setTimeout(check, 500);
       return;
     }
     const idle = window.requestIdleCallback ?? ((callback: () => void) => setTimeout(callback, 1));
-    idle(flip, { timeout: 2000 });
+    idle(() => current === stretch && flip(), { timeout: 2000 });
   };
   quietTimer = setTimeout(check, QUIET_MS);
 }

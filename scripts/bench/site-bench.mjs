@@ -117,8 +117,15 @@ const TEXT = new Set([".html", ".js", ".mjs", ".css", ".txt", ".json", ".svg"]);
 const brCache = new Map();
 
 function resolveFile(urlPath) {
-  const p = path.join(DIR, decodeURIComponent(urlPath));
-  if (!p.startsWith(DIR)) return null;
+  let decoded;
+  try {
+    decoded = decodeURIComponent(urlPath);
+  } catch {
+    return null;
+  }
+  const p = path.join(DIR, decoded);
+  const inside = path.relative(DIR, p);
+  if (inside.startsWith("..") || path.isAbsolute(inside)) return null;
   const tries = [p, `${p}.html`, path.join(p, "index.html")];
   return tries.find((t) => existsSync(t) && statSync(t).isFile()) ?? null;
 }
@@ -196,6 +203,25 @@ async function newContext(browser, profile) {
     deviceScaleFactor: p.deviceScaleFactor,
     colorScheme: "light",
   });
+  try {
+    return await setUpContext(context, p);
+  } catch (error) {
+    await context.close().catch(() => {});
+    throw error;
+  }
+}
+
+/** Closes the context however the measurement ends, so a failed run leaves nothing open. */
+async function withContext(browser, profile, run) {
+  const handle = await newContext(browser, profile);
+  try {
+    return await run(handle);
+  } finally {
+    await handle.context.close().catch(() => {});
+  }
+}
+
+async function setUpContext(context, p) {
   await context.route(
     (url) => url.origin !== ORIGIN,
     (route) => route.abort(),
@@ -253,9 +279,12 @@ const median = (xs) => {
   return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
 };
 
+/** Medians of the runs that finished, with how many did: a median of one run says so. */
 function summarize(runs) {
-  const keys = Object.keys(runs.find(Boolean) ?? {});
-  const out = {};
+  const ok = runs.filter(Boolean).length;
+  if (!ok) return { ok: 0, failed: runs.length };
+  const keys = Object.keys(runs.find(Boolean));
+  const out = { ok, failed: runs.length - ok };
   for (const k of keys) {
     const vals = runs.map((r) => r?.[k]);
     const flags = vals.filter((v) => typeof v === "boolean");
@@ -270,171 +299,172 @@ function summarize(runs) {
 // First load
 
 async function measureLoad(browser, profile, url) {
-  const { context, page, traffic } = await newContext(browser, profile);
-  await page.goto(ORIGIN + url, { waitUntil: "commit", timeout: 90000 });
-  await settle(page, 2500);
-  // Scrolling or input would end LCP; none happens here, so the last entry is the final LCP.
-  const m = await page.evaluate(() => {
-    const nav = performance.getEntriesByType("navigation")[0];
-    const b = window.__bench;
-    const tbt = b.longtasks
-      .filter((t) => t.start >= b.fcp)
-      .reduce((s, t) => s + Math.max(0, t.duration - 50), 0);
-    return {
-      ttfb: nav.responseStart,
-      fcp: b.fcp,
-      lcp: b.lcp,
-      cls: b.cls,
-      tbt,
-      domContentLoaded: nav.domContentLoadedEventEnd,
-      load: nav.loadEventEnd,
+  return withContext(browser, profile, async ({ page, traffic }) => {
+    await page.goto(ORIGIN + url, { waitUntil: "commit", timeout: 90000 });
+    await settle(page, 2500);
+    // Scrolling or input would end LCP; none happens here, so the last entry is the final LCP.
+    const m = await page.evaluate(() => {
+      const nav = performance.getEntriesByType("navigation")[0];
+      const b = window.__bench;
+      const tbt = b.longtasks
+        .filter((t) => t.start >= b.fcp)
+        .reduce((s, t) => s + Math.max(0, t.duration - 50), 0);
+      return {
+        ttfb: nav.responseStart,
+        fcp: b.fcp,
+        lcp: b.lcp,
+        cls: b.cls,
+        tbt,
+        domContentLoaded: nav.domContentLoadedEventEnd,
+        load: nav.loadEventEnd,
+      };
+    });
+    const result = {
+      ...m,
+      requests: traffic.requests,
+      kb: traffic.bytes / 1024,
+      jsKb: traffic.js / 1024,
+      htmlKb: traffic.html / 1024,
+      dataKb: traffic.data / 1024,
+      cssKb: traffic.css / 1024,
     };
+    return result;
   });
-  const result = {
-    ...m,
-    requests: traffic.requests,
-    kb: traffic.bytes / 1024,
-    jsKb: traffic.js / 1024,
-    htmlKb: traffic.html / 1024,
-    dataKb: traffic.data / 1024,
-    cssKb: traffic.css / 1024,
-  };
-  await context.close();
-  return result;
 }
 
 // ---------------------------------------------------------------------------------------------
 // Navigation
 
 async function measureNav(browser, profile, from, to, mode) {
-  const { context, page, traffic, resetTraffic } = await newContext(browser, profile);
-  await page.goto(ORIGIN + from, { waitUntil: "commit", timeout: 90000 });
-  await settle(page, 2000);
+  return withContext(browser, profile, async ({ page, traffic, resetTraffic }) => {
+    await page.goto(ORIGIN + from, { waitUntil: "commit", timeout: 90000 });
+    await settle(page, 2000);
 
-  const fromTitle = await page.locator("h1").first().textContent();
-  // Prefer the sidebar link, then any link to the target that is on screen, then any at all.
-  const ok = await page.evaluate(
-    ({ to, SIDEBAR, RAIL }) => {
-      const all = [...document.querySelectorAll(`a[href="${to}"]`)];
-      const link =
-        document.querySelector(`${SIDEBAR} a[href="${to}"]`) ??
-        all.find((a) => a.offsetParent) ??
-        all[0];
-      if (!link) return false;
-      link.scrollIntoView({ block: "center" });
-      window.__link = link;
-      window.__shell = {
-        sidebar: document.querySelector(SIDEBAR),
-        rail: document.querySelector(RAIL),
-      };
-      window.__bench.longtasks = [];
-      return true;
-    },
-    { to, SIDEBAR, RAIL },
-  );
-  if (!ok) {
-    await context.close();
-    return null;
-  }
-  await page.waitForTimeout(300);
-  resetTraffic();
+    const fromTitle = await page.locator("h1").first().textContent();
+    // Prefer the sidebar link, then any link to the target that is on screen, then any at all.
+    const ok = await page.evaluate(
+      ({ to, SIDEBAR, RAIL }) => {
+        const all = [...document.querySelectorAll(`a[href="${to}"]`)];
+        const link =
+          document.querySelector(`${SIDEBAR} a[href="${to}"]`) ??
+          all.find((a) => a.offsetParent) ??
+          all[0];
+        if (!link) return false;
+        link.scrollIntoView({ block: "center" });
+        window.__link = link;
+        window.__shell = {
+          sidebar: document.querySelector(SIDEBAR),
+          rail: document.querySelector(RAIL),
+        };
+        window.__bench.longtasks = [];
+        return true;
+      },
+      { to, SIDEBAR, RAIL },
+    );
+    if (!ok) {
+      return null;
+    }
+    await page.waitForTimeout(300);
+    resetTraffic();
 
-  if (mode === "hover") {
-    // Pointer events as a real hover sends them, so intent prefetch runs whatever the router.
-    // A pointer typically rests on a link for 100 to 300 ms before the press.
-    await page.evaluate(() => {
-      const a = window.__link;
-      for (const type of [
-        "pointerover",
-        "pointerenter",
-        "mouseover",
-        "mouseenter",
-        "pointermove",
-        "mousemove",
-      ])
-        a.dispatchEvent(
-          new (type.startsWith("pointer") ? PointerEvent : MouseEvent)(type, {
-            bubbles: !type.endsWith("enter"),
-            cancelable: true,
-            view: window,
-          }),
-        );
+    if (mode === "hover") {
+      // Pointer events as a real hover sends them, so intent prefetch runs whatever the router.
+      // A pointer typically rests on a link for 100 to 300 ms before the press.
+      await page.evaluate(() => {
+        const a = window.__link;
+        for (const type of [
+          "pointerover",
+          "pointerenter",
+          "mouseover",
+          "mouseenter",
+          "pointermove",
+          "mousemove",
+        ])
+          a.dispatchEvent(
+            new (type.startsWith("pointer") ? PointerEvent : MouseEvent)(type, {
+              bubbles: !type.endsWith("enter"),
+              cancelable: true,
+              view: window,
+            }),
+          );
+      });
+      await page.waitForTimeout(200);
+    }
+    const t0 = await page.evaluate(() => {
+      const t = performance.now();
+      window.__link.click();
+      return t;
     });
-    await page.waitForTimeout(200);
-  }
-  const t0 = await page.evaluate(() => {
-    const t = performance.now();
-    window.__link.click();
-    return t;
-  });
 
-  // Done when the URL, the title and the first preview or code block belong to the new page.
-  await page.waitForFunction(
-    ({ to, fromTitle }) => {
-      if (location.pathname.replace(/\/$/, "") !== to) return false;
-      const h1 = document.querySelector("h1");
-      if (!h1 || h1.textContent === fromTitle) return false;
-      return Boolean(
-        document.querySelector("main [data-stage], main .code-window-body, main pre, main iframe"),
-      );
-    },
-    { to, fromTitle },
-    { timeout: 30000, polling: "raf" },
-  );
-  const done = await page.evaluate(() => performance.now());
-  await settle(page, 1500, 10000);
-  const after = await page.evaluate(
-    ({ SIDEBAR, RAIL }) => ({
-      // null when the page had none to keep (phones show the menu only when opened).
-      sidebarKept: window.__shell.sidebar
-        ? window.__shell.sidebar === document.querySelector(SIDEBAR) &&
-          document.contains(window.__shell.sidebar)
-        : null,
-      railKept: window.__shell.rail
-        ? window.__shell.rail === document.querySelector(RAIL) &&
-          document.contains(window.__shell.rail)
-        : null,
-      longtask: window.__bench.longtasks.reduce((s, t) => s + t.duration, 0),
-      cls: window.__bench.cls,
-    }),
-    { SIDEBAR, RAIL },
-  );
-  const result = {
-    ms: done - t0,
-    longtask: after.longtask,
-    requests: traffic.requests,
-    kb: traffic.bytes / 1024,
-    sidebarKept: after.sidebarKept,
-    railKept: after.railKept,
-  };
-  await context.close();
-  return result;
+    // Done when the URL, the title and the first preview or code block belong to the new page.
+    await page.waitForFunction(
+      ({ to, fromTitle }) => {
+        if (location.pathname.replace(/\/$/, "") !== to) return false;
+        const h1 = document.querySelector("h1");
+        if (!h1 || h1.textContent === fromTitle) return false;
+        return Boolean(
+          document.querySelector(
+            "main [data-stage], main .code-window-body, main pre, main iframe",
+          ),
+        );
+      },
+      { to, fromTitle },
+      { timeout: 30000, polling: "raf" },
+    );
+    const done = await page.evaluate(() => performance.now());
+    await settle(page, 1500, 10000);
+    const after = await page.evaluate(
+      ({ SIDEBAR, RAIL }) => ({
+        // null when the page had none to keep (phones show the menu only when opened).
+        sidebarKept: window.__shell.sidebar
+          ? window.__shell.sidebar === document.querySelector(SIDEBAR) &&
+            document.contains(window.__shell.sidebar)
+          : null,
+        railKept: window.__shell.rail
+          ? window.__shell.rail === document.querySelector(RAIL) &&
+            document.contains(window.__shell.rail)
+          : null,
+        longtask: window.__bench.longtasks.reduce((s, t) => s + t.duration, 0),
+        cls: window.__bench.cls,
+      }),
+      { SIDEBAR, RAIL },
+    );
+    const result = {
+      ms: done - t0,
+      longtask: after.longtask,
+      requests: traffic.requests,
+      kb: traffic.bytes / 1024,
+      sidebarKept: after.sidebarKept,
+      railKept: after.railKept,
+    };
+    return result;
+  });
 }
 
 // ---------------------------------------------------------------------------------------------
 // Interaction: Guide -> Source tab
 
 async function measureTab(browser, profile, url) {
-  const { context, page } = await newContext(browser, profile);
-  await page.goto(ORIGIN + url, { waitUntil: "commit", timeout: 90000 });
-  await settle(page, 2000);
-  await page.evaluate(() => {
-    window.__bench.events = [];
+  return withContext(browser, profile, async ({ page }) => {
+    await page.goto(ORIGIN + url, { waitUntil: "commit", timeout: 90000 });
+    await settle(page, 2000);
+    await page.evaluate(() => {
+      window.__bench.events = [];
+    });
+    const tab = page.getByRole("tab", { name: "Source" }).first();
+    await tab.scrollIntoViewIfNeeded();
+    await tab.click();
+    await page.waitForTimeout(1500);
+    const ms = await page.evaluate(() =>
+      Math.max(
+        0,
+        ...window.__bench.events
+          .filter((e) => /pointer|click|key/.test(e.name))
+          .map((e) => e.duration),
+      ),
+    );
+    return { ms };
   });
-  const tab = page.getByRole("tab", { name: "Source" }).first();
-  await tab.scrollIntoViewIfNeeded();
-  await tab.click();
-  await page.waitForTimeout(1500);
-  const ms = await page.evaluate(() =>
-    Math.max(
-      0,
-      ...window.__bench.events
-        .filter((e) => /pointer|click|key/.test(e.name))
-        .map((e) => e.duration),
-    ),
-  );
-  await context.close();
-  return { ms };
 }
 
 // ---------------------------------------------------------------------------------------------

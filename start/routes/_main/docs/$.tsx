@@ -1,12 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
+import CarbonAds from "@/components/ads";
 import { ComponentWorkbench } from "@/components/component-workbench";
 import { DocDemoLinks } from "@/components/doc-demo-links";
+import { HouseAd } from "@/components/house-ad";
 import { DocsPager } from "@/components/pager";
 import { DashboardTableOfContents } from "@/components/toc";
+import { badgeVariants } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { DocSource } from "../../../lib/doc-source";
 import { MdxContent } from "../../../lib/mdx-run";
+import { EditOnGitHub, PageLinks } from "../../../lib/page-extras";
 import { fetchStaticData, readsStaticData } from "../../../lib/static-data";
 import { loadStoryLoaders, preloadDocStory } from "../../../lib/story-preload";
 import { type DocPageData, getDocPage } from "../../../server/docs";
@@ -83,11 +87,33 @@ function DocPage() {
               {meta.description && (
                 <p className="w-full text-balance text-muted-foreground">{meta.description}</p>
               )}
+              {meta.labels.length ? (
+                <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                  {meta.labels.map((label) => (
+                    <span
+                      key={label}
+                      className={cn(badgeVariants({ variant: "secondary" }), "gap-1")}
+                    >
+                      {label}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+            {/* The sponsor sits beside the title, so it shows without scrolling. */}
+            <div className="workbench-sponsor">
+              <CarbonAds
+                placement="docs"
+                format="classic"
+                fallback={<HouseAd source="docs_house_ad" />}
+              />
             </div>
           </header>
+          <PageLinks links={meta.links} />
           <DocDemoLinks docSlug={meta.slugAsParams} />
           <div className="pb-12">
             <MdxContent mdx={page.body} />
+            <EditOnGitHub filePath={meta.filePath} />
           </div>
           <DocsPager doc={{ slug: meta.slug } as never} />
         </div>
