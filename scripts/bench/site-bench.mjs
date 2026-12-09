@@ -289,7 +289,8 @@ function summarize(runs) {
     const vals = runs.map((r) => r?.[k]);
     const flags = vals.filter((v) => typeof v === "boolean");
     if (vals.every((v) => v === null || v === undefined)) out[k] = null;
-    else if (flags.length) out[k] = flags.every(Boolean);
+    // A reload in any run is reported; kept-shell flags hold only if every run kept it.
+    else if (flags.length) out[k] = k === "reloaded" ? flags.some(Boolean) : flags.every(Boolean);
     else out[k] = median(vals);
   }
   return out;
@@ -393,7 +394,8 @@ async function measureNav(browser, profile, from, to, mode) {
       await page.waitForTimeout(200);
     }
     const t0 = await page.evaluate(() => {
-      const t = performance.now();
+      // Wall-clock based, so a move that ends in a new document is still timed correctly.
+      const t = performance.timeOrigin + performance.now();
       window.__link.click();
       return t;
     });
@@ -413,7 +415,7 @@ async function measureNav(browser, profile, from, to, mode) {
       { to, fromTitle },
       { timeout: 30000, polling: "raf" },
     );
-    const done = await page.evaluate(() => performance.now());
+    const done = await page.evaluate(() => performance.timeOrigin + performance.now());
     await settle(page, 1500, 10000);
     const after = await page.evaluate(
       ({ SIDEBAR, RAIL }) =>
