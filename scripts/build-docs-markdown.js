@@ -161,9 +161,17 @@ function serializePropsTables(mdx) {
   );
 }
 
+/** The install line a Pro page gives: the gated registry, which needs a Pro token. */
+function proInstall(category, name) {
+  return `\`\`\`bash\npnpm dlx shadcn@latest add @animata-pro/${category}-${name}\n\`\`\`\n\nPart of Animata Pro. The source installs with a Pro token: see ${SITE_URL}/pro.`;
+}
+
 function stripJsx(mdx, { siteUrl }) {
   const stripped = mdx
     .replace(/<ComponentPreview[^/>]*\/>/g, "")
+    .replace(/<ProInstall\s+category="([^"]+)"\s+name="([^"]+)"\s*\/>/g, (_, cat, n) =>
+      proInstall(cat, n),
+    )
     .replace(
       /<RegistryInstall\s+category="([^"]+)"\s+name="([^"]+)"\s*\/>/g,
       (_, cat, n) => `\`\`\`bash\npnpm dlx shadcn@latest add ${siteUrl}/r/${cat}/${n}.json\n\`\`\``,
@@ -189,11 +197,19 @@ function toMarkdown(mdxPath) {
   const category = parts[0];
   const name = parts[parts.length - 1].replace(/\.mdx$/, "");
   const slug = `${category}/${name}`;
+  const pro = data.pro === "true";
 
   // The install steps go in after the JSX cleanup, so the code in them stays exactly as written.
   const marker = "\u0000COMPONENT_FILES\u0000";
-  const withMarker = resolveSourceBlocks(body).replace(/<ComponentFiles\s*\/>/g, marker);
-  const installSteps = resolveComponentFiles("<ComponentFiles />", category, name, body);
+  // A Pro page never carries its source: no files, no `file=` blocks, the gated install instead.
+  const withMarker = (pro ? body : resolveSourceBlocks(body))
+    .replace(/<RegistryInstall\s+category="([^"]+)"\s+name="([^"]+)"\s*\/>/g, (match, cat, n) =>
+      pro ? `<ProInstall category="${cat}" name="${n}" />` : match,
+    )
+    .replace(/<ComponentFiles\s*\/>/g, marker);
+  const installSteps = pro
+    ? proInstall(category, name)
+    : resolveComponentFiles("<ComponentFiles />", category, name, body);
   const stripped = stripJsx(withMarker, { siteUrl: SITE_URL }).replaceAll(
     marker,
     () => installSteps,
@@ -205,7 +221,9 @@ function toMarkdown(mdxPath) {
     data.description ? `> ${data.description}` : null,
     "",
     `**URL**: ${SITE_URL}/docs/${slug}`,
-    `**Registry**: \`${SITE_URL}/r/${slug}.json\``,
+    pro
+      ? `**Registry**: \`@animata-pro/${category}-${name}\` (Animata Pro, needs a token)`
+      : `**Registry**: \`${SITE_URL}/r/${slug}.json\``,
     data.author ? `**Author**: ${data.author}` : null,
     Array.isArray(data.labels) && data.labels.length
       ? `**Labels**: ${data.labels.join(", ")}`

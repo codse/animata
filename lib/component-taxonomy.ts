@@ -131,13 +131,14 @@ type ClassifiedComponent = {
   date?: string;
   /** The example the gallery films, so the sidebar can show its recording on hover. */
   story?: string;
+  pro?: true;
 };
 export type LibrarySection = {
   slug: string;
   title: string;
   href: string;
   count: number;
-  items: { title: string; href: string; date?: string; story?: string }[];
+  items: { title: string; href: string; date?: string; story?: string; pro?: true }[];
 };
 export type LibraryCollection = {
   slug: string;
@@ -163,11 +164,12 @@ export function getLibraryCollections(items: ClassifiedComponent[]): LibraryColl
           count: matching.length,
           // A to Z, so the sidebar list and Back and Next share one order.
           items: matching
-            .map(({ title, href, date, story }) => ({
+            .map(({ title, href, date, story, pro }) => ({
               title,
               href,
               ...(date ? { date } : {}),
               ...(story ? { story } : {}),
+              ...(pro ? { pro } : {}),
             }))
             .sort((a, b) => a.title.localeCompare(b.title)),
         };

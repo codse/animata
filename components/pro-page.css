@@ -1,0 +1,83 @@
+/* The /pro page: one column, the site's own type, the PRO badge as the only ornament. */
+.pro-page {
+  max-width: 760px;
+  padding: 24px var(--page-inset, 24px) 64px;
+  font-family: var(--font-sans);
+}
+.pro-page-header h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 34px;
+  letter-spacing: -0.015em;
+}
+.pro-page-header p,
+.pro-page-section p,
+.pro-page-section li,
+.pro-page-list span {
+  color: hsl(var(--muted-foreground));
+}
+.pro-page-header p {
+  margin-top: 6px;
+  max-width: 60ch;
+  font-size: 17px;
+}
+.pro-page-section {
+  margin-top: 40px;
+  scroll-margin-top: 64px;
+}
+.pro-page-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 17px;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+.pro-page-section ol {
+  display: grid;
+  gap: 14px;
+  padding-left: 20px;
+  list-style: decimal;
+}
+.pro-page-section code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: hsl(var(--foreground));
+}
+.pro-page-code {
+  margin-top: 8px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border: 1px solid hsl(var(--border));
+  border-radius: 10px;
+  background: hsl(var(--muted));
+  font-size: 13px;
+  line-height: 1.5;
+}
+.pro-page-count {
+  font-size: 13px;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+}
+.pro-page-list {
+  display: grid;
+  border-top: 1px solid hsl(var(--border));
+}
+.pro-page-list li {
+  display: grid;
+  gap: 2px;
+  padding: 12px 0;
+  border-bottom: 1px solid hsl(var(--border));
+  font-size: 14px;
+}
+.pro-page-list a {
+  font-weight: 500;
+  color: hsl(var(--foreground));
+}
+.pro-page-list a:hover {
+  text-decoration: underline;
+}

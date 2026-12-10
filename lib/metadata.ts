@@ -129,6 +129,10 @@ export function buildDocDescription(doc: PublishedDoc & SeoFields) {
     return `${base} Browse ${count} free ${category} React components — copy-paste Tailwind CSS animations from Animata for Next.js apps. MIT licensed.`;
   }
 
+  if (doc.pro) {
+    return `${base} Part of Animata Pro: live preview here, source with a Pro token.`;
+  }
+
   if (base.length < 140) {
     return `${base} ${COMPONENT_SUFFIX}`;
   }

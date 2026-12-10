@@ -29,6 +29,8 @@ function fence(content: string) {
 }
 
 function getComponentSource(doc: PublishedDoc) {
+  // A Pro component's source is only served by the gated registry, never in the site's data.
+  if (doc.pro) return undefined;
   const [category, name] = doc.slugAsParams.split("/");
   if (!category || !name) return undefined;
   const collected = collectComponentFiles({ root: process.cwd(), category, name });
@@ -84,6 +86,7 @@ export async function loadDocPage(slug: string) {
     labels: doc.labels ?? [],
     links: doc.links ?? null,
     filePath: path,
+    pro: doc.pro,
   };
 
   const component = getComponentLibrary().find((item) => item.href === doc.slug);

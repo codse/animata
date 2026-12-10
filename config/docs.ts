@@ -29,6 +29,7 @@ const createLinks = (category: string) => {
               title: doc.title,
               sortId: doc.title,
               href: doc.slug,
+              ...(doc.pro ? { pro: true } : {}),
               items: [],
             },
           ]

@@ -1,0 +1,91 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ProBadge } from "@/components/pro-badge";
+import { createPageMetadata } from "@/lib/metadata";
+import { metadataToHead } from "../../lib/metadata-to-head";
+import { fetchStaticData, readsStaticData } from "../../lib/static-data";
+import { getProPage, type ProPageData } from "../../server/pro";
+import "@/components/pro-page.css";
+
+const head = metadataToHead(
+  createPageMetadata({
+    title: "Animata Pro",
+    description:
+      "Pro components sit beside the free ones, with live previews for everyone. Their source installs with a Pro token, for you and your coding agent.",
+    path: "/pro",
+  }),
+);
+
+const CONFIG = `{
+  "registries": {
+    "@animata-pro": {
+      "url": "https://animata.design/pro/r/{name}.json",
+      "headers": { "Authorization": "Bearer \${ANIMATA_PRO_TOKEN}" }
+    }
+  }
+}`;
+
+export const Route = createFileRoute("/_main/pro")({
+  loader: () => (readsStaticData ? fetchStaticData<ProPageData>("pro", "") : getProPage()),
+  head: () => head,
+  component: ProPage,
+});
+
+function ProPage() {
+  const { items } = Route.useLoaderData();
+  return (
+    <main id="main-content" className="pro-page">
+      <header className="pro-page-header">
+        <h1>
+          Animata <ProBadge size="15px" />
+        </h1>
+        <p>
+          Pro components sit beside the free ones, with live previews for everyone. Their source
+          installs with a Pro token, for you and your coding agent.
+        </p>
+      </header>
+
+      <section id="get" className="pro-page-section">
+        <h2>Get Pro</h2>
+        <p>Pro is not on sale yet. Once it is, your token will be on your account page.</p>
+      </section>
+
+      <section id="setup" className="pro-page-section">
+        <h2>Set up your token</h2>
+        <ol>
+          <li>
+            Add the Pro registry to <code>components.json</code>:
+            <pre className="pro-page-code">
+              <code>{CONFIG}</code>
+            </pre>
+          </li>
+          <li>
+            Put your token in <code>.env.local</code> as <code>ANIMATA_PRO_TOKEN</code>. Keep it out
+            of git.
+          </li>
+          <li>
+            Install any Pro component by name. Your coding agent can run the same line.
+            <pre className="pro-page-code">
+              <code>npx shadcn@latest add @animata-pro/background-molten-light</code>
+            </pre>
+          </li>
+        </ol>
+      </section>
+
+      {items.length > 0 && (
+        <section className="pro-page-section">
+          <h2>
+            Pro components <span className="pro-page-count">{items.length}</span>
+          </h2>
+          <ul className="pro-page-list">
+            {items.map((item) => (
+              <li key={item.href}>
+                <Link to={item.href}>{item.title}</Link>
+                <span>{item.description}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </main>
+  );
+}

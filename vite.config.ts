@@ -180,6 +180,7 @@ export default defineConfig(({ mode }) => ({
         "/sitemap.xml",
         "/frame",
         "/404",
+        "/pro",
         ...demoPagePaths(),
       ].map((path) => ({
         path,

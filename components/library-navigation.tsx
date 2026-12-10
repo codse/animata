@@ -23,6 +23,7 @@ import { GitHubStarLink } from "@/components/github-star-link";
 import { Icons } from "@/components/icons";
 import { LibraryBrowseLink as Link, useShellPathname } from "@/components/library-transitions";
 import { ModeToggle } from "@/components/mode-toggle";
+import { ProBadge } from "@/components/pro-badge";
 import { SidebarPreview } from "@/components/sidebar-preview";
 import * as Dialog from "@/components/ui/lazy-dialog";
 import { type SidebarLinkIcon, siteConfig } from "@/config/site";
@@ -115,6 +116,7 @@ function SidebarCategory({
                 aria-current={pathname === item.href ? "page" : undefined}
               >
                 {item.title}
+                {item.pro && <ProBadge className="sidebar-pro" />}
                 {isNewSince(item.date, newSince) && (
                   <span className="sidebar-new">
                     <span className="sr-only">, </span>New

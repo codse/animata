@@ -8,6 +8,7 @@ import { GallerySubscribe } from "@/components/gallery-subscribe";
 import { HouseAd } from "@/components/house-ad";
 import { LibraryPreview } from "@/components/library-preview";
 import { LibraryLink } from "@/components/library-transitions";
+import { ProBadge } from "@/components/pro-badge";
 import type { LibraryComponent } from "@/lib/component-library";
 import type { LibraryCollection } from "@/lib/component-taxonomy";
 import { isNewSince, useNewSince } from "@/lib/visitor";
@@ -121,6 +122,7 @@ const GalleryTile = memo(function GalleryTile({
                 {item.title}
               </LibraryLink>
             </h2>
+            {item.pro && <ProBadge />}
             {isNew && (
               <span className="collection-new">
                 <span className="sr-only">, </span>New

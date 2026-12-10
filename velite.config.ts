@@ -38,6 +38,8 @@ const contentSchema = s.object({
   /** `fill` lets the demo cover the whole preview stage, edge to edge, instead of sitting centred. */
   stage: s.enum(["fit", "fill"]).default("fit"),
   author: s.string().optional(),
+  /** Part of Animata Pro: the page and preview are public, the source needs a Pro token. */
+  pro: s.boolean().default(false),
   video: s.string().optional(),
   labels: s.array(s.string()).optional(),
   collection: s.enum(["landing-pages", "marketing", "dashboards"]).optional(),

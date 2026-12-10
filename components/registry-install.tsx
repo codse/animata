@@ -51,3 +51,37 @@ export function RegistryInstall({ category, name, className }: RegistryInstallPr
     </div>
   );
 }
+
+/**
+ * The install line of an Animata Pro component: the token-gated registry, by its short name.
+ * Set up once in components.json (see /pro); the CLI then sends the token with every request.
+ */
+export function ProInstall({ category, name, className }: RegistryInstallProps) {
+  const item = `@animata-pro/${category}-${name}`;
+  return (
+    <div className={cn("code-window", className)} data-language="bash">
+      <div className="code-window-bar">
+        <span className="code-window-label">Terminal</span>
+        <CopyNpmCommandButton
+          className="code-window-copy"
+          commands={{
+            __npmCommand__: `npx shadcn@latest add ${item}`,
+            __yarnCommand__: `yarn dlx shadcn@latest add ${item}`,
+            __pnpmCommand__: `pnpm dlx shadcn@latest add ${item}`,
+            __bunCommand__: `bunx shadcn@latest add ${item}`,
+          }}
+        />
+      </div>
+      <pre className="code-window-body">
+        <code data-prompt="">
+          <span data-line="">
+            npx shadcn@latest add <span className="code-window-dim">@animata-pro/</span>
+            <span className="code-window-name">
+              {category}-{name}
+            </span>
+          </span>
+        </code>
+      </pre>
+    </div>
+  );
+}

@@ -4,6 +4,7 @@ import { CircleIcon, FileIcon, LaptopIcon, MoonIcon, SunIcon } from "@radix-ui/r
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import * as React from "react";
+import { ProBadge } from "@/components/pro-badge";
 import {
   CommandDialog,
   CommandEmpty,
@@ -14,7 +15,13 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 
-type NavItem = { title: string; href?: string; external?: boolean; items?: NavItem[] };
+type NavItem = {
+  title: string;
+  href?: string;
+  external?: boolean;
+  pro?: boolean;
+  items?: NavItem[];
+};
 export type SearchNav = { mainNav: NavItem[]; sidebarNav: NavItem[] };
 
 let index: Promise<SearchNav> | undefined;
@@ -91,7 +98,7 @@ export default function CommandPalette({
                 return navItem.items.map((child) => (
                   <CommandItem
                     key={child.href}
-                    value={`${navItem.title} ${child.title}`}
+                    value={`${navItem.title} ${child.title}${child.pro ? " pro" : ""}`}
                     onSelect={() => {
                       runCommand(() => router.push(child.href as string));
                     }}
@@ -100,13 +107,14 @@ export default function CommandPalette({
                       <CircleIcon className="h-3 w-3" />
                     </div>
                     {child.title}
+                    {child.pro && <ProBadge className="ml-2" />}
                   </CommandItem>
                 ));
               }
               return [
                 <CommandItem
                   key={navItem.href}
-                  value={navItem.title}
+                  value={`${navItem.title}${navItem.pro ? " pro" : ""}`}
                   onSelect={() => {
                     runCommand(() => router.push(navItem.href as string));
                   }}
@@ -115,6 +123,7 @@ export default function CommandPalette({
                     <CircleIcon className="h-3 w-3" />
                   </div>
                   {navItem.title}
+                  {navItem.pro && <ProBadge className="ml-2" />}
                 </CommandItem>,
               ];
             })}

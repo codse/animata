@@ -16,6 +16,8 @@ import { CopyForAI } from "@/components/copy-for-ai";
 import { HouseAd } from "@/components/house-ad";
 import { useSlidingPill } from "@/components/library-transitions";
 import { getPlayground } from "@/components/playground/loader";
+import { ProBadge } from "@/components/pro-badge";
+import { ProSource } from "@/components/pro-source";
 import { useFirstInteraction } from "@/hooks/use-first-interaction";
 import type { PreviewScene } from "@/lib/preview-scenes";
 
@@ -34,6 +36,7 @@ function WorkbenchPage({
   dependencies = NO_DEPENDENCIES,
   markdownHref,
   demos,
+  pro = false,
 }: {
   title: string;
   previewSize: [number, number];
@@ -56,8 +59,12 @@ function WorkbenchPage({
   /** Links to the live demos that use this component, shown under the preview. */
   demos?: ReactNode;
   sponsorInRail?: boolean;
+  /** An Animata Pro component: no source on the page, a locked Source tab instead. */
+  pro?: boolean;
 }) {
   const Playground = getPlayground(sourceId);
+  // A Pro page has no source to load: its Source tab explains how to install it.
+  const sourcePanel = pro ? <ProSource sourceId={sourceId} /> : source;
   const [panel, setPanel] = useState<"guide" | "source">("guide");
   // The hidden Source tab fills in once the reader has engaged and the browser is idle (or when
   // it is opened), on the first page and after every move, so neither waits for its code.
@@ -116,7 +123,10 @@ function WorkbenchPage({
     <>
       <header className="workbench-header">
         <div className="workbench-heading">
-          <h1 className="component-detail-title">{title}</h1>
+          <h1 className="component-detail-title">
+            {title}
+            {pro && <ProBadge className="component-detail-pro" size="12px" />}
+          </h1>
           <p>{description}</p>
         </div>
         <div className="workbench-sponsor">
@@ -154,7 +164,7 @@ function WorkbenchPage({
           value={{
             files: sourceFiles,
             dependencies,
-            showSource: source ? showSource : undefined,
+            showSource: source && !pro ? showSource : undefined,
             requestedFile,
           }}
         >
@@ -171,7 +181,7 @@ function WorkbenchPage({
                 <Tabs.Trigger value="guide" className="t-tab">
                   Guide
                 </Tabs.Trigger>
-                {source && (
+                {sourcePanel && (
                   <Tabs.Trigger value="source" className="t-tab">
                     Source
                   </Tabs.Trigger>
@@ -202,7 +212,7 @@ function WorkbenchPage({
               >
                 {guide}
               </Tabs.Content>
-              {source && (
+              {sourcePanel && (
                 <Tabs.Content
                   forceMount
                   value="source"
@@ -211,7 +221,7 @@ function WorkbenchPage({
                   className="workbench-source docs-content t-page"
                   data-page-id="2"
                 >
-                  {sourceMounted || panel === "source" ? source : null}
+                  {sourceMounted || panel === "source" ? sourcePanel : null}
                 </Tabs.Content>
               )}
             </div>

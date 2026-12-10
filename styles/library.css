@@ -1355,6 +1355,10 @@ html[data-browse-query] .collection {
   line-height: 34px;
   letter-spacing: -0.015em;
 }
+.component-detail-title .component-detail-pro {
+  margin-left: 10px;
+  vertical-align: 4px;
+}
 .component-workbench {
   font-family: var(--font-sans);
 }
@@ -3260,6 +3264,15 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
 .sidebar-new {
   margin-left: 6px;
   vertical-align: 1px;
+}
+.sidebar-item .sidebar-pro {
+  margin-left: 6px;
+  font-size: 9px;
+  vertical-align: 1px;
+}
+.collection-tab .pro-badge {
+  align-self: center;
+  margin-top: -10px;
 }
 .sidebar-new-dot {
   width: 6px;

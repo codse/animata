@@ -21,6 +21,8 @@ for (const category of fs.readdirSync("content/docs", { withFileTypes: true })) 
     if (!file.endsWith(".mdx") || file === "index.mdx") continue;
     const slug = `/docs/${category.name}/${file.replace(/\.mdx$/, "")}`;
     if (dates[slug]) continue;
+    // Pro pages come from another repository and give their added day in `date:`.
+    if (/^pro:\s*true\s*$/m.test(fs.readFileSync(path.join(dir, file), "utf8"))) continue;
     if (check) {
       const source = fs.readFileSync(path.join(dir, file), "utf8");
       if (!/^published:\s*false\s*$/m.test(source)) missing.push(slug);
