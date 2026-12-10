@@ -19,13 +19,13 @@ type NavItem = { title: string; href?: string; external?: boolean; items?: NavIt
 export type SearchNav = { mainNav: NavItem[]; sidebarNav: NavItem[] };
 
 /** One searchable page: its own title, and the sidebar section it sits under. */
-export type SearchEntry = { title: string; href: string; section: string; component: boolean };
+type SearchEntry = { title: string; href: string; section: string; component: boolean };
 
 /** Sidebar groups that hold docs pages; every other group is a component category. */
 const DOC_GROUPS = new Set(["Getting Started", "Contributing"]);
 
 /** Flattens the index into pages, in sidebar order, without duplicate links. */
-export function searchEntries(nav: SearchNav): SearchEntry[] {
+function searchEntries(nav: SearchNav): SearchEntry[] {
   const entries = new Map<string, SearchEntry>();
   const add = (item: NavItem, section: string, component: boolean) => {
     if (item.href && !item.external && !entries.has(item.href)) {
@@ -54,7 +54,7 @@ const MIN_SCORE = 0.01;
  * that needs the section name (like "changelog" for a month) counts half, so a page named
  * after the query always ranks above one that only sits in a matching section.
  */
-export function scoreEntry(entry: SearchEntry, query: string) {
+function scoreEntry(entry: SearchEntry, query: string) {
   const q = query.trim().toLowerCase();
   if (!q) return 0;
   const path = `${entry.section} ${entry.title}`;
@@ -69,7 +69,7 @@ export function scoreEntry(entry: SearchEntry, query: string) {
 }
 
 /** Best match first; on a tie, components before docs pages, then sidebar order. */
-export function rankEntries(entries: SearchEntry[], query: string) {
+function rankEntries(entries: SearchEntry[], query: string) {
   return entries
     .map((entry, order) => ({ entry, order, score: scoreEntry(entry, query) }))
     .filter((hit) => hit.score > 0)
@@ -121,14 +121,16 @@ export default function CommandPalette({
     };
   }, [open]);
   const [search, setSearch] = React.useState("");
-  React.useEffect(() => {
-    if (!open) setSearch("");
-  }, [open]);
   const entries = React.useMemo(() => (nav ? searchEntries(nav) : []), [nav]);
   const query = search.trim();
   const results = React.useMemo(() => (query ? rankEntries(entries, query) : []), [entries, query]);
+  // Closing clears the query, so the menu opens fresh next time.
+  const changeOpen = (next: boolean) => {
+    if (!next) setSearch("");
+    setOpen(next);
+  };
   const runCommand = (command: () => unknown) => {
-    setOpen(false);
+    changeOpen(false);
     command();
   };
   const themes = [
@@ -143,7 +145,7 @@ export default function CommandPalette({
   return (
     // The palette ranks results itself (see rankEntries): cmdk's own sort keeps sidebar groups in
     // place, so a weak match in an early group was listed and selected above an exact name.
-    <CommandDialog open={open} onOpenChange={setOpen} commandProps={{ shouldFilter: false }}>
+    <CommandDialog open={open} onOpenChange={changeOpen} commandProps={{ shouldFilter: false }}>
       <CommandInput
         placeholder="Type a command or search..."
         value={search}
