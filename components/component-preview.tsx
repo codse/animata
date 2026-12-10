@@ -4,6 +4,7 @@ import React, { Fragment } from "react";
 
 import { Icons } from "@/components/icons";
 import { numberRange } from "@/components/playground/dial-range";
+import { PreviewBoundary } from "@/components/playground/preview-boundary";
 import { engageNow, useFirstInteraction } from "@/hooks/use-first-interaction";
 import { publishedStoryLoaders } from "@/lib/generated/published-loaders";
 import { storyPropCounts } from "@/lib/generated/story-props";
@@ -546,10 +547,29 @@ export function StoryRenderer({
     );
     const baseline = dialBaseline?.story === name ? dialBaseline.values : storyData.initialArgs;
     const changed = keys.some((key) => args[key] !== baseline[key]);
+    const resetProps = () => {
+      setResetSignal((value) => value + 1);
+      handleReset();
+      handleCommit();
+    };
     return layout({
       preview: (
         <div key={revision} className="stage-story">
-          {preview}
+          <PreviewBoundary
+            story={name}
+            fallback={() => (
+              <div className="stage-story-error" role="alert">
+                <p>The demo can't show these props.</p>
+                {changed && (
+                  <button type="button" className="stage-reset" onClick={resetProps}>
+                    Reset props
+                  </button>
+                )}
+              </div>
+            )}
+          >
+            {preview}
+          </PreviewBoundary>
         </div>
       ),
       editor: keys.length ? (
@@ -570,31 +590,26 @@ export function StoryRenderer({
           />
           {/* The editor's code waits for the first interaction; the rows hold its place. */}
           {interacted && (
-            <React.Suspense fallback={null}>
-              <StoryDials
-                id={name}
-                title="Props"
-                args={storyData.initialArgs}
-                argTypes={storyData.argTypes}
-                keys={keys}
-                resetSignal={resetSignal}
-                onChange={handleDials}
-                onCommit={handleCommit}
-              />
-            </React.Suspense>
+            // If the editor fails to load or render, the rows above stay and the page lives on.
+            <PreviewBoundary story={name}>
+              <React.Suspense fallback={null}>
+                <StoryDials
+                  id={name}
+                  title="Props"
+                  args={storyData.initialArgs}
+                  argTypes={storyData.argTypes}
+                  keys={keys}
+                  resetSignal={resetSignal}
+                  onChange={handleDials}
+                  onCommit={handleCommit}
+                />
+              </React.Suspense>
+            </PreviewBoundary>
           )}
         </div>
       ) : undefined,
       footerAction: changed ? (
-        <button
-          type="button"
-          className="stage-reset"
-          onClick={() => {
-            setResetSignal((value) => value + 1);
-            handleReset();
-            handleCommit();
-          }}
-        >
+        <button type="button" className="stage-reset" onClick={resetProps}>
           Reset
         </button>
       ) : undefined,
