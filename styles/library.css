@@ -1356,8 +1356,8 @@ html[data-browse-query] .collection {
   letter-spacing: -0.015em;
 }
 .component-detail-title .component-detail-pro {
-  margin-left: 10px;
-  vertical-align: 4px;
+  margin-left: 8px;
+  vertical-align: 5px;
 }
 .component-workbench {
   font-family: var(--font-sans);

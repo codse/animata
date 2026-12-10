@@ -10,7 +10,7 @@ export function ProSource({ sourceId }: { sourceId: string }) {
   return (
     <div className="pro-source">
       <p className="pro-source-title">
-        <ProBadge size="11px" />
+        <ProBadge />
         <span>The source comes with Animata Pro.</span>
       </p>
       <p className="pro-source-text">

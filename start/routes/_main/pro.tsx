@@ -36,7 +36,7 @@ function ProPage() {
     <main id="main-content" className="pro-page">
       <header className="pro-page-header">
         <h1>
-          Animata <ProBadge size="15px" />
+          Animata <ProBadge />
         </h1>
         <p>
           Pro components sit beside the free ones, with live previews for everyone. Their source
