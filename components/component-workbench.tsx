@@ -125,7 +125,7 @@ function WorkbenchPage({
         <div className="workbench-heading">
           <h1 className="component-detail-title">
             {title}
-            {pro && <ProBadge className="component-detail-pro" />}
+            {pro && <ProBadge className="component-detail-pro pro-badge-swoosh" />}
           </h1>
           <p>{description}</p>
         </div>
