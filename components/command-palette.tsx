@@ -59,11 +59,13 @@ function scoreEntry(entry: SearchEntry, query: string) {
   if (!q) return 0;
   const path = `${entry.section} ${entry.title}`;
   let score = Math.max(defaultFilter(entry.title, q), defaultFilter(path, q) * 0.5);
-  // Words in any order: "bubble glass" finds Glass Bubble.
+  // Words in any order: "bubble glass" finds Glass Bubble. Same weighting as above: words
+  // all in the title count in full, words that need the section name count half.
   const words = q.split(/\s+/);
-  const haystack = path.toLowerCase();
-  if (words.length > 1 && words.every((word) => haystack.includes(word))) {
-    score = Math.max(score, 0.3);
+  const hasAll = (text: string) => words.every((word) => text.toLowerCase().includes(word));
+  if (words.length > 1) {
+    if (hasAll(entry.title)) score = Math.max(score, 0.3);
+    else if (hasAll(path)) score = Math.max(score, 0.15);
   }
   return score < MIN_SCORE ? 0 : score;
 }
