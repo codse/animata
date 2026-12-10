@@ -106,8 +106,6 @@ export default function CommandPalette({
   open: boolean;
   setOpen: (open: boolean) => void;
 }) {
-  const router = useRouter();
-  const { setTheme } = useTheme();
   const [nav, setNav] = React.useState<SearchNav>();
   // Loads on open, so a failed earlier load is retried; a loaded index comes from the cache.
   React.useEffect(() => {
@@ -120,17 +118,25 @@ export default function CommandPalette({
       live = false;
     };
   }, [open]);
+  return (
+    // The palette ranks results itself (see rankEntries): cmdk's own sort keeps sidebar groups in
+    // place, so a weak match in an early group was listed and selected above an exact name.
+    <CommandDialog open={open} onOpenChange={setOpen} commandProps={{ shouldFilter: false }}>
+      {/* The dialog unmounts its content when closed, so the query starts empty on every open. */}
+      <PaletteBody nav={nav} close={() => setOpen(false)} />
+    </CommandDialog>
+  );
+}
+
+function PaletteBody({ nav, close }: { nav?: SearchNav; close: () => void }) {
+  const router = useRouter();
+  const { setTheme } = useTheme();
   const [search, setSearch] = React.useState("");
   const entries = React.useMemo(() => (nav ? searchEntries(nav) : []), [nav]);
   const query = search.trim();
   const results = React.useMemo(() => (query ? rankEntries(entries, query) : []), [entries, query]);
-  // Closing clears the query, so the menu opens fresh next time.
-  const changeOpen = (next: boolean) => {
-    if (!next) setSearch("");
-    setOpen(next);
-  };
   const runCommand = (command: () => unknown) => {
-    changeOpen(false);
+    close();
     command();
   };
   const themes = [
@@ -143,9 +149,7 @@ export default function CommandPalette({
     : themes;
 
   return (
-    // The palette ranks results itself (see rankEntries): cmdk's own sort keeps sidebar groups in
-    // place, so a weak match in an early group was listed and selected above an exact name.
-    <CommandDialog open={open} onOpenChange={changeOpen} commandProps={{ shouldFilter: false }}>
+    <>
       <CommandInput
         placeholder="Type a command or search..."
         value={search}
@@ -199,7 +203,7 @@ export default function CommandPalette({
           </>
         ) : null}
       </CommandList>
-    </CommandDialog>
+    </>
   );
 }
 
