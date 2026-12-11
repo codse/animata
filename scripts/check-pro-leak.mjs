@@ -56,11 +56,17 @@ function walk(dir, acc = []) {
  * Highlighted code is split into token spans and escaped, so raw matching alone misses it.
  */
 function readable(text) {
-  return text
+  let shown = text
     .replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(Number.parseInt(hex, 16)))
     .replace(/\\(["\\/])/g, "$1")
-    .replace(/\\n/g, "\n")
-    .replace(/<[^>]*>/g, "")
+    .replace(/\\n/g, "\n");
+  // Drop tags until none are left (one pass can join the halves of a new one). The result is
+  // only searched, never rendered.
+  for (let before = ""; before !== shown; ) {
+    before = shown;
+    shown = shown.replace(/<[^>]*>/g, "");
+  }
+  return shown
     .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCodePoint(Number.parseInt(hex, 16)))
     .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
     .replace(/&quot;/g, '"')
