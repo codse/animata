@@ -159,6 +159,12 @@ function mount(from) {
     files.add(page);
     const [category, file] = path.relative(docsRoot, page).split(path.sep);
     const name = file.replace(/\.mdx$/, "");
+    // A `file=` code fence pastes a file into the page, which would publish Pro source.
+    if (/^\s*```[^\n]*\bfile=/m.test(fs.readFileSync(page, "utf8"))) {
+      throw new Error(
+        `${category}/${name}: Pro pages cannot import source with a file= code fence`,
+      );
+    }
     for (const ext of [".tsx", ".stories.tsx"]) {
       const component = path.join(web, "animata", category, `${name}${ext}`);
       if (!fs.existsSync(component)) throw new Error(`${category}/${name}: missing ${name}${ext}`);

@@ -162,7 +162,13 @@ function buildItem(mdxPath) {
   const dependencies = collected.packageDependencies;
   const registryDependencies = new Set(collected.uiDependencies);
   for (const dep of collected.componentDependencies) {
-    registryDependencies.add(`${SITE_URL}/r/${dep}.json`);
+    // A Pro dependency lives only in the gated registry, so it is named by its namespace there.
+    const depDoc = path.join(ROOT, "content", "docs", `${dep}.mdx`);
+    const depPro =
+      fs.existsSync(depDoc) && isProDoc(parseFrontmatter(fs.readFileSync(depDoc, "utf8")));
+    registryDependencies.add(
+      depPro ? `@animata-pro/${dep.replace("/", "-")}` : `${SITE_URL}/r/${dep}.json`,
+    );
   }
 
   const { css, cssVars } = extractCssAndVars(src);
