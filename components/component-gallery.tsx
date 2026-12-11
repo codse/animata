@@ -123,7 +123,7 @@ const GalleryTile = memo(function GalleryTile({
               </LibraryLink>
             </h2>
             {item.pro && <ProBadge />}
-            {isNew && (
+            {isNew && !item.pro && (
               <span className="collection-new">
                 <span className="sr-only">, </span>New
               </span>

@@ -116,8 +116,8 @@ function SidebarCategory({
                 aria-current={pathname === item.href ? "page" : undefined}
               >
                 {item.title}
-                {item.pro && <ProBadge className="sidebar-pro" />}
-                {isNewSince(item.date, newSince) && (
+                {item.pro && <ProBadge className="sidebar-pro" quiet />}
+                {!item.pro && isNewSince(item.date, newSince) && (
                   <span className="sidebar-new">
                     <span className="sr-only">, </span>New
                   </span>

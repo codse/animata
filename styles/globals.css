@@ -12,6 +12,9 @@
 @source not "../functions";
 @source not "../public";
 @source not "../*.md";
+/* Pro files are mounted at build time and kept out of git, which Tailwind's own scan skips. */
+@source "../animata/**/*.tsx";
+@source "../lib/pro/**/*.tsx";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
