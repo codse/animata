@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   collectComponentFiles,
   extractExamplePackages,
-  isProDoc,
+  isProPage,
 } from "../lib/component-files.mjs";
 
 const ROOT = process.cwd();
@@ -201,7 +201,7 @@ function toMarkdown(mdxPath) {
   const category = parts[0];
   const name = parts[parts.length - 1].replace(/\.mdx$/, "");
   const slug = `${category}/${name}`;
-  const pro = isProDoc(data);
+  const pro = isProPage(ROOT, category, name, data);
 
   // The install steps go in after the JSX cleanup, so the code in them stays exactly as written.
   const marker = "\u0000COMPONENT_FILES\u0000";

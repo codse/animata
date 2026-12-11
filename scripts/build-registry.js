@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   collectComponentFiles,
   extractBlocks,
-  isProDoc,
+  isProPage,
   parseFrontmatter,
 } from "../lib/component-files.mjs";
 
@@ -164,8 +164,10 @@ function buildItem(mdxPath) {
   for (const dep of collected.componentDependencies) {
     // A Pro dependency lives only in the gated registry, so it is named by its namespace there.
     const depDoc = path.join(ROOT, "content", "docs", `${dep}.mdx`);
+    const [depCategory, depName] = dep.split("/");
     const depPro =
-      fs.existsSync(depDoc) && isProDoc(parseFrontmatter(fs.readFileSync(depDoc, "utf8")));
+      fs.existsSync(depDoc) &&
+      isProPage(ROOT, depCategory, depName, parseFrontmatter(fs.readFileSync(depDoc, "utf8")));
     registryDependencies.add(
       depPro ? `@animata-pro/${dep.replace("/", "-")}` : `${SITE_URL}/r/${dep}.json`,
     );
@@ -188,7 +190,12 @@ function buildItem(mdxPath) {
   if (cssVars) item.cssVars = cssVars;
   if (css) item.css = css;
 
-  return { category: docCategory, name, item, pro: isProDoc(frontmatter) };
+  return {
+    category: docCategory,
+    name,
+    item,
+    pro: isProPage(ROOT, docCategory, name, frontmatter),
+  };
 }
 
 function main() {

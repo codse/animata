@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-import { isProDoc, parseFrontmatter } from "../lib/component-files.mjs";
+import { isProPage, parseFrontmatter } from "../lib/component-files.mjs";
 
 const OUT = "config/component-dates.json";
 const SKIP = new Set(["changelog", "contributing", "guides"]);
@@ -24,7 +24,8 @@ for (const category of fs.readdirSync("content/docs", { withFileTypes: true })) 
     const slug = `/docs/${category.name}/${file.replace(/\.mdx$/, "")}`;
     if (dates[slug]) continue;
     // Pro pages come from another repository and give their added day in `date:`.
-    if (isProDoc(parseFrontmatter(fs.readFileSync(path.join(dir, file), "utf8")))) continue;
+    const fm = parseFrontmatter(fs.readFileSync(path.join(dir, file), "utf8"));
+    if (isProPage(process.cwd(), category.name, file.replace(/\.mdx$/, ""), fm)) continue;
     if (check) {
       const source = fs.readFileSync(path.join(dir, file), "utf8");
       if (!/^published:\s*false\s*$/m.test(source)) missing.push(slug);
