@@ -140,6 +140,9 @@ function publicEnv(mode: string): Record<string, string | undefined> {
   return env;
 }
 
+/** The Pro page only exists when Pro components are mounted (scripts/pro.mjs). */
+const PRO_MOUNTED = existsSync("pro/mounted.json");
+
 export default defineConfig(({ mode }) => ({
   server: { port: 3100 },
   build: { sourcemap: process.env.BUILD_SOURCEMAP === "1" },
@@ -172,6 +175,8 @@ export default defineConfig(({ mode }) => ({
         autoSubfolderIndex: false,
         concurrency: 8,
         failOnError: false,
+        // Static routes are found on their own, so /pro is left out here when Pro is not mounted.
+        filter: ({ path }) => PRO_MOUNTED || !/^\/pro(\.html)?$/.test(path),
       },
       // Files that no page links to, so the crawl would not find them.
       pages: [
@@ -180,8 +185,7 @@ export default defineConfig(({ mode }) => ({
         "/sitemap.xml",
         "/frame",
         "/404",
-        // The Pro page only exists when Pro components are mounted (scripts/pro.mjs).
-        ...(existsSync("pro/mounted.json") ? ["/pro"] : []),
+        ...(PRO_MOUNTED ? ["/pro"] : []),
         ...demoPagePaths(),
       ].map((path) => ({
         path,
