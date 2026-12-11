@@ -11,7 +11,8 @@ export type Event = {
     | "sponsor_slot_fill"
     | "sponsor_slot_view"
     | "sponsor_ad_click"
-    | "demo_error";
+    | "demo_error"
+    | "page_error";
   properties?: Record<string, string | number | boolean | null>;
 };
 

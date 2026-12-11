@@ -1,6 +1,8 @@
 import { type ErrorComponentProps, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
+import { trackEvent } from "@/lib/events";
+
 const RELOAD_KEY = "animata:navigation-reload";
 
 /**
@@ -22,6 +24,11 @@ export function NavigationFallback({ error }: ErrorComponentProps) {
     } catch {
       canReload = false;
     }
+    const message = String(error instanceof Error ? error.message : error).slice(0, 200);
+    trackEvent({
+      name: "page_error",
+      properties: { path: location.pathname, message, after_reload: !canReload },
+    });
     if (!canReload) {
       console.error(error);
       setGaveUp(true);
@@ -41,6 +48,16 @@ export function NavigationFallback({ error }: ErrorComponentProps) {
       >
         Try again
       </button>
+      {error instanceof Error && error.message && (
+        <details className="mt-8 text-left text-xs text-muted-foreground">
+          <summary className="cursor-pointer text-center">Details</summary>
+          <pre className="mt-2 whitespace-pre-wrap break-words">
+            {error.message}
+            {"\n"}
+            {error.stack}
+          </pre>
+        </details>
+      )}
     </main>
   );
 }
