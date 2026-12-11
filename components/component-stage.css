@@ -261,6 +261,19 @@
   width: 100%;
   height: 100%;
 }
+/* A demo that throws with the current props says so in place of the preview. */
+.stage-story-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  font-size: var(--app-ui-label-size, 13px);
+  line-height: var(--app-ui-label-line, 16px);
+  color: hsl(var(--muted-foreground));
+}
 /* The frame scrolls. A story taller than it starts at the top and overflows downward, where it
    can be scrolled to; a shorter one stays centred. */
 .preview-frame-root .stage-specimen,

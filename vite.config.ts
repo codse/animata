@@ -180,7 +180,8 @@ export default defineConfig(({ mode }) => ({
         "/sitemap.xml",
         "/frame",
         "/404",
-        "/pro",
+        // The Pro page only exists when Pro components are mounted (scripts/pro.mjs).
+        ...(existsSync("pro/mounted.json") ? ["/pro"] : []),
         ...demoPagePaths(),
       ].map((path) => ({
         path,

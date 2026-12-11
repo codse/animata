@@ -1,6 +1,8 @@
 import { type ErrorComponentProps, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
+import { trackEvent } from "@/lib/events";
+
 const RELOAD_KEY = "animata:navigation-reload";
 
 /**
@@ -15,14 +17,23 @@ export function NavigationFallback({ error }: ErrorComponentProps) {
     const href = location.href;
     // Without storage there is no way to tell a second failure from the first, so no reload.
     let canReload = true;
+    let afterReload = false;
     try {
       const last = JSON.parse(sessionStorage.getItem(RELOAD_KEY) ?? "null");
-      if (last?.href === href && Date.now() - last.at < 10_000) canReload = false;
+      afterReload = last?.href === href && Date.now() - last.at < 10_000;
+      if (afterReload) canReload = false;
       else sessionStorage.setItem(RELOAD_KEY, JSON.stringify({ href, at: Date.now() }));
     } catch {
       canReload = false;
     }
     if (!canReload) {
+      // Reported only here, where no reload follows to cut the report short. A failure the
+      // reload fixes (old code after a deploy) needs no report.
+      const message = String(error instanceof Error ? error.message : error).slice(0, 200);
+      trackEvent({
+        name: "page_error",
+        properties: { path: location.pathname, message, after_reload: afterReload },
+      });
       console.error(error);
       setGaveUp(true);
       return;
@@ -41,6 +52,16 @@ export function NavigationFallback({ error }: ErrorComponentProps) {
       >
         Try again
       </button>
+      {error instanceof Error && error.message && (
+        <details className="mt-8 text-left text-xs text-muted-foreground">
+          <summary className="cursor-pointer text-center">Details</summary>
+          <pre className="mt-2 whitespace-pre-wrap break-words">
+            {error.message}
+            {"\n"}
+            {error.stack}
+          </pre>
+        </details>
+      )}
     </main>
   );
 }
