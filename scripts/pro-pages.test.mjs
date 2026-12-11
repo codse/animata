@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { isProDoc, isProPage, parseFrontmatter } from "../lib/component-files.mjs";
+import { hasFileFence, isProDoc, isProPage, parseFrontmatter } from "../lib/component-files.mjs";
 
 const frontmatter = (value) => parseFrontmatter(`---\ntitle: Example\npro: ${value}\n---\n`);
 
@@ -31,4 +31,17 @@ test("a mounted page is Pro whatever its frontmatter says", () => {
   assert.equal(isProPage(root, "background", "example", {}), true);
   assert.equal(isProPage(root, "background", "other", {}), false);
   fs.rmSync(root, { recursive: true, force: true });
+});
+
+test("file= fences are caught wherever they sit", () => {
+  const fences = [
+    "```tsx file=<rootDir>/animata/background/example.tsx\n```",
+    "~~~tsx file=<rootDir>/animata/background/example.tsx\n~~~",
+    "> ~~~tsx file=<rootDir>/animata/background/example.tsx\n> ~~~",
+    ">> ```tsx file=<rootDir>/animata/background/example.tsx\n>> ```",
+    "- item\n\n  ```tsx file=<rootDir>/animata/background/example.tsx\n  ```",
+    "<Tabs>\n\t````tsx file=<rootDir>/animata/background/example.tsx\n\t````\n</Tabs>",
+  ];
+  for (const fence of fences) assert.equal(hasFileFence(`# Page\n\n${fence}\n`), true, fence);
+  assert.equal(hasFileFence("```tsx\nconst file = 1;\n```\nUse file= in docs."), false);
 });

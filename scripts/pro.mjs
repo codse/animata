@@ -21,6 +21,8 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
+import { hasFileFence } from "../lib/component-files.mjs";
+
 const ROOT = process.cwd();
 const PRO_DIR = path.join(ROOT, "pro");
 const CHECKOUT = path.join(PRO_DIR, "repo");
@@ -163,8 +165,7 @@ function mount(from) {
     const [category, file] = path.relative(docsRoot, page).split(path.sep);
     const name = file.replace(/\.mdx$/, "");
     // A `file=` code fence pastes a file into the page, which would publish Pro source.
-    // Backtick and tilde fences alike.
-    if (/^\s*(`{3,}|~{3,})[^\n]*\bfile=/m.test(fs.readFileSync(page, "utf8"))) {
+    if (hasFileFence(fs.readFileSync(page, "utf8"))) {
       throw new Error(
         `${category}/${name}: Pro pages cannot import source with a file= code fence`,
       );
