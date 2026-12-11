@@ -14,13 +14,14 @@ import { getTableOfContents } from "@/lib/toc";
 import { metadataToHead } from "../lib/metadata-to-head";
 
 export async function compileMdx(source: string, path: string, { pro = false } = {}) {
-  const { strippedCode, imports } = stripImports(source);
+  // A Pro component installs from the gated registry, so its page never shows the public line.
+  const page = pro ? source.replaceAll("<RegistryInstall", "<ProInstall") : source;
+  const { strippedCode, imports } = stripImports(page);
   const file = await compile(new VFile({ value: strippedCode, path }), {
     ...mdxOptions,
     // A Pro page must never pull a file into its HTML; check before code import runs.
-    remarkPlugins: pro
-      ? [remarkRejectFileImports, ...(mdxOptions.remarkPlugins ?? [])]
-      : mdxOptions.remarkPlugins,
+    // Every page: never import a mounted Pro file. Pro pages: never import any file.
+    remarkPlugins: [remarkRejectFileImports({ all: pro }), ...(mdxOptions.remarkPlugins ?? [])],
     outputFormat: "function-body",
     development: false,
   });

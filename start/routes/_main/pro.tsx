@@ -46,11 +46,6 @@ function ProPage() {
         </p>
       </header>
 
-      <section id="get" className="pro-page-section">
-        <h2>Get Pro</h2>
-        <p>Pro is not on sale yet. Once it is, your token will be on your account page.</p>
-      </section>
-
       <section id="setup" className="pro-page-section">
         <h2>Set up your token</h2>
         <ol>

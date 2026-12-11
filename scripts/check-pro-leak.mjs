@@ -51,6 +51,25 @@ function walk(dir, acc = []) {
   return acc;
 }
 
+/**
+ * The same text as a reader sees it: JSON string escapes undone, tags dropped, entities decoded.
+ * Highlighted code is split into token spans and escaped, so raw matching alone misses it.
+ */
+function readable(text) {
+  return text
+    .replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(Number.parseInt(hex, 16)))
+    .replace(/\\(["\\/])/g, "$1")
+    .replace(/\\n/g, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCodePoint(Number.parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
 const leaks = [];
 let scanned = 0;
 for (const file of walk(OUT)) {
@@ -60,12 +79,17 @@ for (const file of walk(OUT)) {
   }
   if (!/\.(html|json|md|txt|xml|js|mjs|css|ts|tsx|jsx)$/.test(file)) continue;
   const text = fs.readFileSync(file, "utf8");
+  const shown = /\.(html|json|md|txt|xml)$/.test(file) ? readable(text) : text;
   scanned++;
   for (const { file: source, lines, openings } of checks) {
     if (openings.some((opening) => text.includes(opening)))
       leaks.push(`${path.relative(OUT, file)}: opening of ${source}`);
     for (const line of lines) {
-      if (text.includes(line) || text.includes(JSON.stringify(line).slice(1, -1))) {
+      if (
+        text.includes(line) ||
+        text.includes(JSON.stringify(line).slice(1, -1)) ||
+        shown.includes(line)
+      ) {
         leaks.push(`${path.relative(OUT, file)}: line of ${source}: ${line.slice(0, 60)}`);
         break;
       }

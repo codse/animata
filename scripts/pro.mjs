@@ -1,5 +1,5 @@
-// Animata Pro components live in a private repository. The site builds without them; when the
-// build can reach that repository, this script puts its published components in place:
+// Animata Pro components are kept outside this repository. The site builds without them; when
+// the build can reach them, this script puts the published components in place:
 //
 //   node scripts/pro.mjs            fetch (if needed) and mount
 //   node scripts/pro.mjs unmount    remove every mounted file
@@ -42,9 +42,24 @@ function readManifest() {
   }
 }
 
+/** Mounted files may only land in these folders of the site. */
+const MOUNT_ROOTS = ["content/docs/", "animata/", "lib/pro/"];
+
+function isMountTarget(target) {
+  return (
+    !path.isAbsolute(target) &&
+    !target.split("/").includes("..") &&
+    MOUNT_ROOTS.some((root) => target.startsWith(root))
+  );
+}
+
 function unmount() {
   const { files } = readManifest();
-  for (const file of files) fs.rmSync(path.join(ROOT, file), { force: true });
+  for (const file of files) {
+    // Never delete outside the mount folders, or a file the repository has since started tracking.
+    if (!isMountTarget(file) || isTracked(file)) continue;
+    fs.rmSync(path.join(ROOT, file), { force: true });
+  }
   fs.rmSync(MANIFEST, { force: true });
   exclude([]);
   if (files.length) log(`removed ${files.length} mounted files`);
@@ -66,22 +81,38 @@ function source() {
   const ref = process.env.PRO_REF || "main";
   fs.rmSync(CHECKOUT, { recursive: true, force: true });
   fs.mkdirSync(PRO_DIR, { recursive: true });
-  // The token goes in a header, not the URL, so it is never written to .git/config or logs.
+  // The token goes in a header passed through the environment: not in the URL (.git/config), not
+  // on the command line (process list, and the message of a failed command).
   const auth = Buffer.from(`x-access-token:${token}`).toString("base64");
-  execFileSync(
-    "git",
-    [
-      "-c",
-      `http.extraHeader=Authorization: Basic ${auth}`,
-      "clone",
-      "--quiet",
-      "--depth=1",
-      `--branch=${ref}`,
-      `https://github.com/${REPO}.git`,
-      CHECKOUT,
-    ],
-    { stdio: ["ignore", "inherit", "inherit"] },
-  );
+  try {
+    execFileSync(
+      "git",
+      [
+        "clone",
+        "--quiet",
+        "--depth=1",
+        `--branch=${ref}`,
+        `https://github.com/${REPO}.git`,
+        CHECKOUT,
+      ],
+      {
+        stdio: ["ignore", "ignore", "pipe"],
+        env: {
+          ...process.env,
+          GIT_TERMINAL_PROMPT: "0",
+          GIT_CONFIG_COUNT: "1",
+          GIT_CONFIG_KEY_0: "http.https://github.com/.extraHeader",
+          GIT_CONFIG_VALUE_0: `Authorization: Basic ${auth}`,
+        },
+      },
+    );
+  } catch (error) {
+    const detail = String(error.stderr ?? "")
+      .replaceAll(token, "***")
+      .replaceAll(auth, "***")
+      .trim();
+    throw new Error(`could not clone ${REPO}@${ref}${detail ? `: ${detail}` : ""}`);
+  }
   const sha = execFileSync("git", ["-C", CHECKOUT, "rev-parse", "HEAD"], {
     encoding: "utf8",
   }).trim();
@@ -105,6 +136,10 @@ function resolveImport(web, from, specifier) {
   if (specifier.startsWith(".")) base = path.resolve(path.dirname(from), specifier);
   else if (specifier.startsWith("@/")) base = path.join(web, specifier.slice(2));
   else return null;
+  const inside = path.relative(web, base);
+  if (inside.startsWith("..") || path.isAbsolute(inside)) {
+    throw new Error(`${path.relative(web, from)} imports ${specifier}, outside the Pro web folder`);
+  }
   for (const extension of EXTENSIONS) {
     const candidate = base + extension;
     if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) return candidate;
@@ -128,9 +163,25 @@ function withImports(web, start, found = new Set()) {
   return found;
 }
 
+/** This checkout's info/exclude (worktrees and submodules keep it elsewhere), or null outside git. */
+function excludePath() {
+  try {
+    const found = execFileSync("git", ["rev-parse", "--git-path", "info/exclude"], {
+      cwd: ROOT,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    return path.resolve(ROOT, found);
+  } catch {
+    return null;
+  }
+}
+
 function exclude(files) {
-  const excludeFile = path.join(ROOT, ".git", "info", "exclude");
-  if (!fs.existsSync(path.dirname(excludeFile))) return;
+  const excludeFile = excludePath();
+  // Outside git (a source archive) nothing can be committed, so there is nothing to exclude.
+  if (!excludeFile) return;
+  fs.mkdirSync(path.dirname(excludeFile), { recursive: true });
   const begin = "# animata-pro mounted files (scripts/pro.mjs)";
   const end = "# end animata-pro";
   const current = fs.existsSync(excludeFile) ? fs.readFileSync(excludeFile, "utf8") : "";
@@ -187,10 +238,14 @@ function mount(from) {
   }
 
   const sources = [...files].sort();
-  // Check every target before copying anything, so a refusal leaves no Pro file behind.
+  // Check every target before copying anything, so a refusal leaves no Pro file behind. Unmount
+  // has already run, so anything still at a target belongs to the site (tracked or not).
   for (const file of sources) {
-    const target = path.relative(web, file);
-    if (isTracked(target)) {
+    const target = path.relative(web, file).split(path.sep).join("/");
+    if (!isMountTarget(target)) {
+      throw new Error(`${target}: Pro files may only go under ${MOUNT_ROOTS.join(", ")}`);
+    }
+    if (fs.existsSync(path.join(ROOT, target)) || isTracked(target)) {
       throw new Error(`${target} is a file of this repository; a Pro file cannot replace it`);
     }
   }
