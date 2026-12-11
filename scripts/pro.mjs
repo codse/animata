@@ -50,6 +50,12 @@ function source() {
   if (process.env.PRO_SOURCE) return path.resolve(process.env.PRO_SOURCE);
   const token = process.env.ANIMATA_PRO_TOKEN;
   if (!token) return null;
+  // Branches opened by dependency bots run code nobody has reviewed yet: they never get Pro.
+  const branch = process.env.CF_PAGES_BRANCH ?? "";
+  if (/^(dependabot|renovate)\//.test(branch)) {
+    log(`branch ${branch}: building without Pro`);
+    return null;
+  }
   if (!REPO) throw new Error("ANIMATA_PRO_TOKEN is set but PRO_REPO (owner/name) is not");
   const ref = process.env.PRO_REF || "main";
   fs.rmSync(CHECKOUT, { recursive: true, force: true });
