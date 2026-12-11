@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { ProBadge } from "@/components/pro-badge";
 import { ProInstall } from "@/components/registry-install";
 
@@ -19,12 +21,12 @@ export function ProSource({ sourceId }: { sourceId: string }) {
       </p>
       {category && name ? <ProInstall category={category} name={name} /> : null}
       <p className="pro-source-actions">
-        <a className="pro-source-primary" href="/pro">
+        <Link className="pro-source-primary" href="/pro">
           Get Pro
-        </a>
-        <a className="pro-source-secondary" href="/pro#setup">
+        </Link>
+        <Link className="pro-source-secondary" href="/pro#setup">
           Set up your token
-        </a>
+        </Link>
       </p>
     </div>
   );
