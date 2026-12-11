@@ -5,6 +5,7 @@ import type { ComponentPropsWithoutRef } from "react";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { useFirstInteraction } from "@/hooks/use-first-interaction";
+import { whenIdle } from "@/lib/idle";
 import { cn } from "@/lib/utils";
 
 const loadPalette = () => import("@/components/command-palette");
@@ -24,12 +25,7 @@ export function CommandMenu(props: ComponentPropsWithoutRef<typeof Button>) {
   const interacted = useFirstInteraction();
   React.useEffect(() => {
     if (!interacted) return;
-    if (typeof window.requestIdleCallback === "function") {
-      const id = window.requestIdleCallback(warm, { timeout: 3000 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const id = window.setTimeout(warm, 1500);
-    return () => window.clearTimeout(id);
+    return whenIdle(warm, 3000, 1500);
   }, [interacted]);
 
   React.useEffect(() => {

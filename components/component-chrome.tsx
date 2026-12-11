@@ -12,6 +12,7 @@ import { LibraryLink as Link, useShellPathname } from "@/components/library-tran
 import { siteConfig } from "@/config/site";
 import { useFirstInteraction } from "@/hooks/use-first-interaction";
 import type { LibraryCollection } from "@/lib/component-taxonomy";
+import { whenIdle } from "@/lib/idle";
 import { preloadPage } from "@/lib/preload-page";
 
 /** A step in the top bar's trail; the last one is the page itself and is never a link. */
@@ -252,12 +253,7 @@ export function ComponentPagerBar() {
     const preload = () => {
       for (const href of [nextHref, previousHref]) if (href) preloadPage(router, href);
     };
-    if ("requestIdleCallback" in window) {
-      const id = window.requestIdleCallback(preload, { timeout: 3000 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const id = setTimeout(preload, 1000);
-    return () => clearTimeout(id);
+    return whenIdle(preload, 3000, 1000);
   }, [interacted, router, nextHref, previousHref]);
   if (!item) return null;
   const pick = (entry?: ChromeItem) => entry && { title: entry.title, href: entry.href };
