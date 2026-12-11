@@ -32,6 +32,8 @@ export const Route = createFileRoute("/_main/pro")({
 
 function ProPage() {
   const { items } = Route.useLoaderData();
+  // The install line shows a real item: /docs/<category>/<name> becomes <category>-<name>.
+  const example = items[0]?.href.split("/").slice(-2).join("-") ?? "<category>-<name>";
   return (
     <main id="main-content" className="pro-page">
       <header className="pro-page-header">
@@ -65,7 +67,7 @@ function ProPage() {
           <li>
             Install any Pro component by name. Your coding agent can run the same line.
             <pre className="pro-page-code">
-              <code>npx shadcn@latest add @animata-pro/background-molten-light</code>
+              <code>npx shadcn@latest add @animata-pro/{example}</code>
             </pre>
           </li>
         </ol>
