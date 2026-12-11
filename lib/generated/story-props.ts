@@ -16,16 +16,6 @@ export const storyPropCounts: Record<string, Record<string, number>> = {
   "background/grid": {
     "Primary": 2
   },
-  "background/molten-light": {
-    "Primary": 2,
-    "Lava": 2,
-    "LiquidMetal": 2,
-    "RainOnGlass": 2,
-    "OilSlick": 2,
-    "Warp": 2,
-    "Nebula": 2,
-    "Aurora": 2
-  },
   "background/moving-gradient": {
     "Primary": 1
   },
