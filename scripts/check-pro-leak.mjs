@@ -36,9 +36,10 @@ function fingerprints(code) {
 
 const checks = sources.map((file) => {
   const code = fs.readFileSync(path.join(ROOT, file), "utf8");
-  // A raw import would carry the file's opening as one escaped string.
-  const opening = JSON.stringify(code.slice(0, 240)).slice(1, -1);
-  return { file, lines: fingerprints(code), opening };
+  // A copied file carries its opening as written; a raw import carries it as one escaped string.
+  const raw = code.slice(0, 240);
+  const openings = [raw, JSON.stringify(raw).slice(1, -1)];
+  return { file, lines: fingerprints(code), openings };
 });
 
 function walk(dir, acc = []) {
@@ -60,8 +61,9 @@ for (const file of walk(OUT)) {
   if (!/\.(html|json|md|txt|xml|js|mjs|css|ts|tsx|jsx)$/.test(file)) continue;
   const text = fs.readFileSync(file, "utf8");
   scanned++;
-  for (const { file: source, lines, opening } of checks) {
-    if (text.includes(opening)) leaks.push(`${path.relative(OUT, file)}: opening of ${source}`);
+  for (const { file: source, lines, openings } of checks) {
+    if (openings.some((opening) => text.includes(opening)))
+      leaks.push(`${path.relative(OUT, file)}: opening of ${source}`);
     for (const line of lines) {
       if (text.includes(line) || text.includes(JSON.stringify(line).slice(1, -1))) {
         leaks.push(`${path.relative(OUT, file)}: line of ${source}: ${line.slice(0, 60)}`);

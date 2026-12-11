@@ -25,7 +25,11 @@ for (const category of fs.readdirSync("content/docs", { withFileTypes: true })) 
     if (dates[slug]) continue;
     // Pro pages come from another repository and give their added day in `date:`.
     const fm = parseFrontmatter(fs.readFileSync(path.join(dir, file), "utf8"));
-    if (isProPage(process.cwd(), category.name, file.replace(/\.mdx$/, ""), fm)) continue;
+    if (isProPage(process.cwd(), category.name, file.replace(/\.mdx$/, ""), fm)) {
+      if (!/^\d{4}-\d{2}-\d{2}/.test(String(fm.date ?? "")))
+        missing.push(`${slug} (Pro: needs date:)`);
+      continue;
+    }
     if (check) {
       const source = fs.readFileSync(path.join(dir, file), "utf8");
       if (!/^published:\s*false\s*$/m.test(source)) missing.push(slug);

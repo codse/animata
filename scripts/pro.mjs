@@ -8,7 +8,9 @@
 //   PRO_SOURCE=<path>               a local checkout (development)
 //   ANIMATA_PRO_TOKEN=<token>       a read-only token; the build clones PRO_REPO (owner/name)
 //                                   at PRO_REF (default main)
-//   neither                         nothing is mounted and the site builds without Pro
+//   neither, or PRO_DISABLED=1      nothing is mounted and the site builds without Pro
+//                                   (build:next sets it: the /pro page and leak check are
+//                                   only in the main build)
 //
 // Mounting copies each published Pro page (web/content/docs/<category>/<name>.mdx) and the files
 // its component needs (web/animata/..., web/lib/pro/...) to the same places in this repository,
@@ -48,6 +50,7 @@ function unmount() {
 
 /** The Pro checkout to mount from, or null to build without Pro. */
 function source() {
+  if (process.env.PRO_DISABLED) return null;
   if (process.env.PRO_SOURCE) return path.resolve(process.env.PRO_SOURCE);
   const token = process.env.ANIMATA_PRO_TOKEN;
   if (!token) return null;
@@ -160,7 +163,8 @@ function mount(from) {
     const [category, file] = path.relative(docsRoot, page).split(path.sep);
     const name = file.replace(/\.mdx$/, "");
     // A `file=` code fence pastes a file into the page, which would publish Pro source.
-    if (/^\s*```[^\n]*\bfile=/m.test(fs.readFileSync(page, "utf8"))) {
+    // Backtick and tilde fences alike.
+    if (/^\s*(`{3,}|~{3,})[^\n]*\bfile=/m.test(fs.readFileSync(page, "utf8"))) {
       throw new Error(
         `${category}/${name}: Pro pages cannot import source with a file= code fence`,
       );
@@ -197,15 +201,17 @@ function mount(from) {
       fs.copyFileSync(file, path.join(ROOT, target));
       mounted.push(target.split(path.sep).join("/"));
     }
+    fs.mkdirSync(PRO_DIR, { recursive: true });
+    fs.writeFileSync(
+      MANIFEST,
+      `${JSON.stringify({ pages: pages.length, files: mounted }, null, 2)}\n`,
+    );
   } catch (error) {
+    // Without a manifest the next unmount could not find these files, so they go now.
     for (const file of mounted) fs.rmSync(path.join(ROOT, file), { force: true });
+    fs.rmSync(MANIFEST, { force: true });
     throw error;
   }
-  fs.mkdirSync(PRO_DIR, { recursive: true });
-  fs.writeFileSync(
-    MANIFEST,
-    `${JSON.stringify({ pages: pages.length, files: mounted }, null, 2)}\n`,
-  );
   exclude(mounted);
   log(`mounted ${pages.length} Pro pages (${mounted.length} files)`);
 }
@@ -215,6 +221,7 @@ unmount();
 if (command === "mount") {
   const from = source();
   if (from) mount(from);
+  else if (process.env.PRO_DISABLED) log("PRO_DISABLED is set: building without Pro");
   else log("no PRO_SOURCE or ANIMATA_PRO_TOKEN: building without Pro");
 } else if (command !== "unmount") {
   console.error(`[pro] unknown command: ${command}`);

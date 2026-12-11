@@ -119,6 +119,9 @@ export function buildDocDescription(doc: PublishedDoc & SeoFields) {
   }
 
   const base = doc.description?.trim();
+  if (!base && doc.pro) {
+    return `${doc.title}, part of Animata Pro: live preview here, source with a Pro token.`;
+  }
   if (!base) {
     return `Documentation for ${doc.title} on Animata — free animated React components built with Tailwind CSS for Next.js.`;
   }

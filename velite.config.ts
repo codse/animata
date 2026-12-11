@@ -50,6 +50,21 @@ const contentSchema = s.object({
   body: s.raw(),
 });
 
+/** Pages that scripts/pro.mjs mounted from the Pro repository: Pro whatever their frontmatter says. */
+function mountedProPages(): Set<string> {
+  try {
+    const manifest = JSON.parse(fs.readFileSync("pro/mounted.json", "utf8"));
+    return new Set(
+      (manifest.files as string[])
+        .filter((file) => file.endsWith(".mdx"))
+        .map((file) => file.replace(/^content\//, "").replace(/\.mdx$/, "")),
+    );
+  } catch {
+    return new Set();
+  }
+}
+const MOUNTED_PRO = mountedProPages();
+
 const docs = defineCollection({
   name: "Doc",
   pattern: "docs/**/*.mdx",
@@ -57,6 +72,7 @@ const docs = defineCollection({
     const dateModified = getDateModified(data);
     return {
       ...data,
+      pro: data.pro || MOUNTED_PRO.has(data.path),
       url: `/${data.path}`,
       image: `/api/og?title=${encodeURI(data.title)}`,
       slug: `/${data.path}`,
