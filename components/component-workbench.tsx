@@ -17,6 +17,7 @@ import { HouseAd } from "@/components/house-ad";
 import { useSlidingPill } from "@/components/library-transitions";
 import { getPlayground } from "@/components/playground/loader";
 import { useFirstInteraction } from "@/hooks/use-first-interaction";
+import { whenIdle } from "@/lib/idle";
 import type { PreviewScene } from "@/lib/preview-scenes";
 
 function WorkbenchPage({
@@ -66,12 +67,7 @@ function WorkbenchPage({
   useEffect(() => {
     if (sourceMounted || !engaged) return;
     const show = () => setSourceMounted(true);
-    if ("requestIdleCallback" in window) {
-      const id = window.requestIdleCallback(show, { timeout: 2000 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const id = setTimeout(show, 300);
-    return () => clearTimeout(id);
+    return whenIdle(show, 2000, 300);
   }, [engaged, sourceMounted]);
   const [panelHeight, setPanelHeight] = useState<number>();
   const [keyboard, setKeyboard] = useState(false);

@@ -10,7 +10,9 @@ export type Event = {
     | "github_star_click"
     | "sponsor_slot_fill"
     | "sponsor_slot_view"
-    | "sponsor_ad_click";
+    | "sponsor_ad_click"
+    | "demo_error"
+    | "page_error";
   properties?: Record<string, string | number | boolean | null>;
 };
 

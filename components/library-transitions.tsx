@@ -13,6 +13,7 @@ import {
 import { galleryFilterActions } from "@/components/gallery-filters";
 import { useFirstInteraction } from "@/hooks/use-first-interaction";
 import { componentCategories } from "@/lib/component-taxonomy";
+import { whenIdle } from "@/lib/idle";
 import { preloadPage } from "@/lib/preload-page";
 
 /**
@@ -234,13 +235,10 @@ export function LibraryRoute({ children }: { children: ReactNode }) {
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
       .connection;
     if (connection?.saveData) return;
-    const idle = window.requestIdleCallback ?? ((callback: () => void) => setTimeout(callback, 1));
-    const cancel = window.cancelIdleCallback ?? clearTimeout;
-    const handle = idle(() => {
+    return whenIdle(() => {
       if (connection?.saveData) return;
       for (const path of HUB_PATHS) router.prefetch(path);
-    });
-    return () => cancel(handle);
+    }, 2000);
   }, [interacted, router]);
   // Moving between demos keeps one frame, so the demo frame is never torn down and reloaded.
   // Component pages share one too: their frame and sponsor rail stay, and only the page inside
