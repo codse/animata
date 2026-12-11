@@ -124,7 +124,8 @@ export function buildDocDescription(doc: PublishedDoc & SeoFields) {
   }
 
   if (isCategoryIndexDoc(doc)) {
-    const count = getPublishedCategoryDocs(doc.slugAsParams).length;
+    // Pro pages sit in the same categories but are not free, so they are not counted here.
+    const count = getPublishedCategoryDocs(doc.slugAsParams).filter((item) => !item.pro).length;
     const category = humanizeCategory(doc.slugAsParams);
     return `${base} Browse ${count} free ${category} React components — copy-paste Tailwind CSS animations from Animata for Next.js apps. MIT licensed.`;
   }

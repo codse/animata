@@ -57,7 +57,7 @@ for (const file of walk(OUT)) {
     leaks.push(`${path.relative(OUT, file)}: source maps must not be published`);
     continue;
   }
-  if (!/\.(html|json|md|txt|xml|js|mjs|css)$/.test(file)) continue;
+  if (!/\.(html|json|md|txt|xml|js|mjs|css|ts|tsx|jsx)$/.test(file)) continue;
   const text = fs.readFileSync(file, "utf8");
   scanned++;
   for (const { file: source, lines, opening } of checks) {

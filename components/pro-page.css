@@ -1,8 +1,11 @@
 /* The /pro page: one column, the site's own type, the PRO badge as the only ornament. */
 .pro-page {
-  max-width: 760px;
   padding: 24px var(--page-inset, 24px) 64px;
   font-family: var(--font-sans);
+}
+/* The width limit sits inside the padded frame, so the shared inset never squeezes the text. */
+.pro-page > * {
+  max-width: 712px;
 }
 .pro-page-header h1 {
   display: flex;

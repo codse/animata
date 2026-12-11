@@ -42,6 +42,7 @@ function unmount() {
   const { files } = readManifest();
   for (const file of files) fs.rmSync(path.join(ROOT, file), { force: true });
   fs.rmSync(MANIFEST, { force: true });
+  exclude([]);
   if (files.length) log(`removed ${files.length} mounted files`);
 }
 
@@ -128,7 +129,14 @@ function exclude(files) {
   const begin = "# animata-pro mounted files (scripts/pro.mjs)";
   const end = "# end animata-pro";
   const current = fs.existsSync(excludeFile) ? fs.readFileSync(excludeFile, "utf8") : "";
-  const kept = current.replace(new RegExp(`\\n?${begin}[\\s\\S]*?${end}\\n?`), "\n").trimEnd();
+  // Plain text search: the markers hold characters a RegExp would read as syntax. Every old
+  // block goes, so a checkout that collected several is cleaned up too.
+  let kept = current;
+  for (let start = kept.indexOf(begin); start !== -1; start = kept.indexOf(begin)) {
+    const stop = kept.indexOf(end, start);
+    kept = kept.slice(0, start) + (stop === -1 ? "" : kept.slice(stop + end.length));
+  }
+  kept = kept.trimEnd();
   const block = [begin, ...files.map((file) => `/${file}`), end].join("\n");
   fs.writeFileSync(excludeFile, `${kept ? `${kept}\n` : ""}${block}\n`);
 }
@@ -154,19 +162,38 @@ function mount(from) {
     for (const ext of [".tsx", ".stories.tsx"]) {
       const component = path.join(web, "animata", category, `${name}${ext}`);
       if (!fs.existsSync(component)) throw new Error(`${category}/${name}: missing ${name}${ext}`);
-      withImports(web, component, files);
+      const imports = withImports(web, component);
+      // The registry installs a component's own files beside it, so it cannot ship @/lib/ files.
+      const libFile =
+        ext === ".tsx" && [...imports].find((f) => f.startsWith(path.join(web, "lib")));
+      if (libFile) {
+        throw new Error(
+          `${category}/${name}: imports ${path.relative(web, libFile)}; move it beside the component`,
+        );
+      }
+      for (const file of imports) files.add(file);
     }
   }
 
-  const mounted = [];
-  for (const file of [...files].sort()) {
+  const sources = [...files].sort();
+  // Check every target before copying anything, so a refusal leaves no Pro file behind.
+  for (const file of sources) {
     const target = path.relative(web, file);
     if (isTracked(target)) {
       throw new Error(`${target} is a file of this repository; a Pro file cannot replace it`);
     }
-    fs.mkdirSync(path.dirname(path.join(ROOT, target)), { recursive: true });
-    fs.copyFileSync(file, path.join(ROOT, target));
-    mounted.push(target.split(path.sep).join("/"));
+  }
+  const mounted = [];
+  try {
+    for (const file of sources) {
+      const target = path.relative(web, file);
+      fs.mkdirSync(path.dirname(path.join(ROOT, target)), { recursive: true });
+      fs.copyFileSync(file, path.join(ROOT, target));
+      mounted.push(target.split(path.sep).join("/"));
+    }
+  } catch (error) {
+    for (const file of mounted) fs.rmSync(path.join(ROOT, file), { force: true });
+    throw error;
   }
   fs.mkdirSync(PRO_DIR, { recursive: true });
   fs.writeFileSync(

@@ -188,6 +188,7 @@ function WorkbenchPage({
                 title={title}
                 sourceId={sourceId}
                 sourceCode={copyableSource}
+                pro={pro}
               />
             </div>
             {/* Height eases between tabs in CSS; keyboard input and reduced motion switch at once. */}
