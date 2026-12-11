@@ -40,6 +40,9 @@ test("file= fences are caught wherever they sit", () => {
     "> ~~~tsx file=<rootDir>/animata/background/example.tsx\n> ~~~",
     ">> ```tsx file=<rootDir>/animata/background/example.tsx\n>> ```",
     "- item\n\n  ```tsx file=<rootDir>/animata/background/example.tsx\n  ```",
+    "- ~~~tsx file=<rootDir>/animata/background/example.tsx\n  ~~~",
+    "1. ```tsx file=<rootDir>/animata/background/example.tsx\n   ```",
+    "* > ~~~tsx file=<rootDir>/animata/background/example.tsx\n  > ~~~",
     "<Tabs>\n\t````tsx file=<rootDir>/animata/background/example.tsx\n\t````\n</Tabs>",
   ];
   for (const fence of fences) assert.equal(hasFileFence(`# Page\n\n${fence}\n`), true, fence);
