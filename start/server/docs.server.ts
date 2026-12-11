@@ -6,17 +6,21 @@ import { VFile } from "vfile";
 import { collectComponentFiles, extractExamplePackages } from "@/lib/component-files.mjs";
 import { getComponentLibrary } from "@/lib/component-library";
 import { getPreviewSize, getStageSupport } from "@/lib/component-preview-layout";
-import { mdxOptions, stripImports } from "@/lib/mdx/options";
+import { mdxOptions, remarkRejectFileImports, stripImports } from "@/lib/mdx/options";
 import { buildDocDescription, buildDocJsonLd, buildDocMetadata, ogImageFor } from "@/lib/metadata";
 import { getPreviewScenes } from "@/lib/preview-scenes";
 import { getPublishedDoc, isCategoryIndexDoc, type PublishedDoc } from "@/lib/published-docs";
 import { getTableOfContents } from "@/lib/toc";
 import { metadataToHead } from "../lib/metadata-to-head";
 
-export async function compileMdx(source: string, path: string) {
+export async function compileMdx(source: string, path: string, { pro = false } = {}) {
   const { strippedCode, imports } = stripImports(source);
   const file = await compile(new VFile({ value: strippedCode, path }), {
     ...mdxOptions,
+    // A Pro page must never pull a file into its HTML; check before code import runs.
+    remarkPlugins: pro
+      ? [remarkRejectFileImports, ...(mdxOptions.remarkPlugins ?? [])]
+      : mdxOptions.remarkPlugins,
     outputFormat: "function-body",
     development: false,
   });
@@ -112,7 +116,7 @@ export async function loadDocPage(slug: string) {
         sourceFiles: source?.files ?? null,
         dependencies: source?.dependencies ?? null,
       },
-      guide: await compileMdx(guide, path),
+      guide: await compileMdx(guide, path, { pro: doc.pro }),
       source: source ? await compileMdx(source.markdown, path) : null,
     };
   }
@@ -123,6 +127,6 @@ export async function loadDocPage(slug: string) {
     meta,
     head,
     toc: doc.toc ? toc : null,
-    body: await compileMdx(doc.body, path),
+    body: await compileMdx(doc.body, path, { pro: doc.pro }),
   };
 }

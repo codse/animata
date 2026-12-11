@@ -53,6 +53,18 @@ const remarkFileWindow = () => (tree: UnistTree) => {
   });
 };
 
+/**
+ * For Pro pages: fail the build if any code block would import a file. Runs on the parsed
+ * tree, so it sees the decoded meta whatever the fence's container or spelling.
+ */
+export const remarkRejectFileImports = () => (tree: UnistTree, file: { path?: string }) => {
+  visit(tree, "code", (node: MdastCode) => {
+    if (/(?:^|\s)file=/.test(node.meta ?? "")) {
+      throw new Error(`${file.path ?? "Pro page"}: Pro pages cannot import source with file=`);
+    }
+  });
+};
+
 const rehypeEnableLineNumbers = () => (tree: UnistTree) => {
   visit(tree, (node: CodeElementNode) => {
     if (node.type !== "element" || node.tagName !== "code") return;
