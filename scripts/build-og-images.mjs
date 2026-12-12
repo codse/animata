@@ -55,7 +55,7 @@ import { chromium } from "playwright";
 import sharp from "sharp";
 
 import { cardTemplate, TEMPLATE_VERSION } from "./lib/og-template.mjs";
-import { previewServerPort, startSiteServer } from "./lib/preview-server.mjs";
+import { GPU_ARGS, previewServerPort, startSiteServer } from "./lib/preview-server.mjs";
 import { mountedProPages, openManifests } from "./lib/pro-media.mjs";
 
 const pexec = promisify(execFile);
@@ -547,7 +547,7 @@ async function main() {
 
   const server = await startSiteServer(SITE_DIR);
   const port = previewServerPort(server);
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: GPU_ARGS });
   const context = await browser.newContext({
     viewport: { width: 1200, height: 630 },
     deviceScaleFactor: 2,
