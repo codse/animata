@@ -748,10 +748,30 @@
     transform: translateY(100%);
   }
 }
+.stage-loading-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Reduced motion: no sweep, a still tint and the words instead. */
 @media (prefers-reduced-motion: reduce) {
   .component-stage[data-loading] .stage-area::after {
     animation: none;
     transform: none;
     opacity: 0.5;
+  }
+  .stage-loading-status {
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    color: hsl(var(--muted-foreground));
+    font-size: var(--app-ui-label-size, 13px);
   }
 }

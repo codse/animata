@@ -574,6 +574,13 @@ export function ComponentStage({
           </div>
         </TipProvider>
         <div className="stage-area">
+          {loading && (
+            // Outside the preview, so it is there from the first paint even when the demo
+            // renders in a frame.
+            <span className="stage-loading-status" role="status">
+              Loading demo
+            </span>
+          )}
           <div
             className="stage-canvas"
             ref={canvas}

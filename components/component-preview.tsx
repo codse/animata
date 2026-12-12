@@ -517,11 +517,7 @@ export function StoryRenderer({
     if (layout) {
       const count = storyPropCount(name);
       return layout({
-        preview: (
-          <span className="sr-only" role="status">
-            Loading demo
-          </span>
-        ),
+        preview: null,
         loading: true,
         editor: count ? <PropsPlaceholder count={count} /> : undefined,
       });
