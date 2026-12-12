@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 
 import { statePictureScript } from "./state-picture.mjs";
 
-export const TEMPLATE_VERSION = "27";
+export const TEMPLATE_VERSION = "28";
 
 const esc = (s) =>
   String(s ?? "").replace(

@@ -917,6 +917,8 @@ async function main() {
     run.items[item.story] = {
       hash: item.hash,
       video,
+      // Kept with the take, so an upload without Pro mounted can never file it as public.
+      ...(item.pro ? { pro: true } : {}),
       files: files.map(({ theme, poster, video: mp4 }) => ({
         theme,
         poster: poster.slice(OUT_DIR.length + 1),
@@ -944,7 +946,7 @@ async function main() {
 async function upload() {
   if (!existsSync(RUN)) throw new Error("Nothing to upload. Run `pnpm previews:build` first.");
   const run = readJSON(RUN);
-  const { entries: manifest, save, isPro } = openManifest();
+  const { entries: manifest, save, isPro, proMounted } = openManifest();
   const superseded = existsSync(SUPERSEDED) ? readJSON(SUPERSEDED) : [];
   // Only takes marked "Looks good" on the review page, on that exact take, go up. With no notes
   // yet, nothing is approved.
@@ -965,8 +967,13 @@ async function upload() {
   let count = 0;
   const held = [];
   const partial = [];
+  const needsPro = [];
   for (const [story, entry] of Object.entries(run.items)) {
     if (SKIP?.includes(story)) continue;
+    if (entry.pro && !proMounted) {
+      needsPro.push(story);
+      continue;
+    }
     if (!complete(entry)) {
       partial.push(story);
       continue;
@@ -983,7 +990,7 @@ async function upload() {
     }
     const old = manifest[story];
     if (old && old.hash !== entry.hash)
-      superseded.push({ story, ...old, ...(isPro(story) ? { pro: true } : {}) });
+      superseded.push({ story, ...old, ...(entry.pro || isPro(story) ? { pro: true } : {}) });
     manifest[story] = { hash: entry.hash, video: entry.video };
     // Uploading the same take again keeps the source hash that --accept recorded for it, unless
     // the sources are back to the ones the take was filmed from.
@@ -1011,6 +1018,10 @@ async function upload() {
     console.log(`${held.length} not yet marked "Looks good" were held back: ${held.join(", ")}`);
   if (partial.length)
     console.log(`${partial.length} filmed in one theme only were held back: ${partial.join(", ")}`);
+  if (needsPro.length)
+    console.log(
+      `${needsPro.length} Pro takes were held back; mount Pro (PRO_SOURCE) to upload them: ${needsPro.join(", ")}`,
+    );
   if (superseded.length)
     console.log(
       `${superseded.length} earlier takes stay in the bucket; once this manifest is deployed, run pnpm previews:build --prune`,
@@ -1082,13 +1093,14 @@ async function prune() {
   const used = new Set(Object.entries(manifest).map(([story, e]) => `${story}.${e.hash}`));
   let count = 0;
   const left = [];
+  const deferred = [];
   for (const entry of readJSON(SUPERSEDED)) {
     const { story, hash, video } = entry;
     // A rollback can bring an old take back; never delete one the manifest uses.
     if (used.has(`${story}.${hash}`)) continue;
     // Without Pro mounted its manifest is unknown, so Pro takes wait for a run that has it.
     if (entry.pro && !proMounted) {
-      left.push(entry);
+      deferred.push(entry);
       continue;
     }
     let ok = true;
@@ -1108,9 +1120,12 @@ async function prune() {
     if (ok) count++;
     else left.push(entry);
   }
-  if (left.length) writeFileSync(SUPERSEDED, `${JSON.stringify(left, null, 2)}\n`);
+  const keep = [...left, ...deferred];
+  if (keep.length) writeFileSync(SUPERSEDED, `${JSON.stringify(keep, null, 2)}\n`);
   else rmSync(SUPERSEDED);
   console.log(`pruned ${count} earlier takes`);
+  if (deferred.length)
+    console.log(`${deferred.length} Pro takes kept for a prune with Pro mounted (PRO_SOURCE)`);
   if (left.length) {
     console.error(`${left.length} could not be deleted; run --prune again to retry them`);
     process.exitCode = 1;
