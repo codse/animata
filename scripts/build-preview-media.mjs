@@ -197,11 +197,16 @@ function collectItems() {
 
 /**
  * lib/preview-media.json, merged with the Pro components' entries when Pro is mounted. save()
- * writes Pro stories back to the Pro repo's web/lib/pro/preview-media.json.
+ * writes Pro stories back to the Pro repo's web/lib/pro/preview-media.json. `known` names stories
+ * already known to be Pro (takes recorded as Pro), whatever the docs say now.
  */
-function openManifest() {
+function openManifest(known = new Set()) {
+  const mounted = mountedProPages(ROOT).size > 0;
   let proStories;
   return openManifests(ROOT, MANIFEST, "preview-media.json", (story) => {
+    if (known.has(story)) return true;
+    // Without Pro mounted there are no Pro pages to find, and no docs needed to look.
+    if (!mounted) return false;
     proStories ??= new Set(
       collectItems()
         .filter((i) => i.pro)
@@ -946,7 +951,12 @@ async function main() {
 async function upload() {
   if (!existsSync(RUN)) throw new Error("Nothing to upload. Run `pnpm previews:build` first.");
   const run = readJSON(RUN);
-  const { entries: manifest, save, isPro, proMounted } = openManifest();
+  const recordedPro = new Set(
+    Object.entries(run.items)
+      .filter(([, entry]) => entry.pro)
+      .map(([story]) => story),
+  );
+  const { entries: manifest, save, isPro, proMounted } = openManifest(recordedPro);
   const superseded = existsSync(SUPERSEDED) ? readJSON(SUPERSEDED) : [];
   // Only takes marked "Looks good" on the review page, on that exact take, go up. With no notes
   // yet, nothing is approved.
