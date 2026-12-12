@@ -6,17 +6,22 @@ import { VFile } from "vfile";
 import { collectComponentFiles, extractExamplePackages } from "@/lib/component-files.mjs";
 import { getComponentLibrary } from "@/lib/component-library";
 import { getPreviewSize, getStageSupport } from "@/lib/component-preview-layout";
-import { mdxOptions, stripImports } from "@/lib/mdx/options";
+import { mdxOptions, remarkRejectFileImports, stripImports } from "@/lib/mdx/options";
 import { buildDocDescription, buildDocJsonLd, buildDocMetadata, ogImageFor } from "@/lib/metadata";
 import { getPreviewScenes } from "@/lib/preview-scenes";
 import { getPublishedDoc, isCategoryIndexDoc, type PublishedDoc } from "@/lib/published-docs";
 import { getTableOfContents } from "@/lib/toc";
 import { metadataToHead } from "../lib/metadata-to-head";
 
-export async function compileMdx(source: string, path: string) {
-  const { strippedCode, imports } = stripImports(source);
+export async function compileMdx(source: string, path: string, { pro = false } = {}) {
+  // A Pro component installs from the gated registry, so its page never shows the public line.
+  const page = pro ? source.replaceAll("<RegistryInstall", "<ProInstall") : source;
+  const { strippedCode, imports } = stripImports(page);
   const file = await compile(new VFile({ value: strippedCode, path }), {
     ...mdxOptions,
+    // A Pro page must never pull a file into its HTML; check before code import runs.
+    // Every page: never import a mounted Pro file. Pro pages: never import any file.
+    remarkPlugins: [remarkRejectFileImports({ all: pro }), ...(mdxOptions.remarkPlugins ?? [])],
     outputFormat: "function-body",
     development: false,
   });
@@ -29,6 +34,8 @@ function fence(content: string) {
 }
 
 function getComponentSource(doc: PublishedDoc) {
+  // A Pro component's source is only served by the gated registry, never in the site's data.
+  if (doc.pro) return undefined;
   const [category, name] = doc.slugAsParams.split("/");
   if (!category || !name) return undefined;
   const collected = collectComponentFiles({ root: process.cwd(), category, name });
@@ -84,6 +91,7 @@ export async function loadDocPage(slug: string) {
     labels: doc.labels ?? [],
     links: doc.links ?? null,
     filePath: path,
+    pro: doc.pro,
   };
 
   const component = getComponentLibrary().find((item) => item.href === doc.slug);
@@ -109,7 +117,7 @@ export async function loadDocPage(slug: string) {
         sourceFiles: source?.files ?? null,
         dependencies: source?.dependencies ?? null,
       },
-      guide: await compileMdx(guide, path),
+      guide: await compileMdx(guide, path, { pro: doc.pro }),
       source: source ? await compileMdx(source.markdown, path) : null,
     };
   }
@@ -120,6 +128,6 @@ export async function loadDocPage(slug: string) {
     meta,
     head,
     toc: doc.toc ? toc : null,
-    body: await compileMdx(doc.body, path),
+    body: await compileMdx(doc.body, path, { pro: doc.pro }),
   };
 }

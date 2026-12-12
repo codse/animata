@@ -119,14 +119,22 @@ export function buildDocDescription(doc: PublishedDoc & SeoFields) {
   }
 
   const base = doc.description?.trim();
+  if (!base && doc.pro) {
+    return `${doc.title}, part of Animata Pro: live preview here, source with a Pro token.`;
+  }
   if (!base) {
     return `Documentation for ${doc.title} on Animata — free animated React components built with Tailwind CSS for Next.js.`;
   }
 
   if (isCategoryIndexDoc(doc)) {
-    const count = getPublishedCategoryDocs(doc.slugAsParams).length;
+    // Pro pages sit in the same categories but are not free, so they are not counted here.
+    const count = getPublishedCategoryDocs(doc.slugAsParams).filter((item) => !item.pro).length;
     const category = humanizeCategory(doc.slugAsParams);
     return `${base} Browse ${count} free ${category} React components — copy-paste Tailwind CSS animations from Animata for Next.js apps. MIT licensed.`;
+  }
+
+  if (doc.pro) {
+    return `${base} Part of Animata Pro: live preview here, source with a Pro token.`;
   }
 
   if (base.length < 140) {

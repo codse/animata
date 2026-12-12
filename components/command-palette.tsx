@@ -5,6 +5,8 @@ import { defaultFilter } from "cmdk";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import * as React from "react";
+
+import { ProBadge } from "@/components/pro-badge";
 import {
   CommandDialog,
   CommandEmpty,
@@ -15,11 +17,23 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 
-type NavItem = { title: string; href?: string; external?: boolean; items?: NavItem[] };
+type NavItem = {
+  title: string;
+  href?: string;
+  external?: boolean;
+  pro?: boolean;
+  items?: NavItem[];
+};
 export type SearchNav = { mainNav: NavItem[]; sidebarNav: NavItem[] };
 
 /** One searchable page: its own title, and the sidebar section it sits under. */
-type SearchEntry = { title: string; href: string; section: string; component: boolean };
+type SearchEntry = {
+  title: string;
+  href: string;
+  section: string;
+  component: boolean;
+  pro?: boolean;
+};
 
 /** Sidebar groups that hold docs pages; every other group is a component category. */
 const DOC_GROUPS = new Set(["Getting Started", "Contributing"]);
@@ -29,7 +43,13 @@ function searchEntries(nav: SearchNav): SearchEntry[] {
   const entries = new Map<string, SearchEntry>();
   const add = (item: NavItem, section: string, component: boolean) => {
     if (item.href && !item.external && !entries.has(item.href)) {
-      entries.set(item.href, { title: item.title, href: item.href, section, component });
+      entries.set(item.href, {
+        title: item.title,
+        href: item.href,
+        section,
+        component,
+        pro: item.pro,
+      });
     }
   };
   for (const item of nav.mainNav) add(item, "Links", false);
@@ -179,6 +199,7 @@ function PaletteBody({ nav, close }: { nav?: SearchNav; close: () => void }) {
                     )}
                   </div>
                   <span className="truncate">{entry.title}</span>
+                  {entry.pro && <ProBadge className="ml-2 shrink-0" quiet />}
                   <span className="ml-auto shrink-0 pl-3 text-xs opacity-60">{entry.section}</span>
                 </CommandItem>
               ))}
@@ -247,6 +268,7 @@ function BrowseList({ nav, onNavigate }: { nav?: SearchNav; onNavigate: (href: s
                     <CircleIcon className="h-3 w-3" />
                   </div>
                   {child.title}
+                  {child.pro && <ProBadge className="ml-2" quiet />}
                 </CommandItem>
               ));
             }
@@ -262,6 +284,7 @@ function BrowseList({ nav, onNavigate }: { nav?: SearchNav; onNavigate: (href: s
                   <CircleIcon className="h-3 w-3" />
                 </div>
                 {navItem.title}
+                {navItem.pro && <ProBadge className="ml-2" quiet />}
               </CommandItem>,
             ];
           })}

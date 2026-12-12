@@ -1,0 +1,190 @@
+/* The PRO mark: a small milled-aluminium plate. Silver in light mode, graphite in dark. Sized in
+   em, so it follows the text it sits beside. The sheen crosses it once on hover. */
+.pro-badge {
+  font: 800 0.625rem / 1 var(--font-brand);
+  letter-spacing: 0.11em;
+  text-indent: 0.11em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.8em;
+  padding: 0 0.62em;
+  border-radius: 0.5em;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  white-space: nowrap;
+  user-select: none;
+  vertical-align: middle;
+  flex: none;
+  color: #555b65;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.22) 0 0.06em, transparent 0.06em 0.19em),
+    linear-gradient(180deg, #f7f8fa 0%, #d3d6dc 46%, #e8eaee 54%, #bcc0c7 100%);
+  box-shadow:
+    inset 0 0.06em 0 rgb(255 255 255 / 0.95),
+    inset 0 -0.06em 0 rgb(0 0 0 / 0.22),
+    0 0 0 0.06em #8c919a,
+    0 0.09em 0.12em rgb(0 0 0 / 0.18);
+  text-shadow:
+    0 0.07em 0 rgb(255 255 255 / 0.85),
+    0 -0.06em 0 rgb(0 0 0 / 0.3);
+}
+
+.pro-badge::before {
+  content: "";
+  position: absolute;
+  inset: 0.17em;
+  border-radius: 0.36em;
+  box-shadow:
+    inset 0 0 0 0.05em rgb(0 0 0 / 0.12),
+    0 0.05em 0 rgb(255 255 255 / 0.6);
+  z-index: -1;
+}
+
+.pro-badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      105deg,
+      transparent 35%,
+      rgb(255 255 255 / 0.7) 48%,
+      rgb(255 255 255 / 0.15) 54%,
+      transparent 62%
+    )
+    160% 0 / 260% 100% no-repeat;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* On a component's title the sheen sweeps across once as the page opens: a brighter band laid
+   over the metal, so it reads at this size on the silver plate too. */
+.pro-badge-swoosh::after {
+  background-image: linear-gradient(
+    105deg,
+    transparent 38%,
+    rgb(255 255 255 / 0.35) 44%,
+    rgb(255 255 255 / 0.95) 49%,
+    rgb(255 255 255 / 0.35) 54%,
+    transparent 60%
+  );
+  mix-blend-mode: normal;
+  animation: pro-badge-swoosh 1.1s cubic-bezier(0.3, 0.6, 0.2, 1) 0.5s;
+}
+
+:is(a, button):hover .pro-badge::after,
+.pro-badge:hover::after {
+  animation: pro-badge-sheen 0.9s cubic-bezier(0.3, 0.6, 0.2, 1);
+}
+
+/* Two names for one sweep, so hovering the title badge plays it again after the first. */
+@keyframes pro-badge-swoosh {
+  from {
+    background-position: 160% 0;
+  }
+  to {
+    background-position: -60% 0;
+  }
+}
+
+@keyframes pro-badge-sheen {
+  from {
+    background-position: 160% 0;
+  }
+  to {
+    background-position: -60% 0;
+  }
+}
+
+.dark .pro-badge {
+  color: #d3d6dc;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.06) 0 0.06em, transparent 0.06em 0.19em),
+    linear-gradient(180deg, #646a73 0%, #393d44 46%, #4a4f57 54%, #2a2d33 100%);
+  box-shadow:
+    inset 0 0.06em 0 rgb(255 255 255 / 0.35),
+    inset 0 -0.06em 0 rgb(0 0 0 / 0.5),
+    0 0 0 0.06em #0b0c0e,
+    0 0.09em 0.12em rgb(0 0 0 / 0.5);
+  text-shadow:
+    0 -0.06em 0 rgb(0 0 0 / 0.7),
+    0 0.06em 0 rgb(255 255 255 / 0.12);
+}
+
+.dark .pro-badge::before {
+  box-shadow:
+    inset 0 0 0 0.05em rgb(0 0 0 / 0.35),
+    0 0.05em 0 rgb(255 255 255 / 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(a, button):hover .pro-badge::after,
+  .pro-badge:hover::after,
+  .pro-badge-swoosh::after {
+    animation: none;
+  }
+}
+
+/* In a list the plate stays flat: no depth, a hairline edge, the letters set in a little.
+   The full milled plate is kept for the page title, the gallery and the Source tab. */
+.pro-badge.pro-badge-quiet {
+  color: #80868f;
+  background: linear-gradient(180deg, #f6f7f8, #e6e8eb);
+  box-shadow: inset 0 0 0 0.06em rgb(0 0 0 / 0.13);
+  text-shadow: 0 0.06em 0 rgb(255 255 255 / 0.9);
+}
+.pro-badge.pro-badge-quiet::before {
+  content: none;
+}
+.dark .pro-badge.pro-badge-quiet {
+  color: #9aa0a8;
+  background: linear-gradient(180deg, #34373d, #2a2d32);
+  box-shadow: inset 0 0 0 0.06em rgb(255 255 255 / 0.09);
+  text-shadow: 0 -0.06em 0 rgb(0 0 0 / 0.6);
+}
+
+/* The Source tab of a Pro component: what it is, the install line, and the way in. */
+.pro-source {
+  display: grid;
+  gap: 14px;
+  padding-block: 8px 24px;
+}
+.pro-source-title {
+  /* Room for the badge's edge: the sliding panel clips at its left side. */
+  padding-left: 2px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+.pro-source-text {
+  max-width: 60ch;
+  color: hsl(var(--muted-foreground));
+}
+.pro-source-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pro-source-actions a {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.pro-source-primary {
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+.pro-source-secondary {
+  border: 1px solid hsl(var(--border));
+  color: hsl(var(--foreground));
+}

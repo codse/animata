@@ -38,6 +38,8 @@ const contentSchema = s.object({
   /** `fill` lets the demo cover the whole preview stage, edge to edge, instead of sitting centred. */
   stage: s.enum(["fit", "fill"]).default("fit"),
   author: s.string().optional(),
+  /** Part of Animata Pro: the page and preview are public, the source needs a Pro token. */
+  pro: s.boolean().default(false),
   video: s.string().optional(),
   labels: s.array(s.string()).optional(),
   collection: s.enum(["landing-pages", "marketing", "dashboards"]).optional(),
@@ -48,6 +50,21 @@ const contentSchema = s.object({
   body: s.raw(),
 });
 
+/** Pages that scripts/pro.mjs mounted from the Pro repository: Pro whatever their frontmatter says. */
+function mountedProPages(): Set<string> {
+  try {
+    const manifest = JSON.parse(fs.readFileSync("pro/mounted.json", "utf8"));
+    return new Set(
+      (manifest.files as string[])
+        .filter((file) => file.endsWith(".mdx"))
+        .map((file) => file.replace(/^content\//, "").replace(/\.mdx$/, "")),
+    );
+  } catch {
+    return new Set();
+  }
+}
+const MOUNTED_PRO = mountedProPages();
+
 const docs = defineCollection({
   name: "Doc",
   pattern: "docs/**/*.mdx",
@@ -55,6 +72,7 @@ const docs = defineCollection({
     const dateModified = getDateModified(data);
     return {
       ...data,
+      pro: data.pro || MOUNTED_PRO.has(data.path),
       url: `/${data.path}`,
       image: `/api/og?title=${encodeURI(data.title)}`,
       slug: `/${data.path}`,

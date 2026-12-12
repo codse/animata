@@ -50,6 +50,7 @@ function collectDocs() {
         description: descMatch ? descMatch[1].trim() : "",
         url: `${SITE_URL}/docs/${categoryEntry.name}/${name}.md`,
         docUrl: `${SITE_URL}/docs/${categoryEntry.name}/${name}`,
+        pro: content.includes("**Registry**: `@animata-pro/"),
         content,
       });
     }
@@ -100,7 +101,8 @@ function buildIndex(byCategory, catalog) {
     lines.push("");
     for (const item of items) {
       const desc = item.description ? `: ${item.description}` : "";
-      lines.push(`- [${item.title}](${item.url})${desc}`);
+      const pro = item.pro ? " (Animata Pro: install needs a token)" : "";
+      lines.push(`- [${item.title}](${item.url})${pro}${desc}`);
     }
     lines.push("");
   }

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { CompileOptions } from "@mdx-js/mdx";
 import { toHtml } from "hast-util-to-html";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
@@ -52,6 +54,36 @@ const remarkFileWindow = () => (tree: UnistTree) => {
     node.meta = `${node.meta} label="${path}"`;
   });
 };
+
+/** Files mounted from Animata Pro for this build (see scripts/pro.mjs). */
+function mountedProFiles(): Set<string> {
+  try {
+    const manifest = JSON.parse(readFileSync(join(process.cwd(), "pro", "mounted.json"), "utf8"));
+    return new Set(manifest.files ?? []);
+  } catch {
+    return new Set();
+  }
+}
+
+/**
+ * Stops a code block from importing Pro source into a page. Runs on the parsed tree, so it
+ * sees the decoded meta whatever the fence's container or spelling. With `all` (Pro pages), any
+ * file import is refused; otherwise only imports of mounted Pro files. A refused page is
+ * left out of the build, and scripts/pro.mjs refuses such Pro pages before the build starts.
+ */
+export const remarkRejectFileImports =
+  ({ all = false } = {}) =>
+  () =>
+  (tree: UnistTree, file: { path?: string }) => {
+    const mounted = all ? null : mountedProFiles();
+    visit(tree, "code", (node: MdastCode) => {
+      const target = node.meta?.match(/(?:^|\s)file=(\S+)/)?.[1];
+      if (!target) return;
+      const targetPath = target.replace(/^<rootDir>\//, "").replace(/#.*$/, "");
+      if (mounted && !mounted.has(targetPath)) return;
+      throw new Error(`${file.path ?? "page"}: cannot import Pro source (${targetPath})`);
+    });
+  };
 
 const rehypeEnableLineNumbers = () => (tree: UnistTree) => {
   visit(tree, (node: CodeElementNode) => {

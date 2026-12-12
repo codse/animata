@@ -38,11 +38,14 @@ export function CopyForAI({
   title,
   sourceId,
   sourceCode,
+  pro = false,
 }: {
   markdownHref: string;
   title: string;
   sourceId: string;
   sourceCode?: string;
+  /** Pro items install from the token-gated registry, which v0 cannot read. */
+  pro?: boolean;
 }) {
   const [state, setState] = useState<CopyState>({ status: "idle" });
   const [container, setContainer] = useState<HTMLElement | null>(null);
@@ -55,7 +58,9 @@ export function CopyForAI({
   useEffect(() => setContainer(root.current?.closest<HTMLElement>(".library-shell") ?? null), []);
 
   const registryUrl = `${SITE_URL}/r/${sourceId}.json`;
-  const install = `npx shadcn@latest add ${registryUrl}`;
+  const install = pro
+    ? `npx shadcn@latest add @animata-pro/${sourceId.replace("/", "-")}`
+    : `npx shadcn@latest add ${registryUrl}`;
   const prompt = `Read ${SITE_URL}${markdownHref} and help me use the ${title} component from Animata in my project.`;
   const handoffs = [
     {
@@ -68,11 +73,15 @@ export function CopyForAI({
       icon: ClaudeIcon,
       href: `https://claude.ai/new?q=${encodeURIComponent(prompt)}`,
     },
-    {
-      label: "v0",
-      icon: V0Icon,
-      href: `https://v0.dev/chat/api/open?url=${encodeURIComponent(registryUrl)}`,
-    },
+    ...(pro
+      ? []
+      : [
+          {
+            label: "v0",
+            icon: V0Icon,
+            href: `https://v0.dev/chat/api/open?url=${encodeURIComponent(registryUrl)}`,
+          },
+        ]),
   ];
 
   async function copy(label: string, text: string | Promise<string>) {

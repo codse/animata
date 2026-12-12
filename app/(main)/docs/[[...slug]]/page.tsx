@@ -58,6 +58,8 @@ function fence(content: string) {
  * as the CLI writes it. The registry, the manual steps and the Markdown copy use the same list.
  */
 function getComponentSource(doc: PublishedDoc) {
+  // Pro source installs only from the token-gated registry, never from page data.
+  if (doc.pro) return undefined;
   const [category, name] = doc.slugAsParams.split("/");
   if (!category || !name) return undefined;
   const collected = collectComponentFiles({ root: process.cwd(), category, name });
@@ -152,6 +154,7 @@ export default async function DocPage({ params }: DocPageProps) {
             scenes: getPreviewScenes(component.category, doc.previews),
           }}
           sourceId={doc.slugAsParams}
+          pro={doc.pro}
           sourceCode={componentSource?.mainSource}
           sourceFiles={componentSource?.files}
           dependencies={componentSource?.dependencies}
