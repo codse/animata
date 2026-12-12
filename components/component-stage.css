@@ -1,26 +1,22 @@
-/* One object: a shade tray holding the preview, with the props in the same tray under it. */
+/* Three boxes, nothing over the demo: the tools above, the preview in a frame with a subtle
+   radius, and the props in a matching frame under it. */
 .component-stage {
   container: tray / inline-size;
   --stage-height: clamp(500px, 68svh, 720px);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  padding: 4px;
-  border-radius: 20px;
-  /* biome-ignore lint/correctness/noUnknownProperty: corner-shape is new; browsers without it keep the round corner. */
-  corner-shape: squircle;
-  background: hsl(var(--shade));
 }
 .stage-area {
   /* The preview sits on the page's own color, so a component looks the way it will on a page. */
   container: stage / inline-size;
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
   overflow: clip;
-  border-radius: 16px;
-  /* biome-ignore lint/correctness/noUnknownProperty: corner-shape is new; browsers without it keep the round corner. */
-  corner-shape: squircle;
+  border: 1px solid hsl(var(--border));
+  border-radius: 10px;
   background: hsl(var(--background));
 }
 /* The props sit under the preview, as wide as the column: their controls flow into a grid
@@ -44,10 +40,8 @@
   flex: none;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  /* A slim strip on the tray, so the preview starts close to the top. */
-  height: 40px;
-  padding-inline: 8px;
+  /* Above the preview, never over it. */
+  margin-bottom: 8px;
   font-size: var(--app-ui-label-size, 13px);
   line-height: var(--app-ui-label-line, 16px);
   font-weight: var(--app-ui-medium, 500);
@@ -59,7 +53,7 @@
   justify-content: center;
   align-items: center;
   height: 28px;
-  border-radius: 7px;
+  border-radius: 6px;
   color: hsl(var(--muted-foreground));
   transition:
     background-color 160ms ease-out,
@@ -123,13 +117,35 @@
   align-items: center;
   gap: 2px;
   min-width: 0;
+  padding: 2px;
+  border-radius: 8px;
+  background: hsl(var(--shade));
+  pointer-events: auto;
+}
+.stage-controls-group:empty {
+  display: none;
+}
+/* The tools sit above the preview: the size as plain text on the left, the actions in one small
+   shade pill on the right. */
+.stage-controls-address:not(:has(button)) {
+  padding-left: 0;
+  background: transparent;
+}
+.stage-controls-address:not(:has(button)) .stage-size {
+  padding-inline: 0;
 }
 .stage-controls-address {
-  flex: 1;
-  gap: 6px;
+  gap: 4px;
+}
+/* The size reads at a button's height, so both pills are the same size. */
+.stage-size {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
 }
 .stage-controls-group:last-child {
   flex: none;
+  margin-left: auto;
 }
 /* Focus is a 2px ink ring with a 2px gap; yellow stays a highlight color. */
 .component-stage button:focus-visible,
@@ -329,14 +345,24 @@
   align-self: start;
   min-width: 0;
   max-height: var(--stage-height);
+  order: 2;
+  margin-top: 8px;
   overflow: clip;
+  border: 1px solid hsl(var(--border));
+  border-radius: 10px;
+  background: hsl(var(--background));
 }
-/* Fields in the tray take the preview's color, so the props read as part of the stage. */
+/* Fields sit on the page, so they take the bar's shade and its square corners. */
 .library-shell .component-stage .stage-panel .playground-dials .dialkit-root {
-  --dial-surface: hsl(var(--background));
-  --dial-surface-hover: color-mix(in oklab, hsl(var(--background)), hsl(var(--foreground)) 4%);
+  --dial-surface: hsl(var(--shade));
+  --dial-surface-hover: hsl(var(--shade-hover));
   --dial-surface-active: hsl(var(--shade-strong));
-  --dial-surface-subtle: hsl(var(--background) / 0.6);
+  --dial-surface-subtle: hsl(var(--shade) / 0.6);
+  --dial-radius: 6px;
+}
+.stage-panel .playground-props-placeholder > span {
+  border-radius: 6px;
+  background: hsl(var(--shade));
 }
 /* A long label gives way to its control: it ends in an ellipsis, and the toggle keeps its size. */
 .stage-panel .dialkit-labeled-control-label {
@@ -403,6 +429,7 @@
   background: hsl(var(--shade-hover, var(--muted)));
 }
 .stage-fallback {
+  order: 3;
   grid-column: 1 / -1;
   padding: 16px;
   border-top: 1px solid hsl(var(--border));
@@ -648,16 +675,20 @@
   background: rgb(0 0 0 / 0.4);
 }
 .component-stage[data-expanded] {
-  --stage-height: calc(100svh - 32px - 8px - 40px - 48px);
   position: fixed;
   inset: 16px;
   z-index: 61;
-  grid-template-rows: minmax(0, 1fr);
+  padding: 16px;
+  border-radius: 12px;
+  background: hsl(var(--background));
+  grid-template-rows: auto minmax(0, 1fr);
   box-shadow: 0 24px 64px rgb(0 0 0 / 0.25);
 }
 .component-stage[data-expanded] .stage-canvas {
+  flex: 1 1 0;
   aspect-ratio: auto;
-  height: var(--stage-height);
+  height: auto;
+  min-height: 0;
   max-height: none;
 }
 /* A filled canvas has no margins to allow for, so in full screen it takes the rest of the stage:
@@ -686,6 +717,10 @@
   .stage-zoom {
     display: none;
   }
+  /* With nothing left but the hidden size, the left pill goes too. */
+  .stage-controls-address:not(:has(.stage-view:not(.stage-widths))) {
+    display: none;
+  }
 }
 /* The window fills the canvas on a phone, so the canvas is its edge; an outline of its own would
    be cut off at the canvas's side. */
@@ -693,5 +728,50 @@
   .stage-frame {
     outline: 0;
     border-radius: 0;
+  }
+}
+
+/* Loading: a sheet of shade sweeps through the whole preview, top to bottom, again and again,
+   until the demo arrives. One flat colour, one transform. */
+.component-stage[data-loading] .stage-area::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: hsl(var(--shade));
+  transform: translateY(-100%);
+  animation: stage-sweep 1100ms cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  pointer-events: none;
+}
+@keyframes stage-sweep {
+  70%,
+  100% {
+    transform: translateY(100%);
+  }
+}
+.stage-loading-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Reduced motion: no sweep, a still tint and the words instead. */
+@media (prefers-reduced-motion: reduce) {
+  .component-stage[data-loading] .stage-area::after {
+    animation: none;
+    transform: none;
+    opacity: 0.5;
+  }
+  .stage-loading-status {
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    color: hsl(var(--muted-foreground));
+    font-size: var(--app-ui-label-size, 13px);
   }
 }

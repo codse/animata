@@ -134,8 +134,13 @@ function WorkbenchPage({
           <StoryRenderer
             name={story}
             showOtherStories={false}
-            layout={({ preview, editor, footerAction }) => (
-              <ComponentStage preview={preview} panel={editor} footerAction={footerAction} />
+            layout={({ preview, editor, footerAction, loading }) => (
+              <ComponentStage
+                preview={preview}
+                panel={editor}
+                footerAction={footerAction}
+                loading={loading}
+              />
             )}
           />
         )}

@@ -431,6 +431,7 @@ export function StoryRenderer({
     preview: React.ReactNode;
     editor?: React.ReactNode;
     footerAction?: React.ReactNode;
+    loading?: boolean;
   }) => React.ReactNode;
 }) {
   const includeOtherStories = shouldShowOtherStories(showOtherStories);
@@ -516,7 +517,8 @@ export function StoryRenderer({
     if (layout) {
       const count = storyPropCount(name);
       return layout({
-        preview: <Icons.spinner className="h-4 w-4 animate-spin text-muted-foreground" />,
+        preview: null,
+        loading: true,
         editor: count ? <PropsPlaceholder count={count} /> : undefined,
       });
     }
