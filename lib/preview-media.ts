@@ -1,4 +1,5 @@
 import manifest from "./preview-media.json";
+import { proManifest } from "./pro-media";
 
 /**
  * Recorded gallery previews, written by `pnpm previews:build`. Each entry holds the content hash
@@ -13,7 +14,10 @@ export type PreviewTheme = "light" | "dark";
 const PUBLIC_BASE =
   process.env.NEXT_PUBLIC_PREVIEW_MEDIA_BASE?.replace(/\/$/, "") || "https://assets.animata.design";
 
-const entries = manifest as unknown as Record<string, PreviewMediaEntry>;
+const entries: Record<string, PreviewMediaEntry> = {
+  ...(manifest as unknown as Record<string, PreviewMediaEntry>),
+  ...proManifest<PreviewMediaEntry>("preview-media"),
+};
 
 // Components that changed since their take was filmed (set at build time by next.config.mjs).
 // They show live, so the gallery never shows an out-of-date loop.

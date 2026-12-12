@@ -35,6 +35,10 @@
 // the manifest only, after syncing ./.preview-out/previews to the bucket by hand).
 // Config: R2_BUCKET (default "animata") from .env / shell, like og:build. To try recordings
 // before uploading, serve ./.preview-out and build with NEXT_PUBLIC_PREVIEW_MEDIA_BASE pointing at it.
+//
+// Pro components: build with Pro mounted (PRO_SOURCE=<Pro checkout> pnpm build) and keep PRO_SOURCE
+// set for `pnpm previews:build`. Pro entries are written to <Pro checkout>/web/lib/pro/preview-media.json
+// (commit them in the Pro repo), never to the public manifest.
 
 import { execFile, execSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -57,6 +61,7 @@ import { promisify } from "node:util";
 import { chromium } from "playwright";
 
 import { previewServerPort, startSiteServer } from "./lib/preview-server.mjs";
+import { mountedProPages, openManifests } from "./lib/pro-media.mjs";
 
 const pexec = promisify(execFile);
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -156,23 +161,46 @@ function storyFiles(story) {
   return files;
 }
 
-/** Published components and the story their gallery tile shows (lib/component-library.ts). */
+/**
+ * Published components and the story their gallery tile shows (lib/component-library.ts): pages
+ * this repository tracks, plus Pro pages when scripts/pro.mjs has mounted them (item.pro).
+ */
 function collectItems() {
   const tracked = new Set(
     execSync("git ls-files content/docs", { cwd: ROOT, encoding: "utf8" })
       .split("\n")
       .filter(Boolean),
   );
+  const pro = mountedProPages(ROOT);
   const items = new Map();
   for (const doc of readJSON(DOCS_JSON)) {
     if (!doc.published) continue;
     const parts = doc.slug.split("/").filter(Boolean);
     if (parts.length !== 3 || parts[0] !== "docs") continue;
-    if (!tracked.has(`content/docs/${parts[1]}/${parts[2]}.mdx`)) continue;
+    const page = `content/docs/${parts[1]}/${parts[2]}.mdx`;
+    const isPro = Boolean(doc.pro) && pro.has(page);
+    // Untracked pages are work-in-progress drafts, unless they are mounted Pro pages.
+    if (!tracked.has(page) && !isPro) continue;
     const story = /<ComponentPreview\s+name=["']([^"']+)/.exec(doc.body || "")?.[1];
-    if (story) items.set(story, { story, slug: doc.slug, files: storyFiles(story) });
+    if (story) items.set(story, { story, slug: doc.slug, files: storyFiles(story), pro: isPro });
   }
   return [...items.values()];
+}
+
+/**
+ * lib/preview-media.json, merged with the Pro components' entries when Pro is mounted. save()
+ * writes Pro stories back to the Pro repo's web/lib/pro/preview-media.json.
+ */
+function openManifest() {
+  let proStories;
+  return openManifests(ROOT, MANIFEST, "preview-media.json", (story) => {
+    proStories ??= new Set(
+      collectItems()
+        .filter((i) => i.pro)
+        .map((i) => i.story),
+    );
+    return proStories.has(story);
+  });
 }
 
 // A take's hash covers the story's source files and its choreography. A fix that changes a take
@@ -759,7 +787,7 @@ async function main() {
     throw new Error("ffmpeg is not on PATH.");
   });
 
-  const manifest = existsSync(MANIFEST) ? readJSON(MANIFEST) : {};
+  const { entries: manifest } = openManifest();
   const plans = existsSync(CHOREOGRAPHY) ? readJSON(CHOREOGRAPHY) : {};
   const all = collectItems().map((item) => ({ ...item, plan: plans[item.story] }));
   const items = ONLY
@@ -908,7 +936,7 @@ async function main() {
 async function upload() {
   if (!existsSync(RUN)) throw new Error("Nothing to upload. Run `pnpm previews:build` first.");
   const run = readJSON(RUN);
-  const manifest = existsSync(MANIFEST) ? readJSON(MANIFEST) : {};
+  const { entries: manifest, save, isPro } = openManifest();
   const superseded = existsSync(SUPERSEDED) ? readJSON(SUPERSEDED) : [];
   // Only takes marked "Looks good" on the review page, on that exact take, go up. With no notes
   // yet, nothing is approved.
@@ -946,7 +974,8 @@ async function upload() {
       }
     }
     const old = manifest[story];
-    if (old && old.hash !== entry.hash) superseded.push({ story, ...old });
+    if (old && old.hash !== entry.hash)
+      superseded.push({ story, ...old, ...(isPro(story) ? { pro: true } : {}) });
     manifest[story] = { hash: entry.hash, video: entry.video };
     // Uploading the same take again keeps the source hash that --accept recorded for it, unless
     // the sources are back to the ones the take was filmed from.
@@ -959,17 +988,17 @@ async function upload() {
     const published = new Set(collectItems().map((i) => i.story));
     for (const story of Object.keys(manifest))
       if (!published.has(story)) {
-        superseded.push({ story, ...manifest[story] });
+        superseded.push({ story, ...manifest[story], ...(isPro(story) ? { pro: true } : {}) });
         delete manifest[story];
       }
   }
   if (!NO_UPLOAD && superseded.length)
     writeFileSync(SUPERSEDED, `${JSON.stringify(superseded, null, 2)}\n`);
-  const sorted = Object.fromEntries(
-    Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)),
+  const written = save(manifest);
+  console.log(
+    `${NO_UPLOAD ? "recorded" : "uploaded"} ${count} components; wrote ${written.join(", ")}`,
   );
-  writeFileSync(MANIFEST, `${JSON.stringify(sorted, null, 2)}\n`);
-  console.log(`${NO_UPLOAD ? "recorded" : "uploaded"} ${count} components; wrote ${MANIFEST}`);
+  if (written.length > 1) console.log("Commit the Pro entries in the Pro repo too.");
   if (held.length)
     console.log(`${held.length} not yet marked "Looks good" were held back: ${held.join(", ")}`);
   if (partial.length)
@@ -986,7 +1015,7 @@ async function upload() {
  */
 function check() {
   if (!existsSync(DOCS_JSON)) throw new Error("No .velite/docs.json. Run `pnpm velite` first.");
-  const manifest = existsSync(MANIFEST) ? readJSON(MANIFEST) : {};
+  const { entries: manifest } = openManifest();
   const plans = existsSync(CHOREOGRAPHY) ? readJSON(CHOREOGRAPHY) : {};
   const stale = [];
   const missing = [];
@@ -1017,7 +1046,7 @@ function check() {
  */
 function accept() {
   if (!existsSync(DOCS_JSON)) throw new Error("No .velite/docs.json. Run `pnpm velite` first.");
-  const manifest = readJSON(MANIFEST);
+  const { entries: manifest, save } = openManifest();
   const plans = existsSync(CHOREOGRAPHY) ? readJSON(CHOREOGRAPHY) : {};
   let count = 0;
   for (const item of collectItems()) {
@@ -1031,8 +1060,8 @@ function accept() {
     console.log(`accepted ${item.story}`);
     count++;
   }
-  writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
-  console.log(`kept ${count} takes; wrote ${MANIFEST}`);
+  const written = save(manifest);
+  console.log(`kept ${count} takes; wrote ${written.join(", ")}`);
 }
 
 /** Delete takes from the bucket that the deployed manifest no longer uses. */
@@ -1041,7 +1070,7 @@ async function prune() {
     console.log("Nothing to prune.");
     return;
   }
-  const manifest = existsSync(MANIFEST) ? readJSON(MANIFEST) : {};
+  const { entries: manifest, proMounted } = openManifest();
   const used = new Set(Object.entries(manifest).map(([story, e]) => `${story}.${e.hash}`));
   let count = 0;
   const left = [];
@@ -1049,6 +1078,11 @@ async function prune() {
     const { story, hash, video } = entry;
     // A rollback can bring an old take back; never delete one the manifest uses.
     if (used.has(`${story}.${hash}`)) continue;
+    // Without Pro mounted its manifest is unknown, so Pro takes wait for a run that has it.
+    if (entry.pro && !proMounted) {
+      left.push(entry);
+      continue;
+    }
     let ok = true;
     for (const theme of ["light", "dark"]) {
       for (const ext of video ? ["webp", "mp4"] : ["webp"]) {
