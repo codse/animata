@@ -134,7 +134,8 @@ function trayStyle(texture, t) {
  *   title    the page's name (use "\n" to break it yourself)
  *   lines    up to three { pre, strong, post } lines; strong is set in the ink colour
  *   strip    [left, right] labels on the tray
- *   image    { src, width, height, bg } of the component, trimmed to its content, or
+ *   image    { src, width, height, bg, fill } of the component, trimmed to its content (fill:
+ *            it paints the whole tile, so it fills the panel), or
  *   picture  a State picture name (pages without a component)
  *   texture  plain | thread
  */
@@ -151,13 +152,18 @@ export function cardTemplate({
 }) {
   const t = THEMES[theme] || THEMES.light;
   const line = (l) => `<div>${esc(l.pre)}<b>${esc(l.strong)}</b>${esc(l.post)}</div>`;
-  const fit = image ? fitPanel(image.width, image.height) : { pw: PANEL_MAX.w, ph: PANEL_MAX.h };
+  const fit =
+    image && !image.fill
+      ? fitPanel(image.width, image.height)
+      : { pw: PANEL_MAX.w, ph: PANEL_MAX.h };
   const tw = fit.pw + 8;
   const th = fit.ph + 54;
   const trayPos = `left: ${AREA.right - tw}px; top: ${Math.round(AREA.mid - th / 2)}px; width: ${tw}px; height: ${th}px; ${trayStyle(texture, t)}`;
   const panelStyle = `width: ${fit.pw}px; height: ${fit.ph}px;${image ? ` background: ${esc(image.bg)};` : ""}`;
   const panel = image
-    ? `<img src="${esc(image.src)}" alt="" style="width: ${fit.iw}px; height: ${fit.ih}px">`
+    ? image.fill
+      ? `<img src="${esc(image.src)}" alt="" style="width: 100%; height: 100%; object-fit: cover">`
+      : `<img src="${esc(image.src)}" alt="" style="width: ${fit.iw}px; height: ${fit.ih}px">`
     : `<canvas id="sp" width="1608" height="1299"></canvas>`;
   const ready = image
     ? `const img = document.querySelector('.panel img');

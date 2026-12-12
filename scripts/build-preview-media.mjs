@@ -147,6 +147,15 @@ const CHOREOGRAPHY = join(ROOT, "config", "preview-choreography.json");
 
 const readJSON = (p) => JSON.parse(readFileSync(p, "utf8"));
 
+// Choreography for every story: config/preview-choreography.json, plus the Pro components' plans
+// (web/lib/pro/preview-choreography.json in the Pro repo, mounted at lib/pro/) when Pro is mounted.
+const PRO_CHOREOGRAPHY = join(ROOT, "lib", "pro", "preview-choreography.json");
+function readPlans() {
+  const plans = existsSync(CHOREOGRAPHY) ? readJSON(CHOREOGRAPHY) : {};
+  const pro = existsSync(PRO_CHOREOGRAPHY) ? readJSON(PRO_CHOREOGRAPHY) : {};
+  return { ...plans, ...pro };
+}
+
 /** Same rule as lib/component-preview.tsx's storyIdToPath, without the category list. */
 function storyFiles(story) {
   const [idPart] = story.split("--");
@@ -788,7 +797,7 @@ async function main() {
   });
 
   const { entries: manifest } = openManifest();
-  const plans = existsSync(CHOREOGRAPHY) ? readJSON(CHOREOGRAPHY) : {};
+  const plans = readPlans();
   const all = collectItems().map((item) => ({ ...item, plan: plans[item.story] }));
   const items = ONLY
     ? all.filter((i) => ONLY.some((t) => i.story.includes(t) || i.slug.includes(t)))
@@ -946,7 +955,7 @@ async function upload() {
   // The manifest serves both themes, so a take filmed in one theme only cannot go up.
   const complete = (entry) =>
     ["light", "dark"].every((t) => entry.files.some((f) => f.theme === t));
-  const plans = existsSync(CHOREOGRAPHY) ? readJSON(CHOREOGRAPHY) : {};
+  const plans = readPlans();
   let sources;
   const currentSource = (story) => {
     sources ??= new Map(
@@ -1016,7 +1025,7 @@ async function upload() {
 function check() {
   if (!existsSync(DOCS_JSON)) throw new Error("No .velite/docs.json. Run `pnpm velite` first.");
   const { entries: manifest } = openManifest();
-  const plans = existsSync(CHOREOGRAPHY) ? readJSON(CHOREOGRAPHY) : {};
+  const plans = readPlans();
   const stale = [];
   const missing = [];
   for (const item of collectItems()) {
@@ -1047,7 +1056,7 @@ function check() {
 function accept() {
   if (!existsSync(DOCS_JSON)) throw new Error("No .velite/docs.json. Run `pnpm velite` first.");
   const { entries: manifest, save } = openManifest();
-  const plans = existsSync(CHOREOGRAPHY) ? readJSON(CHOREOGRAPHY) : {};
+  const plans = readPlans();
   let count = 0;
   for (const item of collectItems()) {
     const entry = manifest[item.story];
