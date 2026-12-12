@@ -431,6 +431,7 @@ export function StoryRenderer({
     preview: React.ReactNode;
     editor?: React.ReactNode;
     footerAction?: React.ReactNode;
+    loading?: boolean;
   }) => React.ReactNode;
 }) {
   const includeOtherStories = shouldShowOtherStories(showOtherStories);
@@ -516,7 +517,12 @@ export function StoryRenderer({
     if (layout) {
       const count = storyPropCount(name);
       return layout({
-        preview: <span className="stage-loading" role="status" aria-label="Loading demo" />,
+        preview: (
+          <span className="sr-only" role="status">
+            Loading demo
+          </span>
+        ),
+        loading: true,
         editor: count ? <PropsPlaceholder count={count} /> : undefined,
       });
     }

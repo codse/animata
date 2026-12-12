@@ -314,8 +314,11 @@ export function ComponentStage({
   footerAction,
   getCode,
   replayKey = 0,
+  loading = false,
 }: {
   preview: ReactNode;
+  /** The demo is still loading: the preview frame shows the sweep. */
+  loading?: boolean;
   panel?: ReactNode;
   footerAction?: ReactNode;
   getCode?: () => string | undefined;
@@ -458,6 +461,7 @@ export function ComponentStage({
         className="component-stage"
         data-expanded={expanded || undefined}
         data-fill={fill || undefined}
+        data-loading={loading || undefined}
         data-panel={showPanel ? "open" : "closed"}
         aria-label={`${details?.title ?? "Component"} preview`}
       >

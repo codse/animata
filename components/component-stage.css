@@ -733,7 +733,7 @@
 
 /* Loading: a sheet of shade sweeps through the whole preview, top to bottom, again and again,
    until the demo arrives. One flat colour, one transform. */
-.stage-area:has(.stage-loading)::after {
+.component-stage[data-loading] .stage-area::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -749,7 +749,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .stage-area:has(.stage-loading)::after {
+  .component-stage[data-loading] .stage-area::after {
     animation: none;
     transform: none;
     opacity: 0.5;
