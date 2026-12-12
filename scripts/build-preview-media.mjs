@@ -59,8 +59,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
 import { chromium } from "playwright";
-
-import { previewServerPort, startSiteServer } from "./lib/preview-server.mjs";
+import { GPU_ARGS, previewServerPort, startSiteServer } from "./lib/preview-server.mjs";
 import { mountedProPages, openManifests } from "./lib/pro-media.mjs";
 
 const pexec = promisify(execFile);
@@ -826,7 +825,7 @@ async function main() {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH || undefined,
     // A wheel turn lands at once, so each frame shows exactly where the scroll should be.
-    args: ["--disable-smooth-scrolling"],
+    args: ["--disable-smooth-scrolling", ...GPU_ARGS],
   });
   const results = new Map(todo.map((item) => [item.story, { item, files: [] }]));
   const failed = [];
