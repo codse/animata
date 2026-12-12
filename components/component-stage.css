@@ -750,6 +750,7 @@
 }
 .stage-loading-status {
   position: absolute;
+  pointer-events: none;
   width: 1px;
   height: 1px;
   overflow: hidden;
