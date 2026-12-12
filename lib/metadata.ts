@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { getCollectionHref, getComponentPlacement } from "@/lib/component-taxonomy";
 import ogManifest from "@/lib/og-manifest.json";
+import { proManifest } from "@/lib/pro-media";
 import {
   getPublishedCategoryDocs,
   isCategoryIndexDoc,
@@ -214,9 +215,15 @@ export function createPageMetadata({
   };
 }
 
+/** Share cards made by `pnpm og:build`, Pro ones included when the build has Pro. */
+const shareCards: Record<string, { url: string }> = {
+  ...(ogManifest as Record<string, { url: string }>),
+  ...proManifest<{ url: string }>("og-manifest"),
+};
+
 /** The share card made by `pnpm og:build` for a page, or the site card when it has none. */
 export function ogImageFor(slug: string): string {
-  return (ogManifest as Record<string, { url: string }>)[slug]?.url ?? siteConfig.ogImage;
+  return shareCards[slug]?.url ?? siteConfig.ogImage;
 }
 
 /** A category's browse page keeps the title, description and share card of its docs index page. */

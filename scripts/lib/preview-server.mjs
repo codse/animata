@@ -107,3 +107,11 @@ export function startSiteServer(outDir) {
     server.listen(0, "127.0.0.1", () => resolvePromise(server));
   });
 }
+
+// Chromium flags for filming and share cards: use the GPU. Headless Chromium otherwise renders
+// WebGL in software, and a component that draws only a still frame there (it asks for
+// failIfMajorPerformanceCaveat) would film as a still.
+export const GPU_ARGS = [
+  "--ignore-gpu-blocklist",
+  ...(process.platform === "darwin" ? ["--use-angle=metal"] : []),
+];
