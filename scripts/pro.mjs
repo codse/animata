@@ -29,6 +29,10 @@ const CHECKOUT = path.join(PRO_DIR, "repo");
 const MANIFEST = path.join(PRO_DIR, "mounted.json");
 const REPO = process.env.PRO_REPO;
 const EXTENSIONS = ["", ".tsx", ".ts", ".css", "/index.tsx", "/index.ts"];
+// Pro components' entries for lib/preview-media.json and lib/og-manifest.json. They live in the
+// Pro repo (web/lib/pro/), so the public manifests only name public pages; the site merges them in
+// when they are mounted, and `pnpm previews:build` / `pnpm og:build` write them back there.
+const PRO_MEDIA_FILES = ["preview-media.json", "og-manifest.json"];
 
 function log(message) {
   console.log(`[pro] ${message}`);
@@ -235,6 +239,12 @@ function mount(from) {
       }
       for (const file of imports) files.add(file);
     }
+  }
+
+  // The recorded gallery previews and share cards of Pro components (see PRO_MEDIA_FILES).
+  for (const name of PRO_MEDIA_FILES) {
+    const file = path.join(web, "lib", "pro", name);
+    if (fs.existsSync(file)) files.add(file);
   }
 
   const sources = [...files].sort();

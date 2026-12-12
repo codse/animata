@@ -30,6 +30,10 @@
 // Auth: uploads shell out to wrangler; the token needs R2 Object Read & Write.
 // Config (optional, read from .env / shell): R2_BUCKET (default "animata"),
 // R2_PUBLIC_BASE (default "https://assets.animata.design").
+//
+// Pro components: build with Pro mounted (PRO_SOURCE=<Pro checkout> pnpm build) and keep PRO_SOURCE
+// set for `pnpm og:build`. Pro entries are written to <Pro checkout>/web/lib/pro/og-manifest.json
+// (commit them in the Pro repo), never to the public manifest.
 
 import { execFile, execSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -52,6 +56,7 @@ import sharp from "sharp";
 
 import { cardTemplate, TEMPLATE_VERSION } from "./lib/og-template.mjs";
 import { previewServerPort, startSiteServer } from "./lib/preview-server.mjs";
+import { mountedProPages, openManifests } from "./lib/pro-media.mjs";
 
 const pexec = promisify(execFile);
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -127,7 +132,7 @@ const GROUPS = {
 
 // Every page that gets its own card: component docs (/docs/<cat>/<name>) that embed a
 // <ComponentPreview>, category pages (shown on /docs/<cat> and its browse page), and group pages.
-function collectItems() {
+function collectItems(all = false) {
   const docs = readJSON(DOCS_JSON);
   const categories = categoryInfo();
   const tracked = new Set(
@@ -136,17 +141,23 @@ function collectItems() {
       .filter(Boolean),
   );
 
+  const pro = mountedProPages(ROOT);
   const components = [];
+  const proComponents = [];
   for (const doc of docs) {
     if (!doc.published) continue;
     const parts = doc.slug.split("/").filter(Boolean); // ["docs","background","animated-beam"]
     if (parts.length !== 3 || parts[0] !== "docs") continue;
     const [, category, name] = parts;
-    if (!tracked.has(`content/docs/${category}/${name}.mdx`)) continue; // untracked WIP draft
+    const page = `content/docs/${category}/${name}.mdx`;
+    // Pro pages mounted by scripts/pro.mjs get their own card; other untracked pages are drafts.
+    const isPro = Boolean(doc.pro) && pro.has(page);
+    if (!tracked.has(page) && !isPro) continue;
     const storyId = /<ComponentPreview\s+name="([^"]+)"/.exec(doc.body || "")?.[1];
     if (!storyId || !categories[category]) continue;
-    components.push({
+    (isPro ? proComponents : components).push({
       kind: "component",
+      pro: isPro,
       slug: doc.slug,
       key: `og/${category}/${name}`,
       category,
@@ -194,11 +205,15 @@ function collectItems() {
     ).length,
   }));
 
-  const items = [...components, ...categoryItems, ...groupItems];
-  return ONLY_TERMS
+  // Category and group cards count and show public components only, so they come out the same
+  // whether or not the build has Pro.
+  const items = [...components, ...proComponents, ...categoryItems, ...groupItems];
+  return ONLY_TERMS && !all
     ? items.filter((i) => ONLY_TERMS.some((t) => i.slug.includes(t) || i.storyId?.includes(t)))
     : items;
 }
+
+const collectAll = () => collectItems(true);
 
 function componentSources(item) {
   const [idPart] = item.storyId.split("--");
@@ -213,6 +228,7 @@ function hashItem(item) {
   );
   h.update(`${item.kind}|${item.count ?? ""}|${item.categories ?? ""}|${item.picture ?? ""}`);
   h.update(`|${item.storyId ?? ""}|${item.leadTitle ?? ""}|${item.href ?? ""}`);
+  if (item.pro) h.update("|pro");
   if (item.storyId) for (const file of componentSources(item)) h.update(readFileSync(file));
   return h.digest("hex").slice(0, 16);
 }
@@ -245,6 +261,17 @@ function itemCard(item, image) {
         { pre: "animata.design", strong: item.href, post: "" },
       ],
       strip: [item.leadTitle, `${item.count} in ${item.title}`],
+      image,
+    };
+  if (item.pro)
+    return {
+      title: item.title,
+      lines: [
+        { pre: "Animated ", strong: "React", post: " component" },
+        { pre: "animata.design/docs/", strong: `${item.category}/${item.name}`, post: "" },
+        { pre: "Part of Animata ", strong: "Pro", post: "" },
+      ],
+      strip: [item.categoryTitle, "Pro"],
       image,
     };
   return {
@@ -492,7 +519,7 @@ async function preflight() {
   }
 }
 
-function writeManifestFile(manifest, items) {
+function writeManifestFile(manifest, items, save) {
   let pruned = 0;
   if (!ONLY_TERMS) {
     const live = new Set(items.map((i) => i.slug));
@@ -504,11 +531,9 @@ function writeManifestFile(manifest, items) {
       }
     }
   }
-  const sorted = Object.fromEntries(
-    Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)),
-  );
-  writeFileSync(MANIFEST, `${JSON.stringify(sorted, null, 2)}\n`);
-  console.log(`OG: wrote ${MANIFEST}`);
+  const written = save(manifest);
+  console.log(`OG: wrote ${written.join(", ")}`);
+  if (written.length > 1) console.log("OG: commit the Pro entries in the Pro repo too.");
   return pruned;
 }
 
@@ -555,7 +580,15 @@ async function main() {
 
   let galleryPage = null;
   const gallery = async () => (galleryPage ??= await openGallery(browser, port));
-  const manifest = existsSync(MANIFEST) ? readJSON(MANIFEST) : {};
+  // Pro cards are recorded in the Pro repo's manifest (scripts/lib/pro-media.mjs).
+  const proSlugs = new Set(
+    collectAll()
+      .filter((i) => i.pro)
+      .map((i) => i.slug),
+  );
+  const { entries: manifest, save } = openManifests(ROOT, MANIFEST, "og-manifest.json", (slug) =>
+    proSlugs.has(slug),
+  );
   let made = 0;
   let skipped = 0;
   const failedItems = [];
@@ -617,7 +650,7 @@ async function main() {
   server.close();
 
   let pruned = 0;
-  if (!DRY_RUN) pruned = writeManifestFile(manifest, items);
+  if (!DRY_RUN) pruned = writeManifestFile(manifest, items, save);
   console.log(
     `OG done: made ${made}, skipped ${skipped}, pruned ${pruned}, failed ${failedItems.length}`,
   );
