@@ -516,7 +516,7 @@ export function StoryRenderer({
     if (layout) {
       const count = storyPropCount(name);
       return layout({
-        preview: <Icons.spinner className="h-4 w-4 animate-spin text-muted-foreground" />,
+        preview: <span className="stage-loading" role="status" aria-label="Loading demo" />,
         editor: count ? <PropsPlaceholder count={count} /> : undefined,
       });
     }
