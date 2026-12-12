@@ -458,6 +458,8 @@ async function cropToContent(png, ink) {
     width: box.width / 2,
     height: box.height / 2,
     bg,
+    // A surface that paints the whole tile (a background) fills the tray's panel edge to edge.
+    fill: box.width >= info.width * 0.97 && box.height >= info.height * 0.97,
   };
 }
 
