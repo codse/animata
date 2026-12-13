@@ -65,6 +65,7 @@ function DocPage() {
           demos={<DocDemoLinks docSlug={meta.slugAsParams} className="workbench-demos pt-0" />}
           guide={<MdxContent mdx={page.guide} />}
           source={page.hasSource ? <DocSource slug={meta.slugAsParams} /> : undefined}
+          pro={meta.pro}
         />
       </div>
     );

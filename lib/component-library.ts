@@ -16,6 +16,8 @@ export type LibraryComponent = {
   /** The day the component was added, for the Newest sort. */
   date: string;
   featured: boolean;
+  /** Part of Animata Pro: shown with a PRO badge; the source needs a token. */
+  pro?: true;
 };
 
 const featuredOrder = [
@@ -71,8 +73,11 @@ export function getComponentLibrary(): LibraryComponent[] {
           // The build fails when a published component is missing here, so this is never a guess.
           // An edit must never make an old component look new, so there is no fallback to the
           // page's modified day; a new page in development has no date until the sync runs.
-          date: (componentDates as Record<string, string>)[doc.slug] ?? "",
+          // Pro pages are added from another repository, so they carry their own added day.
+          date:
+            (componentDates as Record<string, string>)[doc.slug] ?? doc.date?.slice(0, 10) ?? "",
           featured: featuredOrder.includes(doc.slug) || doc.featured,
+          ...(doc.pro ? { pro: true as const } : {}),
         };
       }),
     ),

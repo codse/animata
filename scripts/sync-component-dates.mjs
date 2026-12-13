@@ -7,12 +7,22 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
+import { isProPage, parseFrontmatter } from "../lib/component-files.mjs";
+
 const OUT = "config/component-dates.json";
 const SKIP = new Set(["changelog", "contributing", "guides"]);
 
 const dates = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : {};
 const check = process.argv.includes("--check");
 const missing = [];
+
+/** A real YYYY-MM-DD day: Date would quietly turn 2026-02-30 into March 2. */
+function isCalendarDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  if (!match) return false;
+  const day = new Date(Date.UTC(+match[1], +match[2] - 1, +match[3]));
+  return day.toISOString().slice(0, 10) === match.slice(1, 4).join("-");
+}
 
 for (const category of fs.readdirSync("content/docs", { withFileTypes: true })) {
   if (!category.isDirectory() || SKIP.has(category.name)) continue;
@@ -21,6 +31,12 @@ for (const category of fs.readdirSync("content/docs", { withFileTypes: true })) 
     if (!file.endsWith(".mdx") || file === "index.mdx") continue;
     const slug = `/docs/${category.name}/${file.replace(/\.mdx$/, "")}`;
     if (dates[slug]) continue;
+    // Pro pages come from another repository and give their added day in `date:`.
+    const fm = parseFrontmatter(fs.readFileSync(path.join(dir, file), "utf8"));
+    if (isProPage(process.cwd(), category.name, file.replace(/\.mdx$/, ""), fm)) {
+      if (!isCalendarDate(String(fm.date ?? ""))) missing.push(`${slug} (Pro: needs date:)`);
+      continue;
+    }
     if (check) {
       const source = fs.readFileSync(path.join(dir, file), "utf8");
       if (!/^published:\s*false\s*$/m.test(source)) missing.push(slug);

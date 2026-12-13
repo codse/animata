@@ -1,10 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
-import { collectComponentFiles, extractBlocks, parseFrontmatter } from "../lib/component-files.mjs";
+import {
+  collectComponentFiles,
+  extractBlocks,
+  isProPage,
+  parseFrontmatter,
+} from "../lib/component-files.mjs";
 
 const ROOT = process.cwd();
 const DOCS_DIR = path.join(ROOT, "content", "docs");
 const OUT_DIR = path.join(ROOT, "public", "r");
+// Pro items never go in public/: the Pro release uploads this folder to the gated registry.
+const PRO_OUT_DIR = path.join(ROOT, "pro", "registry");
 const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://animata.design").replace(/\/$/, "");
 
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
@@ -155,7 +162,15 @@ function buildItem(mdxPath) {
   const dependencies = collected.packageDependencies;
   const registryDependencies = new Set(collected.uiDependencies);
   for (const dep of collected.componentDependencies) {
-    registryDependencies.add(`${SITE_URL}/r/${dep}.json`);
+    // A Pro dependency lives only in the gated registry, so it is named by its namespace there.
+    const depDoc = path.join(ROOT, "content", "docs", `${dep}.mdx`);
+    const [depCategory, depName] = dep.split("/");
+    const depPro =
+      fs.existsSync(depDoc) &&
+      isProPage(ROOT, depCategory, depName, parseFrontmatter(fs.readFileSync(depDoc, "utf8")));
+    registryDependencies.add(
+      depPro ? `@animata-pro/${dep.replace("/", "-")}` : `${SITE_URL}/r/${dep}.json`,
+    );
   }
 
   const { css, cssVars } = extractCssAndVars(src);
@@ -175,18 +190,24 @@ function buildItem(mdxPath) {
   if (cssVars) item.cssVars = cssVars;
   if (css) item.css = css;
 
-  return { category: docCategory, name, item };
+  return {
+    category: docCategory,
+    name,
+    item,
+    pro: isProPage(ROOT, docCategory, name, frontmatter),
+  };
 }
 
 function main() {
-  if (fs.existsSync(OUT_DIR)) {
-    fs.rmSync(OUT_DIR, { recursive: true, force: true });
+  for (const dir of [OUT_DIR, PRO_OUT_DIR]) {
+    if (fs.existsSync(dir)) fs.rmSync(dir, { recursive: true, force: true });
   }
   fs.mkdirSync(OUT_DIR, { recursive: true });
 
   const mdxFiles = walkMdx(DOCS_DIR);
   let written = 0;
   let skipped = 0;
+  let proWritten = 0;
 
   for (const mdxPath of mdxFiles) {
     const built = buildItem(mdxPath);
@@ -194,7 +215,17 @@ function main() {
       skipped++;
       continue;
     }
-    const { category, name, item } = built;
+    const { category, name, item, pro } = built;
+    if (pro) {
+      // One flat namespace, as the shadcn CLI asks for it: @animata-pro/<category>-<name>.
+      fs.mkdirSync(PRO_OUT_DIR, { recursive: true });
+      fs.writeFileSync(
+        path.join(PRO_OUT_DIR, `${item.name}.json`),
+        `${JSON.stringify(item, null, 2)}\n`,
+      );
+      proWritten++;
+      continue;
+    }
     const outDir = path.join(OUT_DIR, category);
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(path.join(outDir, `${name}.json`), `${JSON.stringify(item, null, 2)}\n`);
@@ -202,6 +233,7 @@ function main() {
   }
 
   console.log(`registry: generated ${written} items, skipped ${skipped} (no source / unpublished)`);
+  if (proWritten) console.log(`registry: ${proWritten} Pro items in pro/registry (not public)`);
 }
 
 main();

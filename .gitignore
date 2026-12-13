@@ -47,6 +47,9 @@ next-env.d.ts
 .velite
 
 public/r
+
+# Animata Pro checkout and registry output (scripts/pro.mjs); never committed
+/pro/
 public/docs
 public/llms.txt
 public/llms-full.txt

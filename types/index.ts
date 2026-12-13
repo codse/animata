@@ -6,6 +6,8 @@ export interface NavItem {
   icon?: string;
   label?: string;
   sortId?: string;
+  /** An Animata Pro component. */
+  pro?: boolean;
 }
 
 export interface NavItemWithChildren extends NavItem {

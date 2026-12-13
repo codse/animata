@@ -20,7 +20,7 @@ import { InView } from "@/components/in-view";
 import { InstallTabs } from "@/components/install-tabs";
 import PreviewContainer from "@/components/preview-container";
 import { PropsTable } from "@/components/props-table";
-import { RegistryInstall } from "@/components/registry-install";
+import { ProInstall, RegistryInstall } from "@/components/registry-install";
 import { TextAnimatorListDemo } from "@/components/text-animator-list-demo";
 import {
   Accordion,
@@ -202,6 +202,7 @@ export const mdxComponents = {
   ComponentSource,
   ComponentFiles,
   RegistryInstall,
+  ProInstall,
   PropsTable,
   AspectRatio,
   CodeBlockWrapper: ({ ...props }) => <CodeBlockWrapper className="rounded-md border" {...props} />,

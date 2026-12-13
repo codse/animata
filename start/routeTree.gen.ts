@@ -19,6 +19,7 @@ import { Route as MainIndexRouteImport } from './routes/_main/index'
 import { Route as MainBlogRouteImport } from './routes/_main/blog'
 import { Route as MainCreditsRouteImport } from './routes/_main/credits'
 import { Route as MainDemosRouteImport } from './routes/_main/demos'
+import { Route as MainProRouteImport } from './routes/_main/pro'
 import { Route as MainResourcesRouteImport } from './routes/_main/resources'
 import { Route as MainTextAnimationsRouteImport } from './routes/_main/text-animations'
 import { Route as DemoIndexRouteImport } from './routes/demo/index'
@@ -82,6 +83,11 @@ const MainCreditsRoute = MainCreditsRouteImport.update({
 const MainDemosRoute = MainDemosRouteImport.update({
   id: '/demos',
   path: '/demos',
+  getParentRoute: () => MainRoute,
+} as any)
+const MainProRoute = MainProRouteImport.update({
+  id: '/pro',
+  path: '/pro',
   getParentRoute: () => MainRoute,
 } as any)
 const MainResourcesRoute = MainResourcesRouteImport.update({
@@ -170,6 +176,7 @@ export interface FileRoutesByFullPath {
   '/blog': typeof MainBlogRouteWithChildren
   '/credits': typeof MainCreditsRoute
   '/demos': typeof MainDemosRouteWithChildren
+  '/pro': typeof MainProRoute
   '/resources': typeof MainResourcesRoute
   '/text-animations': typeof MainTextAnimationsRoute
   '/demo/fullscreen': typeof DemoFullscreenRoute
@@ -194,6 +201,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/blog': typeof MainBlogRouteWithChildren
   '/credits': typeof MainCreditsRoute
+  '/pro': typeof MainProRoute
   '/resources': typeof MainResourcesRoute
   '/text-animations': typeof MainTextAnimationsRoute
   '/demo/fullscreen': typeof DemoFullscreenRoute
@@ -222,6 +230,7 @@ export interface FileRoutesById {
   '/_main/blog': typeof MainBlogRouteWithChildren
   '/_main/credits': typeof MainCreditsRoute
   '/_main/demos': typeof MainDemosRouteWithChildren
+  '/_main/pro': typeof MainProRoute
   '/_main/resources': typeof MainResourcesRoute
   '/_main/text-animations': typeof MainTextAnimationsRoute
   '/demo/fullscreen': typeof DemoFullscreenRoute
@@ -251,6 +260,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/credits'
     | '/demos'
+    | '/pro'
     | '/resources'
     | '/text-animations'
     | '/demo/fullscreen'
@@ -275,6 +285,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/blog'
     | '/credits'
+    | '/pro'
     | '/resources'
     | '/text-animations'
     | '/demo/fullscreen'
@@ -302,6 +313,7 @@ export interface FileRouteTypes {
     | '/_main/blog'
     | '/_main/credits'
     | '/_main/demos'
+    | '/_main/pro'
     | '/_main/resources'
     | '/_main/text-animations'
     | '/demo/fullscreen'
@@ -402,6 +414,13 @@ declare module '@tanstack/react-router' {
       path: '/demos'
       fullPath: '/demos'
       preLoaderRoute: typeof MainDemosRouteImport
+      parentRoute: typeof MainRoute
+    }
+    '/_main/pro': {
+      id: '/_main/pro'
+      path: '/pro'
+      fullPath: '/pro'
+      preLoaderRoute: typeof MainProRouteImport
       parentRoute: typeof MainRoute
     }
     '/_main/resources': {
@@ -542,6 +561,7 @@ interface MainRouteChildren {
   MainBlogRoute: typeof MainBlogRouteWithChildren
   MainCreditsRoute: typeof MainCreditsRoute
   MainDemosRoute: typeof MainDemosRouteWithChildren
+  MainProRoute: typeof MainProRoute
   MainResourcesRoute: typeof MainResourcesRoute
   MainTextAnimationsRoute: typeof MainTextAnimationsRoute
   MainIndexRoute: typeof MainIndexRoute
@@ -558,6 +578,7 @@ const MainRouteChildren: MainRouteChildren = {
   MainBlogRoute: MainBlogRouteWithChildren,
   MainCreditsRoute: MainCreditsRoute,
   MainDemosRoute: MainDemosRouteWithChildren,
+  MainProRoute: MainProRoute,
   MainResourcesRoute: MainResourcesRoute,
   MainTextAnimationsRoute: MainTextAnimationsRoute,
   MainIndexRoute: MainIndexRoute,

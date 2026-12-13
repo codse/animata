@@ -175,10 +175,16 @@ function StarButton({
 /* Slot machine: a reel of component names spins and stops on one. */
 
 const REEL_LENGTH = 14;
+
+/** The free library: the cards promise free components, so Pro ones stay out. */
+function useFreeItems() {
+  const items = useLibraryItems();
+  return useMemo(() => items.filter((item) => !item.pro), [items]);
+}
 const ROW = 44;
 
 function SlotsCard({ onDone }: { onDone: () => void }) {
-  const items = useLibraryItems();
+  const items = useFreeItems();
   // Each spin builds a fresh reel that ends on its pick; the reel's last row is the result.
   const build = () =>
     Array.from(
@@ -304,7 +310,7 @@ function BookmarkCard({ onDone }: { onDone: () => void }) {
 /* Reel: the library's categories scroll past, and the card asks for a star. */
 
 function ReelCard({ onDone }: { onDone: () => void }) {
-  const items = useLibraryItems();
+  const items = useFreeItems();
   const categories = useMemo(() => {
     const seen = new Map<string, string>();
     for (const item of items)
