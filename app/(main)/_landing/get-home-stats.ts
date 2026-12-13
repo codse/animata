@@ -15,7 +15,7 @@ export function getHomeStats(): HomeStats {
             {
               label: item.title,
               href: item.items?.[0]?.href ?? item.href ?? "/docs",
-              count: item.items?.length ?? 0,
+              count: item.items?.filter((entry) => !entry.pro).length ?? 0,
             },
           ],
     ),

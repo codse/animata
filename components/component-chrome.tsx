@@ -32,6 +32,7 @@ type ChromeItem = {
   categoryHref: string;
   collectionTitle: string;
   collectionHref: string;
+  pro?: true;
 };
 
 const ChromeContext = createContext<ChromeItem[]>([]);
@@ -68,6 +69,7 @@ export function ComponentChromeProvider({
             categoryHref: section.href,
             collectionTitle: collection.title,
             collectionHref: collection.href,
+            ...(item.pro ? { pro: true as const } : {}),
           })),
         ),
       ),

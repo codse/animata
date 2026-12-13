@@ -6,6 +6,8 @@ const NON_COMPONENT_SECTIONS = new Set(["contributing", "changelog"]);
 
 function isPublishedComponentDoc(doc: (typeof allDocs)[number]) {
   if (!doc.published) return false;
+  // The count backs "free and open source" claims, so Pro components stay out of it.
+  if (doc.pro) return false;
   if (doc.slug === "/docs" || doc.slug === "/docs/setup") return false;
 
   const parts = doc.slugAsParams.split("/");
