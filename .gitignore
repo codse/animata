@@ -67,3 +67,8 @@ react-doctor-report.json
 
 # Share card renders (pnpm og:build)
 .og-out/
+
+# Pro media manifests and filming plans, mounted from the Pro repo (scripts/pro.mjs)
+/lib/pro/preview-media.json
+/lib/pro/og-manifest.json
+/lib/pro/preview-choreography.json
