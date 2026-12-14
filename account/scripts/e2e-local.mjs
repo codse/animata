@@ -373,6 +373,19 @@ await webhook({
   data: { action: "refund", status: "approved", type: "full", transaction_id: "txn_other" },
 });
 check("a refund of another purchase leaves it alone", (await gate()).status === 200);
+// An unrelated subscription goes active, then ends: the outright purchase keeps access.
+for (const [n, status] of [
+  [12, "active"],
+  [13, "canceled"],
+]) {
+  await webhook({
+    event_id: `evt_${n}`,
+    event_type: `subscription.${status}`,
+    occurred_at: at(n * 1000),
+    data: { id: "sub_x", status, custom_data: { user_id: user } },
+  });
+}
+check("an unrelated subscription can't end a purchase", (await gate()).status === 200);
 r = await post("/sign-out", {});
 check(
   "sign out clears hint",

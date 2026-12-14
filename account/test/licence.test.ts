@@ -144,6 +144,30 @@ test("a subscription event for another subscription never takes access away", ()
   assert.equal(applyChange(own, ended, "u1", later)?.status, "canceled");
 });
 
+test("an unrelated subscription can't take over a licence bought outright", () => {
+  const outright: LicenceRow = {
+    user_id: "u1",
+    status: "active",
+    customer_id: "ctm_1",
+    subscription_id: null,
+    transaction_id: "txn_1",
+    period_ends_at: null,
+    event_at: eventInstant("2026-12-14T10:00:00Z")!,
+  };
+  const sub = (status: string) =>
+    licenceChange(event(`subscription.${status}`, { id: "sub_x", customer_id: "ctm_1", status }))!;
+  // The active update changes nothing, so the cancellation that follows can't match the licence.
+  assert.equal(
+    applyChange(outright, sub("active"), "u1", eventInstant("2026-12-15T10:00:00Z")!),
+    null,
+  );
+  assert.equal(
+    applyChange(outright, sub("canceled"), "u1", eventInstant("2026-12-16T10:00:00Z")!),
+    null,
+  );
+  assert.ok(hasAccess(outright));
+});
+
 test("a purchase drops the old subscription, so its refund or end can't revoke the new licence", () => {
   const subscribed: LicenceRow = {
     user_id: "u1",

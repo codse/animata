@@ -116,6 +116,10 @@ export function eventInstant(value: string): string | null {
 const fromSubscription = (change: LicenceChange) =>
   change.transactionId === null && change.status !== "refunded";
 
+/** True when the licence has access from a purchase with no subscription. */
+const boughtOutright = (licence: LicenceRow) =>
+  hasAccess(licence) && licence.subscription_id === null && licence.transaction_id !== null;
+
 /**
  * The licence after a change. Events can arrive out of order, so an event older than the one
  * already applied changes nothing; `occurredAt` must come from `eventInstant`. An event about a
@@ -138,6 +142,9 @@ export function applyChange(
   ) {
     return null;
   }
+  // A licence bought outright stays its own: a subscription event never takes it over, so a later
+  // cancellation of that subscription can't end access the purchase paid for.
+  if (current && fromSubscription(change) && boughtOutright(current)) return null;
   const purchase = change.transactionId !== null && change.status !== "refunded";
   return {
     user_id: userId,

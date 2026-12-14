@@ -88,7 +88,11 @@ const UPSERT = `insert into licence (user_id, status, customer_id, subscription_
     and not (?10
       and licence.subscription_id is not excluded.subscription_id
       and licence.status in ('active', 'trialing', 'past_due')
-      and excluded.status not in ('active', 'trialing', 'past_due'))`;
+      and excluded.status not in ('active', 'trialing', 'past_due'))
+    and not (?10
+      and licence.subscription_id is null
+      and licence.transaction_id is not null
+      and licence.status in ('active', 'trialing', 'past_due'))`;
 
 /** The statements that apply an event; empty when it changes nothing. */
 async function planEvent(
