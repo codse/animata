@@ -131,6 +131,7 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
       .library-wordmark,
       .library-sidebar-nav,
       .sidebar-resources,
+      .sidebar-legal,
       .sidebar-colophon > a,
       .sidebar-search kbd,
       .sidebar-search span
@@ -467,6 +468,9 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
 }
 .sidebar-colophon > button {
   margin-left: auto;
+}
+.sidebar-legal {
+  margin: 6px 8px 0;
 }
 .sidebar-colophon > a {
   display: flex;
