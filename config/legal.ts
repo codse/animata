@@ -6,15 +6,15 @@
  */
 export const legalConfig = {
   /** The seller's legal name, exactly as on the payment provider account. */
-  legalName: "[Legal business name]",
+  legalName: "Codse Private Limited",
   /** Shown as "<legalName>, trading as Animata". */
   tradingName: "Animata",
   /** Registered address, one line per entry. */
-  address: ["[Street address]", "[City, postcode]", "[Country]"],
+  address: ["[Street address]", "[City]", "Nepal"],
   /** Company or business registration number, if there is one. */
-  registrationNumber: "[Registration number]",
+  registrationNumber: "[Company registration number]",
   /** Courts and law that govern the Terms. */
-  governingLaw: "[Country]",
+  governingLaw: "Nepal",
   /** Where buyers and readers write to. */
   email: "hello@animata.design",
   /** Date shown at the top of each policy. Bump it on every change. */
