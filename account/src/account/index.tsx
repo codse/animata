@@ -3,23 +3,29 @@
  * page on pay.animata.design. The session cookie never leaves the account host, and the pay host,
  * the only one that loads the payment provider's script, has no session at all.
  */
+
+import URBANIST from "@fontsource/urbanist/files/urbanist-latin-600-normal.woff2";
+import type { ReactElement } from "react";
 import { type Env, intVar } from "../shared/env.ts";
 import { hasAccess, type LicenceRow } from "../shared/licence.ts";
 import { withinHourlyLimit } from "../shared/rate.ts";
 import { isItemName, readItem } from "../shared/registry.ts";
 import { sha256Hex } from "../shared/token.ts";
-import { APP_CSS, APP_JS, PAY_JS } from "./assets.ts";
+import { APP_JS, PAY_JS, THEME_JS } from "./assets.ts";
 import { type Auth, createAuth, emailSignIn, githubSignIn } from "./auth.ts";
-import {
-  accountPage,
-  messagePage,
-  payPage,
-  revokePage,
-  signInPage,
-  tokenCreatedPage,
-} from "./html.ts";
 import { billingPortalUrl, createCheckout, paymentsConfigured } from "./paddle-api.ts";
 import { cleanTokenName, createToken, EXPIRY_DAYS, listTokens, revokeToken } from "./tokens.ts";
+import APP_CSS from "./ui/app.generated.css";
+import {
+  AccountPage,
+  MessagePage,
+  PayPage,
+  RevokePage,
+  type Shell,
+  SignInPage,
+  TokenCreatedPage,
+} from "./ui/pages.tsx";
+import { renderPage } from "./ui/render.ts";
 import { handlePaymentWebhook } from "./webhook.ts";
 
 const HINT_COOKIE = "animata_signed_in";
@@ -39,6 +45,7 @@ function securityHeaders(env: Env, pay: boolean): Record<string, string> {
         "default-src 'none'",
         "script-src 'self' https://cdn.paddle.com",
         "style-src 'self' 'unsafe-inline' https://cdn.paddle.com",
+        "font-src 'self'",
         "frame-src https://*.paddle.com",
         "connect-src https://*.paddle.com",
         "img-src 'self' data: https://*.paddle.com",
@@ -50,6 +57,7 @@ function securityHeaders(env: Env, pay: boolean): Record<string, string> {
         "default-src 'none'",
         "script-src 'self'",
         "style-src 'self'",
+        "font-src 'self'",
         "img-src 'self'",
         "connect-src 'self'",
         "base-uri 'none'",
@@ -77,11 +85,30 @@ function withHeaders(response: Response, headers: Record<string, string>): Respo
   return out;
 }
 
-const html = (body: string, status = 200, extra: HeadersInit = {}) =>
-  new Response(body, {
+const html = (page: ReactElement, status = 200, extra: HeadersInit = {}) =>
+  new Response(renderPage(page), {
     status,
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...extra },
   });
+
+/** The stylesheet, font and scripts both hosts share, plus the host's own scripts. */
+function staticFile(pathname: string, scripts: Record<string, string>): Response | null {
+  const cache = "public, max-age=300";
+  if (pathname === "/app.css")
+    return new Response(APP_CSS, {
+      headers: { "content-type": "text/css; charset=utf-8", "cache-control": cache },
+    });
+  if (pathname === "/urbanist-600.woff2")
+    return new Response(URBANIST, {
+      headers: { "content-type": "font/woff2", "cache-control": "public, max-age=31536000" },
+    });
+  const script = pathname === "/theme.js" ? THEME_JS : scripts[pathname];
+  if (script)
+    return new Response(script, {
+      headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": cache },
+    });
+  return null;
+}
 
 const redirect = (location: string, cookies: string[] = []) => {
   const headers = new Headers({ location, "cache-control": "no-store" });
@@ -136,20 +163,8 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
   const method = request.method;
   const auth = createAuth(env);
 
-  if (pathname === "/app.css")
-    return new Response(APP_CSS, {
-      headers: {
-        "content-type": "text/css; charset=utf-8",
-        "cache-control": "public, max-age=300",
-      },
-    });
-  if (pathname === "/app.js")
-    return new Response(APP_JS, {
-      headers: {
-        "content-type": "text/javascript; charset=utf-8",
-        "cache-control": "public, max-age=300",
-      },
-    });
+  const file = staticFile(pathname, { "/app.js": APP_JS });
+  if (file) return file;
 
   if (pathname === "/api/paddle" && method === "POST") return handlePaymentWebhook(request, env);
   // Only the sign-in return trips reach the auth library directly. Starting a sign-in goes through
@@ -168,7 +183,11 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
   // Every other write must come from an account page: no cross-site form posts.
   if (method === "POST" && request.headers.get("origin") !== env.ACCOUNT_ORIGIN) {
     return html(
-      messagePage("Request refused", "This request did not come from the account page."),
+      <MessagePage
+        shell={{ site: env.SITE_ORIGIN }}
+        title="Request refused"
+        message="This request did not come from the account page."
+      />,
       403,
     );
   }
@@ -193,7 +212,16 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
       .trim()
       .toLowerCase();
     const sign = (error?: string, sent?: string) =>
-      html(signInPage({ github: githubSignIn(env), email: true, error, sent }), error ? 400 : 200);
+      html(
+        <SignInPage
+          shell={{ site: env.SITE_ORIGIN }}
+          github={githubSignIn(env)}
+          email
+          error={error}
+          sent={sent}
+        />,
+        error ? 400 : 200,
+      );
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
       return sign("Enter a valid email address.");
     // At most 5 links an hour to one address, and 20 from one network, so the form can't be used to flood inboxes.
@@ -220,25 +248,39 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
   if (!user) {
     if (method !== "GET" || pathname !== "/") return redirect("/");
     const error = url.searchParams.has("error") ? "Sign-in didn't finish. Try again." : undefined;
-    return html(signInPage({ github: githubSignIn(env), email: emailSignIn(env), error }), 200, {
-      "set-cookie": hintCookie(env, false),
-    });
+    return html(
+      <SignInPage
+        shell={{ site: env.SITE_ORIGIN }}
+        github={githubSignIn(env)}
+        email={emailSignIn(env)}
+        error={error}
+      />,
+      200,
+      {
+        "set-cookie": hintCookie(env, false),
+      },
+    );
   }
 
   const licence = await licenceOf(env, user.id);
   const maxTokens = intVar(env.MAX_TOKENS, 10);
-  const view = async (extra: { error?: string; notice?: string } = {}) =>
-    accountPage({
-      email: user.email,
-      pro: hasAccess(licence),
-      status: licence?.status ?? null,
-      periodEndsAt: licence?.period_ends_at ?? null,
-      canBuy: paymentsConfigured(env) && !hasAccess(licence),
-      canManageBilling: paymentsConfigured(env) && !!licence?.customer_id,
-      tokens: hasAccess(licence) ? await listTokens(env.DB, user.id) : [],
-      maxTokens,
-      ...extra,
-    });
+  const shell: Shell = { site: env.SITE_ORIGIN, email: user.email };
+  const view = async (extra: { error?: string; notice?: string } = {}) => (
+    <AccountPage
+      shell={shell}
+      view={{
+        email: user.email,
+        pro: hasAccess(licence),
+        status: licence?.status ?? null,
+        periodEndsAt: licence?.period_ends_at ?? null,
+        canBuy: paymentsConfigured(env) && !hasAccess(licence),
+        canManageBilling: paymentsConfigured(env) && !!licence?.customer_id,
+        tokens: hasAccess(licence) ? await listTokens(env.DB, user.id) : [],
+        maxTokens,
+        ...extra,
+      }}
+    />
+  );
 
   if (pathname === "/" && method === "GET") {
     const notice =
@@ -280,7 +322,7 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
       return html(await view({ error: "Give the token a name." }), 400);
     const created = await createToken(env.DB, user.id, name, EXPIRY_DAYS[expires], maxTokens);
     if ("error" in created) return html(await view({ error: created.error }), 400);
-    return html(tokenCreatedPage(user.email, name, created.token, env.SITE_ORIGIN));
+    return html(<TokenCreatedPage shell={shell} name={name} token={created.token} />);
   }
 
   const revoke = /^\/tokens\/([0-9a-f-]{36})\/revoke$/.exec(pathname);
@@ -291,10 +333,13 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
       return redirect("/");
     }
     const token = (await listTokens(env.DB, user.id)).find((t) => t.id === id);
-    return token ? html(revokePage(user.email, token)) : redirect("/");
+    return token ? html(<RevokePage shell={shell} token={token} />) : redirect("/");
   }
 
-  return html(messagePage("Not found", "There is no page here.", user.email), 404);
+  return html(
+    <MessagePage shell={shell} title="Not found" message="There is no page here." />,
+    404,
+  );
 }
 
 /**
@@ -350,28 +395,17 @@ async function sourceForSite(
 
 function routePay(request: Request, env: Env): Response {
   const { pathname } = new URL(request.url);
-  if (pathname === "/pay.js")
-    return new Response(PAY_JS, {
-      headers: {
-        "content-type": "text/javascript; charset=utf-8",
-        "cache-control": "public, max-age=300",
-      },
-    });
-  if (pathname === "/app.css")
-    return new Response(APP_CSS, {
-      headers: {
-        "content-type": "text/css; charset=utf-8",
-        "cache-control": "public, max-age=300",
-      },
-    });
+  const file = staticFile(pathname, { "/pay.js": PAY_JS });
+  if (file) return file;
   if (pathname !== "/" || request.method !== "GET" || !env.PADDLE_CLIENT_TOKEN)
     return new Response("Not found", { status: 404 });
   return html(
-    payPage({
-      clientToken: env.PADDLE_CLIENT_TOKEN,
-      environment: env.PADDLE_ENV === "production" ? "production" : "sandbox",
-      accountOrigin: env.ACCOUNT_ORIGIN,
-    }),
+    <PayPage
+      shell={{ site: env.SITE_ORIGIN, account: env.ACCOUNT_ORIGIN }}
+      clientToken={env.PADDLE_CLIENT_TOKEN}
+      environment={env.PADDLE_ENV === "production" ? "production" : "sandbox"}
+      accountOrigin={env.ACCOUNT_ORIGIN}
+    />,
   );
 }
 
@@ -384,7 +418,14 @@ export default {
     } catch (error) {
       console.error("account", error);
       return withHeaders(
-        html(messagePage("Something went wrong", "Try again in a minute."), 500),
+        html(
+          <MessagePage
+            shell={{ site: env.SITE_ORIGIN }}
+            title="Something went wrong"
+            message="Try again in a minute."
+          />,
+          500,
+        ),
         securityHeaders(env, pay),
       );
     }

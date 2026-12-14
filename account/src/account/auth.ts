@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { magicLink } from "better-auth/plugins";
 import type { Env } from "../shared/env.ts";
-import { sendSignInEmail } from "./email.ts";
+import { sendSignInEmail } from "./email.tsx";
 
 /** Local development only: without an email key, sign-in links are printed to the dev server log. */
 export const localDev = (env: Env) => env.ACCOUNT_ORIGIN.startsWith("http://localhost:");

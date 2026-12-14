@@ -1,0 +1,590 @@
+/* Theme: dark variant, tokens and the base palette. Shared with the account pages, which build
+   their own small stylesheet from it. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-mono: "Paper Mono", ui-monospace, monospace;
+}
+
+@utility container {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 640px) {
+    max-width: 640px;
+  }
+  @media (width >= 768px) {
+    max-width: 768px;
+  }
+  @media (width >= 1024px) {
+    max-width: 1024px;
+  }
+  @media (width >= 1280px) {
+    max-width: 1280px;
+  }
+}
+
+@theme {
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --shadow-glow:
+    0 0 20px rgba(255, 204, 112, 0.7), 0 0 40px rgba(200, 80, 192, 0.5),
+    0 0 60px rgba(65, 88, 208, 0.3);
+  --shadow-glow2:
+    0 0 20px rgba(50, 255, 50, 0.7), 0 0 40px rgba(20, 200, 20, 0.5), 0 0 60px rgba(5, 150, 5, 0.3);
+
+  --blur-20: 20px;
+  --blur-25: 25px;
+  --brightness-150: 1.5;
+
+  --background-image-striped: repeating-linear-gradient(
+    45deg,
+    #3b3a3d 0px,
+    #3b3a3d 5px,
+    transparent 5px,
+    transparent 20px
+  );
+  --background-image-custom-gradient: linear-gradient(
+    to left,
+    rgba(136, 127, 242, 0.7) 0%,
+    transparent 100%
+  );
+
+  /*
+   * Motion tokens. Tailwind v4 reads easing classes from --ease-*, so these power
+   * ease-out, ease-in-out, ease-glide, and the rest. Keep in sync with lib/motion.ts.
+   *
+   * ease-out      UI responses: hover, press, menus, toasts. Fast start, long settle.
+   * ease-in       Exits only, kept short.
+   * ease-in-out   On-screen moves between two states: tabs, drawers, layout shifts.
+   * ease-glide    Large, expressive moves: page transitions, hero reveals (600ms+).
+   * ease-snap     Micro feedback that should feel instant (100–200ms).
+   * ease-overshoot  Playful arrivals with a small overshoot.
+   */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.64, 0, 0.78, 0);
+  --ease-in-out: cubic-bezier(0.4, 0, 0, 1);
+  --ease-glide: cubic-bezier(0.65, 0, 0.05, 1);
+  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-overshoot: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-slow: cubic-bezier(0.405, 0, 0.025, 1);
+  --ease-minor-spring: cubic-bezier(0.18, 0.89, 0.82, 1.04);
+  --ease-apple: cubic-bezier(0.4, 0, 0.6, 1);
+
+  /* `transition` with no ease or duration class uses these. */
+  --default-transition-timing-function: var(--ease-out);
+  --default-transition-duration: 200ms;
+
+  --radius-card: 18px;
+  --radius-section: 28px;
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.06);
+  --shadow-card-hover: 0 2px 8px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.1);
+
+  --transition-duration-mid: 3s;
+  --transition-duration-long: 10s;
+
+  --cursor-sword: url("/cursor.png"), default;
+
+  --animate-fill: fill 1s forwards;
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-marquee-horizontal: marquee-x var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-y var(--duration) linear infinite;
+  --animate-bg-position: bg-position 3s infinite alternate;
+  --animate-pop-blob: pop-blob 4s infinite;
+  --animate-flip-words: flip-words 8s infinite;
+  --animate-fadeIn: fadeIn 0.5s ease-in;
+  --animate-blink-red: blink-red 2s infinite linear;
+  --animate-sparkle: sparkle 2s ease-in-out infinite;
+  --animate-meteor: meteor var(--duration) var(--delay) ease-in-out infinite;
+  --animate-led: led 100ms ease-in-out;
+  --animate-float: float 3s ease-in-out infinite;
+  --animate-rotate-full: rotate-full 45s linear infinite;
+
+  /* Category glyphs — must live here; @theme inline in category-glyphs.css (@reference) does not emit animate-cg-* */
+  --animate-cg-ping: cg-ping 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  --animate-cg-bounce: cg-bounce 1s ease-in-out infinite;
+  --animate-cg-shimmer: cg-shimmer 1.2s ease-in-out infinite;
+  --animate-cg-twinkle: cg-twinkle 0.9s ease-in-out infinite;
+
+  @keyframes fill {
+    0% {
+      height: 0%;
+    }
+    100% {
+      height: var(--progress-height);
+    }
+  }
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+
+  @keyframes reveal-up {
+    0% {
+      opacity: 0;
+      transform: translateY(80%);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes reveal-down {
+    0% {
+      opacity: 0;
+      transform: translateY(-80%);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes marquee-x {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+
+  @keyframes marquee-y {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(calc(-100% - var(--gap)));
+    }
+  }
+
+  @keyframes bg-position {
+    0% {
+      background-position: 0% 50%;
+    }
+    100% {
+      background-position: 100% 50%;
+    }
+  }
+
+  @keyframes shape-shift {
+    0% {
+      width: 40px;
+      height: 20px;
+    }
+    20% {
+      width: 240px;
+      height: 128px;
+    }
+    40% {
+      width: 80px;
+      height: 80px;
+    }
+    80% {
+      width: 128px;
+      height: 240px;
+    }
+    100% {
+      width: 80px;
+      height: 80px;
+    }
+  }
+
+  @keyframes swing {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(-30deg);
+    }
+  }
+
+  @keyframes content-blur {
+    0% {
+      filter: blur(0.3rem);
+    }
+    100% {
+      filter: blur(0);
+    }
+  }
+
+  @keyframes pop-blob {
+    0% {
+      transform: scale(1);
+    }
+    33% {
+      transform: scale(1.2);
+    }
+    66% {
+      transform: scale(0.8);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes flip-words {
+    10% {
+      transform: translateY(-112%);
+    }
+    25% {
+      transform: translateY(-100%);
+    }
+    35% {
+      transform: translateY(-212%);
+    }
+    50% {
+      transform: translateY(-200%);
+    }
+    60% {
+      transform: translateY(-312%);
+    }
+    75% {
+      transform: translateY(-300%);
+    }
+    85% {
+      transform: translateY(-412%);
+    }
+    100% {
+      transform: translateY(-400%);
+    }
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes blink-red {
+    0%,
+    100% {
+      background-color: rgba(239, 68, 68, 0.7);
+      box-shadow: 0 0 30px 10px rgba(239, 68, 68, 0.5);
+    }
+    50% {
+      background-color: rgba(239, 68, 68, 0.5);
+      box-shadow: 0 0 30px 10px rgba(239, 68, 68, 1);
+    }
+  }
+
+  @keyframes rotate-full {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes sparkle {
+    0%,
+    100% {
+      opacity: 0.75;
+      scale: 0.9;
+    }
+    50% {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  @keyframes meteor {
+    0% {
+      transform: translateY(-20%) translateX(-50%);
+    }
+    100% {
+      transform: translateY(300%) translateX(-50%);
+    }
+  }
+
+  @keyframes led {
+    0% {
+      fill: currentColor;
+      brightness: 1;
+    }
+    50% {
+      fill: #a855f7;
+      brightness: 500%;
+    }
+    100% {
+      fill: currentColor;
+      brightness: 1;
+    }
+  }
+
+  @keyframes glitch {
+    0% {
+      color: #fff;
+      text-shadow:
+        2px 2px 0px #00ffff,
+        -2px -2px 0px #ff00ff;
+    }
+    25% {
+      color: #00ffff;
+      text-shadow:
+        -2px -2px 0px #fff,
+        2px 2px 0px #ff00ff;
+    }
+    50% {
+      color: #ff00ff;
+      text-shadow:
+        2px -2px 0px #00ffff,
+        -2px 2px 0px #fff;
+    }
+    75% {
+      color: #eee;
+      text-shadow:
+        -2px 2px 0px #ff00ff,
+        2px -2px 0px #00ffff;
+    }
+    100% {
+      color: #fff;
+      text-shadow:
+        2px 2px 0px #00ffff,
+        -2px -2px 0px #ff00ff;
+    }
+  }
+
+  @keyframes twinkle {
+    0% {
+      opacity: 0;
+    }
+    50% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-40px);
+    }
+  }
+
+  --animate-section-reveal: section-reveal 0.6s var(--ease-apple) both;
+
+  @keyframes section-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes cg-ping {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.12);
+    }
+  }
+
+  @keyframes cg-bounce {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(2.5px);
+    }
+  }
+
+  @keyframes cg-shimmer {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes cg-twinkle {
+    0%,
+    100% {
+      transform: scale(1) rotate(0deg);
+    }
+    50% {
+      transform: scale(1.25) rotate(20deg);
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    font-size: var(--app-ui-body-size);
+    line-height: var(--app-ui-body-line);
+    font-weight: 400;
+    @apply bg-background text-foreground;
+  }
+
+  /* Shared light palette: warm surfaces, graphite text, iris accents. */
+  :root {
+    --background: 40 20% 99%;
+    --foreground: 0 0% 20%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 20%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 11%;
+    --primary: 0 0% 20%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 11%;
+    --muted: 40 10% 95%;
+    --muted-foreground: 0 0% 45%;
+    --accent: 250 32% 46%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 40 6% 88%;
+    --input: 0 0% 90%;
+    --ring: 250 32% 46%;
+    --radius: 0.75rem;
+
+    /* Surfaces */
+    --surface-alt: 0 0% 96%;
+    --surface-card: 0 0% 100%;
+    --surface-dark: 0 0% 7%;
+
+    /* Text */
+    --text-secondary: 0 0% 45%;
+
+    /* Ink — shared by docs callouts, category glyphs, etc. */
+    --ink: #76756f;
+    --ink-faint: #e3e3e3;
+
+    /* Links */
+    --link: 210 100% 40%;
+    --link-hover: 210 100% 32%;
+
+    /* Elevation */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.04);
+    --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.06), 0 12px 32px rgba(0, 0, 0, 0.08);
+
+    /* Footer band — light (gray) */
+    --footer-surface: #f5f5f7;
+    --footer-ink: #29292d;
+    --footer-ink-muted: #6a6a70;
+    --footer-accent: #61539b;
+    --footer-gold: #ffcc00;
+    --footer-category-title: #1d1d1f;
+    --footer-category-link: #515154;
+    --footer-stamp: #9f9f9f;
+  }
+
+  /* Dark palette keeps secondary text legible on dark surfaces. */
+  .dark {
+    --background: 0 0% 0%;
+    --foreground: 0 0% 96%;
+    --card: 0 0% 4%;
+    --card-foreground: 0 0% 96%;
+    --popover: 0 0% 4%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 0 0% 96%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 0 0% 10%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 0 0% 10%;
+    --muted-foreground: 240 4% 64%;
+    --accent: 250 45% 72%;
+    --accent-foreground: 240 5% 12%;
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 12%;
+    --input: 0 0% 12%;
+    --ring: 250 45% 72%;
+
+    /* Surfaces */
+    --surface-alt: 0 0% 4%;
+    --surface-card: 0 0% 6%;
+    --surface-dark: 0 0% 2%;
+    --text-secondary: 0 0% 55%;
+
+    --ink: #e3e3e3;
+    --ink-faint: #76756f;
+
+    /* Links */
+    --link: 262 80% 70%;
+    --link-hover: 262 80% 80%;
+
+    /* Elevation — Opal uses no shadows, just border contrast */
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+
+    /* Footer band — dark (Opal black + brand gold accents) */
+    --footer-surface: #1d1d1f;
+    --footer-ink: #f5f5f7;
+    --footer-ink-muted: #86868b;
+    --footer-accent: #ffcc00;
+    --footer-gold: #ffcc00;
+    --footer-category-title: #f5f5f7;
+    --footer-category-link: #86868b;
+    --footer-stamp: #48484a;
+  }
+}

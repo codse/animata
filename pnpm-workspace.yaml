@@ -11,6 +11,7 @@ trustPolicyExclude:
   - undici@5.29.0
 
 allowBuilds:
+  "@parcel/watcher": false
   "@tsparticles/engine": true
   core-js: true
   core-js-pure: true

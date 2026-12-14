@@ -5,9 +5,16 @@
 {
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "animata-account",
-  "main": "src/account/index.ts",
+  "main": "src/account/index.tsx",
   "compatibility_date": "2026-11-15",
   "compatibility_flags": ["nodejs_compat"],
+  // The page stylesheet is built from the site's theme before every dev run and deploy.
+  "build": { "command": "pnpm build:css" },
+  // The stylesheet and the wordmark font are bundled as text and bytes.
+  "rules": [
+    { "type": "Text", "globs": ["**/*.css"], "fallthrough": false },
+    { "type": "Data", "globs": ["**/*.woff2"], "fallthrough": false }
+  ],
   "routes": [
     { "pattern": "account.animata.design", "custom_domain": true },
     { "pattern": "pay.animata.design", "custom_domain": true }

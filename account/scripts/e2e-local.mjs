@@ -201,7 +201,10 @@ t = await r.text();
 const token = /anp_[0-9A-Za-z]{40}/.exec(t)?.[0];
 check(
   "token shown once, name escaped",
-  !!token && t.includes("MacBook &#60;b&#62;") && r.headers.get("cache-control") === "no-store",
+  !!token &&
+    t.includes("MacBook &lt;b&gt;") &&
+    !t.includes("<b>") &&
+    r.headers.get("cache-control") === "no-store",
 );
 check(
   "only the hash is stored",

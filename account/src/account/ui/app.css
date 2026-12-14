@@ -1,0 +1,33 @@
+/* Account pages: the site's theme, tokens and controls, with utilities from these pages only. */
+@import "tailwindcss" source(none);
+@import "../../../../styles/app-ui.css";
+@import "../../../../styles/theme.css";
+@import "../../../../animata/text/roll-text.css";
+
+@source "./";
+@source "../../../../components/ui/button.tsx";
+@source "../../../../components/ui/input.tsx";
+@source "../../../../components/brand-lockup.tsx";
+@source "../../../../lib/brand-label.ts";
+@source "../../../../animata/text/roll-text.tsx";
+
+/* The account host can't share the site's theme setting, so it follows the system. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+  }
+}
+
+/* Alcyone and Knile are licensed for the docs site only, so account pages use the system face.
+   The wordmark keeps its own typeface, served by the Worker. */
+@font-face {
+  font-family: "Urbanist";
+  src: url("/urbanist-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+:root {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-sans);
+  --font-brand: "Urbanist", var(--font-sans);
+}

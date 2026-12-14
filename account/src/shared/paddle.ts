@@ -2,7 +2,7 @@
 
 const encoder = new TextEncoder();
 
-function hexToBytes(hex: string): Uint8Array | null {
+function hexToBytes(hex: string): Uint8Array<ArrayBuffer> | null {
   const pairs = /^(?:[0-9a-f]{2})+$/i.test(hex) ? hex.match(/../g) : null;
   return pairs ? Uint8Array.from(pairs.map((pair) => Number.parseInt(pair, 16))) : null;
 }

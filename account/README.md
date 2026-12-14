@@ -7,6 +7,13 @@ Two Cloudflare Workers built from this folder, sharing one D1 database and one p
 | `animata-account` | `wrangler.jsonc` | account.animata.design: sign in, Pro checkout, tokens, the Source tab API. pay.animata.design: the checkout page. |
 | `animata-pro-gate` | `wrangler.gate.jsonc` | animata.design/pro/r/*: Pro registry items for a valid token. |
 
+## Pages
+
+The pages are React components in `src/account/ui/pages.tsx`, rendered to HTML on the server with
+the site's own `Button`, `Input` and wordmark. They ship no React to the browser. The stylesheet
+is built from the site's theme (`styles/theme.css`) by `pnpm build:css`, which Wrangler runs
+before every dev run and deploy.
+
 ## Security model
 
 - The session cookie is host-only on the account host. Pages there load no third-party code
