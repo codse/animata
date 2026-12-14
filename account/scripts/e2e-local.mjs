@@ -4,6 +4,7 @@
 // It deletes all local account data first.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { parseEnv } from "node:util";
 
 // The webhook secret the local app was started with, from .dev.vars.
 const devVars = (() => {
@@ -13,11 +14,8 @@ const devVars = (() => {
     return "";
   }
 })();
-// Values as Wrangler reads them: trimmed, with one pair of surrounding quotes removed.
-const devVar = (name) => {
-  const raw = new RegExp(`^\\s*${name}\\s*=(.*)$`, "m").exec(devVars)?.[1]?.trim() ?? "";
-  return /^(["'`]).*\1$/.test(raw) ? raw.slice(1, -1) : raw;
-};
+// Values as Wrangler reads them: Node's dotenv parser handles quotes and inline comments alike.
+const devVar = (name) => parseEnv(devVars)[name] ?? "";
 const WEBHOOK_SECRET = devVar("PADDLE_WEBHOOK_SECRET");
 if (!WEBHOOK_SECRET || !devVar("PADDLE_CLIENT_TOKEN")) {
   console.error(
