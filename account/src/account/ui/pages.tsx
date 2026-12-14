@@ -32,6 +32,7 @@ function Layout({
         <meta name="robots" content="noindex" />
         <title>{`${title} · Animata`}</title>
         <link rel="stylesheet" href="/app.css" />
+        {/* Blocking on purpose: it sets the dark class before the first paint. */}
         <script src="/theme.js" />
         {scripts.map((src) => (
           <script key={src} src={src} defer />
@@ -186,6 +187,111 @@ const STATUS_TEXT: Record<string, string> = {
 
 const cell = "h-10 border-b border-border px-2 text-left font-normal";
 
+function LicenceSection({ view }: { view: AccountView }) {
+  const status = STATUS_TEXT[view.status ?? ""] ?? view.status;
+  if (view.pro) {
+    return (
+      <p className="mb-3">
+        <strong className="font-medium">Animata Pro</strong> · {status ?? "Active"}
+        {view.periodEndsAt ? ` · renews or ends ${formatDate(view.periodEndsAt)}` : ""}
+      </p>
+    );
+  }
+  return (
+    <>
+      <p className="mb-3">
+        {view.status ? `Your Pro licence: ${status}.` : "You don't have Animata Pro yet."}
+      </p>
+      {view.canBuy ? (
+        <form method="post" action="/checkout">
+          <Button>Get Animata Pro</Button>
+        </form>
+      ) : (
+        <Muted>Checkout is not open yet.</Muted>
+      )}
+    </>
+  );
+}
+
+function TokenTable({ view, now }: { view: AccountView; now: Date }) {
+  if (!view.tokens.length) {
+    return (
+      <p className="rounded-[14px] border border-dashed border-border p-6 text-muted-foreground">
+        No tokens yet. Create one for each computer or agent that installs Pro components.
+      </p>
+    );
+  }
+  return (
+    <>
+      <table className="w-full border-collapse">
+        <thead>
+          <tr className="text-[13px] text-muted-foreground">
+            <th className={cell}>Name</th>
+            <th className={cn(cell, "max-sm:hidden")}>Created</th>
+            <th className={cn(cell, "max-sm:hidden")}>Expires</th>
+            <th className={cell}>Last used</th>
+            <th className={cell}>
+              <span className="sr-only">Actions</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {view.tokens.map((t) => (
+            <tr key={t.id}>
+              <td className={cell}>
+                {t.name}{" "}
+                <span className="font-mono text-[13px] text-muted-foreground">…{t.hint}</span>
+              </td>
+              <td className={cn(cell, "max-sm:hidden")}>{formatDate(t.created_at)}</td>
+              <td className={cn(cell, "max-sm:hidden")}>
+                {t.expires_at ? formatDate(t.expires_at) : "Never"}
+              </td>
+              <td className={cell}>{relative(t.last_used_at, now)}</td>
+              <td className={cn(cell, "text-right")}>
+                <a href={`/tokens/${t.id}/revoke`} className={linkClass}>
+                  Revoke
+                </a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <Muted className="mt-3 text-[13px]">
+        {view.tokens.length} of {view.maxTokens} tokens.
+      </Muted>
+    </>
+  );
+}
+
+function TokensSection({ view, now }: { view: AccountView; now: Date }) {
+  return (
+    <section>
+      <Subtitle>Tokens</Subtitle>
+      <Muted>
+        A token lets the shadcn CLI and coding agents install Pro components. Make one per device or
+        tool, so you can revoke one without touching the rest.
+      </Muted>
+      <form method="post" action="/tokens" className="mb-4 flex flex-wrap items-center gap-2">
+        <Input
+          name="name"
+          placeholder="Name, like MacBook or Claude Code"
+          required
+          maxLength={60}
+          aria-label="Token name"
+          className={cn(fieldClass, "w-auto min-w-0 flex-[1_1_220px]")}
+        />
+        <select name="expires" aria-label="Expires" className={cn(fieldClass, "text-foreground")}>
+          <option value="never">Never expires</option>
+          <option value="90">90 days</option>
+          <option value="30">30 days</option>
+        </select>
+        <Button>Create token</Button>
+      </form>
+      <TokenTable view={view} now={now} />
+    </section>
+  );
+}
+
 export function AccountPage({
   shell,
   view,
@@ -195,7 +301,6 @@ export function AccountPage({
   view: AccountView;
   now?: Date;
 }) {
-  const status = STATUS_TEXT[view.status ?? ""] ?? view.status;
   return (
     <Layout title="Account" shell={shell}>
       <section className="mb-10">
@@ -204,106 +309,14 @@ export function AccountPage({
         {view.notice ? (
           <p className="mb-3 rounded-[10px] bg-muted px-3 py-2">{view.notice}</p>
         ) : null}
-        {view.pro ? (
-          <p className="mb-3">
-            <strong className="font-medium">Animata Pro</strong> · {status ?? "Active"}
-            {view.periodEndsAt ? ` · renews or ends ${formatDate(view.periodEndsAt)}` : ""}
-          </p>
-        ) : (
-          <>
-            <p className="mb-3">
-              {view.status ? `Your Pro licence: ${status}.` : "You don't have Animata Pro yet."}
-            </p>
-            {view.canBuy ? (
-              <form method="post" action="/checkout">
-                <Button>Get Animata Pro</Button>
-              </form>
-            ) : (
-              <Muted>Checkout is not open yet.</Muted>
-            )}
-          </>
-        )}
+        <LicenceSection view={view} />
         {view.canManageBilling ? (
           <form method="post" action="/billing">
             <Button variant="secondary">Invoices and billing</Button>
           </form>
         ) : null}
       </section>
-      {view.pro ? (
-        <section>
-          <Subtitle>Tokens</Subtitle>
-          <Muted>
-            A token lets the shadcn CLI and coding agents install Pro components. Make one per
-            device or tool, so you can revoke one without touching the rest.
-          </Muted>
-          <form method="post" action="/tokens" className="mb-4 flex flex-wrap items-center gap-2">
-            <Input
-              name="name"
-              placeholder="Name, like MacBook or Claude Code"
-              required
-              maxLength={60}
-              aria-label="Token name"
-              className={cn(fieldClass, "w-auto min-w-0 flex-[1_1_220px]")}
-            />
-            <select
-              name="expires"
-              aria-label="Expires"
-              className={cn(fieldClass, "text-foreground")}
-            >
-              <option value="never">Never expires</option>
-              <option value="90">90 days</option>
-              <option value="30">30 days</option>
-            </select>
-            <Button>Create token</Button>
-          </form>
-          {view.tokens.length ? (
-            <>
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr className="text-[13px] text-muted-foreground">
-                    <th className={cell}>Name</th>
-                    <th className={cn(cell, "max-sm:hidden")}>Created</th>
-                    <th className={cn(cell, "max-sm:hidden")}>Expires</th>
-                    <th className={cell}>Last used</th>
-                    <th className={cell}>
-                      <span className="sr-only">Actions</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {view.tokens.map((t) => (
-                    <tr key={t.id}>
-                      <td className={cell}>
-                        {t.name}{" "}
-                        <span className="font-mono text-[13px] text-muted-foreground">
-                          …{t.hint}
-                        </span>
-                      </td>
-                      <td className={cn(cell, "max-sm:hidden")}>{formatDate(t.created_at)}</td>
-                      <td className={cn(cell, "max-sm:hidden")}>
-                        {t.expires_at ? formatDate(t.expires_at) : "Never"}
-                      </td>
-                      <td className={cell}>{relative(t.last_used_at, now)}</td>
-                      <td className={cn(cell, "text-right")}>
-                        <a href={`/tokens/${t.id}/revoke`} className={linkClass}>
-                          Revoke
-                        </a>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <Muted className="mt-3 text-[13px]">
-                {view.tokens.length} of {view.maxTokens} tokens.
-              </Muted>
-            </>
-          ) : (
-            <p className="rounded-[14px] border border-dashed border-border p-6 text-muted-foreground">
-              No tokens yet. Create one for each computer or agent that installs Pro components.
-            </p>
-          )}
-        </section>
-      ) : null}
+      {view.pro ? <TokensSection view={view} now={now} /> : null}
     </Layout>
   );
 }
