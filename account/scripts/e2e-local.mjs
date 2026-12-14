@@ -13,8 +13,13 @@ const devVars = (() => {
     return "";
   }
 })();
-const WEBHOOK_SECRET = /^PADDLE_WEBHOOK_SECRET=(.+)$/m.exec(devVars)?.[1]?.trim();
-if (!WEBHOOK_SECRET || !/^PADDLE_CLIENT_TOKEN=.+$/m.test(devVars)) {
+// Values as Wrangler reads them: trimmed, with one pair of surrounding quotes removed.
+const devVar = (name) => {
+  const raw = new RegExp(`^\\s*${name}\\s*=(.*)$`, "m").exec(devVars)?.[1]?.trim() ?? "";
+  return /^(["'`]).*\1$/.test(raw) ? raw.slice(1, -1) : raw;
+};
+const WEBHOOK_SECRET = devVar("PADDLE_WEBHOOK_SECRET");
+if (!WEBHOOK_SECRET || !devVar("PADDLE_CLIENT_TOKEN")) {
   console.error(
     "Set PADDLE_WEBHOOK_SECRET and PADDLE_CLIENT_TOKEN in .dev.vars (see .dev.vars.example), then restart pnpm dev.",
   );
@@ -273,6 +278,24 @@ r = await fetch(`${G}/pro/r/background-molten-light.json`, {
 check("refund ends access", r.status === 403);
 r = await req(`${A}/api/source/background-molten-light`, { headers: { origin: SITE } });
 check("refund hides source", r.status === 403);
+// A second purchase whose refund is delivered before the purchase itself.
+r = await webhook({
+  event_id: "evt_4",
+  event_type: "adjustment.updated",
+  occurred_at: new Date(Date.now() + 3000).toISOString(),
+  data: { action: "refund", status: "approved", type: "full", transaction_id: "txn_2" },
+});
+check("early refund kept", r.status === 200);
+r = await webhook({
+  event_id: "evt_3",
+  event_type: "transaction.completed",
+  occurred_at: new Date(Date.now() + 2000).toISOString(),
+  data: { id: "txn_2", customer_id: "ctm_1", custom_data: { user_id: user } },
+});
+r = await fetch(`${G}/pro/r/background-molten-light.json`, {
+  headers: { authorization: `Bearer ${token2}` },
+});
+check("refund that came first still ends access", r.status === 403);
 r = await post("/sign-out", {});
 check(
   "sign out clears hint",

@@ -150,7 +150,9 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
   // the routes below, which check the origin and limit how many emails can be asked for.
   if (pathname.startsWith("/api/auth/")) {
     const returnTrip =
-      pathname.startsWith("/api/auth/callback/") || pathname === "/api/auth/magic-link/verify";
+      pathname.startsWith("/api/auth/callback/") ||
+      pathname === "/api/auth/magic-link/verify" ||
+      pathname === "/api/auth/error";
     if (method !== "GET" || !returnTrip) return new Response("Not found", { status: 404 });
     return auth.handler(request);
   }

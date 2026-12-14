@@ -82,7 +82,7 @@ async function planEvent(
   occurredAt: string,
   now: Date,
 ): Promise<D1PreparedStatement[]> {
-  let change = licenceChange(event);
+  const change = licenceChange(event);
   if (!change) return [];
   const refund = change.status === "refunded";
   // A refund ends only the purchase it refunds: it is matched by transaction or subscription,
@@ -106,7 +106,9 @@ async function planEvent(
       : await findLicence(db, "select * from licence where customer_id = ?1", change.customerId));
 
   if (refund && !current) {
-    // The refund came before its purchase: keep it, and the purchase applies it when it lands.
+    // The refund came before its purchase: keep it. Whichever of the two commits second applies
+    // it, because both batches end with the same reconcile statement and D1 runs batches one at
+    // a time.
     if (!change.transactionId) return [];
     return [
       db
@@ -114,14 +116,8 @@ async function planEvent(
           "insert into pending_refund (transaction_id, event_at) values (?1, ?2) on conflict do nothing",
         )
         .bind(change.transactionId, occurredAt),
+      reconcileRefund(db, change.transactionId, now),
     ];
-  }
-  if (!refund && change.transactionId) {
-    const pending = await db
-      .prepare("select event_at from pending_refund where transaction_id = ?1")
-      .bind(change.transactionId)
-      .first<{ event_at: string }>();
-    if (pending) change = { ...change, status: "refunded", periodEndsAt: null };
   }
 
   const userId = current?.user_id ?? change.userId;
@@ -130,7 +126,7 @@ async function planEvent(
   if (!user) return [];
   const next = applyChange(current, change, userId, occurredAt);
   if (!next) return [];
-  return [
+  const write = [
     db
       .prepare(UPSERT)
       .bind(
@@ -144,4 +140,21 @@ async function planEvent(
         now.toISOString(),
       ),
   ];
+  if (change.transactionId) write.push(reconcileRefund(db, change.transactionId, now));
+  return write;
+}
+
+/**
+ * Ends the licence a transaction bought when a refund for it is waiting, and carries the refund's
+ * time, so an older event delivered later can't bring access back.
+ */
+function reconcileRefund(db: D1Database, transactionId: string, now: Date): D1PreparedStatement {
+  return db
+    .prepare(
+      `update licence set status = 'refunded', period_ends_at = null, updated_at = ?2,
+         event_at = max(event_at, (select event_at from pending_refund where transaction_id = ?1))
+        where transaction_id = ?1
+          and exists (select 1 from pending_refund where transaction_id = ?1)`,
+    )
+    .bind(transactionId, now.toISOString());
 }
