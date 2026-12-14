@@ -146,7 +146,14 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
     });
 
   if (pathname === "/api/paddle" && method === "POST") return handlePaymentWebhook(request, env);
-  if (pathname.startsWith("/api/auth/")) return auth.handler(request);
+  // Only the sign-in return trips reach the auth library directly. Starting a sign-in goes through
+  // the routes below, which check the origin and limit how many emails can be asked for.
+  if (pathname.startsWith("/api/auth/")) {
+    const returnTrip =
+      pathname.startsWith("/api/auth/callback/") || pathname === "/api/auth/magic-link/verify";
+    if (method !== "GET" || !returnTrip) return new Response("Not found", { status: 404 });
+    return auth.handler(request);
+  }
   if (pathname.startsWith("/api/source/"))
     return sourceForSite(request, env, auth, pathname.slice("/api/source/".length));
 
@@ -261,7 +268,7 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
     const form = await formOf(request);
     const name = cleanTokenName(form.get("name"));
     const expires = String(form.get("expires") ?? "never");
-    if (!name || !(expires in EXPIRY_DAYS))
+    if (!name || !Object.hasOwn(EXPIRY_DAYS, expires))
       return html(await view({ error: "Give the token a name." }), 400);
     const created = await createToken(env.DB, user.id, name, EXPIRY_DAYS[expires], maxTokens);
     if ("error" in created) return html(await view({ error: created.error }), 400);
@@ -317,12 +324,20 @@ async function sourceForSite(
   if (!item) return json({ error: "Not found." }, 404);
   const parsed = JSON.parse(item) as {
     files?: { path?: string; target?: string; content?: string }[];
+    dependencies?: unknown;
+    registryDependencies?: unknown;
   };
+  const names = (list: unknown) =>
+    Array.isArray(list) ? list.filter((d): d is string => typeof d === "string") : [];
   const files = (parsed.files ?? []).map((f) => ({
     path: f.target ?? f.path ?? "",
     content: f.content ?? "",
   }));
-  return json({ files });
+  return json({
+    files,
+    dependencies: names(parsed.dependencies),
+    registryDependencies: names(parsed.registryDependencies),
+  });
 }
 
 function routePay(request: Request, env: Env): Response {

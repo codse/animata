@@ -29,8 +29,11 @@ pnpm dev > /tmp/acct.log                # http://localhost:8787 (checkout page o
 pnpm dev:gate                           # http://localhost:8788/pro/r/<category>-<name>.json
 ```
 
-Fill local storage with the Pro release script's `--local` mode. Then run the end-to-end check,
-which deletes local account data first:
+The end-to-end check installs `background-molten-light` through the gate, so local storage needs
+the `latest` pointer and `releases/<release>/r/background-molten-light.json`. The Pro components'
+private repository has the release script that writes both; from a checkout of it, next to this
+one, run `node scripts/release.mjs --site ../animata --local --promote`. Then run the check, which
+deletes local account data first:
 
 ```bash
 node --experimental-strip-types scripts/e2e-local.mjs

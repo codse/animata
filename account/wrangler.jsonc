@@ -13,6 +13,8 @@
     { "pattern": "pay.animata.design", "custom_domain": true }
   ],
   "workers_dev": false,
+  // Keep variables set in the dashboard (price and client token) when deploying.
+  "keep_vars": true,
   "vars": {
     "ACCOUNT_ORIGIN": "https://account.animata.design",
     "PAY_ORIGIN": "https://pay.animata.design",

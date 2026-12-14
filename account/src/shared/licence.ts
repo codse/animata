@@ -97,9 +97,30 @@ export function licenceChange(event: PaymentEvent): LicenceChange | null {
 }
 
 /**
+ * An event time as fixed-width UTC text with nine fraction digits, so that plain text order is
+ * time order, in code and in SQL. The provider sends microseconds, more than a Date keeps.
+ * Returns null for text that is not a time.
+ */
+export function eventInstant(value: string): string | null {
+  const match = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,9}))?(Z|[+-]\d{2}:\d{2})$/.exec(
+    value,
+  );
+  if (!match) return null;
+  const [, seconds, fraction = "", zone] = match;
+  const ms = Date.parse(`${seconds}${zone}`);
+  if (Number.isNaN(ms)) return null;
+  return `${new Date(ms).toISOString().slice(0, 19)}.${fraction.padEnd(9, "0")}Z`;
+}
+
+/** True when the change comes from a subscription event (not a purchase or a refund). */
+const fromSubscription = (change: LicenceChange) =>
+  change.transactionId === null && change.status !== "refunded";
+
+/**
  * The licence after a change. Events can arrive out of order, so an event older than the one
- * already applied changes nothing. A licence bought outright stays active when a later event
- * only concerns a different subscription.
+ * already applied changes nothing; `occurredAt` must come from `eventInstant`. An event about a
+ * different subscription than the licence's own never takes access away, so a licence bought
+ * outright, or paid by another subscription, stays active.
  */
 export function applyChange(
   current: LicenceRow | null,
@@ -108,6 +129,15 @@ export function applyChange(
   occurredAt: string,
 ): LicenceRow | null {
   if (current && occurredAt < current.event_at) return null;
+  if (
+    current &&
+    fromSubscription(change) &&
+    current.subscription_id !== change.subscriptionId &&
+    hasAccess(current) &&
+    !hasAccess(change)
+  ) {
+    return null;
+  }
   return {
     user_id: userId,
     status: change.status,

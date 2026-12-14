@@ -10,7 +10,7 @@ export function hasSignedInHint(): boolean {
 export type ProSourceFile = { path: string; content: string };
 
 export type ProSourceResult =
-  | { state: "files"; files: ProSourceFile[] }
+  | { state: "files"; files: ProSourceFile[]; packages: string[]; ui: string[] }
   | { state: "signed-out" }
   | { state: "no-pro" }
   | { state: "error" };
@@ -30,11 +30,23 @@ export async function fetchProSource(item: string): Promise<ProSourceResult> {
     if (response.status === 401) return { state: "signed-out" };
     if (response.status === 403) return { state: "no-pro" };
     if (!response.ok) return { state: "error" };
-    const body = (await response.json()) as { files?: ProSourceFile[] };
+    const body = (await response.json()) as {
+      files?: ProSourceFile[];
+      dependencies?: unknown;
+      registryDependencies?: unknown;
+    };
     const files = (body.files ?? []).filter(
       (f) => typeof f.path === "string" && typeof f.content === "string",
     );
-    return files.length ? { state: "files", files } : { state: "error" };
+    const names = (list: unknown) =>
+      Array.isArray(list) ? list.filter((d): d is string => typeof d === "string") : [];
+    // shadcn/ui parts are plain names; anything else (a URL, utils) is not a separate install.
+    const ui = names(body.registryDependencies).filter(
+      (d) => /^[a-z0-9-]+$/.test(d) && d !== "utils",
+    );
+    return files.length
+      ? { state: "files", files, packages: names(body.dependencies), ui }
+      : { state: "error" };
   } catch {
     return { state: "error" };
   }

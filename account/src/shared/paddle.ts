@@ -23,7 +23,9 @@ export async function verifyWebhookSignature(
   for (const piece of header.split(";")) {
     const [key, ...rest] = piece.split("=");
     if (!key || rest.length === 0) continue;
-    parts.set(key.trim(), [...(parts.get(key.trim()) ?? []), rest.join("=").trim()]);
+    const values = parts.get(key.trim());
+    if (values) values.push(rest.join("=").trim());
+    else parts.set(key.trim(), [rest.join("=").trim()]);
   }
   const ts = parts.get("ts")?.[0];
   if (!ts || !/^\d+$/.test(ts)) return false;

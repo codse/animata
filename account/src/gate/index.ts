@@ -28,6 +28,11 @@ type TokenRow = {
   status: LicenceStatus | null;
 };
 
+/** Limits count in clock hours, so a token is free again at the next one. */
+function secondsToNextHour(now: Date): number {
+  return 3600 - Math.floor((now.getTime() % 3_600_000) / 1000);
+}
+
 export async function handleGate(
   request: Request,
   env: GateEnv,
@@ -72,7 +77,7 @@ export async function handleGate(
   }
   if (!(await withinHourlyLimit(env.DB, row.id, intVar(env.TOKEN_HOURLY_LIMIT, 300), now))) {
     return fail(429, "Too many requests for this token. Try again within the hour.", {
-      "retry-after": "600",
+      "retry-after": String(secondsToNextHour(now)),
     });
   }
 

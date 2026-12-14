@@ -32,9 +32,10 @@ export const APP_JS = `document.addEventListener("click", async (event) => {
   if (!source) return;
   try {
     await navigator.clipboard.writeText(source.textContent);
-    const label = button.textContent;
+    button.dataset.label ??= button.textContent;
     button.textContent = "Copied";
-    setTimeout(() => (button.textContent = label), 1500);
+    clearTimeout(button.copiedTimer);
+    button.copiedTimer = setTimeout(() => (button.textContent = button.dataset.label), 1500);
   } catch {
     getSelection().selectAllChildren(source);
   }

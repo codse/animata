@@ -2,6 +2,7 @@
 import type { Env } from "../shared/env.ts";
 import {
   applyChange,
+  eventInstant,
   type LicenceRow,
   licenceChange,
   type PaymentEvent,
@@ -36,34 +37,60 @@ export async function handlePaymentWebhook(
   } catch {
     return new Response("bad body", { status: 400 });
   }
-  if (typeof event.event_id !== "string" || typeof event.occurred_at !== "string" || !event.data) {
+  const occurredAt = typeof event.occurred_at === "string" ? eventInstant(event.occurred_at) : null;
+  if (
+    typeof event.event_id !== "string" ||
+    typeof event.event_type !== "string" ||
+    !occurredAt ||
+    !event.data
+  ) {
     return new Response("bad event", { status: 400 });
   }
 
-  const seen = await env.DB.prepare(
-    "insert into payment_event (event_id, type, received_at) values (?1, ?2, ?3) on conflict do nothing returning event_id",
-  )
-    .bind(event.event_id, event.event_type, now.toISOString())
-    .first();
-  if (!seen) return new Response("already applied");
+  const seen = env.DB.prepare("select 1 from payment_event where event_id = ?1").bind(
+    event.event_id,
+  );
+  if (await seen.first()) return new Response("already applied");
 
+  // The event is recorded in the same batch as its effect, so one never lands without the other.
+  // A duplicate delivered at the same moment fails the insert, the batch rolls back, and the
+  // provider's retry then finds the event recorded.
+  const mark = env.DB.prepare(
+    "insert into payment_event (event_id, type, received_at) values (?1, ?2, ?3)",
+  ).bind(event.event_id, event.event_type, now.toISOString());
+  const effect = await planEvent(env.DB, event, occurredAt, now);
   try {
-    await applyEvent(env.DB, event, now);
+    await env.DB.batch([mark, ...effect]);
   } catch (error) {
-    // Let the provider retry: forget the event so the retry is not skipped as a duplicate.
-    await env.DB.prepare("delete from payment_event where event_id = ?1")
-      .bind(event.event_id)
-      .run();
+    if (await seen.first()) return new Response("already applied");
     throw error;
   }
   return new Response("ok");
 }
 
-async function applyEvent(db: D1Database, event: PaymentEvent, now: Date) {
-  const change = licenceChange(event);
-  if (!change) return;
+const UPSERT = `insert into licence (user_id, status, customer_id, subscription_id, transaction_id, period_ends_at, event_at, updated_at)
+  values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+  on conflict (user_id) do update set status = excluded.status, customer_id = excluded.customer_id,
+    subscription_id = excluded.subscription_id, transaction_id = excluded.transaction_id,
+    period_ends_at = excluded.period_ends_at, event_at = excluded.event_at, updated_at = excluded.updated_at
+  where excluded.event_at >= licence.event_at`;
+
+/** The statements that apply an event; empty when it changes nothing. */
+async function planEvent(
+  db: D1Database,
+  event: PaymentEvent,
+  occurredAt: string,
+  now: Date,
+): Promise<D1PreparedStatement[]> {
+  let change = licenceChange(event);
+  if (!change) return [];
+  const refund = change.status === "refunded";
+  // A refund ends only the purchase it refunds: it is matched by transaction or subscription,
+  // never by customer, who may hold another purchase.
   const current =
-    (await findLicence(db, "select * from licence where user_id = ?1", change.userId)) ??
+    (refund
+      ? null
+      : await findLicence(db, "select * from licence where user_id = ?1", change.userId)) ??
     (await findLicence(
       db,
       "select * from licence where subscription_id = ?1",
@@ -74,29 +101,47 @@ async function applyEvent(db: D1Database, event: PaymentEvent, now: Date) {
       "select * from licence where transaction_id = ?1",
       change.transactionId,
     )) ??
-    (await findLicence(db, "select * from licence where customer_id = ?1", change.customerId));
+    (refund
+      ? null
+      : await findLicence(db, "select * from licence where customer_id = ?1", change.customerId));
+
+  if (refund && !current) {
+    // The refund came before its purchase: keep it, and the purchase applies it when it lands.
+    if (!change.transactionId) return [];
+    return [
+      db
+        .prepare(
+          "insert into pending_refund (transaction_id, event_at) values (?1, ?2) on conflict do nothing",
+        )
+        .bind(change.transactionId, occurredAt),
+    ];
+  }
+  if (!refund && change.transactionId) {
+    const pending = await db
+      .prepare("select event_at from pending_refund where transaction_id = ?1")
+      .bind(change.transactionId)
+      .first<{ event_at: string }>();
+    if (pending) change = { ...change, status: "refunded", periodEndsAt: null };
+  }
+
   const userId = current?.user_id ?? change.userId;
-  if (!userId) return; // An event for nobody this app knows, such as a purchase made elsewhere.
+  if (!userId) return []; // An event for nobody this app knows, such as a purchase made elsewhere.
   const user = await db.prepare(`select id from "user" where id = ?1`).bind(userId).first();
-  if (!user) return;
-  const next = applyChange(current, change, userId, event.occurred_at);
-  if (!next) return;
-  await db
-    .prepare(
-      `insert into licence (user_id, status, customer_id, subscription_id, transaction_id, period_ends_at, event_at, updated_at)
-       values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
-       on conflict (user_id) do update set status = ?2, customer_id = ?3, subscription_id = ?4,
-         transaction_id = ?5, period_ends_at = ?6, event_at = ?7, updated_at = ?8`,
-    )
-    .bind(
-      next.user_id,
-      next.status,
-      next.customer_id,
-      next.subscription_id,
-      next.transaction_id,
-      next.period_ends_at,
-      next.event_at,
-      now.toISOString(),
-    )
-    .run();
+  if (!user) return [];
+  const next = applyChange(current, change, userId, occurredAt);
+  if (!next) return [];
+  return [
+    db
+      .prepare(UPSERT)
+      .bind(
+        next.user_id,
+        next.status,
+        next.customer_id,
+        next.subscription_id,
+        next.transaction_id,
+        next.period_ends_at,
+        next.event_at,
+        now.toISOString(),
+      ),
+  ];
 }

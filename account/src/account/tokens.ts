@@ -47,17 +47,17 @@ export async function createToken(
   maxTokens: number,
   now = new Date(),
 ): Promise<{ token: string } | { error: string }> {
-  const active = await listTokens(db, userId, now);
-  if (active.length >= maxTokens) {
-    return { error: `You can have ${maxTokens} tokens. Revoke one you no longer use first.` };
-  }
   const token = newToken();
   const expires = expiryDays
     ? new Date(now.getTime() + expiryDays * 86_400_000).toISOString()
     : null;
-  await db
+  // The count and the insert are one statement, so two requests at once can't pass the cap together.
+  const result = await db
     .prepare(
-      "insert into pro_token (id, user_id, name, hash, hint, created_at, expires_at) values (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+      `insert into pro_token (id, user_id, name, hash, hint, created_at, expires_at)
+       select ?1, ?2, ?3, ?4, ?5, ?6, ?7
+        where (select count(*) from pro_token
+                where user_id = ?2 and revoked_at is null and (expires_at is null or expires_at > ?6)) < ?8`,
     )
     .bind(
       crypto.randomUUID(),
@@ -67,8 +67,12 @@ export async function createToken(
       token.slice(-4),
       now.toISOString(),
       expires,
+      maxTokens,
     )
     .run();
+  if (result.meta.changes === 0) {
+    return { error: `You can have ${maxTokens} tokens. Revoke one you no longer use first.` };
+  }
   return { token };
 }
 

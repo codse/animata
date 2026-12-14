@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applyChange, hasAccess, licenceChange, type PaymentEvent } from "../src/shared/licence.ts";
+import {
+  applyChange,
+  eventInstant,
+  hasAccess,
+  type LicenceRow,
+  licenceChange,
+  type PaymentEvent,
+} from "../src/shared/licence.ts";
 
 const event = (
   event_type: string,
@@ -105,4 +112,34 @@ test("unrelated events are ignored", () => {
 test("no licence means no access", () => {
   assert.equal(hasAccess(null), false);
   assert.equal(hasAccess(undefined), false);
+});
+
+test("event times compare by instant, to the microsecond", () => {
+  const a = eventInstant("2026-12-14T10:00:00.000001Z")!;
+  const b = eventInstant("2026-12-14T10:00:00.00001Z")!;
+  assert.ok(a < b);
+  // Same instant written with an offset.
+  assert.equal(eventInstant("2026-12-14T11:00:00+01:00"), eventInstant("2026-12-14T10:00:00Z"));
+  assert.ok(eventInstant("2026-12-14T09:59:59.9Z")! < eventInstant("2026-12-14T10:00:00Z")!);
+  assert.equal(eventInstant("yesterday"), null);
+});
+
+test("a subscription event for another subscription never takes access away", () => {
+  const outright: LicenceRow = {
+    user_id: "u1",
+    status: "active",
+    customer_id: "ctm_1",
+    subscription_id: null,
+    transaction_id: "txn_1",
+    period_ends_at: null,
+    event_at: eventInstant("2026-12-14T10:00:00Z")!,
+  };
+  const ended = licenceChange(
+    event("subscription.canceled", { id: "sub_9", customer_id: "ctm_1", status: "canceled" }),
+  )!;
+  const later = eventInstant("2026-12-15T10:00:00Z")!;
+  assert.equal(applyChange(outright, ended, "u1", later), null);
+  // Its own subscription ending does.
+  const own = { ...outright, subscription_id: "sub_9", transaction_id: null };
+  assert.equal(applyChange(own, ended, "u1", later)?.status, "canceled");
 });

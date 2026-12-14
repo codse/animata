@@ -5,6 +5,22 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
+// The webhook secret the local app was started with, from .dev.vars.
+const devVars = (() => {
+  try {
+    return readFileSync(new URL("../.dev.vars", import.meta.url), "utf8");
+  } catch {
+    return "";
+  }
+})();
+const WEBHOOK_SECRET = /^PADDLE_WEBHOOK_SECRET=(.+)$/m.exec(devVars)?.[1]?.trim();
+if (!WEBHOOK_SECRET || !/^PADDLE_CLIENT_TOKEN=.+$/m.test(devVars)) {
+  console.error(
+    "Set PADDLE_WEBHOOK_SECRET and PADDLE_CLIENT_TOKEN in .dev.vars (see .dev.vars.example), then restart pnpm dev.",
+  );
+  process.exit(1);
+}
+
 const A = "http://localhost:8787",
   G = "http://localhost:8788",
   SITE = "http://localhost:3000";
@@ -78,19 +94,23 @@ async function webhook(evt) {
     method: "POST",
     body,
     headers: {
-      "paddle-signature": await signWebhook(
-        body,
-        "local-webhook-secret",
-        Math.floor(Date.now() / 1000),
-      ),
+      "paddle-signature": await signWebhook(body, WEBHOOK_SECRET, Math.floor(Date.now() / 1000)),
       "content-type": "application/json",
     },
   });
 }
 
 d1(
-  `delete from licence; delete from payment_event; delete from pro_token; delete from token_rate; delete from session; delete from account; delete from verification; delete from "user"`,
+  `delete from licence; delete from payment_event; delete from pro_token; delete from token_rate; delete from pending_refund; delete from session; delete from account; delete from verification; delete from "user"`,
 );
+{
+  const direct = await req(`${A}/api/auth/sign-in/magic-link`, {
+    method: "POST",
+    body: JSON.stringify({ email: "direct@example.com" }),
+    headers: { origin: A, "content-type": "application/json" },
+  });
+  check("sign-in can't skip the email limits", direct.status === 404, String(direct.status));
+}
 let r = await req(`${A}/`);
 let t = await r.text();
 check("signed-out page offers email sign-in", t.includes("Email me a sign-in link"));

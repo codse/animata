@@ -124,7 +124,6 @@ ${view.canBuy ? `<form method="post" action="/checkout"><button class="primary">
   const tokens = view.pro
     ? `<section><h2>Tokens</h2>
 <p class="mute">A token lets the shadcn CLI and coding agents install Pro components. Make one per device or tool, so you can revoke one without touching the rest.</p>
-${view.error ? `<p class="error">${h(view.error)}</p>` : ""}
 <form method="post" action="/tokens" class="row">
 <input name="name" placeholder="Name, like MacBook or Claude Code" required maxlength="60" aria-label="Token name">
 <select name="expires" aria-label="Expires"><option value="never">Never expires</option><option value="90">90 days</option><option value="30">30 days</option></select>
@@ -139,7 +138,7 @@ ${
 
   return page(
     "Account",
-    `<section><h1>Account</h1>${view.notice ? `<p class="notice">${h(view.notice)}</p>` : ""}${licence}${billing}</section>${tokens}`,
+    `<section><h1>Account</h1>${view.error ? `<p class="error" role="alert">${h(view.error)}</p>` : ""}${view.notice ? `<p class="notice">${h(view.notice)}</p>` : ""}${licence}${billing}</section>${tokens}`,
     { email: view.email },
   );
 }

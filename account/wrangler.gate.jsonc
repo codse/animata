@@ -6,6 +6,8 @@
   "compatibility_date": "2026-11-15",
   "routes": [{ "pattern": "animata.design/pro/r/*", "zone_name": "animata.design" }],
   "workers_dev": false,
+  // Keep variables set in the dashboard (price and client token) when deploying.
+  "keep_vars": true,
   "vars": {
     "ACCOUNT_ORIGIN": "https://account.animata.design",
     "TOKEN_HOURLY_LIMIT": "300"

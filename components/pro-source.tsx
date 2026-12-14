@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { formatSourceFiles } from "@/components/component-files-context";
 import { CopyButton } from "@/components/copy-button";
 import { ProBadge } from "@/components/pro-badge";
 import { ProInstall } from "@/components/registry-install";
@@ -30,13 +31,20 @@ export function ProSource({ sourceId }: { sourceId: string }) {
   }, [category, name]);
 
   if (result?.state === "files") {
+    // Every copy gives all files, with what they need on top, like the free Source tab.
+    const all = formatSourceFiles(result.files, {
+      packages: result.packages,
+      components: [],
+      ui: result.ui,
+      utils: result.files.some((file) => file.content.includes("@/lib/utils")),
+    });
     return (
       <div className="pro-source-files">
         {result.files.map((file) => (
           <div key={file.path} className="code-window" data-language="tsx">
             <div className="code-window-bar">
               <span className="code-window-label">{file.path}</span>
-              <CopyButton className="code-window-copy" value={file.content} />
+              <CopyButton className="code-window-copy" value={all} />
             </div>
             <pre className="code-window-body">
               <code>{file.content}</code>
