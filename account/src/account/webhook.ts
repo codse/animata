@@ -68,12 +68,27 @@ export async function handlePaymentWebhook(
   return new Response("ok");
 }
 
+// Fields an event leaves out keep the value in the stored row at write time, not the value read
+// while planning, so two events at once can't undo each other. ?9 = the event is a purchase (it
+// sets the subscription, even to none); ?10 = it is a subscription event, which never takes
+// access paid another way.
 const UPSERT = `insert into licence (user_id, status, customer_id, subscription_id, transaction_id, period_ends_at, event_at, updated_at)
   values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
-  on conflict (user_id) do update set status = excluded.status, customer_id = excluded.customer_id,
-    subscription_id = excluded.subscription_id, transaction_id = excluded.transaction_id,
-    period_ends_at = excluded.period_ends_at, event_at = excluded.event_at, updated_at = excluded.updated_at
-  where excluded.event_at >= licence.event_at`;
+  on conflict (user_id) do update set
+    status = excluded.status,
+    customer_id = coalesce(excluded.customer_id, licence.customer_id),
+    subscription_id = case when ?9 then excluded.subscription_id
+      else coalesce(excluded.subscription_id, licence.subscription_id) end,
+    transaction_id = coalesce(excluded.transaction_id, licence.transaction_id),
+    period_ends_at = case when excluded.status = 'refunded' then null
+      else coalesce(excluded.period_ends_at, licence.period_ends_at) end,
+    event_at = excluded.event_at,
+    updated_at = excluded.updated_at
+  where excluded.event_at >= licence.event_at
+    and not (?10
+      and licence.subscription_id is not excluded.subscription_id
+      and licence.status in ('active', 'trialing', 'past_due')
+      and excluded.status not in ('active', 'trialing', 'past_due'))`;
 
 /** The statements that apply an event; empty when it changes nothing. */
 async function planEvent(
@@ -126,18 +141,22 @@ async function planEvent(
   if (!user) return [];
   const next = applyChange(current, change, userId, occurredAt);
   if (!next) return [];
+  const purchase = change.transactionId !== null && change.status !== "refunded";
+  const fromSubscription = change.transactionId === null && change.status !== "refunded";
   const write = [
     db
       .prepare(UPSERT)
       .bind(
         next.user_id,
         next.status,
-        next.customer_id,
-        next.subscription_id,
-        next.transaction_id,
-        next.period_ends_at,
+        change.customerId,
+        change.subscriptionId,
+        change.transactionId,
+        change.status === "refunded" ? null : change.periodEndsAt,
         next.event_at,
         now.toISOString(),
+        purchase ? 1 : 0,
+        fromSubscription ? 1 : 0,
       ),
   ];
   if (change.transactionId) write.push(reconcileRefund(db, change.transactionId, now));
