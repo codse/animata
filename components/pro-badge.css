@@ -188,3 +188,8 @@
   border: 1px solid hsl(var(--border));
   color: hsl(var(--foreground));
 }
+
+.pro-source-files {
+  display: grid;
+  gap: 16px;
+}
