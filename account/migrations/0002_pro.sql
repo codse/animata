@@ -1,14 +1,17 @@
--- One licence per account, kept in step with the payment provider's webhooks.
+-- One row per thing that pays for Pro (a subscription, or a one-time purchase), kept in step with
+-- the payment provider's webhooks. An account has Pro while any of its rows has access.
 create table licence (
-  user_id text primary key references "user" ("id") on delete cascade,
+  source text primary key,              -- the subscription id, or the purchase's transaction id
+  user_id text not null references "user" ("id") on delete cascade,
   status text not null,                 -- active | trialing | past_due | paused | canceled | refunded
   customer_id text,                     -- payment provider customer
   subscription_id text,                 -- null for a one-time purchase
-  transaction_id text,
+  transaction_id text,                  -- the latest transaction applied to this row
   period_ends_at text,                  -- ISO time, null when the licence does not renew
   event_at text not null,               -- occurred_at of the newest event applied, so older events never win
   updated_at text not null
 );
+create index licence_user_idx on licence (user_id);
 create index licence_customer_idx on licence (customer_id);
 create index licence_subscription_idx on licence (subscription_id);
 

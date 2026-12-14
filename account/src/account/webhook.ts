@@ -5,6 +5,7 @@ import {
   eventInstant,
   type LicenceRow,
   licenceChange,
+  licenceSource,
   type PaymentEvent,
 } from "../shared/licence.ts";
 import { verifyWebhookSignature } from "../shared/paddle.ts";
@@ -69,30 +70,19 @@ export async function handlePaymentWebhook(
 }
 
 // Fields an event leaves out keep the value in the stored row at write time, not the value read
-// while planning, so two events at once can't undo each other. ?9 = the event is a purchase (it
-// sets the subscription, even to none); ?10 = it is a subscription event, which never takes
-// access paid another way.
-const UPSERT = `insert into licence (user_id, status, customer_id, subscription_id, transaction_id, period_ends_at, event_at, updated_at)
-  values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
-  on conflict (user_id) do update set
+// while planning, so two events at once can't undo each other. Rows are per source (one
+// subscription or one purchase), so an event only ever changes the row of the thing it is about.
+const UPSERT = `insert into licence (source, user_id, status, customer_id, subscription_id, transaction_id, period_ends_at, event_at, updated_at)
+  values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+  on conflict (source) do update set
     status = excluded.status,
     customer_id = coalesce(excluded.customer_id, licence.customer_id),
-    subscription_id = case when ?9 then excluded.subscription_id
-      else coalesce(excluded.subscription_id, licence.subscription_id) end,
+    subscription_id = coalesce(excluded.subscription_id, licence.subscription_id),
     transaction_id = coalesce(excluded.transaction_id, licence.transaction_id),
-    period_ends_at = case when excluded.status = 'refunded' then null
-      else coalesce(excluded.period_ends_at, licence.period_ends_at) end,
+    period_ends_at = coalesce(excluded.period_ends_at, licence.period_ends_at),
     event_at = excluded.event_at,
     updated_at = excluded.updated_at
-  where excluded.event_at >= licence.event_at
-    and not (?10
-      and licence.subscription_id is not excluded.subscription_id
-      and licence.status in ('active', 'trialing', 'past_due')
-      and excluded.status not in ('active', 'trialing', 'past_due'))
-    and not (?10
-      and licence.subscription_id is null
-      and licence.transaction_id is not null
-      and licence.status in ('active', 'trialing', 'past_due'))`;
+  where excluded.event_at >= licence.event_at`;
 
 /** The statements that apply an event; empty when it changes nothing. */
 async function planEvent(
@@ -105,8 +95,8 @@ async function planEvent(
   if (!change) return [];
 
   if (change.status === "refunded") {
-    // A refund is recorded, then applied by the reconcile statement, which matches the licence
-    // as it is at write time by the refunded transaction or subscription, never by customer.
+    // A refund is recorded, then applied by the reconcile statement, which matches licence rows
+    // as they are at write time by the refunded transaction or subscription, never by customer.
     // A refund that matches nothing yet waits for its purchase, which runs the same statement.
     if (!change.transactionId) return [];
     return [
@@ -120,34 +110,27 @@ async function planEvent(
     ];
   }
 
-  const current =
-    (await findLicence(db, "select * from licence where user_id = ?1", change.userId)) ??
-    (await findLicence(
-      db,
-      "select * from licence where subscription_id = ?1",
-      change.subscriptionId,
-    )) ??
-    (await findLicence(
-      db,
-      "select * from licence where transaction_id = ?1",
-      change.transactionId,
-    )) ??
-    (await findLicence(db, "select * from licence where customer_id = ?1", change.customerId));
-
-  // Runs even when the event itself is stale, so a refund still lands on the licence that its
+  const source = licenceSource(change);
+  if (!source) return [];
+  const current = await findLicence(db, "select * from licence where source = ?1", source);
+  // Runs even when the event itself is stale, so a refund still lands on the row that its
   // purchase or subscription paid for.
   const reconcile = reconcileRefunds(db, change.transactionId, change.subscriptionId, now);
-  const userId = current?.user_id ?? change.userId;
+  const userId =
+    current?.user_id ??
+    change.userId ??
+    (await findLicence(db, "select * from licence where customer_id = ?1", change.customerId))
+      ?.user_id;
   if (!userId) return []; // An event for nobody this app knows, such as a purchase made elsewhere.
   const user = await db.prepare(`select id from "user" where id = ?1`).bind(userId).first();
   if (!user) return [];
   const next = applyChange(current, change, userId, occurredAt);
   if (!next) return [reconcile];
-  const purchase = change.transactionId !== null;
   return [
     db
       .prepare(UPSERT)
       .bind(
+        next.source,
         next.user_id,
         next.status,
         change.customerId,
@@ -156,8 +139,6 @@ async function planEvent(
         change.periodEndsAt,
         next.event_at,
         now.toISOString(),
-        purchase ? 1 : 0,
-        purchase ? 0 : 1,
       ),
     reconcile,
   ];
@@ -170,7 +151,7 @@ const MATCHING_REFUND = `from refund r
     and r.event_at >= licence.event_at`;
 
 /**
- * Ends the licence that a refunded transaction or subscription paid for, checked against the
+ * Ends the licence row that a refunded transaction or subscription paid for, checked against the
  * stored row inside the batch, and carries the refund's time so an older event delivered later
  * can't bring access back. A refund older than the licence's latest state (a subscription that
  * went on after one refunded payment) changes nothing.
@@ -185,7 +166,7 @@ function reconcileRefunds(
     .prepare(
       `update licence set status = 'refunded', period_ends_at = null, updated_at = ?3,
          event_at = (select max(r.event_at) ${MATCHING_REFUND})
-        where (transaction_id = ?1 or (?2 is not null and subscription_id = ?2))
+        where (transaction_id = ?1 or source = ?1 or (?2 is not null and subscription_id = ?2))
           and exists (select 1 ${MATCHING_REFUND})`,
     )
     .bind(transactionId, subscriptionId, now.toISOString());

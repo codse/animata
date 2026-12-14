@@ -107,8 +107,14 @@ async function currentUser(auth: Auth, request: Request) {
   return session?.user ?? null;
 }
 
+/** The account's licence row that matters most: one with access, else the newest. */
 const licenceOf = (env: Env, userId: string) =>
-  env.DB.prepare("select * from licence where user_id = ?1").bind(userId).first<LicenceRow>();
+  env.DB.prepare(
+    `select * from licence where user_id = ?1
+      order by status in ('active', 'trialing', 'past_due') desc, event_at desc limit 1`,
+  )
+    .bind(userId)
+    .first<LicenceRow>();
 
 /** Runs a Better Auth endpoint and turns its JSON `{ url }` answer into a redirect, keeping its cookies. */
 async function redirectFromAuth(response: Response, fallback: string): Promise<Response> {

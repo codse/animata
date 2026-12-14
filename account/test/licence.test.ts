@@ -4,8 +4,8 @@ import {
   applyChange,
   eventInstant,
   hasAccess,
-  type LicenceRow,
   licenceChange,
+  licenceSource,
   type PaymentEvent,
 } from "../src/shared/licence.ts";
 
@@ -124,72 +124,25 @@ test("event times compare by instant, to the microsecond", () => {
   assert.equal(eventInstant("yesterday"), null);
 });
 
-test("a subscription event for another subscription never takes access away", () => {
-  const outright: LicenceRow = {
-    user_id: "u1",
-    status: "active",
-    customer_id: "ctm_1",
-    subscription_id: null,
-    transaction_id: "txn_1",
-    period_ends_at: null,
-    event_at: eventInstant("2026-12-14T10:00:00Z")!,
-  };
-  const ended = licenceChange(
-    event("subscription.canceled", { id: "sub_9", customer_id: "ctm_1", status: "canceled" }),
+test("each subscription and each purchase without one is its own licence row", () => {
+  const purchase = (data: Record<string, unknown>) =>
+    licenceChange(event("transaction.completed", { custom_data: { user_id: "u1" }, ...data }))!;
+  assert.equal(licenceSource(purchase({ id: "txn_1" })), "txn_1");
+  // A subscription's payment belongs to the subscription's row.
+  assert.equal(licenceSource(purchase({ id: "txn_2", subscription_id: "sub_1" })), "sub_1");
+  const update = licenceChange(
+    event("subscription.canceled", { id: "sub_1", status: "canceled" }),
   )!;
-  const later = eventInstant("2026-12-15T10:00:00Z")!;
-  assert.equal(applyChange(outright, ended, "u1", later), null);
-  // Its own subscription ending does.
-  const own = { ...outright, subscription_id: "sub_9", transaction_id: null };
-  assert.equal(applyChange(own, ended, "u1", later)?.status, "canceled");
-});
-
-test("an unrelated subscription can't take over a licence bought outright", () => {
-  const outright: LicenceRow = {
-    user_id: "u1",
-    status: "active",
-    customer_id: "ctm_1",
-    subscription_id: null,
-    transaction_id: "txn_1",
-    period_ends_at: null,
-    event_at: eventInstant("2026-12-14T10:00:00Z")!,
-  };
-  const sub = (status: string) =>
-    licenceChange(event(`subscription.${status}`, { id: "sub_x", customer_id: "ctm_1", status }))!;
-  // The active update changes nothing, so the cancellation that follows can't match the licence.
-  assert.equal(
-    applyChange(outright, sub("active"), "u1", eventInstant("2026-12-15T10:00:00Z")!),
+  assert.equal(licenceSource(update), "sub_1");
+  // So a subscription ending changes only its own row, never a row bought another way.
+  const outright = applyChange(
     null,
-  );
-  assert.equal(
-    applyChange(outright, sub("canceled"), "u1", eventInstant("2026-12-16T10:00:00Z")!),
-    null,
-  );
-  assert.ok(hasAccess(outright));
-});
-
-test("a purchase drops the old subscription, so its refund or end can't revoke the new licence", () => {
-  const subscribed: LicenceRow = {
-    user_id: "u1",
-    status: "canceled",
-    customer_id: "ctm_1",
-    subscription_id: "sub_old",
-    transaction_id: "txn_old",
-    period_ends_at: null,
-    event_at: eventInstant("2026-12-14T10:00:00Z")!,
-  };
-  const bought = applyChange(
-    subscribed,
-    licenceChange(
-      event("transaction.completed", { id: "txn_new", custom_data: { user_id: "u1" } }),
-    )!,
+    purchase({ id: "txn_1" }),
     "u1",
-    eventInstant("2026-12-15T10:00:00Z")!,
+    eventInstant("2026-12-14T10:00:00Z")!,
   )!;
-  assert.equal(bought.subscription_id, null);
-  assert.equal(bought.transaction_id, "txn_new");
-  const oldEnds = licenceChange(
-    event("subscription.canceled", { id: "sub_old", status: "canceled" }),
-  )!;
-  assert.equal(applyChange(bought, oldEnds, "u1", eventInstant("2026-12-16T10:00:00Z")!), null);
+  const ended = applyChange(null, update, "u1", eventInstant("2026-12-15T10:00:00Z")!)!;
+  assert.equal(ended.source, "sub_1");
+  assert.ok(hasAccess(outright));
+  assert.equal(hasAccess(ended), false);
 });

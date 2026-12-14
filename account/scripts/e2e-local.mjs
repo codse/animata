@@ -103,6 +103,10 @@ async function webhook(evt) {
   });
 }
 
+// Every event time is an offset from one start time, so slow requests can't reorder them.
+const start = Date.now();
+const at = (ms) => new Date(start + ms).toISOString();
+
 d1(
   `delete from licence; delete from payment_event; delete from pro_token; delete from token_rate; delete from refund; delete from session; delete from account; delete from verification; delete from "user"`,
 );
@@ -164,7 +168,7 @@ const user = d1(`select id from "user" where email='tester@example.com'`)[0].id;
 r = await webhook({
   event_id: "evt_bad",
   event_type: "transaction.completed",
-  occurred_at: new Date().toISOString(),
+  occurred_at: at(0),
   data: {},
 });
 const body = JSON.stringify({ event_id: "x" });
@@ -177,7 +181,7 @@ check("unsigned webhook refused", r.status === 401);
 const done = {
   event_id: "evt_1",
   event_type: "transaction.completed",
-  occurred_at: new Date().toISOString(),
+  occurred_at: at(0),
   data: {
     id: "txn_1",
     customer_id: "ctm_1",
@@ -261,7 +265,7 @@ const token2 = /anp_[0-9A-Za-z]{40}/.exec(await r.text())?.[0];
 r = await webhook({
   event_id: "evt_2",
   event_type: "adjustment.updated",
-  occurred_at: new Date(Date.now() + 1000).toISOString(),
+  occurred_at: at(1000),
   data: {
     action: "refund",
     status: "approved",
@@ -280,14 +284,14 @@ check("refund hides source", r.status === 403);
 r = await webhook({
   event_id: "evt_4",
   event_type: "adjustment.updated",
-  occurred_at: new Date(Date.now() + 3000).toISOString(),
+  occurred_at: at(3000),
   data: { action: "refund", status: "approved", type: "full", transaction_id: "txn_2" },
 });
 check("early refund kept", r.status === 200);
 r = await webhook({
   event_id: "evt_3",
   event_type: "transaction.completed",
-  occurred_at: new Date(Date.now() + 2000).toISOString(),
+  occurred_at: at(2000),
   data: { id: "txn_2", customer_id: "ctm_1", custom_data: { user_id: user } },
 });
 r = await fetch(`${G}/pro/r/background-molten-light.json`, {
@@ -295,21 +299,21 @@ r = await fetch(`${G}/pro/r/background-molten-light.json`, {
 });
 check("refund that came first still ends access", r.status === 403);
 {
-  const [row] = d1(`select status, transaction_id from licence where user_id='${user}'`);
-  check("early refund ended txn_2", row?.status === "refunded" && row?.transaction_id === "txn_2");
+  const [row] = d1(`select status from licence where source='txn_2'`);
+  check("early refund ended txn_2", row?.status === "refunded");
 }
 // A purchase and its refund delivered at the same moment.
 const [p5, r5] = await Promise.all([
   webhook({
     event_id: "evt_5",
     event_type: "transaction.completed",
-    occurred_at: new Date(Date.now() + 4000).toISOString(),
+    occurred_at: at(4000),
     data: { id: "txn_3", customer_id: "ctm_1", custom_data: { user_id: user } },
   }),
   webhook({
     event_id: "evt_6",
     event_type: "adjustment.updated",
-    occurred_at: new Date(Date.now() + 5000).toISOString(),
+    occurred_at: at(5000),
     data: { action: "refund", status: "approved", type: "full", transaction_id: "txn_3" },
   }),
 ]);
@@ -321,14 +325,10 @@ check(
   p5.status === 200 && r5.status === 200 && r.status === 403,
 );
 {
-  const [row] = d1(`select status, transaction_id from licence where user_id='${user}'`);
-  check(
-    "concurrent refund ended txn_3",
-    row?.status === "refunded" && row?.transaction_id === "txn_3",
-  );
+  const [row] = d1(`select status from licence where source='txn_3'`);
+  check("concurrent refund ended txn_3", row?.status === "refunded");
 }
 // Refund, then the subscription's update, then the purchase itself, each older than the last.
-const at = (ms) => new Date(Date.now() + ms).toISOString();
 const gate = () =>
   fetch(`${G}/pro/r/background-molten-light.json`, {
     headers: { authorization: `Bearer ${token2}` },
@@ -386,6 +386,30 @@ for (const [n, status] of [
   });
 }
 check("an unrelated subscription can't end a purchase", (await gate()).status === 200);
+// A live subscription, then an older refund of the purchase: the subscription keeps access.
+await webhook({
+  event_id: "evt_14",
+  event_type: "subscription.updated",
+  occurred_at: at(14000),
+  data: { id: "sub_y", status: "active", custom_data: { user_id: user } },
+});
+await webhook({
+  event_id: "evt_15",
+  event_type: "adjustment.updated",
+  occurred_at: at(13500),
+  data: { action: "refund", status: "approved", type: "full", transaction_id: "txn_5" },
+});
+check(
+  "a live subscription keeps access when a purchase is refunded",
+  (await gate()).status === 200,
+);
+await webhook({
+  event_id: "evt_16",
+  event_type: "subscription.canceled",
+  occurred_at: at(15000),
+  data: { id: "sub_y", status: "canceled", custom_data: { user_id: user } },
+});
+check("access ends when nothing pays for it", (await gate()).status === 403);
 r = await post("/sign-out", {});
 check(
   "sign out clears hint",

@@ -60,8 +60,10 @@ export async function handleGate(
 
   const hash = await sha256Hex(token);
   const row = await env.DB.prepare(
-    `select t.id, t.user_id, t.expires_at, t.revoked_at, t.last_used_at, l.status
-       from pro_token t left join licence l on l.user_id = t.user_id
+    `select t.id, t.user_id, t.expires_at, t.revoked_at, t.last_used_at,
+            (select l.status from licence l where l.user_id = t.user_id
+              order by l.status in ('active', 'trialing', 'past_due') desc limit 1) as status
+       from pro_token t
       where t.hash = ?1`,
   )
     .bind(hash)

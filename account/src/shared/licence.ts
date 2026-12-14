@@ -2,7 +2,13 @@
 
 export type LicenceStatus = "active" | "trialing" | "past_due" | "paused" | "canceled" | "refunded";
 
+/**
+ * One row per thing that pays for Pro: a subscription, or a one-time purchase. An account has
+ * Pro while any of its rows has access, so each row changes only with its own events.
+ */
 export type LicenceRow = {
+  /** The subscription id, or the transaction id of a purchase with no subscription. */
+  source: string;
   user_id: string;
   status: LicenceStatus;
   customer_id: string | null;
@@ -112,19 +118,15 @@ export function eventInstant(value: string): string | null {
   return `${new Date(ms).toISOString().slice(0, 19)}.${fraction.padEnd(9, "0")}Z`;
 }
 
-/** True when the change comes from a subscription event (not a purchase or a refund). */
-const fromSubscription = (change: LicenceChange) =>
-  change.transactionId === null && change.status !== "refunded";
-
-/** True when the licence has access from a purchase with no subscription. */
-const boughtOutright = (licence: LicenceRow) =>
-  hasAccess(licence) && licence.subscription_id === null && licence.transaction_id !== null;
+/** The licence row an event belongs to: its subscription, else its transaction. */
+export function licenceSource(change: LicenceChange): string | null {
+  return change.subscriptionId ?? change.transactionId;
+}
 
 /**
- * The licence after a change. Events can arrive out of order, so an event older than the one
- * already applied changes nothing; `occurredAt` must come from `eventInstant`. An event about a
- * different subscription than the licence's own never takes access away, so a licence bought
- * outright, or paid by another subscription, stays active.
+ * The licence row after a change; `current` is the stored row for the same source. Events can
+ * arrive out of order, so an event older than the one already applied changes nothing;
+ * `occurredAt` must come from `eventInstant`.
  */
 export function applyChange(
   current: LicenceRow | null,
@@ -132,29 +134,15 @@ export function applyChange(
   userId: string,
   occurredAt: string,
 ): LicenceRow | null {
+  const source = licenceSource(change);
+  if (!source) return null;
   if (current && occurredAt < current.event_at) return null;
-  if (
-    current &&
-    fromSubscription(change) &&
-    current.subscription_id !== change.subscriptionId &&
-    hasAccess(current) &&
-    !hasAccess(change)
-  ) {
-    return null;
-  }
-  // A licence bought outright stays its own: a subscription event never takes it over, so a later
-  // cancellation of that subscription can't end access the purchase paid for.
-  if (current && fromSubscription(change) && boughtOutright(current)) return null;
-  const purchase = change.transactionId !== null && change.status !== "refunded";
   return {
-    user_id: userId,
+    source,
+    user_id: current?.user_id ?? userId,
     status: change.status,
     customer_id: change.customerId ?? current?.customer_id ?? null,
-    // A purchase replaces the licence's subscription, even with none, so a later event or refund
-    // for an old subscription can't touch a licence bought another way.
-    subscription_id: purchase
-      ? change.subscriptionId
-      : (change.subscriptionId ?? current?.subscription_id ?? null),
+    subscription_id: change.subscriptionId ?? current?.subscription_id ?? null,
     transaction_id: change.transactionId ?? current?.transaction_id ?? null,
     period_ends_at:
       change.status === "refunded"
