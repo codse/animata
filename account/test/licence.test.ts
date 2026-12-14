@@ -143,3 +143,29 @@ test("a subscription event for another subscription never takes access away", ()
   const own = { ...outright, subscription_id: "sub_9", transaction_id: null };
   assert.equal(applyChange(own, ended, "u1", later)?.status, "canceled");
 });
+
+test("a purchase drops the old subscription, so its refund or end can't revoke the new licence", () => {
+  const subscribed: LicenceRow = {
+    user_id: "u1",
+    status: "canceled",
+    customer_id: "ctm_1",
+    subscription_id: "sub_old",
+    transaction_id: "txn_old",
+    period_ends_at: null,
+    event_at: eventInstant("2026-12-14T10:00:00Z")!,
+  };
+  const bought = applyChange(
+    subscribed,
+    licenceChange(
+      event("transaction.completed", { id: "txn_new", custom_data: { user_id: "u1" } }),
+    )!,
+    "u1",
+    eventInstant("2026-12-15T10:00:00Z")!,
+  )!;
+  assert.equal(bought.subscription_id, null);
+  assert.equal(bought.transaction_id, "txn_new");
+  const oldEnds = licenceChange(
+    event("subscription.canceled", { id: "sub_old", status: "canceled" }),
+  )!;
+  assert.equal(applyChange(bought, oldEnds, "u1", eventInstant("2026-12-16T10:00:00Z")!), null);
+});

@@ -138,11 +138,16 @@ export function applyChange(
   ) {
     return null;
   }
+  const purchase = change.transactionId !== null && change.status !== "refunded";
   return {
     user_id: userId,
     status: change.status,
     customer_id: change.customerId ?? current?.customer_id ?? null,
-    subscription_id: change.subscriptionId ?? current?.subscription_id ?? null,
+    // A purchase replaces the licence's subscription, even with none, so a later event or refund
+    // for an old subscription can't touch a licence bought another way.
+    subscription_id: purchase
+      ? change.subscriptionId
+      : (change.subscriptionId ?? current?.subscription_id ?? null),
     transaction_id: change.transactionId ?? current?.transaction_id ?? null,
     period_ends_at:
       change.status === "refunded"
