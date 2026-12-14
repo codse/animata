@@ -296,6 +296,28 @@ r = await fetch(`${G}/pro/r/background-molten-light.json`, {
   headers: { authorization: `Bearer ${token2}` },
 });
 check("refund that came first still ends access", r.status === 403);
+// A purchase and its refund delivered at the same moment.
+const [p5, r5] = await Promise.all([
+  webhook({
+    event_id: "evt_5",
+    event_type: "transaction.completed",
+    occurred_at: new Date(Date.now() + 4000).toISOString(),
+    data: { id: "txn_3", customer_id: "ctm_1", custom_data: { user_id: user } },
+  }),
+  webhook({
+    event_id: "evt_6",
+    event_type: "adjustment.updated",
+    occurred_at: new Date(Date.now() + 5000).toISOString(),
+    data: { action: "refund", status: "approved", type: "full", transaction_id: "txn_3" },
+  }),
+]);
+r = await fetch(`${G}/pro/r/background-molten-light.json`, {
+  headers: { authorization: `Bearer ${token2}` },
+});
+check(
+  "purchase and refund at once leave no access",
+  p5.status === 200 && r5.status === 200 && r.status === 403,
+);
 r = await post("/sign-out", {});
 check(
   "sign out clears hint",
