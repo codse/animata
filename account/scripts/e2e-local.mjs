@@ -2,7 +2,7 @@
 // read source, revoke, refund, sign out. Start `pnpm dev > /tmp/acct.log` and `pnpm dev:gate`,
 // seed local storage (see README), then: node --experimental-strip-types scripts/e2e-local.mjs
 // It deletes all local account data first.
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 const A = "http://localhost:8787",
@@ -48,8 +48,22 @@ const check = (name, cond, extra = "") => {
 };
 const d1 = (sql) =>
   JSON.parse(
-    execSync(
-      `npx wrangler d1 execute animata-account --local --env local --json --command ${JSON.stringify(sql)}`,
+    // Arguments go straight to the process, with no shell in between.
+    execFileSync(
+      "pnpm",
+      [
+        "exec",
+        "wrangler",
+        "d1",
+        "execute",
+        "animata-account",
+        "--local",
+        "--env",
+        "local",
+        "--json",
+        "--command",
+        sql,
+      ],
       {
         cwd: new URL("..", import.meta.url).pathname,
         env: { ...process.env, WRANGLER_SEND_METRICS: "false" },

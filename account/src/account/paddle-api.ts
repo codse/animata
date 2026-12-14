@@ -13,15 +13,16 @@ async function call<T>(env: Env, path: string, init: RequestInit = {}): Promise<
       ...(init.headers as Record<string, string> | undefined),
     },
   });
-  const json = (await response.json().catch(() => null)) as {
-    data?: T;
-    error?: { detail?: string };
-  } | null;
-  if (!response.ok || !json?.data) {
+  if (!response.ok) {
+    const failed = (await response.json().catch(() => null)) as {
+      error?: { detail?: string };
+    } | null;
     throw new Error(
-      `payment API ${path} failed with ${response.status}: ${json?.error?.detail ?? "no detail"}`,
+      `payment API ${path} failed with ${response.status}: ${failed?.error?.detail ?? "no detail"}`,
     );
   }
+  const json = (await response.json().catch(() => null)) as { data?: T } | null;
+  if (!json?.data) throw new Error(`payment API ${path} returned no data`);
   return json.data;
 }
 
