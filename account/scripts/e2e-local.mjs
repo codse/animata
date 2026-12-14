@@ -294,6 +294,10 @@ r = await fetch(`${G}/pro/r/background-molten-light.json`, {
   headers: { authorization: `Bearer ${token2}` },
 });
 check("refund that came first still ends access", r.status === 403);
+{
+  const [row] = d1(`select status, transaction_id from licence where user_id='${user}'`);
+  check("early refund ended txn_2", row?.status === "refunded" && row?.transaction_id === "txn_2");
+}
 // A purchase and its refund delivered at the same moment.
 const [p5, r5] = await Promise.all([
   webhook({
@@ -316,6 +320,13 @@ check(
   "purchase and refund at once leave no access",
   p5.status === 200 && r5.status === 200 && r.status === 403,
 );
+{
+  const [row] = d1(`select status, transaction_id from licence where user_id='${user}'`);
+  check(
+    "concurrent refund ended txn_3",
+    row?.status === "refunded" && row?.transaction_id === "txn_3",
+  );
+}
 // Refund, then the subscription's update, then the purchase itself, each older than the last.
 const at = (ms) => new Date(Date.now() + ms).toISOString();
 const gate = () =>
