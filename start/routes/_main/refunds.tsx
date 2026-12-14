@@ -52,12 +52,6 @@ function RefundsPage() {
         already shipped in a product.
       </p>
 
-      <h2 id="renewals">Renewals</h2>
-      <p>
-        [If Pro is sold yearly: each renewal is a new purchase, and the same {legal.refundDays}-day
-        refund applies to it. You can cancel at any time to stop the next renewal.]
-      </p>
-
       <h2 id="rights">Your other rights</h2>
       <p>
         This policy does not affect any rights you have under consumer law where you live, or under

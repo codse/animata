@@ -6,7 +6,7 @@
  */
 export const legalConfig = {
   /** The seller's legal name, exactly as on the payment provider account. */
-  legalName: "Codse Private Limited",
+  legalName: "Codse Tech Private Limited",
   /** Shown as "<legalName>, trading as Animata". */
   tradingName: "Animata",
   /** Registered address, one line per entry. */
@@ -27,15 +27,15 @@ export const legalConfig = {
 export const proOffer = {
   /** Shown as the price. */
   price: "[$ price]",
-  /** "one-time" for lifetime access, or "per year" for a yearly licence. */
-  billing: "[one-time or per year]",
+  /** Pro is a one-time purchase. */
+  billing: "one-time",
   /** One line under the price. */
   priceNote: "[Prices in USD. Sales tax or VAT is added at checkout where it applies.]",
   /** What a purchase includes. */
   includes: [
     "Source code of every Pro component, for React and Tailwind CSS",
     "Install with the shadcn CLI, or let your coding agent install with your token",
-    "New Pro components and updates [for as long as your licence is active]",
+    "Lifetime access, including new Pro components and updates",
     "Use in unlimited personal and commercial projects, including client work",
     "One licence covers one person",
   ],

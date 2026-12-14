@@ -101,10 +101,8 @@ function TermsPage() {
       </p>
       <p>
         Prices are shown on the <Link href="/pro">Pro page</Link> and at checkout. Paddle adds sales
-        tax or VAT where it applies and shows the final amount before you pay. [If Pro is sold
-        yearly: your licence renews automatically each year at the price shown at renewal until you
-        cancel. You can cancel at any time from the link in your receipt or from your account, and
-        you keep access until the end of the year you paid for.]
+        tax or VAT where it applies and shows the final amount before you pay. Animata Pro is a
+        one-time purchase: there is no subscription and nothing renews.
       </p>
 
       <h2 id="refunds">8. Refunds</h2>
