@@ -104,7 +104,7 @@ async function webhook(evt) {
 }
 
 d1(
-  `delete from licence; delete from payment_event; delete from pro_token; delete from token_rate; delete from pending_refund; delete from session; delete from account; delete from verification; delete from "user"`,
+  `delete from licence; delete from payment_event; delete from pro_token; delete from token_rate; delete from refund; delete from session; delete from account; delete from verification; delete from "user"`,
 );
 {
   const direct = await req(`${A}/api/auth/sign-in/magic-link`, {
@@ -316,6 +316,52 @@ check(
   "purchase and refund at once leave no access",
   p5.status === 200 && r5.status === 200 && r.status === 403,
 );
+// Refund, then the subscription's update, then the purchase itself, each older than the last.
+const at = (ms) => new Date(Date.now() + ms).toISOString();
+const gate = () =>
+  fetch(`${G}/pro/r/background-molten-light.json`, {
+    headers: { authorization: `Bearer ${token2}` },
+  });
+await webhook({
+  event_id: "evt_7",
+  event_type: "adjustment.updated",
+  occurred_at: at(8000),
+  data: {
+    action: "refund",
+    status: "approved",
+    type: "full",
+    transaction_id: "txn_4",
+    subscription_id: "sub_4",
+  },
+});
+await webhook({
+  event_id: "evt_8",
+  event_type: "subscription.updated",
+  occurred_at: at(7000),
+  data: { id: "sub_4", status: "active", custom_data: { user_id: user } },
+});
+await webhook({
+  event_id: "evt_9",
+  event_type: "transaction.completed",
+  occurred_at: at(6000),
+  data: { id: "txn_4", subscription_id: "sub_4", custom_data: { user_id: user } },
+});
+check("refunded subscription stays ended in any order", (await gate()).status === 403);
+// A new purchase, then a refund of some other transaction: the new purchase keeps access.
+await webhook({
+  event_id: "evt_10",
+  event_type: "transaction.completed",
+  occurred_at: at(9000),
+  data: { id: "txn_5", custom_data: { user_id: user } },
+});
+check("a new purchase restores access", (await gate()).status === 200);
+await webhook({
+  event_id: "evt_11",
+  event_type: "adjustment.updated",
+  occurred_at: at(10000),
+  data: { action: "refund", status: "approved", type: "full", transaction_id: "txn_other" },
+});
+check("a refund of another purchase leaves it alone", (await gate()).status === 200);
 r = await post("/sign-out", {});
 check(
   "sign out clears hint",
