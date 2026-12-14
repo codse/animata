@@ -1,0 +1,50 @@
+// Account app: account.animata.design (sign in, checkout, tokens) and pay.animata.design (checkout page).
+// Secrets, set with `wrangler secret put`, never here: BETTER_AUTH_SECRET, GITHUB_CLIENT_ID,
+// GITHUB_CLIENT_SECRET, PLUNK_SECRET_KEY, PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET.
+// Price and client token are set as plain variables in the dashboard: PADDLE_PRICE_ID, PADDLE_CLIENT_TOKEN.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "animata-account",
+  "main": "src/account/index.ts",
+  "compatibility_date": "2026-11-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "routes": [
+    { "pattern": "account.animata.design", "custom_domain": true },
+    { "pattern": "pay.animata.design", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "vars": {
+    "ACCOUNT_ORIGIN": "https://account.animata.design",
+    "PAY_ORIGIN": "https://pay.animata.design",
+    "SITE_ORIGIN": "https://animata.design",
+    "HINT_COOKIE_DOMAIN": ".animata.design",
+    "PADDLE_ENV": "sandbox",
+    "MAX_TOKENS": "10",
+    "TOKEN_HOURLY_LIMIT": "300"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "animata-account",
+      "database_id": "REPLACE_WITH_D1_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "PRO", "bucket_name": "animata-pro-registry" }],
+  "observability": { "enabled": true },
+  // `wrangler dev --env local`: no routes, so requests keep their localhost origin. Values come from .dev.vars.
+  "env": {
+    "local": {
+      "routes": [],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "animata-account",
+          "database_id": "REPLACE_WITH_D1_ID",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "PRO", "bucket_name": "animata-pro-registry" }]
+    }
+  }
+}

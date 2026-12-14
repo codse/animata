@@ -1,0 +1,51 @@
+# Account and Pro registry gate
+
+Two Cloudflare Workers built from this folder, sharing one D1 database and one private R2 bucket.
+
+| Worker | Config | Serves |
+| --- | --- | --- |
+| `animata-account` | `wrangler.jsonc` | account.animata.design: sign in, Pro checkout, tokens, the Source tab API. pay.animata.design: the checkout page. |
+| `animata-pro-gate` | `wrangler.gate.jsonc` | animata.design/pro/r/*: Pro registry items for a valid token. |
+
+## Security model
+
+- The session cookie is host-only on the account host. Pages there load no third-party code
+  (strict CSP, no inline script), and every form post must carry the account origin.
+- The checkout page lives on its own host with no session, because it loads the payment
+  provider's script.
+- Tokens are `anp_` plus 40 random characters. Only their SHA-256 hash is stored, and each token
+  is shown once. Tokens can be revoked, can expire, record when they were last used, and are
+  rate limited per hour.
+- Payment webhooks are checked against their HMAC signature and timestamp. Each event is applied
+  once, and an older event never overrides a newer one.
+- Only the Pro release step writes to the bucket. The site build holds no key to it.
+
+## Local development
+
+```bash
+cp .dev.vars.example .dev.vars          # local values; email sign-in links print to the log
+pnpm db:migrate:local
+pnpm dev > /tmp/acct.log                # http://localhost:8787 (checkout page on 127.0.0.1:8787)
+pnpm dev:gate                           # http://localhost:8788/pro/r/<category>-<name>.json
+```
+
+Fill local storage with the Pro release script's `--local` mode. Then run the end-to-end check,
+which deletes local account data first:
+
+```bash
+node --experimental-strip-types scripts/e2e-local.mjs
+pnpm test                               # unit tests
+```
+
+## First deploy
+
+1. `wrangler d1 create animata-account`, put its id in both configs, then run `pnpm db:migrate`.
+2. `wrangler r2 bucket create animata-pro-registry`.
+3. Secrets: `wrangler secret put` BETTER_AUTH_SECRET, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET,
+   PLUNK_SECRET_KEY, PADDLE_API_KEY and PADDLE_WEBHOOK_SECRET. Then set the plain variables
+   PADDLE_PRICE_ID and PADDLE_CLIENT_TOKEN in the dashboard.
+4. In the payment dashboard, set the default payment link to `https://pay.animata.design/` and the
+   notification URL to `https://account.animata.design/api/paddle`.
+5. In the GitHub OAuth app, set the callback URL to
+   `https://account.animata.design/api/auth/callback/github`.
+6. Run `pnpm deploy`.

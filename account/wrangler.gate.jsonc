@@ -1,0 +1,39 @@
+// Registry gate: animata.design/pro/r/* checks a Pro token and serves the item from private storage.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "animata-pro-gate",
+  "main": "src/gate/index.ts",
+  "compatibility_date": "2026-11-15",
+  "routes": [{ "pattern": "animata.design/pro/r/*", "zone_name": "animata.design" }],
+  "workers_dev": false,
+  "vars": {
+    "ACCOUNT_ORIGIN": "https://account.animata.design",
+    "TOKEN_HOURLY_LIMIT": "300"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "animata-account",
+      "database_id": "REPLACE_WITH_D1_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "PRO", "bucket_name": "animata-pro-registry" }],
+  "triggers": { "crons": ["17 3 * * *"] },
+  "observability": { "enabled": true },
+  // `wrangler dev --env local`: no routes, so requests keep their localhost origin. Values come from .dev.vars.
+  "env": {
+    "local": {
+      "routes": [],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "animata-account",
+          "database_id": "REPLACE_WITH_D1_ID",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "PRO", "bucket_name": "animata-pro-registry" }]
+    }
+  }
+}

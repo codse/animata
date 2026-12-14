@@ -1,0 +1,22 @@
+{
+  "name": "@animata/account",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --env local",
+    "dev:gate": "wrangler dev -c wrangler.gate.jsonc --env local --port 8788 --inspector-port 9231",
+    "db:migrate:local": "wrangler d1 migrations apply animata-account --local --env local",
+    "db:migrate": "wrangler d1 migrations apply animata-account --remote",
+    "deploy": "wrangler deploy && wrangler deploy -c wrangler.gate.jsonc",
+    "test": "node --test --experimental-strip-types test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "better-auth": "^1.6.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251201.0",
+    "typescript": "^5",
+    "wrangler": "^4.167.0"
+  }
+}

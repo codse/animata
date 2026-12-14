@@ -1,0 +1,259 @@
+// Local end-to-end run: sign in, buy (signed webhook), create token, install through the gate,
+// read source, revoke, refund, sign out. Start `pnpm dev > /tmp/acct.log` and `pnpm dev:gate`,
+// seed local storage (see README), then: node --experimental-strip-types scripts/e2e-local.mjs
+// It deletes all local account data first.
+import { execSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+
+const A = "http://localhost:8787",
+  G = "http://localhost:8788",
+  SITE = "http://localhost:3000";
+const jar = new Map();
+const cookieHeader = () => [...jar].map(([k, v]) => `${k}=${v}`).join("; ");
+function keep(res) {
+  for (const c of res.headers.getSetCookie()) {
+    const [kv] = c.split(";");
+    const i = kv.indexOf("=");
+    const k = kv.slice(0, i),
+      v = kv.slice(i + 1);
+    if (/Max-Age=0/i.test(c) || v === "") jar.delete(k);
+    else jar.set(k, v);
+  }
+}
+async function req(url, init = {}) {
+  const res = await fetch(url, {
+    redirect: "manual",
+    ...init,
+    headers: { cookie: cookieHeader(), ...(init.headers || {}) },
+  });
+  keep(res);
+  return res;
+}
+const form = (o) => new URLSearchParams(o);
+const post = (path, body, origin = A) =>
+  req(A + path, {
+    method: "POST",
+    body: form(body),
+    headers: { origin, "content-type": "application/x-www-form-urlencoded" },
+  });
+let ok = 0;
+const check = (name, cond, extra = "") => {
+  if (!cond) {
+    console.log("FAIL", name, extra);
+    process.exitCode = 1;
+  } else {
+    ok++;
+    console.log("ok  ", name);
+  }
+};
+const d1 = (sql) =>
+  JSON.parse(
+    execSync(
+      `npx wrangler d1 execute animata-account --local --env local --json --command ${JSON.stringify(sql)}`,
+      {
+        cwd: new URL("..", import.meta.url).pathname,
+        env: { ...process.env, WRANGLER_SEND_METRICS: "false" },
+        stdio: ["ignore", "pipe", "ignore"],
+      },
+    ),
+  )[0].results;
+const { signWebhook } = await import("../src/shared/paddle.ts");
+async function webhook(evt) {
+  const body = JSON.stringify(evt);
+  return req(`${A}/api/paddle`, {
+    method: "POST",
+    body,
+    headers: {
+      "paddle-signature": await signWebhook(
+        body,
+        "local-webhook-secret",
+        Math.floor(Date.now() / 1000),
+      ),
+      "content-type": "application/json",
+    },
+  });
+}
+
+d1(
+  `delete from licence; delete from payment_event; delete from pro_token; delete from token_rate; delete from session; delete from account; delete from verification; delete from "user"`,
+);
+let r = await req(`${A}/`);
+let t = await r.text();
+check("signed-out page offers email sign-in", t.includes("Email me a sign-in link"));
+check(
+  "security headers",
+  r.headers.get("content-security-policy")?.includes("frame-ancestors 'none'") &&
+    r.headers.get("x-frame-options") === "DENY",
+);
+r = await post("/sign-in/email", { email: "tester@example.com" }, "https://evil.example");
+check("cross-site form post refused", r.status === 403);
+r = await post("/sign-in/email", { email: "tester@example.com" });
+t = await r.text();
+check("sign-in link sent", t.includes("Check your email"), t.slice(0, 200));
+await new Promise((s) => setTimeout(s, 500));
+const link = [
+  ...readFileSync(process.env.ACCOUNT_LOG ?? "/tmp/acct.log", "utf8").matchAll(
+    /sign-in link for tester@example.com: (\S+)/g,
+  ),
+].pop()?.[1];
+check("link logged in dev", !!link);
+r = await req(link);
+check(
+  "link verifies and redirects",
+  r.status === 302 || r.status === 303 || r.status === 307,
+  String(r.status),
+);
+check(
+  "session cookie set, host-only",
+  r.headers
+    .getSetCookie()
+    .some(
+      (c) => c.startsWith("animata.session_token=") && !/Domain=/i.test(c) && /HttpOnly/i.test(c),
+    ),
+);
+r = await req(`${A}/`);
+t = await r.text();
+check(
+  "signed in, no Pro yet",
+  t.includes("tester@example.com") && t.includes("have Animata Pro yet"),
+);
+check(
+  "hint cookie set",
+  r.headers.getSetCookie().some((c) => c.startsWith("animata_signed_in=1")),
+);
+r = await post("/tokens", { name: "x", expires: "never" });
+check("no tokens without Pro", r.status === 303);
+const user = d1(`select id from "user" where email='tester@example.com'`)[0].id;
+r = await webhook({
+  event_id: "evt_bad",
+  event_type: "transaction.completed",
+  occurred_at: new Date().toISOString(),
+  data: {},
+});
+const body = JSON.stringify({ event_id: "x" });
+r = await req(`${A}/api/paddle`, {
+  method: "POST",
+  body,
+  headers: { "paddle-signature": "ts=1;h1=00" },
+});
+check("unsigned webhook refused", r.status === 401);
+const done = {
+  event_id: "evt_1",
+  event_type: "transaction.completed",
+  occurred_at: new Date().toISOString(),
+  data: {
+    id: "txn_1",
+    customer_id: "ctm_1",
+    subscription_id: null,
+    custom_data: { user_id: user },
+  },
+};
+r = await webhook(done);
+check("purchase webhook applied", r.status === 200 && (await r.text()) === "ok");
+r = await webhook(done);
+check("same event applied once", (await r.text()) === "already applied");
+r = await req(`${A}/`);
+t = await r.text();
+check("Pro active on account page", t.includes("Animata Pro") && t.includes("Create token"));
+r = await post("/tokens", { name: "MacBook <b>", expires: "90" });
+t = await r.text();
+const token = /anp_[0-9A-Za-z]{40}/.exec(t)?.[0];
+check(
+  "token shown once, name escaped",
+  !!token && t.includes("MacBook &#60;b&#62;") && r.headers.get("cache-control") === "no-store",
+);
+check(
+  "only the hash is stored",
+  d1(`select count(*) n from pro_token where hash='${token}' or hint='${token}'`)[0].n === 0,
+);
+r = await fetch(`${G}/pro/r/background-molten-light.json`, {
+  headers: { authorization: `Bearer ${token}` },
+});
+t = await r.text();
+check(
+  "gate serves item with token",
+  r.status === 200 &&
+    JSON.parse(t).files?.length > 0 &&
+    r.headers.get("cache-control") === "private, no-store",
+);
+r = await fetch(`${G}/pro/r/..%2Fsecret.json`, { headers: { authorization: `Bearer ${token}` } });
+check("bad item name refused", r.status === 404);
+r = await fetch(`${G}/pro/r/background-molten-light.json`, {
+  headers: { authorization: `Bearer anp_${"A".repeat(40)}` },
+});
+check("unknown token refused", r.status === 401);
+r = await fetch(`${G}/pro/r/background-molten-light.json`, {
+  method: "POST",
+  headers: { authorization: `Bearer ${token}` },
+});
+check("gate refuses POST", r.status === 405);
+await new Promise((s) => setTimeout(s, 500));
+check(
+  "last used recorded",
+  !!d1(`select last_used_at from pro_token where hint='${token.slice(-4)}'`)[0].last_used_at,
+);
+r = await req(`${A}/api/source/background-molten-light`, { headers: { origin: SITE } });
+t = await r.text();
+check(
+  "source for site with cookie",
+  r.status === 200 &&
+    r.headers.get("access-control-allow-origin") === SITE &&
+    JSON.parse(t).files[0].content.length > 0,
+);
+r = await req(`${A}/api/source/background-molten-light`, {
+  headers: { origin: "https://evil.example" },
+});
+check(
+  "source refused for other origins",
+  r.status === 403 && !r.headers.get("access-control-allow-origin"),
+);
+r = await fetch(`${A}/api/source/background-molten-light`, { headers: { origin: SITE } });
+check("source refused signed out", r.status === 401);
+const id = d1(`select id from pro_token where hint='${token.slice(-4)}'`)[0].id;
+r = await req(`${A}/tokens/${id}/revoke`);
+t = await r.text();
+check("revoke asks first", t.includes("Revoke token"));
+r = await post(`/tokens/${id}/revoke`, {});
+check("revoked", r.status === 303);
+r = await fetch(`${G}/pro/r/background-molten-light.json`, {
+  headers: { authorization: `Bearer ${token}` },
+});
+check("revoked token refused", r.status === 401);
+r = await post("/tokens", { name: "Agent", expires: "never" });
+const token2 = /anp_[0-9A-Za-z]{40}/.exec(await r.text())?.[0];
+r = await webhook({
+  event_id: "evt_2",
+  event_type: "adjustment.updated",
+  occurred_at: new Date(Date.now() + 1000).toISOString(),
+  data: {
+    action: "refund",
+    status: "approved",
+    type: "full",
+    transaction_id: "txn_1",
+    customer_id: "ctm_1",
+  },
+});
+r = await fetch(`${G}/pro/r/background-molten-light.json`, {
+  headers: { authorization: `Bearer ${token2}` },
+});
+check("refund ends access", r.status === 403);
+r = await req(`${A}/api/source/background-molten-light`, { headers: { origin: SITE } });
+check("refund hides source", r.status === 403);
+r = await post("/sign-out", {});
+check(
+  "sign out clears hint",
+  r.headers.getSetCookie().some((c) => c.startsWith("animata_signed_in=;")),
+);
+r = await req(`${A}/`);
+t = await r.text();
+check("signed out after sign out", t.includes("Sign in to Animata"));
+r = await fetch("http://127.0.0.1:8787/");
+t = await r.text();
+check(
+  "pay page loads only the payment script, strict CSP",
+  t.includes("cdn.paddle.com/paddle/v2/paddle.js") &&
+    r.headers.get("content-security-policy").includes("form-action 'none'"),
+);
+r = await fetch("http://127.0.0.1:8787/api/source/background-molten-light");
+check("pay host has no account routes", r.status === 404);
+console.log(`${ok} checks passed`);
