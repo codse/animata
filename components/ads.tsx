@@ -83,9 +83,16 @@ export default function CarbonAds({
   // A slot that stays on screen across pages, such as the component rail, still asks for a new ad
   // on each page: the effect below runs again when the path changes.
   const pathname = usePathname();
+  // A new page starts the slot afresh, so a slot that fell back tries the network again.
+  const [slotPath, setSlotPath] = useState(pathname);
+  if (slotPath !== pathname) {
+    setSlotPath(pathname);
+    setFailed(undefined);
+    setFilled(false);
+  }
   useSponsorMetrics(
     marker,
-    { placement, format },
+    { placement, format, path: pathname },
     failed && fallback ? "house" : filled ? "carbon" : "pending",
     failed,
   );
