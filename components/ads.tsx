@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { type ReactNode, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { type FallbackReason, useSponsorMetrics } from "@/hooks/use-sponsor-metrics";
@@ -79,6 +80,9 @@ export default function CarbonAds({
   const [failed, setFailed] = useState<FallbackReason>();
   const [filled, setFilled] = useState(false);
   const hasFallback = fallback !== undefined;
+  // A slot that stays on screen across pages, such as the component rail, still asks for a new ad
+  // on each page: the effect below runs again when the path changes.
+  const pathname = usePathname();
   useSponsorMetrics(
     marker,
     { placement, format },
@@ -94,7 +98,8 @@ export default function CarbonAds({
     // Another slot on screen holds the unit; Carbon serves one ad per page, so this one waits.
     if (unit?.element.isConnected) return;
 
-    const path = window.location.pathname;
+    // The router's path, which changes as a navigation starts, before the address bar does.
+    const path = pathname;
     let element: HTMLDivElement;
     if (unit && unit.format === format) {
       element = unit.element;
@@ -165,7 +170,7 @@ export default function CarbonAds({
       // The unit leaves with the slot and waits, ad and all, for the next page's slot.
       element.remove();
     };
-  }, [hasFallback, format]);
+  }, [hasFallback, format, pathname]);
 
   // A hidden marker beside the slot's content lets the metrics find the slot, whichever shows.
   const slotMarker = <span ref={marker} hidden />;
