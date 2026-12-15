@@ -10,7 +10,8 @@ export function loadAnalytics(): Promise<PostHog> | undefined {
   if (!config.isProduction || !key || typeof window === "undefined") return undefined;
   client ??= import("posthog-js").then(({ default: posthog }) => {
     posthog.init(key, {
-      api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST,
+      // An unset host would send events to this site, where they are lost.
+      api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
       person_profiles: "identified_only",
       // Page changes inside the app count as pageviews too, and leaving a page records time on it.
       capture_pageview: "history_change",
