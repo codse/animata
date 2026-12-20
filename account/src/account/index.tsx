@@ -1,0 +1,433 @@
+/**
+ * The account app on account.animata.design (sign in, Pro checkout, tokens) and the checkout
+ * page on pay.animata.design. The session cookie never leaves the account host, and the pay host,
+ * the only one that loads the payment provider's script, has no session at all.
+ */
+
+import URBANIST from "@fontsource/urbanist/files/urbanist-latin-600-normal.woff2";
+import type { ReactElement } from "react";
+import { type Env, intVar } from "../shared/env.ts";
+import { hasAccess, type LicenceRow } from "../shared/licence.ts";
+import { withinHourlyLimit } from "../shared/rate.ts";
+import { isItemName, readItem } from "../shared/registry.ts";
+import { sha256Hex } from "../shared/token.ts";
+import { APP_JS, PAY_JS, THEME_JS } from "./assets.ts";
+import { type Auth, createAuth, emailSignIn, githubSignIn } from "./auth.ts";
+import { billingPortalUrl, createCheckout, paymentsConfigured } from "./paddle-api.ts";
+import { cleanTokenName, createToken, EXPIRY_DAYS, listTokens, revokeToken } from "./tokens.ts";
+import APP_CSS from "./ui/app.generated.css";
+import {
+  AccountPage,
+  MessagePage,
+  PayPage,
+  RevokePage,
+  type Shell,
+  SignInPage,
+  TokenCreatedPage,
+} from "./ui/pages.tsx";
+import { renderPage } from "./ui/render.ts";
+import { handlePaymentWebhook } from "./webhook.ts";
+
+const HINT_COOKIE = "animata_signed_in";
+
+/** Every Set-Cookie header, kept apart (a plain get() would join them with commas). */
+function setCookies(headers: Headers): string[] {
+  const all = headers as Headers & {
+    getSetCookie?: () => string[];
+    getAll?: (name: string) => string[];
+  };
+  return all.getSetCookie?.() ?? all.getAll?.("set-cookie") ?? [];
+}
+
+function securityHeaders(env: Env, pay: boolean): Record<string, string> {
+  const csp = pay
+    ? [
+        "default-src 'none'",
+        "script-src 'self' https://cdn.paddle.com",
+        "style-src 'self' 'unsafe-inline' https://cdn.paddle.com",
+        "font-src 'self'",
+        "frame-src https://*.paddle.com",
+        "connect-src https://*.paddle.com",
+        "img-src 'self' data: https://*.paddle.com",
+        "base-uri 'none'",
+        "form-action 'none'",
+        "frame-ancestors 'none'",
+      ]
+    : [
+        "default-src 'none'",
+        "script-src 'self'",
+        "style-src 'self'",
+        "font-src 'self'",
+        "img-src 'self'",
+        "connect-src 'self'",
+        "base-uri 'none'",
+        // Forms redirect to GitHub sign-in, the checkout page and the billing portal.
+        `form-action 'self' https://github.com ${env.PAY_ORIGIN} https://*.paddle.com`,
+        "frame-ancestors 'none'",
+      ];
+  return {
+    "content-security-policy": csp.join("; "),
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+    "referrer-policy": "strict-origin",
+    "cross-origin-opener-policy": pay ? "same-origin-allow-popups" : "same-origin",
+    "permissions-policy": "camera=(), microphone=(), geolocation=()",
+    ...(env.ACCOUNT_ORIGIN.startsWith("https://")
+      ? { "strict-transport-security": "max-age=63072000" }
+      : {}),
+  };
+}
+
+function withHeaders(response: Response, headers: Record<string, string>): Response {
+  const out = new Response(response.body, response);
+  for (const [key, value] of Object.entries(headers))
+    if (!out.headers.has(key)) out.headers.set(key, value);
+  return out;
+}
+
+const html = (page: ReactElement, status = 200, extra: HeadersInit = {}) =>
+  new Response(renderPage(page), {
+    status,
+    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...extra },
+  });
+
+/** The stylesheet, font and scripts both hosts share, plus the host's own scripts. */
+function staticFile(pathname: string, scripts: Record<string, string>): Response | null {
+  const cache = "public, max-age=300";
+  if (pathname === "/app.css")
+    return new Response(APP_CSS, {
+      headers: { "content-type": "text/css; charset=utf-8", "cache-control": cache },
+    });
+  if (pathname === "/urbanist-600.woff2")
+    return new Response(URBANIST, {
+      headers: { "content-type": "font/woff2", "cache-control": "public, max-age=31536000" },
+    });
+  const script = pathname === "/theme.js" ? THEME_JS : scripts[pathname];
+  if (script)
+    return new Response(script, {
+      headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": cache },
+    });
+  return null;
+}
+
+const redirect = (location: string, cookies: string[] = []) => {
+  const headers = new Headers({ location, "cache-control": "no-store" });
+  for (const cookie of cookies) headers.append("set-cookie", cookie);
+  return new Response(null, { status: 303, headers });
+};
+
+/** The signed-in hint for animata.design: no secret in it, just enough to show an account link. */
+function hintCookie(env: Env, on: boolean): string {
+  const parts = [
+    `${HINT_COOKIE}=${on ? "1" : ""}`,
+    "Path=/",
+    "SameSite=Lax",
+    on ? "Max-Age=2592000" : "Max-Age=0",
+  ];
+  if (env.HINT_COOKIE_DOMAIN) parts.push(`Domain=${env.HINT_COOKIE_DOMAIN}`);
+  if (env.ACCOUNT_ORIGIN.startsWith("https://")) parts.push("Secure");
+  return parts.join("; ");
+}
+
+async function currentUser(auth: Auth, request: Request) {
+  const session = await auth.api.getSession({ headers: request.headers });
+  return session?.user ?? null;
+}
+
+/** The account's licence row that matters most: one with access, else the newest. */
+const licenceOf = (env: Env, userId: string) =>
+  env.DB.prepare(
+    `select * from licence where user_id = ?1
+      order by status in ('active', 'trialing', 'past_due') desc, event_at desc limit 1`,
+  )
+    .bind(userId)
+    .first<LicenceRow>();
+
+/** Runs a Better Auth endpoint and turns its JSON `{ url }` answer into a redirect, keeping its cookies. */
+async function redirectFromAuth(response: Response, fallback: string): Promise<Response> {
+  const body = (await response
+    .clone()
+    .json()
+    .catch(() => null)) as { url?: string } | null;
+  const cookies = setCookies(response.headers);
+  return redirect(response.ok && body?.url ? body.url : fallback, cookies);
+}
+
+async function formOf(request: Request): Promise<FormData> {
+  return request.formData().catch(() => new FormData());
+}
+
+async function routeAccount(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const { pathname } = url;
+  const method = request.method;
+  const auth = createAuth(env);
+
+  const file = staticFile(pathname, { "/app.js": APP_JS });
+  if (file) return file;
+
+  if (pathname === "/api/paddle" && method === "POST") return handlePaymentWebhook(request, env);
+  // Only the sign-in return trips reach the auth library directly. Starting a sign-in goes through
+  // the routes below, which check the origin and limit how many emails can be asked for.
+  if (pathname.startsWith("/api/auth/")) {
+    const returnTrip =
+      pathname.startsWith("/api/auth/callback/") ||
+      pathname === "/api/auth/magic-link/verify" ||
+      pathname === "/api/auth/error";
+    if (method !== "GET" || !returnTrip) return new Response("Not found", { status: 404 });
+    return auth.handler(request);
+  }
+  if (pathname.startsWith("/api/source/"))
+    return sourceForSite(request, env, auth, pathname.slice("/api/source/".length));
+
+  // Every other write must come from an account page: no cross-site form posts.
+  if (method === "POST" && request.headers.get("origin") !== env.ACCOUNT_ORIGIN) {
+    return html(
+      <MessagePage
+        shell={{ site: env.SITE_ORIGIN }}
+        title="Request refused"
+        message="This request did not come from the account page."
+      />,
+      403,
+    );
+  }
+
+  if (pathname === "/sign-in/github" && method === "POST") {
+    if (!githubSignIn(env)) return redirect("/");
+    const response = await auth.api.signInSocial({
+      body: {
+        provider: "github",
+        callbackURL: `${env.ACCOUNT_ORIGIN}/`,
+        errorCallbackURL: `${env.ACCOUNT_ORIGIN}/?error=github`,
+      },
+      headers: request.headers,
+      asResponse: true,
+    });
+    return redirectFromAuth(response, "/?error=github");
+  }
+
+  if (pathname === "/sign-in/email" && method === "POST") {
+    if (!emailSignIn(env)) return redirect("/");
+    const email = String((await formOf(request)).get("email") ?? "")
+      .trim()
+      .toLowerCase();
+    const sign = (error?: string, sent?: string) =>
+      html(
+        <SignInPage
+          shell={{ site: env.SITE_ORIGIN }}
+          github={githubSignIn(env)}
+          email
+          error={error}
+          sent={sent}
+        />,
+        error ? 400 : 200,
+      );
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
+      return sign("Enter a valid email address.");
+    // At most 5 links an hour to one address, and 20 from one network, so the form can't be used to flood inboxes.
+    const ip = request.headers.get("cf-connecting-ip") ?? "local";
+    const allowed =
+      (await withinHourlyLimit(env.DB, `email:${await sha256Hex(email)}`, 5)) &&
+      (await withinHourlyLimit(env.DB, `ip:${await sha256Hex(ip)}`, 20));
+    if (!allowed) return sign("Too many sign-in links were asked for. Try again in an hour.");
+    const response = await auth.api.signInMagicLink({
+      body: { email, callbackURL: `${env.ACCOUNT_ORIGIN}/` },
+      headers: request.headers,
+      asResponse: true,
+    });
+    if (!response.ok) return sign("We couldn't send the email. Try again in a minute.");
+    return sign(undefined, email);
+  }
+
+  if (pathname === "/sign-out" && method === "POST") {
+    const response = await auth.api.signOut({ headers: request.headers, asResponse: true });
+    return redirect("/", [...setCookies(response.headers), hintCookie(env, false)]);
+  }
+
+  const user = await currentUser(auth, request);
+  if (!user) {
+    if (method !== "GET" || pathname !== "/") return redirect("/");
+    const error = url.searchParams.has("error") ? "Sign-in didn't finish. Try again." : undefined;
+    return html(
+      <SignInPage
+        shell={{ site: env.SITE_ORIGIN }}
+        github={githubSignIn(env)}
+        email={emailSignIn(env)}
+        error={error}
+      />,
+      200,
+      {
+        "set-cookie": hintCookie(env, false),
+      },
+    );
+  }
+
+  const licence = await licenceOf(env, user.id);
+  const maxTokens = intVar(env.MAX_TOKENS, 10);
+  const shell: Shell = { site: env.SITE_ORIGIN, email: user.email };
+  const view = async (extra: { error?: string; notice?: string } = {}) => (
+    <AccountPage
+      shell={shell}
+      view={{
+        email: user.email,
+        pro: hasAccess(licence),
+        status: licence?.status ?? null,
+        periodEndsAt: licence?.period_ends_at ?? null,
+        canBuy: paymentsConfigured(env) && !hasAccess(licence),
+        canManageBilling: paymentsConfigured(env) && !!licence?.customer_id,
+        tokens: hasAccess(licence) ? await listTokens(env.DB, user.id) : [],
+        maxTokens,
+        ...extra,
+      }}
+    />
+  );
+
+  if (pathname === "/" && method === "GET") {
+    const notice =
+      url.searchParams.get("checkout") === "done" && !hasAccess(licence)
+        ? "Thanks! Your payment is being confirmed; refresh in a few seconds."
+        : undefined;
+    return html(await view({ notice }), 200, { "set-cookie": hintCookie(env, true) });
+  }
+
+  if (pathname === "/checkout" && method === "POST") {
+    if (!paymentsConfigured(env) || hasAccess(licence)) return redirect("/");
+    try {
+      return redirect(await createCheckout(env, user, licence?.customer_id ?? null));
+    } catch (error) {
+      console.error("checkout", error);
+      return html(await view({ error: "Checkout couldn't start. Try again in a minute." }), 502);
+    }
+  }
+
+  if (pathname === "/billing" && method === "POST") {
+    if (!paymentsConfigured(env) || !licence?.customer_id) return redirect("/");
+    try {
+      return redirect(await billingPortalUrl(env, licence.customer_id, licence.subscription_id));
+    } catch (error) {
+      console.error("billing", error);
+      return html(
+        await view({ error: "The billing page couldn't open. Try again in a minute." }),
+        502,
+      );
+    }
+  }
+
+  if (pathname === "/tokens" && method === "POST") {
+    if (!hasAccess(licence)) return redirect("/");
+    const form = await formOf(request);
+    const name = cleanTokenName(form.get("name"));
+    const expires = String(form.get("expires") ?? "never");
+    if (!name || !Object.hasOwn(EXPIRY_DAYS, expires))
+      return html(await view({ error: "Give the token a name." }), 400);
+    const created = await createToken(env.DB, user.id, name, EXPIRY_DAYS[expires], maxTokens);
+    if ("error" in created) return html(await view({ error: created.error }), 400);
+    return html(<TokenCreatedPage shell={shell} name={name} token={created.token} />);
+  }
+
+  const revoke = /^\/tokens\/([0-9a-f-]{36})\/revoke$/.exec(pathname);
+  if (revoke) {
+    const id = revoke[1];
+    if (method === "POST") {
+      await revokeToken(env.DB, user.id, id);
+      return redirect("/");
+    }
+    const token = (await listTokens(env.DB, user.id)).find((t) => t.id === id);
+    return token ? html(<RevokePage shell={shell} token={token} />) : redirect("/");
+  }
+
+  return html(
+    <MessagePage shell={shell} title="Not found" message="There is no page here." />,
+    404,
+  );
+}
+
+/**
+ * One Pro component's files for the Source tab on animata.design. The site calls it with the
+ * account cookie (same site, so the Lax cookie is sent); it answers only with source, and only
+ * to a signed-in Pro account.
+ */
+async function sourceForSite(
+  request: Request,
+  env: Env,
+  auth: Auth,
+  name: string,
+): Promise<Response> {
+  const origin = request.headers.get("origin");
+  const allowed = origin === env.SITE_ORIGIN || origin === env.ACCOUNT_ORIGIN;
+  const cors: Record<string, string> = allowed
+    ? {
+        "access-control-allow-origin": origin!,
+        "access-control-allow-credentials": "true",
+        vary: "Origin",
+      }
+    : { vary: "Origin" };
+  const json = (body: unknown, status = 200) =>
+    Response.json(body, { status, headers: { ...cors, "cache-control": "private, no-store" } });
+  if (request.method !== "GET") return json({ error: "Method not allowed." }, 405);
+  if (!allowed) return json({ error: "Not allowed from this origin." }, 403);
+  if (!isItemName(name)) return json({ error: "Not found." }, 404);
+  const user = await currentUser(auth, request);
+  if (!user) return json({ error: "Sign in to see the source." }, 401);
+  if (!hasAccess(await licenceOf(env, user.id)))
+    return json({ error: "Animata Pro is needed to see the source." }, 403);
+  if (!(await withinHourlyLimit(env.DB, `source:${user.id}`, 300)))
+    return json({ error: "Too many requests." }, 429);
+  const item = await readItem(env.PRO, name);
+  if (!item) return json({ error: "Not found." }, 404);
+  const parsed = JSON.parse(item) as {
+    files?: { path?: string; target?: string; content?: string }[];
+    dependencies?: unknown;
+    registryDependencies?: unknown;
+  };
+  const names = (list: unknown) =>
+    Array.isArray(list) ? list.filter((d): d is string => typeof d === "string") : [];
+  const files = (parsed.files ?? []).map((f) => ({
+    path: f.target ?? f.path ?? "",
+    content: f.content ?? "",
+  }));
+  return json({
+    files,
+    dependencies: names(parsed.dependencies),
+    registryDependencies: names(parsed.registryDependencies),
+  });
+}
+
+function routePay(request: Request, env: Env): Response {
+  const { pathname } = new URL(request.url);
+  const file = staticFile(pathname, { "/pay.js": PAY_JS });
+  if (file) return file;
+  if (pathname !== "/" || request.method !== "GET" || !env.PADDLE_CLIENT_TOKEN)
+    return new Response("Not found", { status: 404 });
+  return html(
+    <PayPage
+      shell={{ site: env.SITE_ORIGIN, account: env.ACCOUNT_ORIGIN }}
+      clientToken={env.PADDLE_CLIENT_TOKEN}
+      environment={env.PADDLE_ENV === "production" ? "production" : "sandbox"}
+      accountOrigin={env.ACCOUNT_ORIGIN}
+    />,
+  );
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const pay = new URL(request.url).host === new URL(env.PAY_ORIGIN).host;
+    try {
+      const response = pay ? routePay(request, env) : await routeAccount(request, env);
+      return withHeaders(response, securityHeaders(env, pay));
+    } catch (error) {
+      console.error("account", error);
+      return withHeaders(
+        html(
+          <MessagePage
+            shell={{ site: env.SITE_ORIGIN }}
+            title="Something went wrong"
+            message="Try again in a minute."
+          />,
+          500,
+        ),
+        securityHeaders(env, pay),
+      );
+    }
+  },
+} satisfies ExportedHandler<Env>;

@@ -1,3 +1,6 @@
+packages:
+  - account
+
 autoInstallPeers: true
 minimumReleaseAge: 10080
 trustPolicy: no-downgrade
@@ -8,6 +11,7 @@ trustPolicyExclude:
   - undici@5.29.0
 
 allowBuilds:
+  "@parcel/watcher": false
   "@tsparticles/engine": true
   core-js: true
   core-js-pure: true

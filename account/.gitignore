@@ -1,0 +1,4 @@
+.dev.vars
+node_modules/
+.wrangler/
+src/account/ui/app.generated.css
