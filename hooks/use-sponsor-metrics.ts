@@ -17,7 +17,8 @@ const VIEW_TIME = 1000;
 /** Links and buttons inside the slot that count as a click on what it shows. */
 const CLICK_TARGETS = "#carbonads a, .house-ad a, .house-ad button[type='submit']";
 
-type SlotInfo = { placement: string; format: string };
+/** `path` is the router's path, which can change before the address bar does. */
+type SlotInfo = { placement: string; format: string; path: string };
 
 /**
  * Fills and views already recorded, as `path|kind|placement`. A slot that unmounts and mounts
@@ -30,11 +31,11 @@ export function resetSponsorMetrics(path: string) {
   for (const key of recorded) if (!key.startsWith(`${path}|`)) recorded.delete(key);
 }
 
-const pageKey = (kind: string, placement: string) => `${location.pathname}|${kind}|${placement}`;
+const pageKey = (path: string, kind: string, placement: string) => `${path}|${kind}|${placement}`;
 
 /** Records `kind` for this placement on this page; false if it was already recorded. */
-function firstOnPage(kind: string, placement: string) {
-  const key = pageKey(kind, placement);
+function firstOnPage(path: string, kind: string, placement: string) {
+  const key = pageKey(path, kind, placement);
   if (recorded.has(key)) return false;
   recorded.add(key);
   return true;
@@ -55,25 +56,25 @@ function trackWhenIdle(event: Parameters<typeof trackEvent>[0]) {
  */
 export function useSponsorMetrics(
   marker: RefObject<HTMLElement | null>,
-  { placement, format }: SlotInfo,
+  { placement, format, path }: SlotInfo,
   fill: SponsorFill,
   reason?: FallbackReason,
 ) {
-  // Fill rate: how often the slot shows the network's ad, and why it didn't. The path is taken
-  // now, so an event sent after a quick move to another page still names the page it came from.
+  // Fill rate: how often the slot shows the network's ad, and why it didn't. A slot that stays on
+  // screen across pages reports again for each page.
   useEffect(() => {
-    if (fill === "pending" || !firstOnPage("fill", placement)) return;
+    if (fill === "pending" || !firstOnPage(path, "fill", placement)) return;
     trackWhenIdle({
       name: "sponsor_slot_fill",
-      properties: { placement, format, fill, reason: reason ?? null, path: location.pathname },
+      properties: { placement, format, fill, reason: reason ?? null, path },
     });
-  }, [fill, reason, placement, format]);
+  }, [fill, reason, placement, format, path]);
 
   // Viewable impressions: counted once per page, after the slot knows what it shows. The second
   // on screen restarts only when the slot drops below the bar or the tab is hidden.
   useEffect(() => {
     const slot = marker.current?.parentElement;
-    if (!slot || fill === "pending" || recorded.has(pageKey("view", placement))) return;
+    if (!slot || fill === "pending" || recorded.has(pageKey(path, "view", placement))) return;
     if (typeof IntersectionObserver === "undefined") return;
 
     let onScreen = false;
@@ -101,7 +102,7 @@ export function useSponsorMetrics(
       timer = window.setTimeout(() => {
         timer = undefined;
         cleanup();
-        if (!firstOnPage("view", placement)) return;
+        if (!firstOnPage(path, "view", placement)) return;
         trackEvent({ name: "sponsor_slot_view", properties: { placement, format, fill } });
       }, VIEW_TIME);
     }
@@ -109,7 +110,7 @@ export function useSponsorMetrics(
     observer.observe(slot);
     document.addEventListener("visibilitychange", update);
     return cleanup;
-  }, [marker, fill, placement, format]);
+  }, [marker, fill, placement, format, path]);
 
   // Clicks, including middle clicks that open the ad in a new tab.
   useEffect(() => {
