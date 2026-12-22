@@ -130,8 +130,9 @@ async function planEvent(
     .first<{ email: string }>();
   if (!user) return [];
   // In sandbox, a test payment only grants access to the listed testers, whoever started it.
-  // Changes that end access still apply, so removing a tester from the list can't keep them in.
-  if (hasAccess(change) && !mayBuy(env, user.email)) return [];
+  // Every other change still applies, so removing a tester from the list can't keep them in or
+  // leave their licence's status stale.
+  if (hasAccess(change) && !hasAccess(current) && !mayBuy(env, user.email)) return [];
   const next = applyChange(current, change, userId, occurredAt);
   if (!next) return [reconcile];
   return [
