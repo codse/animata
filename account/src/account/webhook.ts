@@ -3,6 +3,7 @@ import { type Env, mayBuy } from "../shared/env.ts";
 import {
   applyChange,
   eventInstant,
+  hasAccess,
   type LicenceRow,
   licenceChange,
   licenceSource,
@@ -127,8 +128,10 @@ async function planEvent(
     .prepare(`select email from "user" where id = ?1`)
     .bind(userId)
     .first<{ email: string }>();
-  // In sandbox, a test payment only counts for the listed testers, whoever started it.
-  if (!user || !mayBuy(env, user.email)) return [];
+  if (!user) return [];
+  // In sandbox, a test payment only grants access to the listed testers, whoever started it.
+  // Changes that end access still apply, so removing a tester from the list can't keep them in.
+  if (hasAccess(change) && !mayBuy(env, user.email)) return [];
   const next = applyChange(current, change, userId, occurredAt);
   if (!next) return [reconcile];
   return [
