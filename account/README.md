@@ -53,9 +53,8 @@ pnpm test                               # unit tests
 2. `wrangler r2 bucket create animata-pro-registry`.
 3. Secrets: `wrangler secret put` BETTER_AUTH_SECRET, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET,
    PLUNK_SECRET_KEY, PADDLE_API_KEY and PADDLE_WEBHOOK_SECRET. Then set the plain variables
-   PADDLE_PRICE_ID and PADDLE_CLIENT_TOKEN in the dashboard, plus PADDLE_DISCOUNT_ID for a
-   launch price (optional). While PADDLE_ENV is sandbox, only the emails in SANDBOX_BUYERS can
-   buy or be granted Pro; set it to the testers' emails.
+   PADDLE_PRICE_ID and PADDLE_CLIENT_TOKEN in the dashboard. While PADDLE_ENV is sandbox, only
+   the emails in SANDBOX_BUYERS can buy or be granted Pro; set it to the testers' emails.
 4. In the payment dashboard, set the default payment link to `https://pay.animata.design/` and the
    notification URL to `https://account.animata.design/api/paddle`.
 5. In the GitHub OAuth app, set the callback URL to

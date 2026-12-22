@@ -32,16 +32,6 @@ test("checkout carries the user id, reuses the customer and returns our checkout
   assert.deepEqual(tx.custom_data, { user_id: "u1" });
   assert.equal(tx.customer_id, "ctm_9");
   assert.deepEqual(tx.items, [{ price_id: "pri_1", quantity: 1 }]);
-  assert.equal(tx.discount_id, undefined);
-});
-
-test("checkout applies the launch discount when one is set", async () => {
-  const calls = stubFetch(() => ({
-    id: "txn_1",
-    checkout: { url: "https://pay.animata.design/?_ptxn=txn_1" },
-  }));
-  await createCheckout({ ...env, PADDLE_DISCOUNT_ID: "dsc_1" }, { id: "u1", email: "a@b.co" }, "c");
-  assert.equal((calls[0].body as Record<string, unknown>).discount_id, "dsc_1");
 });
 
 test("in sandbox only listed testers may buy; live payments are open to everyone", () => {

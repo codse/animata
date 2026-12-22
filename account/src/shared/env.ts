@@ -20,8 +20,6 @@ export type Env = {
   PADDLE_API_KEY?: string;
   PADDLE_WEBHOOK_SECRET?: string;
   PADDLE_PRICE_ID?: string;
-  /** Optional discount applied to every checkout, such as a launch price; remove it to end. */
-  PADDLE_DISCOUNT_ID?: string;
   /** Client-side token for the checkout page; public by design. */
   PADDLE_CLIENT_TOKEN?: string;
   /**
