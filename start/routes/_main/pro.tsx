@@ -57,6 +57,7 @@ function ProPage() {
         <p className="pro-page-price">
           <strong>{proOffer.price}</strong> <span>{proOffer.billing}</span>
         </p>
+        {proOffer.launchNote ? <p>{proOffer.launchNote}</p> : null}
         <p>{proOffer.priceNote}</p>
         <ul className="pro-page-includes">
           {proOffer.includes.map((line) => (

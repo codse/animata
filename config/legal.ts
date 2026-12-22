@@ -25,12 +25,14 @@ export const legalConfig = {
 
 /** The Animata Pro offer shown on /pro. */
 export const proOffer = {
-  /** Shown as the price. */
-  price: "[$ price]",
+  /** Shown as the price, in US dollars. */
+  price: "$79",
+  /** The launch offer, or an empty string once the launch price ends (then set price to $159). */
+  launchNote: "Launch price. It goes up to $159 after launch.",
   /** Pro is a one-time purchase. */
   billing: "one-time",
   /** One line under the price. */
-  priceNote: "[Prices in USD. Sales tax or VAT is added at checkout where it applies.]",
+  priceNote: "Prices in US dollars. Sales tax or VAT is added at checkout where it applies.",
   /** What a purchase includes. */
   includes: [
     "Source code of every Pro component, for React and Tailwind CSS",
