@@ -46,6 +46,7 @@ export async function createCheckout(
       method: "POST",
       body: JSON.stringify({
         items: [{ price_id: env.PADDLE_PRICE_ID, quantity: 1 }],
+        ...(env.PADDLE_DISCOUNT_ID ? { discount_id: env.PADDLE_DISCOUNT_ID } : {}),
         custom_data: { user_id: user.id },
         customer_id: customerId,
         checkout: { url: `${env.PAY_ORIGIN}/` },
