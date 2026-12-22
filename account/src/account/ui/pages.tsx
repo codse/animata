@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { BrandLockup } from "@/components/brand-lockup";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { legalConfig, legalPages } from "@/config/legal";
 import { cn } from "@/lib/utils";
 import { formatDate, relative } from "./format.ts";
 
@@ -59,6 +60,19 @@ function Layout({
           ) : null}
         </header>
         <main className="mx-auto w-full max-w-[760px] px-4 pt-10 pb-16">{children}</main>
+        <footer className="mx-auto w-full max-w-[760px] px-4 pb-10">
+          <nav aria-label="Legal" className="flex gap-4 text-[12px] text-muted-foreground">
+            {legalPages.map(({ href, label }) => (
+              <a
+                key={href}
+                href={`${shell.site}${href}`}
+                className="no-underline hover:text-foreground"
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+        </footer>
       </body>
     </html>
   );
@@ -461,6 +475,10 @@ export function PayPage({
         <Narrow>
           <Title>Animata Pro checkout</Title>
           <Muted>Opening the secure checkout…</Muted>
+          <Muted>
+            Orders are processed by Paddle, our Merchant of Record. Full refund within{" "}
+            {legalConfig.refundDays} days.
+          </Muted>
           <a href={`${accountOrigin}/`} className={linkClass}>
             Back to your account
           </a>
