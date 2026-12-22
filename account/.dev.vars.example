@@ -1,0 +1,16 @@
+# Copy to .dev.vars for `pnpm dev` (local only; .dev.vars is gitignored).
+ACCOUNT_ORIGIN=http://localhost:8787
+PAY_ORIGIN=http://127.0.0.1:8787
+SITE_ORIGIN=http://localhost:3000
+HINT_COOKIE_DOMAIN=
+BETTER_AUTH_SECRET=change-me-to-32-or-more-random-characters
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+PLUNK_SECRET_KEY=
+PADDLE_API_KEY=
+PADDLE_WEBHOOK_SECRET=local-webhook-secret
+PADDLE_PRICE_ID=
+PADDLE_CLIENT_TOKEN=test_local
+PADDLE_ENV=sandbox
+MAX_TOKENS=10
+TOKEN_HOURLY_LIMIT=300

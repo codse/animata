@@ -12,6 +12,8 @@ export const siteConfig = {
   /** Brand name used in page titles, structured data and labels such as "Animata home". */
   title: "Animata",
   url: "https://animata.design",
+  /** Sign in, Pro checkout and Pro tokens. */
+  accountUrl: "https://account.animata.design",
   ogImage: "https://assets.animata.design/og/site.v2.da32bee865956c69.png",
   description: "Ship stunning UI faster with ready-made React components.",
   links: {

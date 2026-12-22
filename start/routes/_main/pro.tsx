@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalLinks } from "@/components/legal-page";
 import { ProBadge } from "@/components/pro-badge";
 import { legalConfig, proOffer } from "@/config/legal";
+import { siteConfig } from "@/config/site";
 import { createPageMetadata } from "@/lib/metadata";
 import { metadataToHead } from "../../lib/metadata-to-head";
 import { fetchStaticData, readsStaticData } from "../../lib/static-data";
@@ -45,6 +46,9 @@ function ProPage() {
         <p>
           Pro components sit beside the free ones, with live previews for everyone. Their source
           installs with a Pro token, for you and your coding agent.
+        </p>
+        <p className="pro-page-actions">
+          <a href={`${siteConfig.accountUrl}/`}>Get Pro or sign in</a>
         </p>
       </header>
 
