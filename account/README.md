@@ -68,6 +68,6 @@ pnpm test                               # unit tests
    replaced by the one in the file on the next deploy.
 2. Replace PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET, PADDLE_PRICE_ID and PADDLE_CLIENT_TOKEN with
    the live ones.
-3. Remove the licences that test payments created. They keep granting Pro otherwise, and their
+3. Run `pnpm deploy` and check that checkout works.
+4. Remove the licences that test payments created. They keep granting Pro otherwise, and their
    customer ids don't exist in the live payment account.
-4. Run `pnpm deploy`.
