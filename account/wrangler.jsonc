@@ -1,7 +1,7 @@
 // Account app: account.animata.design (sign in, checkout, tokens) and pay.animata.design (checkout page).
 // Secrets, set with `wrangler secret put`, never here: BETTER_AUTH_SECRET, GITHUB_CLIENT_ID,
 // GITHUB_CLIENT_SECRET, PLUNK_SECRET_KEY, PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET.
-// Price and client token are set as plain variables in the dashboard: PADDLE_PRICE_ID, PADDLE_CLIENT_TOKEN.
+// Set as plain variables in the dashboard: PADDLE_PRICE_ID, PADDLE_CLIENT_TOKEN, SANDBOX_BUYERS.
 {
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "animata-account",
@@ -20,7 +20,7 @@
     { "pattern": "pay.animata.design", "custom_domain": true }
   ],
   "workers_dev": false,
-  // Keep variables set in the dashboard (price and client token) when deploying.
+  // Keep variables set only in the dashboard when deploying. The ones below win over the dashboard.
   "keep_vars": true,
   "vars": {
     "ACCOUNT_ORIGIN": "https://account.animata.design",

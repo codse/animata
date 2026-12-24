@@ -36,12 +36,14 @@ test("checkout carries the user id, reuses the customer and returns our checkout
 
 test("in sandbox only listed testers may buy; live payments are open to everyone", () => {
   const sandbox = { PADDLE_ENV: "sandbox", SANDBOX_BUYERS: " Tester@Example.com, b@c.co" } as const;
-  assert.equal(mayBuy(sandbox, "tester@example.com"), true);
-  assert.equal(mayBuy(sandbox, "b@c.co"), true);
-  assert.equal(mayBuy(sandbox, "someone@else.co"), false);
-  assert.equal(mayBuy({ PADDLE_ENV: "sandbox" }, "tester@example.com"), false);
-  assert.equal(mayBuy({ PADDLE_ENV: "sandbox", SANDBOX_BUYERS: "" }, ""), false);
-  assert.equal(mayBuy({ PADDLE_ENV: "production" }, "someone@else.co"), true);
+  const as = (email: string, emailVerified = true) => ({ email, emailVerified });
+  assert.equal(mayBuy(sandbox, as("tester@example.com")), true);
+  assert.equal(mayBuy(sandbox, as("b@c.co")), true);
+  assert.equal(mayBuy(sandbox, as("someone@else.co")), false);
+  assert.equal(mayBuy(sandbox, as("tester@example.com", false)), false);
+  assert.equal(mayBuy({ PADDLE_ENV: "sandbox" }, as("tester@example.com")), false);
+  assert.equal(mayBuy({ PADDLE_ENV: "sandbox", SANDBOX_BUYERS: "" }, as("")), false);
+  assert.equal(mayBuy({ PADDLE_ENV: "production" }, as("someone@else.co", false)), true);
 });
 
 test("checkout refuses to send the browser anywhere but the checkout page", async () => {

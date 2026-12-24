@@ -31,11 +31,17 @@ export type Env = {
 
 /**
  * Whether this account may buy and be granted Pro. Always true with live payments; in sandbox,
- * only for the emails in SANDBOX_BUYERS (none when it is empty).
+ * only for the emails in SANDBOX_BUYERS (none when it is empty), and only once the account has
+ * proved it owns the address: GitHub sign-in also accepts addresses GitHub hasn't verified.
+ * `emailVerified` is a boolean from the session and 0 or 1 from the database.
  */
-export function mayBuy(env: Pick<Env, "PADDLE_ENV" | "SANDBOX_BUYERS">, email: string): boolean {
+export function mayBuy(
+  env: Pick<Env, "PADDLE_ENV" | "SANDBOX_BUYERS">,
+  user: { email: string; emailVerified: boolean | number },
+): boolean {
   if (env.PADDLE_ENV === "production") return true;
-  const wanted = email.trim().toLowerCase();
+  if (!user.emailVerified) return false;
+  const wanted = user.email.trim().toLowerCase();
   return (env.SANDBOX_BUYERS ?? "")
     .split(",")
     .some((entry) => entry.trim().toLowerCase() === wanted && wanted !== "");

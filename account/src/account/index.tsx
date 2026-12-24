@@ -273,7 +273,7 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
         pro: hasAccess(licence),
         status: licence?.status ?? null,
         periodEndsAt: licence?.period_ends_at ?? null,
-        canBuy: paymentsConfigured(env) && mayBuy(env, user.email) && !hasAccess(licence),
+        canBuy: paymentsConfigured(env) && mayBuy(env, user) && !hasAccess(licence),
         canManageBilling: paymentsConfigured(env) && !!licence?.customer_id,
         tokens: hasAccess(licence) ? await listTokens(env.DB, user.id) : [],
         maxTokens,
@@ -291,7 +291,7 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
   }
 
   if (pathname === "/checkout" && method === "POST") {
-    if (!paymentsConfigured(env) || !mayBuy(env, user.email) || hasAccess(licence)) {
+    if (!paymentsConfigured(env) || !mayBuy(env, user) || hasAccess(licence)) {
       return redirect("/");
     }
     try {

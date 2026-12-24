@@ -125,14 +125,18 @@ async function planEvent(
       ?.user_id;
   if (!userId) return []; // An event for nobody this app knows, such as a purchase made elsewhere.
   const user = await db
-    .prepare(`select email from "user" where id = ?1`)
+    .prepare(`select email, emailVerified from "user" where id = ?1`)
     .bind(userId)
-    .first<{ email: string }>();
+    .first<{ email: string; emailVerified: number }>();
   if (!user) return [];
   // In sandbox, a test payment only grants access to the listed testers, whoever started it.
   // Every other change still applies, so removing a tester from the list can't keep them in or
   // leave their licence's status stale.
-  if (hasAccess(change) && !hasAccess(current) && !mayBuy(env, user.email)) return [];
+  if (hasAccess(change) && !hasAccess(current) && !mayBuy(env, user)) {
+    // The event still counts as applied, so leave a trace of why this payment granted nothing.
+    console.warn(`payment event ${event.event_id} ignored: not a sandbox buyer`);
+    return [];
+  }
   const next = applyChange(current, change, userId, occurredAt);
   if (!next) return [reconcile];
   return [
