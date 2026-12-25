@@ -343,6 +343,7 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
         canManageBilling: paymentsConfigured(env) && !!licence?.customer_id,
         tokens: hasAccess(licence) ? await listTokens(env.DB, user.id) : [],
         maxTokens,
+        userId: user.id,
         ...extra,
       }}
     />
@@ -354,6 +355,12 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
       hintCookie(env, true),
       sentLinkCookie(null, secure(env)),
     ]);
+  }
+
+  // What the page after a payment asks. Only the buyer's own account counts as an answer.
+  if (pathname === "/checkout/status" && method === "GET") {
+    const pro = url.searchParams.get("for") === user.id && hasAccess(licence);
+    return Response.json({ pro }, { headers: { "cache-control": "private, no-store" } });
   }
 
   if (pathname === "/checkout" && method === "POST") {
@@ -390,12 +397,17 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
       return html(await view({ error: "Give the token a name." }), 400);
     const created = await createToken(env.DB, user.id, name, EXPIRY_DAYS[expires], maxTokens);
     if ("error" in created) return html(await view({ error: created.error }), 400);
+    // The token can't be shown again, so a failed count must not lose it.
+    const tokens = await listTokens(env.DB, user.id).catch((error) => {
+      console.error("tokens", error);
+      return null;
+    });
     return html(
       <TokenCreatedPage
         shell={shell}
         name={name}
         token={created.token}
-        tokens={await listTokens(env.DB, user.id)}
+        tokens={tokens}
         maxTokens={maxTokens}
       />,
     );

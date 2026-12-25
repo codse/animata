@@ -17,12 +17,16 @@ export const APP_JS = `document.addEventListener("click", async (event) => {
   if (!button) return;
   const source = document.getElementById(button.dataset.copy);
   if (!source) return;
+  const status = document.querySelector('[data-copy-status="' + button.dataset.copy + '"]');
   try {
     await navigator.clipboard.writeText(source.textContent);
     button.dataset.label ??= button.textContent;
-    button.textContent = "Copied";
+    button.textContent = status.textContent = "Copied";
     clearTimeout(button.copiedTimer);
-    button.copiedTimer = setTimeout(() => (button.textContent = button.dataset.label), 1500);
+    button.copiedTimer = setTimeout(() => {
+      button.textContent = button.dataset.label;
+      status.textContent = "";
+    }, 1500);
   } catch {
     getSelection().selectAllChildren(source);
   }
@@ -70,9 +74,9 @@ export const APP_JS = `document.addEventListener("click", async (event) => {
   const opened = Date.now();
   const check = async () => {
     try {
-      const response = await fetch(location.href);
-      const page = await response.text();
-      if (response.ok && !page.includes("data-paying")) return location.replace("/");
+      // Signed out, this gets the sign-in page, which isn't JSON, so the wait goes on.
+      const response = await fetch("/checkout/status?for=" + waiting.dataset.paying);
+      if ((await response.json()).pro) return location.replace("/");
     } catch {}
     const passed = Date.now() - opened;
     if (passed > 60000) {

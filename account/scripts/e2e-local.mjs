@@ -222,6 +222,10 @@ r = await req(`${A}/api/paddle`, {
   headers: { "paddle-signature": "ts=1;h1=00" },
 });
 check("unsigned webhook refused", r.status === 401);
+const paid = async (id) => (await (await req(`${A}/checkout/status?for=${id}`)).json()).pro;
+check("payment still awaited", (await paid(user)) === false);
+r = await fetch(`${A}/checkout/status?for=${user}`, { redirect: "manual" });
+check("payment status needs a sign-in", r.status === 303);
 const done = {
   event_id: "evt_1",
   event_type: "transaction.completed",
@@ -237,6 +241,8 @@ r = await webhook(done);
 check("purchase webhook applied", r.status === 200 && (await r.text()) === "ok");
 r = await webhook(done);
 check("same event applied once", (await r.text()) === "already applied");
+check("payment confirmed to its buyer", (await paid(user)) === true);
+check("payment not confirmed for another account", (await paid("someone-else")) === false);
 r = await req(`${A}/`);
 t = await r.text();
 check("Pro active on account page", t.includes("Animata Pro") && t.includes("Create token"));

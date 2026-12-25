@@ -423,6 +423,7 @@ export type AccountView = {
   canManageBilling: boolean;
   tokens: TokenView[];
   maxTokens: number;
+  userId: string;
   /** Something that went wrong with what was just asked for. */
   error?: string;
   /** The checkout couldn't be opened. */
@@ -440,12 +441,20 @@ const STATUS_TEXT: Record<string, string> = {
   refunded: "Refunded",
 };
 
-/** The row for an account: a slat is down for each token. */
+/** How many slats stand for tokens: one each, up to a full row. */
+const tokenSlats = (max: number) => Math.min(max, SLAT_COUNT);
+
+/** The row for an account: a slat is down for each token, and for each one the limit leaves out. */
 function TokenSlats({ tokens, max }: { tokens: TokenView[]; max: number }) {
   return (
     <TenSlats
       label={`${Math.max(0, max - tokens.length)} of ${max} tokens left`}
-      down={new Set(tokenSlots(tokens, SLAT_COUNT).values())}
+      down={
+        new Set([
+          ...tokenSlots(tokens, tokenSlats(max)).values(),
+          ...slotsFrom(tokenSlats(max), SLAT_COUNT),
+        ])
+      }
     />
   );
 }
@@ -477,8 +486,8 @@ function NoProPage({ shell, view }: { shell: Shell; view: AccountView }) {
   if (view.paying) {
     return page(
       "Your payment is being confirmed",
-      <>
-        <span data-paying="">
+      <span role="status">
+        <span data-paying={view.userId}>
           It takes a few seconds, and this page updates by itself. The receipt comes by email.
         </span>
         <span data-paying-slow="" hidden>
@@ -488,7 +497,7 @@ function NoProPage({ shell, view }: { shell: Shell; view: AccountView }) {
           </a>{" "}
           with your receipt if it isn’t here in an hour.
         </span>
-      </>,
+      </span>,
       null,
     );
   }
@@ -552,7 +561,7 @@ function TokenList({ view, now }: { view: AccountView; now: Date }) {
     return (
       <Text className="text-muted-foreground">No tokens yet. You can have {view.maxTokens}.</Text>
     );
-  const slots = tokenSlots(view.tokens, SLAT_COUNT);
+  const slots = tokenSlots(view.tokens, tokenSlats(view.maxTokens));
   return (
     <>
       <ul className="m-0 list-none p-0">
@@ -671,6 +680,7 @@ function CopyBlock({ id, text, label }: { id: string; text: string; label: strin
       >
         Copy
       </button>
+      <span role="status" data-copy-status={id} className="sr-only" />
     </div>
   );
 }
@@ -685,7 +695,8 @@ export function TokenCreatedPage({
   shell: Shell;
   name: string;
   token: string;
-  tokens: TokenView[];
+  /** Null when they couldn't be counted. */
+  tokens: TokenView[] | null;
   maxTokens: number;
 }) {
   const registry = `"registries": {
@@ -698,7 +709,7 @@ export function TokenCreatedPage({
     <Layout
       title="Token created"
       shell={shell}
-      slats={<TokenSlats tokens={tokens} max={maxTokens} />}
+      slats={tokens ? <TokenSlats tokens={tokens} max={maxTokens} /> : <FullRow />}
     >
       <Title>{name} has its token</Title>
       <Text>Copy it now. It is shown only once; if you lose it, revoke it and make a new one.</Text>

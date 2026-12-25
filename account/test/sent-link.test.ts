@@ -42,6 +42,8 @@ test("every token takes its own slat, whatever order the list is in", () => {
   assert.deepEqual(tokenSlots([...tokens].reverse(), 10), slots);
   // A new token never moves the ones before it.
   for (const [id, slot] of tokenSlots(tokens.slice(0, 6), 10)) assert.equal(slots.get(id), slot);
+  // With a lower limit, tokens stay within the slats that stand for it.
+  assert.deepEqual([...tokenSlots(tokens.slice(0, 5), 5).values()].sort(), [0, 1, 2, 3, 4]);
   // More tokens than pictures still ends.
   assert.equal(tokenSlots([...tokens, { id: "ffffffff", created_at: "9" }], 10).size, 11);
 });
