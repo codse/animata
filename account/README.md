@@ -56,8 +56,9 @@ pnpm test                               # unit tests
    PADDLE_PRICE_ID and PADDLE_CLIENT_TOKEN in the dashboard. While PADDLE_ENV is sandbox, only
    the emails in SANDBOX_BUYERS can buy or be granted Pro; set it to the testers' emails. The
    account must have verified that email, by email link or on GitHub.
-4. In the payment dashboard, set the default payment link to `https://pay.animata.design/` and the
-   notification URL to `https://account.animata.design/api/paddle`.
+4. In the payment dashboard, get `pay.animata.design` approved as a checkout domain and set the
+   notification URL to `https://account.animata.design/api/paddle`. Every checkout names its own
+   page, so the account's default payment link can stay on another site.
 5. In the GitHub OAuth app, set the callback URL to
    `https://account.animata.design/api/auth/callback/github`.
 6. Run `pnpm deploy`.
@@ -68,6 +69,8 @@ pnpm test                               # unit tests
    replaced by the one in the file on the next deploy.
 2. Replace PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET, PADDLE_PRICE_ID and PADDLE_CLIENT_TOKEN with
    the live ones.
-3. Run `pnpm deploy` and check that checkout works, with an account that has no test licence.
-4. Remove the licences that test payments created. They keep granting Pro otherwise, and their
+3. Upload the Pro items first, so a buyer has something to install. While PADDLE_PRICE_ID is
+   empty, the account page says checkout is not open yet.
+4. Run `pnpm deploy` and check that checkout works, with an account that has no test licence.
+5. Remove the licences that test payments created. They keep granting Pro otherwise, and their
    customer ids don't exist in the live payment account.
