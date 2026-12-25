@@ -1,9 +1,9 @@
-/** The checkout page, rendered on the server with the site's own components and theme. */
+/** The checkout page, rendered on the server with the same type and controls as the account pages. */
 import type { ReactNode } from "react";
 import { BrandLockup } from "@/components/brand-lockup";
-import { Button } from "@/components/ui/button";
 import { legalConfig, proOffer } from "@/config/legal";
 import { cn } from "@/lib/utils";
+import { focusRing, inkPill, textLink } from "./controls.tsx";
 import { LEGAL, type Shell } from "./pages.tsx";
 import { Slats } from "./slats/slats.tsx";
 
@@ -17,13 +17,13 @@ function Layout({
   title: string;
   shell: Shell;
   scripts: string[];
-  /** For a page with a full-width picture: a 1104px column in place of 760px. */
+  /** For a page with a full-width picture: a 1104px column in place of 640px. */
   wide?: boolean;
   children: ReactNode;
 }) {
-  const column = cn("mx-auto w-full px-4", wide ? "max-w-[1136px]" : "max-w-[760px]");
+  const column = cn("mx-auto w-full px-4", wide ? "max-w-[1136px]" : "max-w-[672px]");
   return (
-    <html lang="en">
+    <html lang="en" className="account">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -36,25 +36,34 @@ function Layout({
           <script key={src} src={src} defer />
         ))}
       </head>
-      <body className="min-h-dvh bg-background text-[14px] leading-5 text-foreground antialiased [font-family:var(--font-sans)]">
-        <header className="flex h-12 items-center gap-2 border-b border-border px-4">
-          <a href={shell.site} className="text-[18px] text-foreground no-underline">
+      <body className="min-h-dvh bg-background text-[17px] leading-[26px] font-medium text-foreground antialiased [font-family:var(--font-brand)]">
+        <header className={cn(column, "flex h-16 items-center gap-[9px] sm:h-19")}>
+          <a
+            href={shell.site}
+            className={cn("rounded-[2px] text-[21px] text-foreground no-underline", focusRing)}
+          >
             <BrandLockup />
           </a>
           <span className="text-muted-foreground" aria-hidden="true">
             /
           </span>
-          <a href={`${shell.account ?? ""}/`} className="text-foreground no-underline">
+          <a
+            href={`${shell.account ?? ""}/`}
+            className={cn("rounded-[2px] text-foreground no-underline", focusRing)}
+          >
             Account
           </a>
         </header>
-        <main className={cn(column, "pt-10 pb-16")}>{children}</main>
-        <footer className={cn(column, "flex gap-4 pb-10 text-[13px]")}>
+        <main className={cn(column, "pt-4 pb-14")}>{children}</main>
+        <footer className={cn(column, "flex gap-5 pb-7 text-[15px] leading-5")}>
           {LEGAL.map(([label, path]) => (
             <a
               key={path}
               href={`${shell.site}${path}`}
-              className="text-muted-foreground no-underline hover:text-foreground"
+              className={cn(
+                "rounded-[2px] text-muted-foreground no-underline hover:text-foreground",
+                focusRing,
+              )}
             >
               {label}
             </a>
@@ -64,20 +73,6 @@ function Layout({
     </html>
   );
 }
-
-function Title({ children }: { children: ReactNode }) {
-  return <h1 className="mb-3 text-[24px] leading-8 font-medium tracking-[-0.01em]">{children}</h1>;
-}
-
-function Muted({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn("mb-3 text-muted-foreground", className)}>{children}</p>;
-}
-
-const Narrow = ({ children }: { children: ReactNode }) => (
-  <section className="max-w-[400px]">{children}</section>
-);
-
-const linkClass = "text-[hsl(var(--link))] underline-offset-4 hover:underline";
 
 /**
  * The checkout page on the pay host. With a transaction in the URL, the payment script opens its
@@ -109,17 +104,29 @@ export function PayPage({
         data-environment={environment}
         data-account={accountOrigin}
       >
-        <Narrow>
-          <Title>Animata Pro checkout</Title>
-          <Muted>Opening the secure checkout…</Muted>
-          <Muted>
-            Orders are processed by Paddle, our Merchant of Record. Full refund within{" "}
-            {legalConfig.refundDays} days.
-          </Muted>
-          <a href={`${accountOrigin}/`} className={linkClass}>
-            Back to your account
-          </a>
-        </Narrow>
+        <h1 className="text-[36px] leading-[38px] font-semibold tracking-[-0.035em] text-balance sm:text-[44px] sm:leading-[46px]">
+          Animata Pro checkout
+        </h1>
+        <p role="status" className="mt-2.5 mb-5 text-pretty">
+          <span data-opening="" className="inline-flex items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className="size-4 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none"
+            />
+            Opening the secure checkout…
+          </span>
+          <span data-failed="" hidden>
+            The checkout couldn’t load. Nothing was charged. Reload the page, or turn off content
+            blocking for it.
+          </span>
+        </p>
+        <p className="mb-5 max-w-[46ch] text-muted-foreground">
+          Orders are processed by Paddle, our Merchant of Record. Full refund within{" "}
+          {legalConfig.refundDays} days.
+        </p>
+        <a href={`${accountOrigin}/`} className={textLink}>
+          Back to your account
+        </a>
       </div>
     </Layout>
   );
@@ -128,11 +135,11 @@ export function PayPage({
 function OfferPage({ shell, accountOrigin }: { shell: Shell; accountOrigin: string }) {
   return (
     <Layout title="Animata Pro" shell={shell} scripts={["/slats.js"]} wide>
-      <h1 className="mt-4 mb-7 max-w-[15em] text-[32px] leading-9 font-semibold tracking-[-0.03em] text-balance sm:text-[44px] sm:leading-12">
+      <h1 className="mt-4 mb-7 max-w-[15em] text-[36px] leading-[38px] font-semibold tracking-[-0.035em] text-balance sm:text-[44px] sm:leading-[46px]">
         Sixteen animated backgrounds, sold as source code.
       </h1>
       <Slats />
-      <div className="mt-5 grid gap-x-12 gap-y-8 text-[15px] leading-[22px] md:grid-cols-[1.15fr_1fr]">
+      <div className="mt-5 grid gap-x-12 gap-y-8 md:grid-cols-[1.15fr_1fr]">
         <section>
           <h2 className="mb-2 text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
             Animata Pro is {proOffer.price}, once.
@@ -143,13 +150,10 @@ function OfferPage({ shell, accountOrigin }: { shell: Shell; accountOrigin: stri
             order.
           </p>
           <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Button asChild className="h-11 px-5 text-[15px]">
-              <a href={`${accountOrigin}/`}>Go to your account</a>
-            </Button>
-            <a
-              href={`${shell.site}/pro`}
-              className="py-3 text-foreground underline decoration-1 underline-offset-[3px] hover:text-muted-foreground"
-            >
+            <a href={`${accountOrigin}/`} className={inkPill}>
+              Go to your account
+            </a>
+            <a href={`${shell.site}/pro`} className={textLink}>
               See them move
             </a>
           </p>

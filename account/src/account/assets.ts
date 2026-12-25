@@ -9,10 +9,45 @@ export const THEME_JS = `(() => {
 })();
 `;
 
-/** Account pages. Copy buttons: `data-copy="<id>"` copies the text of that element. The page after a
+/** Account pages. A form's button is disabled and shows `data-busy` while the form is sent. Copy buttons: `data-copy="<id>"` copies the text of that element. The page after a
  * link was sent counts its minutes down, one slat each, and holds "Send it again" back for a while.
  * The page after a payment waits for Pro to arrive. */
-export const APP_JS = `document.addEventListener("click", async (event) => {
+export const APP_JS = `(() => {
+  let restore = null;
+  document.addEventListener("submit", (event) => {
+    // One form at a time: a second press, or the other sign-in button, does nothing.
+    if (restore) return event.preventDefault();
+    const button = event.submitter ?? event.target.querySelector("[data-busy]");
+    if (!button?.dataset.busy) return;
+    const inputs = [...event.target.querySelectorAll("input:not([type=hidden])")];
+    const others = [...document.querySelectorAll("button[data-busy]")].filter((other) => !other.disabled);
+    const status = document.querySelector("[data-busy-status]");
+    const label = button.textContent;
+    // Keeps the button from getting narrower under the pointer.
+    button.style.minWidth = button.offsetWidth + "px";
+    button.setAttribute("aria-busy", "true");
+    button.textContent = status.textContent = button.dataset.busy;
+    for (const input of inputs) input.readOnly = true;
+    for (const other of others) other.disabled = true;
+    const timer = setTimeout(() => restore?.(), 20000);
+    restore = () => {
+      clearTimeout(timer);
+      restore = null;
+      button.style.minWidth = "";
+      button.removeAttribute("aria-busy");
+      button.textContent = label;
+      status.textContent = "";
+      for (const input of inputs) input.readOnly = false;
+      for (const other of others) other.disabled = false;
+    };
+  });
+  // Back from the next page, the browser may show this one as it was left.
+  addEventListener("pageshow", (event) => {
+    if (event.persisted) restore?.();
+  });
+})();
+
+document.addEventListener("click", async (event) => {
   const button = event.target.closest("[data-copy]");
   if (!button) return;
   const source = document.getElementById(button.dataset.copy);
@@ -57,7 +92,7 @@ export const APP_JS = `document.addEventListener("click", async (event) => {
       row.setAttribute("aria-label", text.textContent + " left on this link");
       [...row.children].forEach((slat, i) => slat.toggleAttribute("data-down", i >= minutes));
     }
-    if (again) {
+    if (again && !again.hasAttribute("aria-busy")) {
       const wait = Math.ceil((ready - now) / 1000);
       again.disabled = wait > 0;
       again.textContent = wait > 0 ? "Send again in 0:" + String(wait).padStart(2, "0") : label;
@@ -92,7 +127,12 @@ export const APP_JS = `document.addEventListener("click", async (event) => {
 /** Checkout page: sets the payment script up; it opens the checkout for the transaction in the URL. */
 export const PAY_JS = `(() => {
   const root = document.getElementById("pay");
-  if (!root || !window.Paddle) return;
+  if (!root) return;
+  if (!window.Paddle) {
+    root.querySelector("[data-opening]").hidden = true;
+    root.querySelector("[data-failed]").hidden = false;
+    return;
+  }
   const account = root.dataset.account;
   if (root.dataset.environment === "sandbox") Paddle.Environment.set("sandbox");
   Paddle.Initialize({

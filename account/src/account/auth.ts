@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { magicLink } from "better-auth/plugins";
 import type { Env } from "../shared/env.ts";
-import { sendSignInEmail } from "./email.tsx";
+import { sendSignInEmail } from "./email/send.ts";
 import { LINK_SECONDS } from "./sent-link.ts";
 
 /** Local development only: without an email key, sign-in links are printed to the dev server log. */
