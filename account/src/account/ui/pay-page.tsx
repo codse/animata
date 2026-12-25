@@ -136,18 +136,17 @@ function OfferPage({ shell, accountOrigin }: { shell: Shell; accountOrigin: stri
   return (
     <Layout title="Animata Pro" shell={shell} scripts={["/slats.js"]} wide>
       <h1 className="mt-4 mb-7 max-w-[15em] text-[36px] leading-[38px] font-semibold tracking-[-0.035em] text-balance sm:text-[44px] sm:leading-[46px]">
-        Sixteen animated backgrounds, sold as source code.
+        Animata Pro is the premium React component system from animata.design.
       </h1>
       <Slats />
       <div className="mt-5 grid gap-x-12 gap-y-8 md:grid-cols-[1.15fr_1fr]">
         <section>
           <h2 className="mb-2 text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
-            Animata Pro is {proOffer.price}, once.
+            {proOffer.price}, once.
           </h2>
           <p className="mb-5 max-w-[46ch] text-muted-foreground">
-            A digital product: software (React component source code) that you install in your own
-            project with a personal token. Nothing is shipped. {proOffer.priceNote} Paddle, our
-            Merchant of Record, processes the order.
+            A digital product: you get the code, nothing is shipped. {proOffer.priceNote} Paddle,
+            our Merchant of Record, processes the order.
           </p>
           <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <a href={`${accountOrigin}/`} className={inkPill}>
