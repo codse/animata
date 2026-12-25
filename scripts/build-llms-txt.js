@@ -16,6 +16,7 @@ const CATEGORY_ORDER = [
   { slug: "list", title: "Lists" },
   { slug: "navigation", title: "Navigation" },
   { slug: "overlay", title: "Overlays" },
+  { slug: "scheduling", title: "Scheduling" },
   { slug: "loading", title: "Loading" },
   { slug: "carousel", title: "Carousels" },
   { slug: "text", title: "Text animations" },

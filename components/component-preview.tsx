@@ -41,6 +41,7 @@ const CATEGORIES = [
   "navigation",
   "overlay",
   "pricing",
+  "scheduling",
   "scroll",
   "text",
   "widget",
