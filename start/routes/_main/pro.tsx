@@ -1,7 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { LegalLinks } from "@/components/legal-page";
+import { ProProgress } from "@/components/pro/pro-progress";
+import { ProScreens } from "@/components/pro/pro-screens";
 import { ProBadge } from "@/components/pro-badge";
+import { Button } from "@/components/ui/button";
 import { legalConfig, proOffer } from "@/config/legal";
+import { proInProgress } from "@/config/pro";
 import { siteConfig } from "@/config/site";
 import { createPageMetadata } from "@/lib/metadata";
 import { metadataToHead } from "../../lib/metadata-to-head";
@@ -13,7 +17,7 @@ const head = metadataToHead(
   createPageMetadata({
     title: "Animata Pro",
     description:
-      "Pro components sit beside the free ones, with live previews for everyone. Their source installs with a Pro token, for you and your coding agent.",
+      "One payment for every Animata Pro component: animated React backgrounds with full source code, and everything added later.",
     path: "/pro",
   }),
 );
@@ -37,42 +41,78 @@ function ProPage() {
   const { items } = Route.useLoaderData();
   // The install line shows a real item: /docs/<category>/<name> becomes <category>-<name>.
   const example = items[0]?.href.split("/").slice(-2).join("-") ?? "<category>-<name>";
+  const kind = items.every((item) => item.href.startsWith("/docs/background/"))
+    ? "animated backgrounds"
+    : "animated components";
+  // A build without the Pro files has no list, so it names no number.
+  const today =
+    items.length > 0 ? `${items.length} ${kind} for React today` : "Animated components for React";
   return (
     <main id="main-content" className="pro-page">
       <header className="pro-page-header">
-        <h1>
+        <p className="pro-page-name">
           Animata <ProBadge />
+        </p>
+        <h1>
+          Buy once, get every <br />
+          Pro component we make
         </h1>
-        <p>
-          Pro components sit beside the free ones, with live previews for everyone. Their source
-          installs with a Pro token, for you and your coding agent.
+        <p className="pro-page-lead">
+          {today}, with the full source code. Add them with the shadcn CLI, or let your coding agent
+          do it.
         </p>
-        <p className="pro-page-actions">
-          <a href={`${siteConfig.accountUrl}/`}>Get Pro or sign in</a>
-        </p>
+        <div className="pro-page-buy">
+          <GetPro />
+          <p>
+            <strong>
+              {proOffer.price}, {proOffer.billing}
+            </strong>
+            {proOffer.launchNote ? <span>{proOffer.launchNote}</span> : null}
+          </p>
+        </div>
       </header>
 
-      <section id="pricing" className="pro-page-section pro-page-pricing">
-        <h2>Pricing</h2>
-        <p className="pro-page-price">
-          <strong>{proOffer.price}</strong> <span>{proOffer.billing}</span>
-        </p>
-        {proOffer.launchNote ? <p>{proOffer.launchNote}</p> : null}
-        <p>{proOffer.priceNote}</p>
-        <ul className="pro-page-includes">
+      {items.length > 0 && (
+        <section aria-labelledby="in-pro-today">
+          <h2 id="in-pro-today">In Pro today</h2>
+          <ProScreens items={items} />
+        </section>
+      )}
+
+      {proInProgress.length > 0 && (
+        <section aria-labelledby="in-progress">
+          <h2 id="in-progress">In progress</h2>
+          <p className="pro-page-note">
+            These are working prototypes, not part of Pro today. Each one joins Pro when it’s
+            finished, and a licence you buy now already covers it.
+          </p>
+          <ProProgress />
+        </section>
+      )}
+
+      <section id="pricing" className="pro-page-pricing" aria-labelledby="pricing-title">
+        <div>
+          <h2 id="pricing-title">
+            {proOffer.price}, {proOffer.billing}
+          </h2>
+          {proOffer.launchNote ? <p>{proOffer.launchNote}</p> : null}
+          <p>{proOffer.priceNote}</p>
+          <p>
+            Full refund within {legalConfig.refundDays} days, no reason needed. Orders are processed
+            by Paddle, our Merchant of Record.
+          </p>
+          <GetPro />
+          <LegalLinks className="pro-page-legal" />
+        </div>
+        <ul>
           {proOffer.includes.map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
-        <p className="pro-page-fineprint">
-          Full refund within {legalConfig.refundDays} days, no reason needed. Orders are processed
-          by Paddle, our Merchant of Record.
-        </p>
-        <LegalLinks className="pro-page-legal" />
       </section>
 
-      <section id="setup" className="pro-page-section">
-        <h2>Set up your token</h2>
+      <section id="setup" className="pro-page-setup" aria-labelledby="setup-title">
+        <h2 id="setup-title">Set up your token</h2>
         <ol>
           <li>
             Add the Pro registry to <code>components.json</code>:
@@ -92,22 +132,14 @@ function ProPage() {
           </li>
         </ol>
       </section>
-
-      {items.length > 0 && (
-        <section className="pro-page-section">
-          <h2>
-            Pro components <span className="pro-page-count">{items.length}</span>
-          </h2>
-          <ul className="pro-page-list">
-            {items.map((item) => (
-              <li key={item.href}>
-                <Link to={item.href}>{item.title}</Link>
-                <span>{item.description}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </main>
+  );
+}
+
+function GetPro() {
+  return (
+    <Button asChild size="lg">
+      <a href={`${siteConfig.accountUrl}/`}>Get Pro</a>
+    </Button>
   );
 }
