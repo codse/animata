@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { inboxOf, linkTimeLeft, readSentLink, sentLinkCookie } from "../src/account/sent-link.ts";
+import {
+  linkTimeLeft,
+  mailboxesFor,
+  readSentLink,
+  sentLinkCookie,
+} from "../src/account/sent-link.ts";
 import { slotsFrom, tokenSlots } from "../src/account/ui/slots.ts";
 
 test("a sent link survives the trip through its cookie", () => {
@@ -25,11 +30,12 @@ test("a link has ten minutes, whatever time the cookie claims", () => {
   assert.equal(linkTimeLeft(9_000_000, 1000), 600_000);
 });
 
-test("only known mail providers get an inbox button", () => {
-  assert.equal(inboxOf("a@gmail.com")?.name, "Gmail");
-  assert.equal(inboxOf("a@hotmail.com")?.name, "Outlook");
-  assert.equal(inboxOf("a@notgmail.com"), null);
-  assert.equal(inboxOf("a@gmail.com.example.com"), null);
+test("the inbox an address belongs to is offered first", () => {
+  const names = (email: string) => mailboxesFor(email).map((mailbox) => mailbox.name);
+  assert.deepEqual(names("a@gmail.com"), ["Gmail", "Outlook", "iCloud"]);
+  assert.deepEqual(names("a@Hotmail.com"), ["Outlook", "Gmail", "iCloud"]);
+  assert.deepEqual(names("a@yahoo.com"), ["Yahoo", "Gmail", "Outlook"]);
+  assert.deepEqual(names("a@yahoo.com.example.com"), ["Gmail", "Outlook", "iCloud"]);
 });
 
 test("every token takes its own slat, whatever order the list is in", () => {
