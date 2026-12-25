@@ -2229,6 +2229,12 @@ html[data-browse-query] .collection {
 .library-sidebar-nav {
   overscroll-behavior: contain;
 }
+/* On a short screen a swipe past the list's end carries on to the sidebar, so the foot is in reach. */
+@media (max-height: 520px) {
+  .library-sidebar-nav {
+    overscroll-behavior: auto;
+  }
+}
 .library-sidebar-mobile .sidebar-colophon {
   min-height: 44px;
 }
