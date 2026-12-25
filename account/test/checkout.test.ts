@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createCheckout } from "../src/account/paddle-api.ts";
-import type { Env } from "../src/shared/env.ts";
+import { type Env, mayBuy } from "../src/shared/env.ts";
 
 const env = {
   PADDLE_ENV: "sandbox",
@@ -32,6 +32,18 @@ test("checkout carries the user id, reuses the customer and returns our checkout
   assert.deepEqual(tx.custom_data, { user_id: "u1" });
   assert.equal(tx.customer_id, "ctm_9");
   assert.deepEqual(tx.items, [{ price_id: "pri_1", quantity: 1 }]);
+});
+
+test("in sandbox only listed testers may buy; live payments are open to everyone", () => {
+  const sandbox = { PADDLE_ENV: "sandbox", SANDBOX_BUYERS: " Tester@Example.com, b@c.co" } as const;
+  const as = (email: string, emailVerified = true) => ({ email, emailVerified });
+  assert.equal(mayBuy(sandbox, as("tester@example.com")), true);
+  assert.equal(mayBuy(sandbox, as("b@c.co")), true);
+  assert.equal(mayBuy(sandbox, as("someone@else.co")), false);
+  assert.equal(mayBuy(sandbox, as("tester@example.com", false)), false);
+  assert.equal(mayBuy({ PADDLE_ENV: "sandbox" }, as("tester@example.com")), false);
+  assert.equal(mayBuy({ PADDLE_ENV: "sandbox", SANDBOX_BUYERS: "" }, as("")), false);
+  assert.equal(mayBuy({ PADDLE_ENV: "production" }, as("someone@else.co", false)), true);
 });
 
 test("checkout refuses to send the browser anywhere but the checkout page", async () => {

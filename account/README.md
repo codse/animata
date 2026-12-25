@@ -53,9 +53,21 @@ pnpm test                               # unit tests
 2. `wrangler r2 bucket create animata-pro-registry`.
 3. Secrets: `wrangler secret put` BETTER_AUTH_SECRET, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET,
    PLUNK_SECRET_KEY, PADDLE_API_KEY and PADDLE_WEBHOOK_SECRET. Then set the plain variables
-   PADDLE_PRICE_ID and PADDLE_CLIENT_TOKEN in the dashboard.
+   PADDLE_PRICE_ID and PADDLE_CLIENT_TOKEN in the dashboard. While PADDLE_ENV is sandbox, only
+   the emails in SANDBOX_BUYERS can buy or be granted Pro; set it to the testers' emails. The
+   account must have verified that email, by email link or on GitHub.
 4. In the payment dashboard, set the default payment link to `https://pay.animata.design/` and the
    notification URL to `https://account.animata.design/api/paddle`.
 5. In the GitHub OAuth app, set the callback URL to
    `https://account.animata.design/api/auth/callback/github`.
 6. Run `pnpm deploy`.
+
+## Switching to live payments
+
+1. Set PADDLE_ENV to `production` in `wrangler.jsonc`. A value set only in the dashboard is
+   replaced by the one in the file on the next deploy.
+2. Replace PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET, PADDLE_PRICE_ID and PADDLE_CLIENT_TOKEN with
+   the live ones.
+3. Run `pnpm deploy` and check that checkout works, with an account that has no test licence.
+4. Remove the licences that test payments created. They keep granting Pro otherwise, and their
+   customer ids don't exist in the live payment account.

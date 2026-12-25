@@ -16,7 +16,7 @@
     {
       "binding": "DB",
       "database_name": "animata-account",
-      "database_id": "REPLACE_WITH_D1_ID",
+      "database_id": "df57765f-d937-462c-9adf-1f55b9bf5214",
       "migrations_dir": "migrations"
     }
   ],

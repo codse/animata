@@ -59,10 +59,28 @@ function Layout({
           ) : null}
         </header>
         <main className="mx-auto w-full max-w-[760px] px-4 pt-10 pb-16">{children}</main>
+        <footer className="mx-auto flex w-full max-w-[760px] gap-4 px-4 pb-10 text-[13px]">
+          {LEGAL.map(([label, path]) => (
+            <a
+              key={path}
+              href={`${shell.site}${path}`}
+              className="text-muted-foreground no-underline hover:text-foreground"
+            >
+              {label}
+            </a>
+          ))}
+        </footer>
       </body>
     </html>
   );
 }
+
+/** The site's policies, linked from every page here, checkout included. */
+const LEGAL = [
+  ["Terms", "/terms"],
+  ["Privacy", "/privacy"],
+  ["Refunds", "/refunds"],
+] as const;
 
 function Title({ children }: { children: ReactNode }) {
   return <h1 className="mb-3 text-[24px] leading-8 font-medium tracking-[-0.01em]">{children}</h1>;

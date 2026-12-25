@@ -6,7 +6,7 @@
 
 import URBANIST from "@fontsource/urbanist/files/urbanist-latin-600-normal.woff2";
 import type { ReactElement } from "react";
-import { type Env, intVar } from "../shared/env.ts";
+import { type Env, intVar, mayBuy } from "../shared/env.ts";
 import { hasAccess, type LicenceRow } from "../shared/licence.ts";
 import { withinHourlyLimit } from "../shared/rate.ts";
 import { isItemName, readItem } from "../shared/registry.ts";
@@ -273,7 +273,7 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
         pro: hasAccess(licence),
         status: licence?.status ?? null,
         periodEndsAt: licence?.period_ends_at ?? null,
-        canBuy: paymentsConfigured(env) && !hasAccess(licence),
+        canBuy: paymentsConfigured(env) && mayBuy(env, user) && !hasAccess(licence),
         canManageBilling: paymentsConfigured(env) && !!licence?.customer_id,
         tokens: hasAccess(licence) ? await listTokens(env.DB, user.id) : [],
         maxTokens,
@@ -291,7 +291,9 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
   }
 
   if (pathname === "/checkout" && method === "POST") {
-    if (!paymentsConfigured(env) || hasAccess(licence)) return redirect("/");
+    if (!paymentsConfigured(env) || !mayBuy(env, user) || hasAccess(licence)) {
+      return redirect("/");
+    }
     try {
       return redirect(await createCheckout(env, user, licence?.customer_id ?? null));
     } catch (error) {

@@ -12,13 +12,18 @@ export async function sendSignInEmail(env: Env, email: string, url: string): Pro
       <p>If you did not ask to sign in, you can ignore this email.</p>
     </>,
   );
-  const response = await fetch("https://api.useplunk.com/v1/send", {
+  const response = await fetch("https://next-api.useplunk.com/v1/send", {
     method: "POST",
     headers: {
       authorization: `Bearer ${env.PLUNK_SECRET_KEY}`,
       "content-type": "application/json",
     },
-    body: JSON.stringify({ to: email, subject: "Your Animata sign-in link", body }),
+    body: JSON.stringify({
+      to: email,
+      from: { name: "Animata", email: "hello@animata.design" },
+      subject: "Your Animata sign-in link",
+      body,
+    }),
   });
   if (!response.ok) throw new Error(`sign-in email failed with ${response.status}`);
 }

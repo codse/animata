@@ -1,8 +1,9 @@
 /** The payment provider's webhook: verified, applied once, and in order. */
-import type { Env } from "../shared/env.ts";
+import { type Env, mayBuy } from "../shared/env.ts";
 import {
   applyChange,
   eventInstant,
+  hasAccess,
   type LicenceRow,
   licenceChange,
   licenceSource,
@@ -59,7 +60,7 @@ export async function handlePaymentWebhook(
   const mark = env.DB.prepare(
     "insert into payment_event (event_id, type, received_at) values (?1, ?2, ?3)",
   ).bind(event.event_id, event.event_type, now.toISOString());
-  const effect = await planEvent(env.DB, event, occurredAt, now);
+  const effect = await planEvent(env, event, occurredAt, now);
   try {
     await env.DB.batch([mark, ...effect]);
   } catch (error) {
@@ -86,11 +87,12 @@ const UPSERT = `insert into licence (source, user_id, status, customer_id, subsc
 
 /** The statements that apply an event; empty when it changes nothing. */
 async function planEvent(
-  db: D1Database,
+  env: Env,
   event: PaymentEvent,
   occurredAt: string,
   now: Date,
 ): Promise<D1PreparedStatement[]> {
+  const db = env.DB;
   const change = licenceChange(event);
   if (!change) return [];
 
@@ -122,8 +124,19 @@ async function planEvent(
     (await findLicence(db, "select * from licence where customer_id = ?1", change.customerId))
       ?.user_id;
   if (!userId) return []; // An event for nobody this app knows, such as a purchase made elsewhere.
-  const user = await db.prepare(`select id from "user" where id = ?1`).bind(userId).first();
+  const user = await db
+    .prepare(`select email, emailVerified from "user" where id = ?1`)
+    .bind(userId)
+    .first<{ email: string; emailVerified: number }>();
   if (!user) return [];
+  // In sandbox, a test payment only grants access to the listed testers, whoever started it.
+  // Every other change still applies, so removing a tester from the list can't keep them in or
+  // leave their licence's status stale.
+  if (hasAccess(change) && !hasAccess(current) && !mayBuy(env, user)) {
+    // The event still counts as applied, so leave a trace of why this payment granted nothing.
+    console.warn(`payment event ${event.event_id} ignored: not a sandbox buyer`);
+    return [];
+  }
   const next = applyChange(current, change, userId, occurredAt);
   if (!next) return [reconcile];
   return [

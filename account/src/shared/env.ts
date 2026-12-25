@@ -22,7 +22,30 @@ export type Env = {
   PADDLE_PRICE_ID?: string;
   /** Client-side token for the checkout page; public by design. */
   PADDLE_CLIENT_TOKEN?: string;
+  /**
+   * Emails, comma-separated, that may buy while PADDLE_ENV is sandbox. Sandbox payments use test
+   * cards, so without this list anyone could unlock Pro on a live site that is still testing.
+   */
+  SANDBOX_BUYERS?: string;
 };
+
+/**
+ * Whether this account may buy and be granted Pro. Always true with live payments; in sandbox,
+ * only for the emails in SANDBOX_BUYERS (none when it is empty), and only once the account has
+ * proved it owns the address: GitHub sign-in also accepts addresses GitHub hasn't verified.
+ * `emailVerified` is a boolean from the session and 0 or 1 from the database.
+ */
+export function mayBuy(
+  env: Pick<Env, "PADDLE_ENV" | "SANDBOX_BUYERS">,
+  user: { email: string; emailVerified: boolean | number },
+): boolean {
+  if (env.PADDLE_ENV === "production") return true;
+  if (!user.emailVerified) return false;
+  const wanted = user.email.trim().toLowerCase();
+  return (env.SANDBOX_BUYERS ?? "")
+    .split(",")
+    .some((entry) => entry.trim().toLowerCase() === wanted && wanted !== "");
+}
 
 export const intVar = (value: string | undefined, fallback: number): number => {
   const n = Number.parseInt(value ?? "", 10);

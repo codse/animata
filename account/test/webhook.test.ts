@@ -1,0 +1,120 @@
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import { test } from "node:test";
+import { handlePaymentWebhook } from "../src/account/webhook.ts";
+import type { Env } from "../src/shared/env.ts";
+import { signWebhook } from "../src/shared/paddle.ts";
+
+const SECRET = "test-secret";
+const MIGRATIONS = new URL("../migrations/", import.meta.url);
+
+/** The part of D1 the webhook uses, on an in-memory SQLite database with the real migrations. */
+function fakeD1(sqlite: DatabaseSync) {
+  const prepare = (sql: string, args: (string | null)[] = []) => ({
+    bind: (...values: (string | null)[]) => prepare(sql, values),
+    first: async () => sqlite.prepare(sql).get(...args) ?? null,
+    run: () => sqlite.prepare(sql).run(...args),
+  });
+  return {
+    prepare,
+    batch: async (statements: { run: () => unknown }[]) => {
+      sqlite.exec("begin");
+      try {
+        for (const statement of statements) statement.run();
+        sqlite.exec("commit");
+      } catch (error) {
+        sqlite.exec("rollback");
+        throw error;
+      }
+    },
+  };
+}
+
+function setUp(user: { email: string; emailVerified: boolean }, vars: Partial<Env> = {}) {
+  const sqlite = new DatabaseSync(":memory:");
+  for (const file of readdirSync(MIGRATIONS).sort())
+    sqlite.exec(readFileSync(new URL(file, MIGRATIONS), "utf8"));
+  sqlite
+    .prepare(`insert into "user" values ('u1', 'Test', ?, ?, null, '2026-12-01', '2026-12-01')`)
+    .run(user.email, user.emailVerified ? 1 : 0);
+  const env = {
+    DB: fakeD1(sqlite),
+    PADDLE_ENV: "sandbox",
+    PADDLE_WEBHOOK_SECRET: SECRET,
+    SANDBOX_BUYERS: "tester@example.com",
+    ...vars,
+  } as unknown as Env;
+
+  let sent = 0;
+  const send = async (event_type: string, data: Record<string, unknown>) => {
+    sent += 1;
+    const body = JSON.stringify({
+      event_id: `evt_${sent}`,
+      event_type,
+      occurred_at: `2026-12-20T10:00:0${sent}Z`,
+      data,
+    });
+    const signature = await signWebhook(body, SECRET, Math.floor(Date.now() / 1000));
+    const response = await handlePaymentWebhook(
+      new Request("https://account.test/api/paddle", {
+        method: "POST",
+        body,
+        headers: { "paddle-signature": signature },
+      }),
+      env,
+    );
+    assert.equal(response.status, 200);
+  };
+  return {
+    env,
+    buy: () => send("transaction.completed", { id: "txn_1", custom_data: { user_id: "u1" } }),
+    subscription: (status: string) =>
+      send(`subscription.${status}`, { id: "sub_1", status, custom_data: { user_id: "u1" } }),
+    status: () =>
+      (sqlite.prepare("select status from licence").get() as { status: string } | undefined)
+        ?.status ?? null,
+  };
+}
+
+test("a test payment grants Pro to a listed tester only", async (t) => {
+  const warn = t.mock.method(console, "warn", () => {});
+  const tester = setUp({ email: "tester@example.com", emailVerified: true });
+  await tester.buy();
+  assert.equal(tester.status(), "active");
+  assert.equal(warn.mock.callCount(), 0);
+
+  const stranger = setUp({ email: "someone@else.co", emailVerified: true });
+  await stranger.buy();
+  assert.equal(stranger.status(), null);
+  assert.equal(warn.mock.callCount(), 1);
+});
+
+test("a listed email that was never verified gets nothing", async (t) => {
+  t.mock.method(console, "warn", () => {});
+  const account = setUp({ email: "tester@example.com", emailVerified: false });
+  await account.buy();
+  assert.equal(account.status(), null);
+});
+
+test("a live payment grants Pro to anyone", async () => {
+  const account = setUp(
+    { email: "someone@else.co", emailVerified: false },
+    { PADDLE_ENV: "production", SANDBOX_BUYERS: undefined },
+  );
+  await account.buy();
+  assert.equal(account.status(), "active");
+});
+
+test("a tester taken off the list keeps getting updates but can't regain access", async (t) => {
+  t.mock.method(console, "warn", () => {});
+  const account = setUp({ email: "tester@example.com", emailVerified: true });
+  await account.subscription("active");
+  account.env.SANDBOX_BUYERS = "";
+  await account.subscription("past_due");
+  assert.equal(account.status(), "past_due");
+  await account.subscription("canceled");
+  assert.equal(account.status(), "canceled");
+  await account.subscription("active");
+  assert.equal(account.status(), "canceled");
+});
