@@ -6,7 +6,7 @@
 
 import URBANIST from "@fontsource/urbanist/files/urbanist-latin-600-normal.woff2";
 import type { ReactElement } from "react";
-import { type Env, intVar, mayBuy } from "../shared/env.ts";
+import { type Env, intVar, mayStartCheckout } from "../shared/env.ts";
 import { hasAccess, type LicenceRow } from "../shared/licence.ts";
 import { withinHourlyLimit } from "../shared/rate.ts";
 import { isItemName, readItem } from "../shared/registry.ts";
@@ -273,7 +273,8 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
         pro: hasAccess(licence),
         status: licence?.status ?? null,
         periodEndsAt: licence?.period_ends_at ?? null,
-        canBuy: paymentsConfigured(env) && mayBuy(env, user) && !hasAccess(licence),
+        canBuy: paymentsConfigured(env) && mayStartCheckout(env, user) && !hasAccess(licence),
+        needsVerifiedEmail: !user.emailVerified,
         canManageBilling: paymentsConfigured(env) && !!licence?.customer_id,
         tokens: hasAccess(licence) ? await listTokens(env.DB, user.id) : [],
         maxTokens,
@@ -291,7 +292,7 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
   }
 
   if (pathname === "/checkout" && method === "POST") {
-    if (!paymentsConfigured(env) || !mayBuy(env, user) || hasAccess(licence)) {
+    if (!paymentsConfigured(env) || !mayStartCheckout(env, user) || hasAccess(licence)) {
       return redirect("/");
     }
     try {
@@ -396,7 +397,7 @@ async function sourceForSite(
 }
 
 function routePay(request: Request, env: Env): Response {
-  const { pathname } = new URL(request.url);
+  const { pathname, searchParams } = new URL(request.url);
   const file = staticFile(pathname, { "/pay.js": PAY_JS });
   if (file) return file;
   if (pathname !== "/" || request.method !== "GET" || !env.PADDLE_CLIENT_TOKEN)
@@ -407,6 +408,8 @@ function routePay(request: Request, env: Env): Response {
       clientToken={env.PADDLE_CLIENT_TOKEN}
       environment={env.PADDLE_ENV === "production" ? "production" : "sandbox"}
       accountOrigin={env.ACCOUNT_ORIGIN}
+      // The payment provider adds the transaction to the link it sends buyers to.
+      paying={searchParams.has("_ptxn")}
     />,
   );
 }

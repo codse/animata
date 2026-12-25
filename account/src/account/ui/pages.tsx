@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { BrandLockup } from "@/components/brand-lockup";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { legalConfig } from "@/config/legal";
+import { legalConfig, proOffer } from "@/config/legal";
 import { cn } from "@/lib/utils";
 import { formatDate, relative } from "./format.ts";
 
@@ -181,6 +181,8 @@ export type AccountView = {
   status: string | null;
   periodEndsAt: string | null;
   canBuy: boolean;
+  /** Signed in with an address the account hasn't confirmed, which can't buy. */
+  needsVerifiedEmail: boolean;
   canManageBilling: boolean;
   tokens: {
     id: string;
@@ -225,6 +227,10 @@ function LicenceSection({ view }: { view: AccountView }) {
         <form method="post" action="/checkout">
           <Button>Get Animata Pro</Button>
         </form>
+      ) : view.needsVerifiedEmail ? (
+        <Muted>
+          To buy Pro, sign out and sign in with an email link, which confirms your address.
+        </Muted>
       ) : (
         <Muted>Checkout is not open yet.</Muted>
       )}
@@ -453,18 +459,24 @@ export function MessagePage({
   );
 }
 
-/** The checkout page on the pay host: the payment script opens the checkout for the transaction in the URL. */
+/**
+ * The checkout page on the pay host. With a transaction in the URL, the payment script opens its
+ * checkout. Without one, the page says what Animata Pro is and what it costs.
+ */
 export function PayPage({
   shell,
   clientToken,
   environment,
   accountOrigin,
+  paying,
 }: {
   shell: Shell;
   clientToken: string;
   environment: string;
   accountOrigin: string;
+  paying: boolean;
 }) {
+  if (!paying) return <OfferPage shell={shell} accountOrigin={accountOrigin} />;
   return (
     <Layout
       title="Checkout"
@@ -489,6 +501,45 @@ export function PayPage({
           </a>
         </Narrow>
       </div>
+    </Layout>
+  );
+}
+
+function OfferPage({ shell, accountOrigin }: { shell: Shell; accountOrigin: string }) {
+  return (
+    <Layout title="Animata Pro" shell={shell} scripts={[]}>
+      <section className="max-w-[560px]">
+        <Title>Animata Pro</Title>
+        <p className="mb-3">
+          Animated React components, sold as source code. Animata Pro is a digital product: you
+          install the code into your own project with a personal token, and nothing is shipped.
+        </p>
+        <Subtitle>Price</Subtitle>
+        <p className="mb-1">
+          <strong className="text-[20px] leading-7 font-medium">{proOffer.price}</strong> USD,{" "}
+          {proOffer.billing}
+        </p>
+        <Muted>{proOffer.priceNote}</Muted>
+        <Subtitle>What you get</Subtitle>
+        <ul className="mb-3 list-disc space-y-1 pl-5">
+          {proOffer.includes.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <Subtitle>Payment and refunds</Subtitle>
+        <p className="mb-6">
+          Orders are processed by Paddle, our Merchant of Record. Full refund within{" "}
+          {legalConfig.refundDays} days, no reason needed.
+        </p>
+        <p className="flex flex-wrap gap-x-5 gap-y-2">
+          <a href={`${shell.site}/pro`} className={linkClass}>
+            See the Pro components
+          </a>
+          <a href={`${accountOrigin}/`} className={linkClass}>
+            Go to your account
+          </a>
+        </p>
+      </section>
     </Layout>
   );
 }
