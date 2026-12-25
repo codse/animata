@@ -3,6 +3,7 @@
 @import "../../../../styles/app-ui.css";
 @import "../../../../styles/theme.css";
 @import "../../../../animata/text/roll-text.css";
+@import "./slats/slats.css";
 
 @source "./";
 @source "../../../../components/ui/button.tsx";

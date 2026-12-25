@@ -1,0 +1,70 @@
+/* A row of slats with one open. Every slat holds its picture at full size and is only moved and
+   clipped, so opening one never lays the page out again. */
+.slats {
+  /* The hidden parts of the pictures reach past the row. */
+  --count: 16;
+  --gap: 4px;
+  --radius: 4px;
+  --row: 100cqi;
+  --open: 475px;
+  --closed: calc((var(--row) - var(--open) - var(--gap) * (var(--count) - 1)) / (var(--count) - 1));
+  height: 380px;
+  overflow: clip;
+}
+[data-slats] {
+  container-type: inline-size;
+}
+.slat {
+  --after: 0;
+  --width: var(--closed);
+  /* Where the closed slat's window starts in the picture, kept inside its edges. */
+  --crop: clamp(0px, var(--open) * var(--focus) - var(--closed) / 2, var(--open) - var(--closed));
+  width: var(--open);
+  transform: translateX(
+    calc(
+      var(--index) *
+      (var(--closed) + var(--gap)) +
+      var(--after) *
+      (var(--open) - var(--closed)) -
+      var(--crop)
+    )
+  );
+  clip-path: inset(
+    0 calc(var(--open) - var(--crop) - var(--width)) 0 var(--crop) round var(--radius)
+  );
+  transition:
+    transform 500ms var(--ease-out),
+    clip-path 500ms var(--ease-out);
+}
+.slat:has(:checked) {
+  --width: var(--open);
+  --crop: 0px;
+}
+.slat:has(:checked) ~ .slat {
+  --after: 1;
+}
+/* The focus ring goes around the row: a clipped slat would cut it off. */
+.slats:has(:focus-visible) {
+  border-radius: var(--radius);
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 3px;
+}
+@container (width < 1000px) {
+  .slats {
+    --open: 46cqi;
+    height: 37cqi;
+  }
+}
+@container (width < 600px) {
+  .slats {
+    --gap: 3px;
+    --radius: 3px;
+    --open: 150px;
+    height: 240px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slat {
+    transition: none;
+  }
+}

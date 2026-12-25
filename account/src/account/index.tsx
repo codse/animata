@@ -11,7 +11,7 @@ import { hasAccess, type LicenceRow } from "../shared/licence.ts";
 import { withinHourlyLimit } from "../shared/rate.ts";
 import { isItemName, readItem } from "../shared/registry.ts";
 import { sha256Hex } from "../shared/token.ts";
-import { APP_JS, PAY_JS, THEME_JS } from "./assets.ts";
+import { APP_JS, PAY_JS, SLATS_JS, THEME_JS } from "./assets.ts";
 import { type Auth, createAuth, emailSignIn, githubSignIn } from "./auth.ts";
 import { billingPortalUrl, createCheckout, paymentsConfigured } from "./paddle-api.ts";
 import { cleanTokenName, createToken, EXPIRY_DAYS, listTokens, revokeToken } from "./tokens.ts";
@@ -26,6 +26,7 @@ import {
   TokenCreatedPage,
 } from "./ui/pages.tsx";
 import { renderPage } from "./ui/render.ts";
+import { SLAT_IMAGES } from "./ui/slats/images.ts";
 import { handlePaymentWebhook } from "./webhook.ts";
 
 const HINT_COOKIE = "animata_signed_in";
@@ -398,8 +399,13 @@ async function sourceForSite(
 
 function routePay(request: Request, env: Env): Response {
   const { pathname, searchParams } = new URL(request.url);
-  const file = staticFile(pathname, { "/pay.js": PAY_JS });
+  const file = staticFile(pathname, { "/pay.js": PAY_JS, "/slats.js": SLATS_JS });
   if (file) return file;
+  const still = SLAT_IMAGES[pathname];
+  if (still)
+    return new Response(still, {
+      headers: { "content-type": "image/webp", "cache-control": "public, max-age=31536000" },
+    });
   if (pathname !== "/" || request.method !== "GET" || !env.PADDLE_CLIENT_TOKEN)
     return new Response("Not found", { status: 404 });
   return html(
