@@ -325,16 +325,14 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
   border-radius: 6px;
 }
 /* Resources and the colophon stay pinned under the scrolling nav, past a hairline. */
-/* On a short screen, such as a phone on its side, the whole sidebar scrolls, so its foot and the
-   legal links under it stay reachable. */
+/* On a short screen, such as a phone on its side, the list keeps a usable height and scrolls on
+   its own, and the sidebar scrolls too, so its foot and the legal links stay reachable. */
 @media (max-height: 520px) {
   .library-sidebar {
     overflow-y: auto;
   }
   .library-sidebar-nav {
-    flex: none;
-    overflow: visible;
-    mask-image: none;
+    min-height: 120px;
   }
 }
 .library-sidebar-bottom {
