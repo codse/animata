@@ -135,6 +135,14 @@ export const RESOURCES: Resource[] = [
     ogImage: "https://www.deck.gallery/og_image.webp",
   },
   {
+    id: "design-details",
+    title: "Design Details",
+    description: "Real sites captured in full, with the fonts and colors measured from each page.",
+    href: "https://designdetails.io/",
+    domain: "designdetails.io",
+    ogImage: "https://designdetails.io/brand/og-sticker.png",
+  },
+  {
     id: "principles",
     title: "Design Principles",
     description: "Design principles from real teams.",
