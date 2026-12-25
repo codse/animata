@@ -27,7 +27,7 @@
     "PAY_ORIGIN": "https://pay.animata.design",
     "SITE_ORIGIN": "https://animata.design",
     "HINT_COOKIE_DOMAIN": ".animata.design",
-    "PADDLE_ENV": "sandbox",
+    "PADDLE_ENV": "production",
     "MAX_TOKENS": "10",
     "TOKEN_HOURLY_LIMIT": "300"
   },
