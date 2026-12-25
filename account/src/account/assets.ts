@@ -42,3 +42,39 @@ export const PAY_JS = `(() => {
   });
 })();
 `;
+
+/** Offer page: opens the slat under the pointer. A finger can slide along the row, since closed slats
+ * are too thin to tap on a phone. Without this script the slats still open by tap and arrow key. */
+export const SLATS_JS = `(() => {
+  const root = document.querySelector("[data-slats]");
+  if (!root) return;
+  const row = root.querySelector("fieldset");
+  const inputs = [...row.querySelectorAll("input")];
+  const [name, text] = root.querySelector("[data-slat-caption]").children;
+  const caption = (input) => {
+    name.textContent = input.getAttribute("aria-label").split(":")[0];
+    text.textContent = input.dataset.caption;
+  };
+  const open = (input) => {
+    if (!input || input.checked) return;
+    input.checked = true;
+    caption(input);
+  };
+  row.addEventListener("change", (event) => caption(event.target));
+  row.addEventListener("pointerover", (event) => {
+    if (event.pointerType === "mouse") open(event.target.closest("label")?.control);
+  });
+  let startX = null;
+  row.addEventListener("pointerdown", (event) => {
+    startX = event.pointerType === "mouse" ? null : event.clientX;
+  });
+  row.addEventListener("pointermove", (event) => {
+    if (startX === null || Math.abs(event.clientX - startX) < 6) return;
+    const { left, width } = row.getBoundingClientRect();
+    const at = Math.floor(((event.clientX - left) / width) * inputs.length);
+    open(inputs[Math.max(0, Math.min(inputs.length - 1, at))]);
+  });
+  for (const end of ["pointerup", "pointercancel"]) addEventListener(end, () => (startX = null));
+  caption(inputs.find((input) => input.checked));
+})();
+`;

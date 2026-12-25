@@ -3,9 +3,10 @@ import type { ReactNode } from "react";
 import { BrandLockup } from "@/components/brand-lockup";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { legalConfig } from "@/config/legal";
+import { legalConfig, proOffer } from "@/config/legal";
 import { cn } from "@/lib/utils";
 import { formatDate, relative } from "./format.ts";
+import { Slats } from "./slats/slats.tsx";
 
 /** Where the page sits: the docs site to link home to, the account host when the page is elsewhere,
  * and who is signed in. */
@@ -18,13 +19,17 @@ function Layout({
   title,
   shell,
   scripts = ["/app.js"],
+  wide = false,
   children,
 }: {
   title: string;
   shell: Shell;
   scripts?: string[];
+  /** For a page with a full-width picture: a 1104px column in place of 760px. */
+  wide?: boolean;
   children: ReactNode;
 }) {
+  const column = cn("mx-auto w-full px-4", wide ? "max-w-[1136px]" : "max-w-[760px]");
   return (
     <html lang="en">
       <head>
@@ -59,8 +64,8 @@ function Layout({
             </form>
           ) : null}
         </header>
-        <main className="mx-auto w-full max-w-[760px] px-4 pt-10 pb-16">{children}</main>
-        <footer className="mx-auto flex w-full max-w-[760px] gap-4 px-4 pb-10 text-[13px]">
+        <main className={cn(column, "pt-10 pb-16")}>{children}</main>
+        <footer className={cn(column, "flex gap-4 pb-10 text-[13px]")}>
           {LEGAL.map(([label, path]) => (
             <a
               key={path}
@@ -181,6 +186,8 @@ export type AccountView = {
   status: string | null;
   periodEndsAt: string | null;
   canBuy: boolean;
+  /** Signed in with an address the account hasn't confirmed, which can't buy. */
+  needsVerifiedEmail: boolean;
   canManageBilling: boolean;
   tokens: {
     id: string;
@@ -225,6 +232,10 @@ function LicenceSection({ view }: { view: AccountView }) {
         <form method="post" action="/checkout">
           <Button>Get Animata Pro</Button>
         </form>
+      ) : view.needsVerifiedEmail ? (
+        <Muted>
+          To buy Pro, sign out and sign in with an email link, which confirms your address.
+        </Muted>
       ) : (
         <Muted>Checkout is not open yet.</Muted>
       )}
@@ -453,18 +464,24 @@ export function MessagePage({
   );
 }
 
-/** The checkout page on the pay host: the payment script opens the checkout for the transaction in the URL. */
+/**
+ * The checkout page on the pay host. With a transaction in the URL, the payment script opens its
+ * checkout. Without one, the page says what Animata Pro is and what it costs.
+ */
 export function PayPage({
   shell,
   clientToken,
   environment,
   accountOrigin,
+  paying,
 }: {
   shell: Shell;
   clientToken: string;
   environment: string;
   accountOrigin: string;
+  paying: boolean;
 }) {
+  if (!paying) return <OfferPage shell={shell} accountOrigin={accountOrigin} />;
   return (
     <Layout
       title="Checkout"
@@ -488,6 +505,46 @@ export function PayPage({
             Back to your account
           </a>
         </Narrow>
+      </div>
+    </Layout>
+  );
+}
+
+function OfferPage({ shell, accountOrigin }: { shell: Shell; accountOrigin: string }) {
+  return (
+    <Layout title="Animata Pro" shell={shell} scripts={["/slats.js"]} wide>
+      <h1 className="mt-4 mb-7 max-w-[15em] text-[32px] leading-9 font-semibold tracking-[-0.03em] text-balance sm:text-[44px] sm:leading-12">
+        Sixteen animated backgrounds, sold as source code.
+      </h1>
+      <Slats />
+      <div className="mt-5 grid gap-x-12 gap-y-8 text-[15px] leading-[22px] md:grid-cols-[1.15fr_1fr]">
+        <section>
+          <h2 className="mb-2 text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
+            Animata Pro is {proOffer.price}, once.
+          </h2>
+          <p className="mb-5 max-w-[46ch] text-muted-foreground">
+            A digital product: you install the code in your own project with a personal token, and
+            nothing is shipped. {proOffer.priceNote} Paddle, our Merchant of Record, processes the
+            order.
+          </p>
+          <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Button asChild className="h-11 px-5 text-[15px]">
+              <a href={`${accountOrigin}/`}>Go to your account</a>
+            </Button>
+            <a
+              href={`${shell.site}/pro`}
+              className="py-3 text-foreground underline decoration-1 underline-offset-[3px] hover:text-muted-foreground"
+            >
+              See them move
+            </a>
+          </p>
+        </section>
+        <ul className="space-y-2">
+          {proOffer.includes.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+          <li>Full refund within {legalConfig.refundDays} days, no reason needed</li>
+        </ul>
       </div>
     </Layout>
   );

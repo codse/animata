@@ -47,6 +47,16 @@ export function mayBuy(
     .some((entry) => entry.trim().toLowerCase() === wanted && wanted !== "");
 }
 
+/**
+ * Whether this account may start a checkout. It must have proved it owns its address, because the
+ * checkout reuses the payment customer with that email, and the billing page then shows that
+ * customer's invoices. A payment that was already made is granted by `mayBuy` alone.
+ */
+export const mayStartCheckout = (
+  env: Pick<Env, "PADDLE_ENV" | "SANDBOX_BUYERS">,
+  user: { email: string; emailVerified: boolean | number },
+): boolean => !!user.emailVerified && mayBuy(env, user);
+
 export const intVar = (value: string | undefined, fallback: number): number => {
   const n = Number.parseInt(value ?? "", 10);
   return Number.isFinite(n) && n > 0 ? n : fallback;

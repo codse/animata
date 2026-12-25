@@ -6,12 +6,12 @@
 
 import URBANIST from "@fontsource/urbanist/files/urbanist-latin-600-normal.woff2";
 import type { ReactElement } from "react";
-import { type Env, intVar, mayBuy } from "../shared/env.ts";
+import { type Env, intVar, mayStartCheckout } from "../shared/env.ts";
 import { hasAccess, type LicenceRow } from "../shared/licence.ts";
 import { withinHourlyLimit } from "../shared/rate.ts";
 import { isItemName, readItem } from "../shared/registry.ts";
 import { sha256Hex } from "../shared/token.ts";
-import { APP_JS, PAY_JS, THEME_JS } from "./assets.ts";
+import { APP_JS, PAY_JS, SLATS_JS, THEME_JS } from "./assets.ts";
 import { type Auth, createAuth, emailSignIn, githubSignIn } from "./auth.ts";
 import { billingPortalUrl, createCheckout, paymentsConfigured } from "./paddle-api.ts";
 import { cleanTokenName, createToken, EXPIRY_DAYS, listTokens, revokeToken } from "./tokens.ts";
@@ -26,6 +26,7 @@ import {
   TokenCreatedPage,
 } from "./ui/pages.tsx";
 import { renderPage } from "./ui/render.ts";
+import { SLAT_IMAGES } from "./ui/slats/images.ts";
 import { handlePaymentWebhook } from "./webhook.ts";
 
 const HINT_COOKIE = "animata_signed_in";
@@ -273,7 +274,8 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
         pro: hasAccess(licence),
         status: licence?.status ?? null,
         periodEndsAt: licence?.period_ends_at ?? null,
-        canBuy: paymentsConfigured(env) && mayBuy(env, user) && !hasAccess(licence),
+        canBuy: paymentsConfigured(env) && mayStartCheckout(env, user) && !hasAccess(licence),
+        needsVerifiedEmail: !user.emailVerified,
         canManageBilling: paymentsConfigured(env) && !!licence?.customer_id,
         tokens: hasAccess(licence) ? await listTokens(env.DB, user.id) : [],
         maxTokens,
@@ -291,7 +293,7 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
   }
 
   if (pathname === "/checkout" && method === "POST") {
-    if (!paymentsConfigured(env) || !mayBuy(env, user) || hasAccess(licence)) {
+    if (!paymentsConfigured(env) || !mayStartCheckout(env, user) || hasAccess(licence)) {
       return redirect("/");
     }
     try {
@@ -396,9 +398,14 @@ async function sourceForSite(
 }
 
 function routePay(request: Request, env: Env): Response {
-  const { pathname } = new URL(request.url);
-  const file = staticFile(pathname, { "/pay.js": PAY_JS });
+  const { pathname, searchParams } = new URL(request.url);
+  const file = staticFile(pathname, { "/pay.js": PAY_JS, "/slats.js": SLATS_JS });
   if (file) return file;
+  const still = SLAT_IMAGES[pathname];
+  if (still)
+    return new Response(still, {
+      headers: { "content-type": "image/webp", "cache-control": "public, max-age=31536000" },
+    });
   if (pathname !== "/" || request.method !== "GET" || !env.PADDLE_CLIENT_TOKEN)
     return new Response("Not found", { status: 404 });
   return html(
@@ -407,6 +414,8 @@ function routePay(request: Request, env: Env): Response {
       clientToken={env.PADDLE_CLIENT_TOKEN}
       environment={env.PADDLE_ENV === "production" ? "production" : "sandbox"}
       accountOrigin={env.ACCOUNT_ORIGIN}
+      // The payment provider adds the transaction to the link it sends buyers to.
+      paying={searchParams.has("_ptxn")}
     />,
   );
 }

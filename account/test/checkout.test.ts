@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createCheckout } from "../src/account/paddle-api.ts";
-import { type Env, mayBuy } from "../src/shared/env.ts";
+import { type Env, mayBuy, mayStartCheckout } from "../src/shared/env.ts";
 
 const env = {
   PADDLE_ENV: "sandbox",
@@ -44,6 +44,12 @@ test("in sandbox only listed testers may buy; live payments are open to everyone
   assert.equal(mayBuy({ PADDLE_ENV: "sandbox" }, as("tester@example.com")), false);
   assert.equal(mayBuy({ PADDLE_ENV: "sandbox", SANDBOX_BUYERS: "" }, as("")), false);
   assert.equal(mayBuy({ PADDLE_ENV: "production" }, as("someone@else.co", false)), true);
+});
+
+test("starting a checkout needs a confirmed email, with live payments too", () => {
+  const live = { PADDLE_ENV: "production" } as const;
+  assert.equal(mayStartCheckout(live, { email: "a@b.co", emailVerified: true }), true);
+  assert.equal(mayStartCheckout(live, { email: "a@b.co", emailVerified: false }), false);
 });
 
 test("checkout refuses to send the browser anywhere but the checkout page", async () => {
