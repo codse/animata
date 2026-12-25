@@ -19,7 +19,11 @@ import { Route as MainIndexRouteImport } from './routes/_main/index'
 import { Route as MainBlogRouteImport } from './routes/_main/blog'
 import { Route as MainCreditsRouteImport } from './routes/_main/credits'
 import { Route as MainDemosRouteImport } from './routes/_main/demos'
+import { Route as MainPrivacyRouteImport } from './routes/_main/privacy'
+import { Route as MainProRouteImport } from './routes/_main/pro'
+import { Route as MainRefundsRouteImport } from './routes/_main/refunds'
 import { Route as MainResourcesRouteImport } from './routes/_main/resources'
+import { Route as MainTermsRouteImport } from './routes/_main/terms'
 import { Route as MainTextAnimationsRouteImport } from './routes/_main/text-animations'
 import { Route as DemoIndexRouteImport } from './routes/demo/index'
 import { Route as DemoFullscreenRouteImport } from './routes/demo/fullscreen'
@@ -84,9 +88,29 @@ const MainDemosRoute = MainDemosRouteImport.update({
   path: '/demos',
   getParentRoute: () => MainRoute,
 } as any)
+const MainPrivacyRoute = MainPrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => MainRoute,
+} as any)
+const MainProRoute = MainProRouteImport.update({
+  id: '/pro',
+  path: '/pro',
+  getParentRoute: () => MainRoute,
+} as any)
+const MainRefundsRoute = MainRefundsRouteImport.update({
+  id: '/refunds',
+  path: '/refunds',
+  getParentRoute: () => MainRoute,
+} as any)
 const MainResourcesRoute = MainResourcesRouteImport.update({
   id: '/resources',
   path: '/resources',
+  getParentRoute: () => MainRoute,
+} as any)
+const MainTermsRoute = MainTermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => MainRoute,
 } as any)
 const MainTextAnimationsRoute = MainTextAnimationsRouteImport.update({
@@ -170,7 +194,11 @@ export interface FileRoutesByFullPath {
   '/blog': typeof MainBlogRouteWithChildren
   '/credits': typeof MainCreditsRoute
   '/demos': typeof MainDemosRouteWithChildren
+  '/privacy': typeof MainPrivacyRoute
+  '/pro': typeof MainProRoute
+  '/refunds': typeof MainRefundsRoute
   '/resources': typeof MainResourcesRoute
+  '/terms': typeof MainTermsRoute
   '/text-animations': typeof MainTextAnimationsRoute
   '/demo/fullscreen': typeof DemoFullscreenRoute
   '/demo/': typeof DemoIndexRoute
@@ -194,7 +222,11 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/blog': typeof MainBlogRouteWithChildren
   '/credits': typeof MainCreditsRoute
+  '/privacy': typeof MainPrivacyRoute
+  '/pro': typeof MainProRoute
+  '/refunds': typeof MainRefundsRoute
   '/resources': typeof MainResourcesRoute
+  '/terms': typeof MainTermsRoute
   '/text-animations': typeof MainTextAnimationsRoute
   '/demo/fullscreen': typeof DemoFullscreenRoute
   '/': typeof MainIndexRoute
@@ -222,7 +254,11 @@ export interface FileRoutesById {
   '/_main/blog': typeof MainBlogRouteWithChildren
   '/_main/credits': typeof MainCreditsRoute
   '/_main/demos': typeof MainDemosRouteWithChildren
+  '/_main/privacy': typeof MainPrivacyRoute
+  '/_main/pro': typeof MainProRoute
+  '/_main/refunds': typeof MainRefundsRoute
   '/_main/resources': typeof MainResourcesRoute
+  '/_main/terms': typeof MainTermsRoute
   '/_main/text-animations': typeof MainTextAnimationsRoute
   '/demo/fullscreen': typeof DemoFullscreenRoute
   '/_main/': typeof MainIndexRoute
@@ -251,7 +287,11 @@ export interface FileRouteTypes {
     | '/blog'
     | '/credits'
     | '/demos'
+    | '/privacy'
+    | '/pro'
+    | '/refunds'
     | '/resources'
+    | '/terms'
     | '/text-animations'
     | '/demo/fullscreen'
     | '/demo/'
@@ -275,7 +315,11 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/blog'
     | '/credits'
+    | '/privacy'
+    | '/pro'
+    | '/refunds'
     | '/resources'
+    | '/terms'
     | '/text-animations'
     | '/demo/fullscreen'
     | '/'
@@ -302,7 +346,11 @@ export interface FileRouteTypes {
     | '/_main/blog'
     | '/_main/credits'
     | '/_main/demos'
+    | '/_main/privacy'
+    | '/_main/pro'
+    | '/_main/refunds'
     | '/_main/resources'
+    | '/_main/terms'
     | '/_main/text-animations'
     | '/demo/fullscreen'
     | '/_main/'
@@ -404,11 +452,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MainDemosRouteImport
       parentRoute: typeof MainRoute
     }
+    '/_main/privacy': {
+      id: '/_main/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof MainPrivacyRouteImport
+      parentRoute: typeof MainRoute
+    }
+    '/_main/pro': {
+      id: '/_main/pro'
+      path: '/pro'
+      fullPath: '/pro'
+      preLoaderRoute: typeof MainProRouteImport
+      parentRoute: typeof MainRoute
+    }
+    '/_main/refunds': {
+      id: '/_main/refunds'
+      path: '/refunds'
+      fullPath: '/refunds'
+      preLoaderRoute: typeof MainRefundsRouteImport
+      parentRoute: typeof MainRoute
+    }
     '/_main/resources': {
       id: '/_main/resources'
       path: '/resources'
       fullPath: '/resources'
       preLoaderRoute: typeof MainResourcesRouteImport
+      parentRoute: typeof MainRoute
+    }
+    '/_main/terms': {
+      id: '/_main/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof MainTermsRouteImport
       parentRoute: typeof MainRoute
     }
     '/_main/text-animations': {
@@ -542,7 +618,11 @@ interface MainRouteChildren {
   MainBlogRoute: typeof MainBlogRouteWithChildren
   MainCreditsRoute: typeof MainCreditsRoute
   MainDemosRoute: typeof MainDemosRouteWithChildren
+  MainPrivacyRoute: typeof MainPrivacyRoute
+  MainProRoute: typeof MainProRoute
+  MainRefundsRoute: typeof MainRefundsRoute
   MainResourcesRoute: typeof MainResourcesRoute
+  MainTermsRoute: typeof MainTermsRoute
   MainTextAnimationsRoute: typeof MainTextAnimationsRoute
   MainIndexRoute: typeof MainIndexRoute
   MainComponentsCategoryRoute: typeof MainComponentsCategoryRoute
@@ -558,7 +638,11 @@ const MainRouteChildren: MainRouteChildren = {
   MainBlogRoute: MainBlogRouteWithChildren,
   MainCreditsRoute: MainCreditsRoute,
   MainDemosRoute: MainDemosRouteWithChildren,
+  MainPrivacyRoute: MainPrivacyRoute,
+  MainProRoute: MainProRoute,
+  MainRefundsRoute: MainRefundsRoute,
   MainResourcesRoute: MainResourcesRoute,
+  MainTermsRoute: MainTermsRoute,
   MainTextAnimationsRoute: MainTextAnimationsRoute,
   MainIndexRoute: MainIndexRoute,
   MainComponentsCategoryRoute: MainComponentsCategoryRoute,

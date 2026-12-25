@@ -6,6 +6,7 @@ import React, { Suspense } from "react";
 import CarbonAds from "@/components/ads";
 import { GitHubStarLink } from "@/components/github-star-link";
 import { HouseAdRow } from "@/components/house-ad";
+import { LegalLinks } from "@/components/legal-page";
 import { cn } from "@/lib/utils";
 
 import { type HomeStats, HomeStatsContext, useHomeStats } from "./home-stats";
@@ -175,6 +176,10 @@ export default function HomePage({ stats }: { stats: HomeStats }) {
         <LazySection component={FAQSection} className="min-h-96" />
 
         <LazySection component={CallToActionSection} className="min-h-48" />
+
+        <footer className="flex justify-center border-t border-border px-6 py-8">
+          <LegalLinks />
+        </footer>
       </main>
     </HomeStatsContext>
   );

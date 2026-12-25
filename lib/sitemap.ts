@@ -18,6 +18,10 @@ export function buildLibrarySitemap(): MetadataRoute.Sitemap {
     { url: `${domain}/credits`, lastModified: now },
     { url: `${domain}/text-animations`, lastModified: now },
     { url: `${domain}/blog`, lastModified: now },
+    { url: `${domain}/pro`, lastModified: now },
+    { url: `${domain}/terms`, lastModified: now },
+    { url: `${domain}/privacy`, lastModified: now },
+    { url: `${domain}/refunds`, lastModified: now },
   ];
 
   // Groups and the categories that have components, at their browse paths.
