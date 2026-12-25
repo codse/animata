@@ -359,7 +359,7 @@ export function LinkSentPage({
               target="_blank"
               rel="noreferrer"
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-[2px] text-foreground no-underline hover:underline hover:decoration-1 hover:underline-offset-4",
+                "inline-flex items-center gap-1.5 rounded-[2px] text-muted-foreground no-underline hover:text-foreground",
                 focusRing,
               )}
             >

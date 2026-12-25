@@ -23,6 +23,7 @@ export const APP_JS = `(() => {
     const others = [...document.querySelectorAll("button[data-busy]")].filter((other) => !other.disabled);
     const status = document.querySelector("[data-busy-status]");
     const label = button.textContent;
+    const minWidth = button.style.minWidth;
     // Keeps the button from getting narrower under the pointer.
     button.style.minWidth = button.offsetWidth + "px";
     button.setAttribute("aria-busy", "true");
@@ -33,7 +34,7 @@ export const APP_JS = `(() => {
     restore = () => {
       clearTimeout(timer);
       restore = null;
-      button.style.minWidth = "";
+      button.style.minWidth = minWidth;
       button.removeAttribute("aria-busy");
       button.textContent = label;
       status.textContent = "";

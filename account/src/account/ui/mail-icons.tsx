@@ -16,7 +16,7 @@ const PATHS: Record<Mailbox["name"], string> = {
 
 export function MailIcon({ name }: { name: Mailbox["name"] }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5 shrink-0 fill-current">
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5 shrink-0 fill-current opacity-70">
       <path d={PATHS[name]} />
     </svg>
   );
