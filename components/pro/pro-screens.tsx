@@ -275,6 +275,8 @@ type Item = { title: string; description: string; href: string };
 export function ProScreens({ items }: { items: Item[] }) {
   const reducedMotion = usePrefersReducedMotion();
   const [live, setLive] = useState<string>();
+  // The rows are out of the window: the chosen screen stops, and carries on when they return.
+  const [away, setAway] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   const [ends, setEnds] = useState({ start: true, end: false });
   const [settled, setSettled] = useState(false);
@@ -333,7 +335,9 @@ export function ProScreens({ items }: { items: Item[] }) {
       // the rows are out of the window.
       let cancel = () => {};
       const observer = new IntersectionObserver(([entry]) => {
-        setLive((current) => (entry?.isIntersecting ? (current ?? first) : undefined));
+        const visible = entry?.isIntersecting ?? false;
+        setAway(!visible);
+        if (visible) setLive((current) => current ?? first);
       });
       const start = () => {
         cancel = whenIdle(() => scroller.current && observer.observe(scroller.current), 2000, 500);
@@ -420,7 +424,7 @@ export function ProScreens({ items }: { items: Item[] }) {
                         decoding="async"
                         loading={settled || index < 2 ? "eager" : "lazy"}
                       />
-                      <ProLive id={id} on={live === id} />
+                      <ProLive id={id} on={live === id && !away} />
                       <div className="pro-screen-content" aria-hidden="true">
                         {content}
                       </div>

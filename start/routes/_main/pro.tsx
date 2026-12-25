@@ -82,7 +82,7 @@ function ProPage() {
           <h2 id="in-progress">In progress</h2>
           <p className="pro-page-note">
             These are working prototypes, not part of Pro today. Each one joins Pro when it’s
-            finished, and a licence you buy now already covers it.
+            finished, and every Pro licence includes it then.
           </p>
           <ProProgress />
         </section>
@@ -93,8 +93,14 @@ function ProPage() {
           <ProPrice id="pricing-title" price={proOffer.price} billing={proOffer.billing} />
           <p className="pro-page-once">One-time payment for every Pro component</p>
           <Buy>
-            <strong>{proOffer.checkoutOpen ? "Launch price" : "Buying opens soon"}</strong>
-            <span>{proOffer.checkoutOpen ? proOffer.launchNote : proOffer.soonNote}</span>
+            {proOffer.checkoutOpen ? (
+              proOffer.launchNote
+            ) : (
+              <>
+                <strong>Buying opens soon</strong>
+                <span>{proOffer.soonNote}</span>
+              </>
+            )}
           </Buy>
         </div>
         <dl>

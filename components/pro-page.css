@@ -386,6 +386,8 @@
   position: absolute;
   inset: -0.08em -0.06em -0.08em -0.04em;
   clip-path: url("#pro-price-cut");
+  /* Shows until the picture arrives, or if it never does. */
+  background: hsl(var(--foreground));
 }
 .pro-price-fill img {
   position: absolute;
