@@ -52,18 +52,31 @@ export function sentLinkCookie(link: SentLink | null, secure: boolean): string {
 export const linkTimeLeft = (at: number, now = Date.now()) =>
   Math.min(LINK_SECONDS * 1000, Math.max(0, at + LINK_SECONDS * 1000 - now));
 
-/** The inbox of the big mail providers, so the page can open it. Null for any other address. */
-export function inboxOf(email: string): { name: string; url: string } | null {
+export type Mailbox = {
+  name: "Gmail" | "Outlook" | "iCloud" | "Proton" | "Yahoo";
+  url: string;
+  domains: RegExp;
+};
+
+const MAILBOXES: Mailbox[] = [
+  { name: "Gmail", url: "https://mail.google.com/", domains: /^(gmail|googlemail)\.com$/ },
+  {
+    name: "Outlook",
+    url: "https://outlook.live.com/mail/",
+    domains: /^(outlook|hotmail|live|msn)\.com$/,
+  },
+  { name: "iCloud", url: "https://www.icloud.com/mail", domains: /^(icloud|me|mac)\.com$/ },
+  {
+    name: "Proton",
+    url: "https://mail.proton.me/",
+    domains: /^(proton\.me|protonmail\.com|pm\.me)$/,
+  },
+  { name: "Yahoo", url: "https://mail.yahoo.com/", domains: /^(yahoo|ymail)\.com$/ },
+];
+
+/** Three inboxes the page offers to open. The one the address belongs to comes first. */
+export function mailboxesFor(email: string): Mailbox[] {
   const domain = email.slice(email.lastIndexOf("@") + 1).toLowerCase();
-  if (/^(gmail|googlemail)\.com$/.test(domain))
-    return { name: "Gmail", url: "https://mail.google.com/" };
-  if (/^(outlook|hotmail|live|msn)\.com$/.test(domain))
-    return { name: "Outlook", url: "https://outlook.live.com/mail/" };
-  if (/^(icloud|me|mac)\.com$/.test(domain))
-    return { name: "iCloud Mail", url: "https://www.icloud.com/mail" };
-  if (/^(proton\.me|protonmail\.com|pm\.me)$/.test(domain))
-    return { name: "Proton Mail", url: "https://mail.proton.me/" };
-  if (/^(yahoo\.com|ymail\.com)$/.test(domain))
-    return { name: "Yahoo Mail", url: "https://mail.yahoo.com/" };
-  return null;
+  const own = MAILBOXES.filter((mailbox) => mailbox.domains.test(domain));
+  return [...own, ...MAILBOXES.filter((mailbox) => !own.includes(mailbox))].slice(0, 3);
 }

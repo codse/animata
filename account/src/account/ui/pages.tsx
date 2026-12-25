@@ -4,15 +4,16 @@ import { BrandLockup } from "@/components/brand-lockup";
 import { legalConfig, proOffer } from "@/config/legal";
 import { cn } from "@/lib/utils";
 import {
-  inboxOf,
   LINK_SECONDS,
   LINKS_PER_HOUR,
   linkTimeLeft,
+  mailboxesFor,
   RESEND_SECONDS,
   type SentLink,
 } from "../sent-link.ts";
 import { field, focusRing, inkPill, Submit, softPill, textLink } from "./controls.tsx";
 import { formatDate, lastUsed } from "./format.ts";
+import { MailIcon } from "./mail-icons.tsx";
 import { slotsFrom, tokenSlots } from "./slots.ts";
 import { SLAT_COUNT, SlatThumb, TenSlats } from "./ten-slats.tsx";
 
@@ -171,6 +172,13 @@ function SendLinkForm({
       <input type="hidden" name="email" value={email} />
       <Submit busy="Sending…" className={className} data-cooldown={cooldown || undefined}>
         {children}
+        {cooldown ? (
+          <span
+            data-wait=""
+            hidden
+            className="ml-2.5 rounded-full bg-background px-2 text-[13px] leading-6 tabular-nums"
+          />
+        ) : null}
       </Submit>
     </form>
   );
@@ -304,7 +312,6 @@ export function LinkSentPage({
     );
   }
   const again = link.sends > 1;
-  const inbox = inboxOf(link.email);
   const cooldown = Math.ceil((link.at + RESEND_SECONDS * 1000 - now) / 1000);
   const title = again ? "Sent again" : "Check your email";
   const time = <span data-minutes="">{minutesText(minutes)}</span>;
@@ -334,20 +341,33 @@ export function LinkSentPage({
           </Text>
         )}
         <Actions>
-          {inbox ? (
-            <a href={inbox.url} target="_blank" rel="noreferrer" className={inkPill}>
-              Open {inbox.name}
-            </a>
-          ) : null}
           <SendLinkForm
             email={link.email}
             cooldown={Math.min(RESEND_SECONDS, Math.max(0, cooldown))}
-            className={textLink}
+            className={inkPill}
           >
-            Send it again
+            Resend
           </SendLinkForm>
           {other}
         </Actions>
+        <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px] leading-5 text-muted-foreground">
+          Open
+          {mailboxesFor(link.email).map(({ name, url }) => (
+            <a
+              key={name}
+              href={url}
+              target="_blank"
+              rel="noreferrer"
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-[2px] text-muted-foreground no-underline hover:text-foreground",
+                focusRing,
+              )}
+            >
+              <MailIcon name={name} />
+              {name}
+            </a>
+          ))}
+        </p>
       </div>
     </Layout>
   );

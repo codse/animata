@@ -10,7 +10,7 @@ export const THEME_JS = `(() => {
 `;
 
 /** Account pages. A form's button is disabled and shows `data-busy` while the form is sent. Copy buttons: `data-copy="<id>"` copies the text of that element. The page after a
- * link was sent counts its minutes down, one slat each, and holds "Send it again" back for a while.
+ * link was sent counts its minutes down, one slat each, and holds "Resend" back for a while.
  * The page after a payment waits for Pro to arrive. */
 export const APP_JS = `(() => {
   let restore = null;
@@ -23,6 +23,7 @@ export const APP_JS = `(() => {
     const others = [...document.querySelectorAll("button[data-busy]")].filter((other) => !other.disabled);
     const status = document.querySelector("[data-busy-status]");
     const label = button.textContent;
+    const minWidth = button.style.minWidth;
     // Keeps the button from getting narrower under the pointer.
     button.style.minWidth = button.offsetWidth + "px";
     button.setAttribute("aria-busy", "true");
@@ -33,7 +34,7 @@ export const APP_JS = `(() => {
     restore = () => {
       clearTimeout(timer);
       restore = null;
-      button.style.minWidth = "";
+      button.style.minWidth = minWidth;
       button.removeAttribute("aria-busy");
       button.textContent = label;
       status.textContent = "";
@@ -75,7 +76,7 @@ document.addEventListener("click", async (event) => {
   const text = page.querySelector("[data-minutes]");
   const row = document.querySelector("[data-minute-slats]");
   const again = page.querySelector("[data-cooldown]");
-  const label = again?.textContent;
+  const badge = again?.querySelector("[data-wait]");
   const ready = opened + Number(again?.dataset.cooldown ?? 0) * 1000;
   let shown = null;
   const tick = () => {
@@ -92,10 +93,16 @@ document.addEventListener("click", async (event) => {
       row.setAttribute("aria-label", text.textContent + " left on this link");
       [...row.children].forEach((slat, i) => slat.toggleAttribute("data-down", i >= minutes));
     }
-    if (again && !again.hasAttribute("aria-busy")) {
+    if (badge?.isConnected) {
       const wait = Math.ceil((ready - now) / 1000);
       again.disabled = wait > 0;
-      again.textContent = wait > 0 ? "Send again in 0:" + String(wait).padStart(2, "0") : label;
+      badge.hidden = false;
+      badge.textContent = "0:" + String(wait).padStart(2, "0");
+      if (wait <= 0) {
+        // Keeps the link beside the button from moving.
+        again.style.minWidth = again.getBoundingClientRect().width + "px";
+        badge.remove();
+      }
     }
   };
   const timer = setInterval(tick, 1000);
