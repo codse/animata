@@ -37,6 +37,7 @@ export function SellerAddress() {
       {legalConfig.address.map((line) => (
         <span key={line}>{line}</span>
       ))}
+      <span>Company registration number {legalConfig.registrationNumber}</span>
       <a href={`mailto:${legalConfig.email}`}>{legalConfig.email}</a>
     </address>
   );

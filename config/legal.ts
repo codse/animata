@@ -1,8 +1,6 @@
 /**
  * Who sells Animata Pro and on what terms. The Terms, Privacy and Refund pages and the Pro
  * pricing section all read this file, so the seller's details and the offer change in one place.
- *
- * TODO before going live: replace every value in square brackets.
  */
 export const legalConfig = {
   /** The seller's legal name, exactly as on the payment provider account. */
@@ -10,15 +8,15 @@ export const legalConfig = {
   /** Shown as "<legalName>, trading as Animata". */
   tradingName: "Animata",
   /** Registered address, one line per entry. */
-  address: ["[Street address]", "[City]", "Nepal"],
+  address: ["Phoolbari, Pokhara", "Nepal"],
   /** Company or business registration number, if there is one. */
-  registrationNumber: "[Company registration number]",
+  registrationNumber: "211986/075/076",
   /** Courts and law that govern the Terms. */
   governingLaw: "Nepal",
   /** Where buyers and readers write to. */
   email: "hello@animata.design",
   /** Date shown at the top of each policy. Bump it on every change. */
-  updated: "2026-12-14",
+  updated: "2026-12-25",
   /** Days after purchase in which any order can be refunded, no reason needed. */
   refundDays: 14,
 };
