@@ -128,11 +128,11 @@ document.addEventListener("click", async (event) => {
 export const PAY_JS = `(() => {
   const root = document.getElementById("pay");
   if (!root) return;
-  if (!window.Paddle) {
+  const failed = () => {
     root.querySelector("[data-opening]").hidden = true;
     root.querySelector("[data-failed]").hidden = false;
-    return;
-  }
+  };
+  if (!window.Paddle) return failed();
   const account = root.dataset.account;
   if (root.dataset.environment === "sandbox") Paddle.Environment.set("sandbox");
   Paddle.Initialize({
@@ -140,6 +140,7 @@ export const PAY_JS = `(() => {
     checkout: { settings: { displayMode: "overlay", successUrl: account + "/?checkout=done", allowLogout: false } },
     eventCallback(event) {
       if (event.name === "checkout.closed") location.href = account + "/";
+      if (event.name === "checkout.error") failed();
     },
   });
 })();

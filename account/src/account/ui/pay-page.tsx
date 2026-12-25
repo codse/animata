@@ -116,8 +116,8 @@ export function PayPage({
             Opening the secure checkout…
           </span>
           <span data-failed="" hidden>
-            The checkout couldn’t load. Nothing was charged. Reload the page, or turn off content
-            blocking for it.
+            The checkout couldn’t open. If you block content, allow it on this page and reload.
+            Otherwise go back to your account, which shows whether you have Pro.
           </span>
         </p>
         <p className="mb-5 max-w-[46ch] text-muted-foreground">

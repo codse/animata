@@ -12,7 +12,7 @@ const pill = cn(
   "transition-[background-color,color,scale] duration-150 active:scale-[0.97] motion-reduce:active:scale-100",
   "disabled:scale-100 disabled:cursor-default disabled:bg-muted disabled:text-muted-foreground",
   // A ring beside the label while the form is on its way. It stands still for reduced motion.
-  "aria-busy:before:mr-2.5 aria-busy:before:size-4 aria-busy:before:shrink-0 aria-busy:before:animate-spin aria-busy:before:rounded-full aria-busy:before:border-2 aria-busy:before:border-current aria-busy:before:border-r-transparent aria-busy:before:content-[''] motion-reduce:before:animate-none",
+  "aria-busy:before:mr-2.5 aria-busy:before:size-4 aria-busy:before:shrink-0 motion-safe:aria-busy:before:animate-spin aria-busy:before:rounded-full aria-busy:before:border-2 aria-busy:before:border-current aria-busy:before:border-r-transparent aria-busy:before:content-['']",
   focusRing,
 );
 export const inkPill = cn(pill, "bg-foreground text-background hover:bg-foreground/85");
