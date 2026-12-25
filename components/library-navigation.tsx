@@ -407,7 +407,14 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
           )}
         </div>
       </nav>
-      <div className="library-sidebar-bottom">
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: Native links support keyboard activation. */}
+      <div
+        className="library-sidebar-bottom"
+        onClick={(event) => {
+          // A link here may point at the page already open, so the drawer closes on the tap.
+          if ((event.target as HTMLElement).closest("a")) setOpen(false);
+        }}
+      >
         <nav aria-label="Resources" className="sidebar-resources">
           <h2 className="sidebar-section-label">Resources</h2>
           {siteConfig.sidebarLinks.map(({ href, label, icon }) => {
