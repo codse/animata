@@ -1,37 +1,65 @@
-/** Account pages, rendered on the server with the site's own components and theme. */
-import type { ReactNode } from "react";
+/** Account pages, rendered on the server. They use plain controls in place of the site's Button,
+ * whose rolling label needs inline styles: this host's policy blocks those, because it shows tokens. */
+import type { ComponentProps, ReactNode } from "react";
 import { BrandLockup } from "@/components/brand-lockup";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { legalConfig, proOffer } from "@/config/legal";
 import { cn } from "@/lib/utils";
-import { formatDate, relative } from "./format.ts";
-import { Slats } from "./slats/slats.tsx";
+import {
+  inboxOf,
+  LINK_SECONDS,
+  LINKS_PER_HOUR,
+  linkTimeLeft,
+  RESEND_SECONDS,
+  type SentLink,
+} from "../sent-link.ts";
+import { formatDate, lastUsed } from "./format.ts";
+import { slotsFrom, tokenSlots } from "./slots.ts";
+import { SLAT_COUNT, SlatThumb, TenSlats } from "./ten-slats.tsx";
 
 /** Where the page sits: the docs site to link home to, the account host when the page is elsewhere,
  * and who is signed in. */
 export type Shell = { site: string; email?: string; account?: string };
 
-const fieldClass =
-  "h-8 rounded-[10px] border-0 bg-[var(--app-ui-button-tone)] px-3 text-[14px] shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground focus-visible:ring-0";
+/** The site's policies, linked from every page here, checkout included. */
+export const LEGAL = [
+  ["Terms", "/terms"],
+  ["Privacy", "/privacy"],
+  ["Refunds", "/refunds"],
+] as const;
+
+const LINK_MINUTES = LINK_SECONDS / 60;
+
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
+const pill = cn(
+  "inline-flex h-12 cursor-pointer items-center justify-center rounded-full border-0 px-[22px] text-[17px] leading-[22px] font-semibold whitespace-nowrap no-underline transition-colors",
+  focusRing,
+);
+const inkPill = cn(pill, "bg-foreground text-background hover:bg-foreground/85");
+const softPill = cn(pill, "bg-muted text-foreground hover:bg-[hsl(var(--shade-hover))]");
+const textLink = cn(
+  "cursor-pointer rounded-[2px] border-0 bg-transparent p-0 text-foreground underline decoration-1 underline-offset-4 hover:text-muted-foreground disabled:cursor-default disabled:text-muted-foreground disabled:no-underline disabled:tabular-nums",
+  focusRing,
+);
+const field = cn(
+  "h-12 w-full min-w-0 rounded-[12px] border-0 bg-muted px-4 text-[17px] leading-[22px] text-foreground placeholder:text-muted-foreground placeholder:opacity-100 aria-invalid:inset-ring-2 aria-invalid:inset-ring-destructive",
+  focusRing,
+);
+const small = "text-[15px] leading-5";
 
 function Layout({
   title,
   shell,
-  scripts = ["/app.js"],
-  wide = false,
+  slats,
   children,
 }: {
   title: string;
   shell: Shell;
-  scripts?: string[];
-  /** For a page with a full-width picture: a 1104px column in place of 760px. */
-  wide?: boolean;
+  slats: ReactNode;
   children: ReactNode;
 }) {
-  const column = cn("mx-auto w-full px-4", wide ? "max-w-[1136px]" : "max-w-[760px]");
   return (
-    <html lang="en">
+    <html lang="en" className="account">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -40,145 +68,347 @@ function Layout({
         <link rel="stylesheet" href="/app.css" />
         {/* Blocking on purpose: it sets the dark class before the first paint. */}
         <script src="/theme.js" />
-        {scripts.map((src) => (
-          <script key={src} src={src} defer />
-        ))}
+        <script src="/app.js" defer />
       </head>
-      <body className="min-h-dvh bg-background text-[14px] leading-5 text-foreground antialiased [font-family:var(--font-sans)]">
-        <header className="flex h-12 items-center gap-2 border-b border-border px-4">
-          <a href={shell.site} className="text-[18px] text-foreground no-underline">
-            <BrandLockup />
-          </a>
-          <span className="text-muted-foreground" aria-hidden="true">
-            /
-          </span>
-          <a href={`${shell.account ?? ""}/`} className="text-foreground no-underline">
-            Account
-          </a>
-          {shell.email ? (
-            <form method="post" action="/sign-out" className="ml-auto flex items-center gap-3">
-              <span className="hidden text-muted-foreground sm:inline">{shell.email}</span>
-              <Button variant="ghost" size="sm">
-                Sign out
-              </Button>
-            </form>
-          ) : null}
-        </header>
-        <main className={cn(column, "pt-10 pb-16")}>{children}</main>
-        <footer className={cn(column, "flex gap-4 pb-10 text-[13px]")}>
-          {LEGAL.map(([label, path]) => (
+      <body className="bg-background text-[17px] leading-[26px] font-medium text-foreground antialiased [font-family:var(--font-brand)]">
+        {/* One column for the bar, the slats, the text and the footer. */}
+        <div className="mx-auto flex min-h-dvh max-w-[672px] flex-col px-4">
+          <header className="flex h-16 shrink-0 items-center gap-[9px] sm:h-19">
             <a
-              key={path}
-              href={`${shell.site}${path}`}
-              className="text-muted-foreground no-underline hover:text-foreground"
+              href={shell.site}
+              className={cn("rounded-[2px] text-[21px] text-foreground no-underline", focusRing)}
             >
-              {label}
+              <BrandLockup />
             </a>
-          ))}
-        </footer>
+            <span className="text-muted-foreground" aria-hidden="true">
+              /
+            </span>
+            <a
+              href={`${shell.account ?? ""}/`}
+              className={cn("rounded-[2px] text-foreground no-underline", focusRing)}
+            >
+              Account
+            </a>
+            {shell.email ? (
+              <form
+                method="post"
+                action="/sign-out"
+                className={cn("ml-auto flex min-w-0 items-center gap-4", small)}
+              >
+                <span className="truncate text-muted-foreground max-sm:hidden">{shell.email}</span>
+                <button type="submit" className={cn(textLink, "shrink-0")}>
+                  Sign out
+                </button>
+              </form>
+            ) : null}
+          </header>
+          <main className="flex-1 pb-14">
+            {slats}
+            {children}
+          </main>
+          <footer className={cn("flex gap-5 pb-7", small)}>
+            {LEGAL.map(([label, path]) => (
+              <a
+                key={path}
+                href={`${shell.site}${path}`}
+                className={cn(
+                  "rounded-[2px] text-muted-foreground no-underline hover:text-foreground",
+                  focusRing,
+                )}
+              >
+                {label}
+              </a>
+            ))}
+          </footer>
+        </div>
       </body>
     </html>
   );
 }
 
-/** The site's policies, linked from every page here, checkout included. */
-const LEGAL = [
-  ["Terms", "/terms"],
-  ["Privacy", "/privacy"],
-  ["Refunds", "/refunds"],
-] as const;
-
 function Title({ children }: { children: ReactNode }) {
-  return <h1 className="mb-3 text-[24px] leading-8 font-medium tracking-[-0.01em]">{children}</h1>;
-}
-
-function Subtitle({ children }: { children: ReactNode }) {
-  return <h2 className="mt-8 mb-2 text-[16px] leading-5 font-medium">{children}</h2>;
-}
-
-function Muted({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn("mb-3 text-muted-foreground", className)}>{children}</p>;
-}
-
-function ErrorText({ children }: { children: ReactNode }) {
   return (
-    <p className="mb-3 text-destructive" role="alert">
+    <h1 className="text-[36px] leading-[38px] font-semibold tracking-[-0.035em] text-balance wrap-anywhere sm:text-[44px] sm:leading-[46px]">
       {children}
-    </p>
+    </h1>
   );
 }
 
-const Narrow = ({ children }: { children: ReactNode }) => (
-  <section className="max-w-[400px]">{children}</section>
+function Subtitle({ children }: { children: ReactNode }) {
+  return (
+    <h2 className="mt-10 mb-1 text-[24px] leading-[30px] font-semibold tracking-[-0.02em]">
+      {children}
+    </h2>
+  );
+}
+
+function Text({ className, ...props }: ComponentProps<"p">) {
+  return <p className={cn("mt-2.5 text-pretty", className)} {...props} />;
+}
+
+function ErrorText({ className, ...props }: ComponentProps<"p">) {
+  return <p role="alert" className={cn("text-destructive", small, className)} {...props} />;
+}
+
+const Strong = ({ children }: { children: ReactNode }) => (
+  <strong className="font-semibold wrap-anywhere">{children}</strong>
 );
 
-const linkClass = "text-[hsl(var(--link))] underline-offset-4 hover:underline";
+/** The page's actions, side by side while they fit. */
+const Actions = ({ children }: { children: ReactNode }) => (
+  <div className="mt-[22px] flex flex-wrap items-center gap-x-[22px] gap-y-3.5">{children}</div>
+);
+
+const GitHubForm = ({ className }: { className?: string }) => (
+  <form method="post" action="/sign-in/github">
+    <button type="submit" className={cn(inkPill, className)}>
+      Continue with GitHub
+    </button>
+  </form>
+);
+
+/** Sends a link to an address the page already knows. */
+function SendLinkForm({
+  email,
+  cooldown,
+  children,
+  className,
+}: {
+  email: string;
+  /** Seconds until the page script lets the button be pressed again. */
+  cooldown?: number;
+  children: ReactNode;
+  className: string;
+}) {
+  return (
+    <form method="post" action="/sign-in/email">
+      <input type="hidden" name="email" value={email} />
+      <button type="submit" className={className} data-cooldown={cooldown || undefined}>
+        {children}
+      </button>
+    </form>
+  );
+}
+
+/** Why the visitor is on the sign-in page, when it isn't simply to sign in. */
+export type SignInProblem =
+  | { kind: "email"; message: string; value: string }
+  | { kind: "github" | "used" | "expired" | "other" };
+
+const SIGN_IN_TEXT = {
+  start: ["Sign in to Animata", "For Animata Pro and your install tokens."],
+  github: ["GitHub didn’t finish", "Nothing was changed. Try again."],
+  used: ["That link was already used", "Each link signs you in once. Ask for a new one."],
+  expired: [
+    "Your link has run out",
+    `A link works for ${LINK_MINUTES} minutes. Ask for a new one.`,
+  ],
+  other: ["Sign-in didn’t finish", "Nothing was changed. Try again."],
+} as const;
 
 export function SignInPage({
   shell,
   github,
   email,
-  error,
-  sent,
+  problem,
 }: {
   shell: Shell;
   github: boolean;
   email: boolean;
-  error?: string;
-  sent?: string;
+  problem?: SignInProblem;
 }) {
-  if (sent) {
-    return (
-      <Layout title="Check your email" shell={shell}>
-        <Narrow>
-          <Title>Check your email</Title>
-          <p className="mb-3">
-            We sent a sign-in link to <strong className="font-medium">{sent}</strong>. It works
-            once, for the next 10 minutes.
-          </p>
-          <a href="/" className={linkClass}>
-            Use a different email
-          </a>
-        </Narrow>
-      </Layout>
-    );
-  }
+  const kind = !problem || problem.kind === "email" ? "start" : problem.kind;
+  const wrong = problem?.kind === "email" ? problem : null;
+  const [title, text] = SIGN_IN_TEXT[kind];
+  const linkGone = kind === "used" || kind === "expired";
+  // After a dead link, the email form is the way on, so it comes first and alone.
+  const showGitHub = github && !(linkGone && email);
   return (
-    <Layout title="Sign in" shell={shell}>
-      <Narrow>
-        <Title>Sign in to Animata</Title>
-        <Muted>Sign in to get Animata Pro and create install tokens.</Muted>
-        {error ? <ErrorText>{error}</ErrorText> : null}
-        {github ? (
-          <form method="post" action="/sign-in/github">
-            <Button className="w-full">Continue with GitHub</Button>
-          </form>
-        ) : null}
-        {github && email ? <p className="my-3 text-center text-muted-foreground">or</p> : null}
-        {email ? (
-          <form method="post" action="/sign-in/email" className="grid gap-2">
-            <label htmlFor="email" className="text-[13px] leading-4 text-muted-foreground">
-              Email
-            </label>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              maxLength={254}
-              className={fieldClass}
-            />
-            <Button variant="secondary" className="w-full">
-              Email me a sign-in link
-            </Button>
-          </form>
-        ) : null}
-        {!github && !email ? <ErrorText>Sign-in is not set up yet.</ErrorText> : null}
-      </Narrow>
+    <Layout
+      title={title}
+      shell={shell}
+      slats={
+        <TenSlats
+          label={linkGone ? "No minutes left on this link" : "Ten strips of Animata Pro components"}
+          down={slotsFrom(linkGone ? 0 : SLAT_COUNT, SLAT_COUNT)}
+        />
+      }
+    >
+      <div className="grid gap-x-10 gap-y-[22px] sm:grid-cols-[minmax(0,1fr)_288px]">
+        <div>
+          <Title>{title}</Title>
+          <Text className="text-muted-foreground">{text}</Text>
+        </div>
+        <div className="grid content-start gap-2.5">
+          {showGitHub ? <GitHubForm className="w-full" /> : null}
+          {showGitHub && email ? (
+            <p className="text-center leading-5 text-muted-foreground">or</p>
+          ) : null}
+          {email ? (
+            <form method="post" action="/sign-in/email" className="grid gap-2.5">
+              <label htmlFor="email" className={cn("text-muted-foreground", small)}>
+                Email
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                required
+                maxLength={254}
+                defaultValue={wrong?.value}
+                aria-invalid={wrong ? true : undefined}
+                aria-describedby={wrong ? "email-error" : undefined}
+                className={field}
+              />
+              {wrong ? <ErrorText id="email-error">{wrong.message}</ErrorText> : null}
+              <button type="submit" className={linkGone ? inkPill : softPill}>
+                {linkGone ? "Email me a new link" : "Email me a sign-in link"}
+              </button>
+            </form>
+          ) : null}
+          {!github && !email ? <ErrorText>Sign-in is not set up yet.</ErrorText> : null}
+        </div>
+      </div>
     </Layout>
   );
 }
+
+const minutesText = (minutes: number) => (minutes === 1 ? "1 minute" : `${minutes} minutes`);
+
+/** After a link was asked for: how long it still works, and what to do when it doesn't arrive. */
+export function LinkSentPage({
+  shell,
+  link,
+  now = Date.now(),
+}: {
+  shell: Shell;
+  link: SentLink;
+  now?: number;
+}) {
+  const left = linkTimeLeft(link.at, now);
+  const minutes = Math.ceil(left / 60_000);
+  const other = (
+    <a href="/" className={textLink}>
+      Use a different email
+    </a>
+  );
+  if (!minutes) {
+    return (
+      <Layout
+        title="Your link has run out"
+        shell={shell}
+        slats={<TenSlats label="No minutes left on this link" down={slotsFrom(0, SLAT_COUNT)} />}
+      >
+        <Title>Your link has run out</Title>
+        <Text>
+          The one we sent to <Strong>{link.email}</Strong> was good for {LINK_MINUTES} minutes.
+        </Text>
+        <Actions>
+          <SendLinkForm email={link.email} className={inkPill}>
+            Send a new link
+          </SendLinkForm>
+          {other}
+        </Actions>
+      </Layout>
+    );
+  }
+  const again = link.sends > 1;
+  const inbox = inboxOf(link.email);
+  const cooldown = Math.ceil((link.at + RESEND_SECONDS * 1000 - now) / 1000);
+  const title = again ? "Sent again" : "Check your email";
+  const time = <span data-minutes="">{minutesText(minutes)}</span>;
+  return (
+    <Layout
+      title={title}
+      shell={shell}
+      slats={
+        <TenSlats
+          minutes
+          label={`${minutesText(minutes)} left on this link`}
+          down={slotsFrom(minutes, SLAT_COUNT)}
+        />
+      }
+    >
+      <div data-link-left={left}>
+        <Title>{title}</Title>
+        {again ? (
+          <Text>
+            A new link is on its way to <Strong>{link.email}</Strong>. Use the newest one; it works
+            for {time}. If it isn’t there, look in spam.
+          </Text>
+        ) : (
+          <Text>
+            We sent a sign-in link to <Strong>{link.email}</Strong>. It works once, for the next{" "}
+            {time}.
+          </Text>
+        )}
+        <Actions>
+          {inbox ? (
+            <a href={inbox.url} target="_blank" rel="noreferrer" className={inkPill}>
+              Open {inbox.name}
+            </a>
+          ) : null}
+          <SendLinkForm
+            email={link.email}
+            cooldown={Math.min(RESEND_SECONDS, Math.max(0, cooldown))}
+            className={textLink}
+          >
+            Send it again
+          </SendLinkForm>
+          {other}
+        </Actions>
+      </div>
+    </Layout>
+  );
+}
+
+/** Too many links were asked for, either to one address or from one network. */
+export function TooManyLinksPage({
+  shell,
+  github,
+  scope,
+}: {
+  shell: Shell;
+  github: boolean;
+  scope: "email" | "network";
+}) {
+  const title =
+    scope === "email"
+      ? `${LINKS_PER_HOUR === 5 ? "Five" : LINKS_PER_HOUR} links is the limit for an hour`
+      : "Too many links from your network";
+  return (
+    <Layout
+      title={title}
+      shell={shell}
+      slats={<TenSlats label="No links left this hour" down={slotsFrom(0, SLAT_COUNT)} />}
+    >
+      <Title>{title}</Title>
+      <Text>
+        {scope === "email" ? "Look for the newest one in your inbox or spam. " : ""}
+        You can ask for another in an hour{github ? ", or sign in with GitHub now" : ""}.
+      </Text>
+      <Actions>
+        {github ? <GitHubForm /> : null}
+        {scope === "email" ? (
+          <a href="/" className={textLink}>
+            Use a different email
+          </a>
+        ) : null}
+      </Actions>
+    </Layout>
+  );
+}
+
+type TokenView = {
+  id: string;
+  name: string;
+  hint: string;
+  created_at: string;
+  expires_at: string | null;
+  last_used_at: string | null;
+};
 
 export type AccountView = {
   email: string;
@@ -188,18 +418,18 @@ export type AccountView = {
   canBuy: boolean;
   /** Signed in with an address the account hasn't confirmed, which can't buy. */
   needsVerifiedEmail: boolean;
+  /** Whether a sign-in link, which confirms the address, can be sent. */
+  canEmail: boolean;
   canManageBilling: boolean;
-  tokens: {
-    id: string;
-    name: string;
-    hint: string;
-    created_at: string;
-    expires_at: string | null;
-    last_used_at: string | null;
-  }[];
+  tokens: TokenView[];
   maxTokens: number;
+  userId: string;
+  /** Something that went wrong with what was just asked for. */
   error?: string;
-  notice?: string;
+  /** The checkout couldn't be opened. */
+  checkoutFailed?: boolean;
+  /** Back from a paid checkout whose payment event hasn't arrived yet. */
+  paying?: boolean;
 };
 
 const STATUS_TEXT: Record<string, string> = {
@@ -211,114 +441,158 @@ const STATUS_TEXT: Record<string, string> = {
   refunded: "Refunded",
 };
 
-const cell = "h-10 border-b border-border px-2 text-left font-normal";
+/** How many slats stand for tokens: one each, up to a full row. */
+const tokenSlats = (max: number) => Math.min(max, SLAT_COUNT);
 
-function LicenceSection({ view }: { view: AccountView }) {
-  const status = STATUS_TEXT[view.status ?? ""] ?? view.status;
-  if (view.pro) {
-    return (
-      <p className="mb-3">
-        <strong className="font-medium">Animata Pro</strong> · {status ?? "Active"}
-        {view.periodEndsAt ? ` · renews or ends ${formatDate(view.periodEndsAt)}` : ""}
-      </p>
-    );
-  }
+/** The row for an account: a slat is down for each token, and for each one the limit leaves out. */
+function TokenSlats({ tokens, max }: { tokens: TokenView[]; max: number }) {
   return (
-    <>
-      <p className="mb-3">
-        {view.status ? `Your Pro licence: ${status}.` : "You don't have Animata Pro yet."}
-      </p>
-      {view.canBuy ? (
-        <form method="post" action="/checkout">
-          <Button>Get Animata Pro</Button>
-        </form>
-      ) : view.needsVerifiedEmail ? (
-        <Muted>
-          To buy Pro, sign out and sign in with an email link, which confirms your address.
-        </Muted>
-      ) : (
-        <Muted>Checkout is not open yet.</Muted>
-      )}
-    </>
+    <TenSlats
+      label={`${Math.max(0, max - tokens.length)} of ${max} tokens left`}
+      down={
+        new Set([
+          ...tokenSlots(tokens, tokenSlats(max)).values(),
+          ...slotsFrom(tokenSlats(max), SLAT_COUNT),
+        ])
+      }
+    />
   );
 }
 
-function TokenTable({ view, now }: { view: AccountView; now: Date }) {
-  if (!view.tokens.length) {
-    return (
-      <p className="rounded-[14px] border border-dashed border-border p-6 text-muted-foreground">
-        No tokens yet. Create one for each computer or agent that installs Pro components.
-      </p>
+const FullRow = () => <TenSlats label="Ten strips of Animata Pro components" />;
+
+function NoProPage({ shell, view }: { shell: Shell; view: AccountView }) {
+  const seeIt = (className: string) => (
+    <a href={`${shell.site}/pro`} className={className}>
+      See what’s in it
+    </a>
+  );
+  const checkout = (label: string) => (
+    <form method="post" action="/checkout">
+      <button type="submit" className={inkPill}>
+        {label}
+      </button>
+    </form>
+  );
+  const page = (title: string, text: ReactNode, actions: ReactNode) => (
+    <Layout title={title} shell={shell} slats={<FullRow />}>
+      <Title>{title}</Title>
+      <Text>{text}</Text>
+      {actions ? <Actions>{actions}</Actions> : null}
+      {view.error ? <ErrorText className="mt-5">{view.error}</ErrorText> : null}
+      {view.canManageBilling ? <BillingForm className="mt-5" /> : null}
+    </Layout>
+  );
+  if (view.paying) {
+    return page(
+      "Your payment is being confirmed",
+      <span role="status">
+        <span data-paying={view.userId}>
+          It takes a few seconds, and this page updates by itself. The receipt comes by email.
+        </span>
+        <span data-paying-slow="" hidden>
+          This is taking longer than usual. You don’t need to pay again. Write to{" "}
+          <a href={`mailto:${legalConfig.email}`} className={textLink}>
+            {legalConfig.email}
+          </a>{" "}
+          with your receipt if it isn’t here in an hour.
+        </span>
+      </span>,
+      null,
     );
   }
-  return (
+  if (view.checkoutFailed) {
+    return page(
+      "Checkout didn’t start",
+      "Nothing was charged. Try again in a minute.",
+      <>
+        {checkout("Try again")}
+        <a href="/" className={textLink}>
+          Not now
+        </a>
+      </>,
+    );
+  }
+  if (view.needsVerifiedEmail) {
+    return page(
+      "Confirm your email first",
+      <>
+        Pro belongs to your address, and <Strong>{view.email}</Strong> isn’t confirmed yet.{" "}
+        {view.canEmail
+          ? "Open the link we send and you can buy it."
+          : "Confirm it on GitHub, then sign in again."}
+      </>,
+      view.canEmail ? (
+        <SendLinkForm email={view.email} className={inkPill}>
+          Email me a link
+        </SendLinkForm>
+      ) : null,
+    );
+  }
+  if (!view.canBuy) {
+    return page(
+      "Pro isn’t on sale yet",
+      "Checkout hasn’t opened. Your account is ready for when it does.",
+      seeIt(inkPill),
+    );
+  }
+  const offer = `Every Pro component as source code, and every one we add later. ${proOffer.price}, once.`;
+  return page(
+    view.status ? "Your Animata Pro has ended" : "You don’t have Animata Pro yet",
+    view.status ? `Licence: ${STATUS_TEXT[view.status] ?? view.status}. ${offer}` : offer,
     <>
-      <table className="w-full border-collapse">
-        <thead>
-          <tr className="text-[13px] text-muted-foreground">
-            <th className={cell}>Name</th>
-            <th className={cn(cell, "max-sm:hidden")}>Created</th>
-            <th className={cn(cell, "max-sm:hidden")}>Expires</th>
-            <th className={cell}>Last used</th>
-            <th className={cell}>
-              <span className="sr-only">Actions</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {view.tokens.map((t) => (
-            <tr key={t.id}>
-              <td className={cell}>
-                {t.name}{" "}
-                <span className="font-mono text-[13px] text-muted-foreground">…{t.hint}</span>
-              </td>
-              <td className={cn(cell, "max-sm:hidden")}>{formatDate(t.created_at)}</td>
-              <td className={cn(cell, "max-sm:hidden")}>
-                {t.expires_at ? formatDate(t.expires_at) : "Never"}
-              </td>
-              <td className={cell}>{relative(t.last_used_at, now)}</td>
-              <td className={cn(cell, "text-right")}>
-                <a href={`/tokens/${t.id}/revoke`} className={linkClass}>
-                  Revoke
-                </a>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <Muted className="mt-3 text-[13px]">
-        {view.tokens.length} of {view.maxTokens} tokens.
-      </Muted>
-    </>
+      {checkout("Get Animata Pro")}
+      {seeIt(textLink)}
+    </>,
   );
 }
 
-function TokensSection({ view, now }: { view: AccountView; now: Date }) {
+const BillingForm = ({ className }: { className?: string }) => (
+  <form method="post" action="/billing" className={className}>
+    <button type="submit" className={textLink}>
+      Invoices and billing
+    </button>
+  </form>
+);
+
+function TokenList({ view, now }: { view: AccountView; now: Date }) {
+  const left = Math.max(0, view.maxTokens - view.tokens.length);
+  if (!view.tokens.length)
+    return (
+      <Text className="text-muted-foreground">No tokens yet. You can have {view.maxTokens}.</Text>
+    );
+  const slots = tokenSlots(view.tokens, tokenSlats(view.maxTokens));
   return (
-    <section>
-      <Subtitle>Tokens</Subtitle>
-      <Muted>
-        A token lets the shadcn CLI and coding agents install Pro components. Make one per device or
-        tool, so you can revoke one without touching the rest.
-      </Muted>
-      <form method="post" action="/tokens" className="mb-4 flex flex-wrap items-center gap-2">
-        <Input
-          name="name"
-          placeholder="Name, like MacBook or Claude Code"
-          required
-          maxLength={60}
-          aria-label="Token name"
-          className={cn(fieldClass, "w-auto min-w-0 flex-[1_1_220px]")}
-        />
-        <select name="expires" aria-label="Expires" className={cn(fieldClass, "text-foreground")}>
-          <option value="never">Never expires</option>
-          <option value="90">90 days</option>
-          <option value="30">30 days</option>
-        </select>
-        <Button>Create token</Button>
-      </form>
-      <TokenTable view={view} now={now} />
-    </section>
+    <>
+      <ul className="m-0 list-none p-0">
+        {view.tokens.map((token) => (
+          <li
+            key={token.id}
+            className="flex items-center gap-3 border-b border-border py-2.5 sm:gap-4"
+          >
+            <SlatThumb slot={slots.get(token.id) ?? 0} />
+            <div className="min-w-0 flex-1">
+              <Strong>{token.name}</Strong>{" "}
+              <span className="text-muted-foreground">…{token.hint}</span>
+              <span className={cn("block text-muted-foreground", small)}>
+                {lastUsed(token.last_used_at, now)}
+                {token.expires_at ? `, expires ${formatDate(token.expires_at)}` : ""}
+              </span>
+            </div>
+            <a
+              href={`/tokens/${token.id}/revoke`}
+              aria-label={`Revoke ${token.name}`}
+              className={textLink}
+            >
+              Revoke
+            </a>
+          </li>
+        ))}
+      </ul>
+      <Text className="text-muted-foreground">
+        {left} of {view.maxTokens} left.
+      </Text>
+    </>
   );
 }
 
@@ -331,39 +605,82 @@ export function AccountPage({
   view: AccountView;
   now?: Date;
 }) {
+  if (!view.pro) return <NoProPage shell={shell} view={view} />;
+  // A purchase is for good. A subscription has a state and an end date.
+  const licence =
+    view.status === "active" && !view.periodEndsAt
+      ? "Paid once, active for good."
+      : `${STATUS_TEXT[view.status ?? ""] ?? view.status ?? "Active"}${
+          view.periodEndsAt ? `, renews or ends ${formatDate(view.periodEndsAt)}` : ""
+        }.`;
   return (
-    <Layout title="Account" shell={shell}>
-      <section className="mb-10">
-        <Title>Account</Title>
-        {view.error ? <ErrorText>{view.error}</ErrorText> : null}
-        {view.notice ? (
-          <p className="mb-3 rounded-[10px] bg-muted px-3 py-2">{view.notice}</p>
-        ) : null}
-        <LicenceSection view={view} />
-        {view.canManageBilling ? (
-          <form method="post" action="/billing">
-            <Button variant="secondary">Invoices and billing</Button>
-          </form>
-        ) : null}
+    <Layout
+      title="Account"
+      shell={shell}
+      slats={<TokenSlats tokens={view.tokens} max={view.maxTokens} />}
+    >
+      <Title>Animata Pro is yours</Title>
+      <div className="mt-2.5 flex flex-wrap gap-x-1.5">
+        <p>{licence}</p>
+        {view.canManageBilling ? <BillingForm /> : null}
+      </div>
+      <section>
+        <Subtitle>Tokens</Subtitle>
+        <Text className="mt-0 text-muted-foreground">
+          A token lets the shadcn CLI and coding agents install Pro components. Make one per device
+          or tool, so you can revoke one without touching the rest.
+        </Text>
+        <form
+          method="post"
+          action="/tokens"
+          className="mt-[18px] mb-2 grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:grid-cols-[minmax(0,1fr)_160px_auto]"
+        >
+          <input
+            name="name"
+            placeholder="Name, like MacBook"
+            required
+            maxLength={60}
+            autoComplete="off"
+            aria-label="Token name"
+            className={cn(field, "max-sm:col-span-full")}
+          />
+          <select name="expires" aria-label="Expires" className={field}>
+            <option value="never">Never expires</option>
+            <option value="90">90 days</option>
+            <option value="30">30 days</option>
+          </select>
+          <button type="submit" className={inkPill}>
+            Create token
+          </button>
+        </form>
+        {view.error ? <ErrorText className="mb-2">{view.error}</ErrorText> : null}
+        <TokenList view={view} now={now} />
       </section>
-      {view.pro ? <TokensSection view={view} now={now} /> : null}
     </Layout>
   );
 }
 
-function CopyBlock({ id, text }: { id: string; text: string }) {
+function CopyBlock({ id, text, label }: { id: string; text: string; label: string }) {
   return (
-    <div className="mb-3 flex items-start gap-2 rounded-[10px] bg-muted py-2 pr-2 pl-3">
+    <div className="mt-2.5 flex items-start gap-2 rounded-[12px] bg-muted py-2 pr-2 pl-4">
       <pre
         id={id}
-        className="my-1 flex-1 font-mono text-[13px] leading-5 break-all whitespace-pre-wrap"
+        className="min-w-0 flex-1 py-[7px] text-[16px] leading-[22px] wrap-anywhere whitespace-pre-wrap [font-family:inherit]"
       >
         {text}
       </pre>
-      {/* A plain label, so the copy script can swap the text. */}
-      <Button variant="secondary" size="sm" data-copy={id}>
-        <span>Copy</span>
-      </Button>
+      <button
+        type="button"
+        data-copy={id}
+        aria-label={`Copy ${label}`}
+        className={cn(
+          softPill,
+          "h-9 bg-[hsl(var(--shade-hover))] px-4 text-[15px] hover:bg-[hsl(var(--shade-strong))]",
+        )}
+      >
+        Copy
+      </button>
+      <span role="status" data-copy-status={id} className="sr-only" />
     </div>
   );
 }
@@ -372,10 +689,15 @@ export function TokenCreatedPage({
   shell,
   name,
   token,
+  tokens,
+  maxTokens,
 }: {
   shell: Shell;
   name: string;
   token: string;
+  /** Null when they couldn't be counted. */
+  tokens: TokenView[] | null;
+  maxTokens: number;
 }) {
   const registry = `"registries": {
   "@animata-pro": {
@@ -383,32 +705,31 @@ export function TokenCreatedPage({
     "headers": { "Authorization": "Bearer \${ANIMATA_PRO_TOKEN}" }
   }
 }`;
-  const code = "rounded-md bg-muted px-1 font-mono text-[13px]";
   return (
-    <Layout title="Token created" shell={shell}>
-      <section>
-        <Title>Token created: {name}</Title>
-        <p className="mb-3">
-          Copy it now. For your safety it is shown only once; if you lose it, revoke it and make a
-          new one.
-        </p>
-        <CopyBlock id="token" text={token} />
-        <Subtitle>Set it up</Subtitle>
-        <p className="mb-2">
-          1. Add it to <code className={code}>.env.local</code> in your project (keep that file out
-          of git):
-        </p>
-        <CopyBlock id="envline" text={`ANIMATA_PRO_TOKEN=${token}`} />
-        <p className="mb-2">
-          2. Add the Pro registry to <code className={code}>components.json</code>:
-        </p>
-        <CopyBlock id="registry" text={registry} />
-        <p className="mb-2">3. Install a Pro component, for example:</p>
-        <CopyBlock id="install" text="npx shadcn@latest add @animata-pro/background-molten-light" />
-        <Button asChild className="mt-4">
-          <a href="/">Done</a>
-        </Button>
-      </section>
+    <Layout
+      title="Token created"
+      shell={shell}
+      slats={tokens ? <TokenSlats tokens={tokens} max={maxTokens} /> : <FullRow />}
+    >
+      <Title>{name} has its token</Title>
+      <Text>Copy it now. It is shown only once; if you lose it, revoke it and make a new one.</Text>
+      <CopyBlock id="token" text={token} label="the token" />
+      <Subtitle>Set it up</Subtitle>
+      <Text>Add it to .env.local in your project, and keep that file out of git.</Text>
+      <CopyBlock id="envline" text={`ANIMATA_PRO_TOKEN=${token}`} label="the .env.local line" />
+      <Text className="mt-5">Then add the Pro registry to components.json.</Text>
+      <CopyBlock id="registry" text={registry} label="the registry" />
+      <Text className="mt-5">Install a Pro component, for example Aurora.</Text>
+      <CopyBlock
+        id="install"
+        text="npx shadcn@latest add @animata-pro/background-aurora"
+        label="the install command"
+      />
+      <Actions>
+        <a href="/" className={inkPill}>
+          Done
+        </a>
+      </Actions>
     </Layout>
   );
 }
@@ -416,28 +737,35 @@ export function TokenCreatedPage({
 export function RevokePage({
   shell,
   token,
+  tokens,
+  maxTokens,
 }: {
   shell: Shell;
-  token: { id: string; name: string; hint: string };
+  token: TokenView;
+  tokens: TokenView[];
+  maxTokens: number;
 }) {
   return (
-    <Layout title="Revoke token" shell={shell}>
-      <Narrow>
-        <Title>Revoke {token.name}?</Title>
-        <p className="mb-4">
-          Anything using the token ending{" "}
-          <span className="font-mono text-[13px]">…{token.hint}</span> will stop installing Pro
-          components right away. This can't be undone.
-        </p>
-        <form method="post" action={`/tokens/${token.id}/revoke`} className="flex gap-2">
-          <Button variant="secondary" className="text-destructive">
+    <Layout
+      title="Revoke token"
+      shell={shell}
+      slats={<TokenSlats tokens={tokens} max={maxTokens} />}
+    >
+      <Title>Revoke {token.name}?</Title>
+      <Text>
+        Anything using the token ending <Strong>…{token.hint}</Strong> stops installing Pro
+        components right away. This can’t be undone.
+      </Text>
+      <Actions>
+        <form method="post" action={`/tokens/${token.id}/revoke`}>
+          <button type="submit" className={cn(softPill, "text-destructive")}>
             Revoke token
-          </Button>
-          <Button asChild variant="secondary">
-            <a href="/">Cancel</a>
-          </Button>
+          </button>
         </form>
-      </Narrow>
+        <a href="/" className={textLink}>
+          Keep it
+        </a>
+      </Actions>
     </Layout>
   );
 }
@@ -452,100 +780,14 @@ export function MessagePage({
   message: string;
 }) {
   return (
-    <Layout title={title} shell={shell}>
-      <Narrow>
-        <Title>{title}</Title>
-        <p className="mb-3">{message}</p>
-        <a href="/" className={linkClass}>
+    <Layout title={title} shell={shell} slats={<FullRow />}>
+      <Title>{title}</Title>
+      <Text>{message}</Text>
+      <Actions>
+        <a href={`${shell.account ?? ""}/`} className={inkPill}>
           Back to your account
         </a>
-      </Narrow>
-    </Layout>
-  );
-}
-
-/**
- * The checkout page on the pay host. With a transaction in the URL, the payment script opens its
- * checkout. Without one, the page says what Animata Pro is and what it costs.
- */
-export function PayPage({
-  shell,
-  clientToken,
-  environment,
-  accountOrigin,
-  paying,
-}: {
-  shell: Shell;
-  clientToken: string;
-  environment: string;
-  accountOrigin: string;
-  paying: boolean;
-}) {
-  if (!paying) return <OfferPage shell={shell} accountOrigin={accountOrigin} />;
-  return (
-    <Layout
-      title="Checkout"
-      shell={shell}
-      scripts={["https://cdn.paddle.com/paddle/v2/paddle.js", "/pay.js"]}
-    >
-      <div
-        id="pay"
-        data-token={clientToken}
-        data-environment={environment}
-        data-account={accountOrigin}
-      >
-        <Narrow>
-          <Title>Animata Pro checkout</Title>
-          <Muted>Opening the secure checkout…</Muted>
-          <Muted>
-            Orders are processed by Paddle, our Merchant of Record. Full refund within{" "}
-            {legalConfig.refundDays} days.
-          </Muted>
-          <a href={`${accountOrigin}/`} className={linkClass}>
-            Back to your account
-          </a>
-        </Narrow>
-      </div>
-    </Layout>
-  );
-}
-
-function OfferPage({ shell, accountOrigin }: { shell: Shell; accountOrigin: string }) {
-  return (
-    <Layout title="Animata Pro" shell={shell} scripts={["/slats.js"]} wide>
-      <h1 className="mt-4 mb-7 max-w-[15em] text-[32px] leading-9 font-semibold tracking-[-0.03em] text-balance sm:text-[44px] sm:leading-12">
-        Sixteen animated backgrounds, sold as source code.
-      </h1>
-      <Slats />
-      <div className="mt-5 grid gap-x-12 gap-y-8 text-[15px] leading-[22px] md:grid-cols-[1.15fr_1fr]">
-        <section>
-          <h2 className="mb-2 text-[28px] leading-[34px] font-semibold tracking-[-0.02em]">
-            Animata Pro is {proOffer.price}, once.
-          </h2>
-          <p className="mb-5 max-w-[46ch] text-muted-foreground">
-            A digital product: you install the code in your own project with a personal token, and
-            nothing is shipped. {proOffer.priceNote} Paddle, our Merchant of Record, processes the
-            order.
-          </p>
-          <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Button asChild className="h-11 px-5 text-[15px]">
-              <a href={`${accountOrigin}/`}>Go to your account</a>
-            </Button>
-            <a
-              href={`${shell.site}/pro`}
-              className="py-3 text-foreground underline decoration-1 underline-offset-[3px] hover:text-muted-foreground"
-            >
-              See them move
-            </a>
-          </p>
-        </section>
-        <ul className="space-y-2">
-          {proOffer.includes.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-          <li>Full refund within {legalConfig.refundDays} days, no reason needed</li>
-        </ul>
-      </div>
+      </Actions>
     </Layout>
   );
 }

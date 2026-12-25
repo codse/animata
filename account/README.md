@@ -9,10 +9,18 @@ Two Cloudflare Workers built from this folder, sharing one D1 database and one p
 
 ## Pages
 
-The pages are React components in `src/account/ui/pages.tsx`, rendered to HTML on the server with
-the site's own `Button`, `Input` and wordmark. They ship no React to the browser. The stylesheet
-is built from the site's theme (`styles/theme.css`) by `pnpm build:css`, which Wrangler runs
-before every dev run and deploy.
+The pages are React components, rendered to HTML on the server. They ship no React to the browser.
+The stylesheet is built from the site's theme (`styles/theme.css`) by `pnpm build:css`, which
+Wrangler runs before every dev run and deploy.
+
+- `src/account/ui/pages.tsx`: the account host. One column, one typeface, and a row of ten slats
+  (`ten-slats.tsx`) that counts something real: minutes left on a sign-in link, then tokens left to
+  make. These pages use plain controls, because the site's `Button` needs inline styles, which this
+  host's policy blocks.
+- `src/account/ui/pay-page.tsx`: the checkout page, with the site's own `Button`.
+
+After a sign-in link is sent, a short-lived `animata_link` cookie remembers the address and the
+time (`sent-link.ts`), so the next page can be reloaded, count down and send the link again.
 
 ## Security model
 
@@ -36,8 +44,8 @@ pnpm dev > /tmp/acct.log                # http://localhost:8787 (checkout page o
 pnpm dev:gate                           # http://localhost:8788/pro/r/<category>-<name>.json
 ```
 
-The end-to-end check installs `background-molten-light` through the gate, so local storage needs
-the `latest` pointer and `releases/<release>/r/background-molten-light.json`. The Pro components'
+The end-to-end check installs `background-aurora` through the gate, so local storage needs
+the `latest` pointer and `releases/<release>/r/background-aurora.json`. The Pro components'
 private repository has the release script that writes both; from a checkout of it, next to this
 one, run `node scripts/release.mjs --site ../animata --local --promote`. Then run the check, which
 deletes local account data first:

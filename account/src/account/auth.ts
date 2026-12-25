@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { magicLink } from "better-auth/plugins";
 import type { Env } from "../shared/env.ts";
 import { sendSignInEmail } from "./email.tsx";
+import { LINK_SECONDS } from "./sent-link.ts";
 
 /** Local development only: without an email key, sign-in links are printed to the dev server log. */
 export const localDev = (env: Env) => env.ACCOUNT_ORIGIN.startsWith("http://localhost:");
@@ -23,7 +24,7 @@ export function createAuth(env: Env) {
     plugins: emailSignIn(env)
       ? [
           magicLink({
-            expiresIn: 600,
+            expiresIn: LINK_SECONDS,
             sendMagicLink: async ({ email, url }) => {
               if (!env.PLUNK_SECRET_KEY && localDev(env))
                 console.log(`[dev] sign-in link for ${email}: ${url}`);
