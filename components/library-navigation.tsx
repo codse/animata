@@ -295,10 +295,6 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
   }, [isMobile, open, navigationElement, router, openSections]);
   // One selected row at a time: a selected category takes over from the top-level link.
   const componentsActive = pathname === "/components" && !activeSection;
-  // A tapped link closes the phone drawer, also when it points at the page already open.
-  const closeOnLink = (event: React.MouseEvent) => {
-    if ((event.target as HTMLElement).closest("a")) setOpen(false);
-  };
   const navigation = (
     <>
       <div className="library-sidebar-brand">
@@ -343,7 +339,9 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
         ref={attachNavigation}
         aria-label="Library navigation"
         className="library-sidebar-nav"
-        onClick={closeOnLink}
+        onClick={(event) => {
+          if ((event.target as HTMLElement).closest("a")) setOpen(false);
+        }}
       >
         <h2 className="sidebar-section-label">Browse</h2>
         <div className="sidebar-primary">
@@ -410,8 +408,7 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
         </div>
       </nav>
       <div className="library-sidebar-bottom">
-        {/* biome-ignore lint/a11y/useKeyWithClickEvents: Native links support keyboard activation. */}
-        <nav aria-label="Resources" className="sidebar-resources" onClick={closeOnLink}>
+        <nav aria-label="Resources" className="sidebar-resources">
           <h2 className="sidebar-section-label">Resources</h2>
           {siteConfig.sidebarLinks.map(({ href, label, icon }) => {
             const Icon = sidebarIcons[icon];
@@ -421,6 +418,7 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
                 href={href}
                 className="sidebar-link"
                 aria-current={pathname === href ? "page" : undefined}
+                onClick={() => setOpen(false)}
               >
                 <Icon aria-hidden="true" />
                 {label}
