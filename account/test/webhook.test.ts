@@ -68,7 +68,28 @@ function setUp(user: { email: string; emailVerified: boolean }, vars: Partial<En
   };
   return {
     env,
-    buy: () => send("transaction.completed", { id: "txn_1", custom_data: { user_id: "u1" } }),
+    buy: () =>
+      send("transaction.completed", {
+        id: "txn_1",
+        customer_id: "ctm_1",
+        custom_data: { user_id: "u1" },
+      }),
+    refund: () =>
+      send("adjustment.updated", {
+        action: "refund",
+        status: "approved",
+        type: "full",
+        customer_id: "ctm_1",
+        transaction_id: "txn_1",
+      }),
+    buyOtherProduct: () =>
+      send("transaction.completed", { id: "txn_other", customer_id: "ctm_1", custom_data: null }),
+    active: () =>
+      (
+        sqlite.prepare("select count(*) as n from licence where status = 'active'").get() as {
+          n: number;
+        }
+      ).n,
     subscription: (status: string) =>
       send(`subscription.${status}`, { id: "sub_1", status, custom_data: { user_id: "u1" } }),
     status: () =>
@@ -117,4 +138,17 @@ test("a tester taken off the list keeps getting updates but can't regain access"
   assert.equal(account.status(), "canceled");
   await account.subscription("active");
   assert.equal(account.status(), "canceled");
+});
+
+test("buying another product from the same payment account does not grant Pro", async () => {
+  const account = setUp(
+    { email: "someone@else.co", emailVerified: true },
+    { PADDLE_ENV: "production", SANDBOX_BUYERS: undefined },
+  );
+  await account.buy();
+  assert.equal(account.active(), 1);
+  await account.refund();
+  assert.equal(account.active(), 0);
+  await account.buyOtherProduct();
+  assert.equal(account.active(), 0);
 });

@@ -31,7 +31,7 @@ export const paymentsConfigured = (env: Env) => !!(env.PADDLE_API_KEY && env.PAD
 /**
  * Starts a checkout for the signed-in user. The user id rides along in custom data and comes
  * back in the signed webhook, which is what activates the licence. Returns the checkout URL
- * (the default payment link, pay.animata.design, with the transaction id).
+ * (the checkout page on pay.animata.design, with the transaction id).
  */
 export async function createCheckout(
   env: Env,

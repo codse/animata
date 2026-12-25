@@ -118,12 +118,10 @@ async function planEvent(
   // Runs even when the event itself is stale, so a refund still lands on the row that its
   // purchase or subscription paid for.
   const reconcile = reconcileRefunds(db, change.transactionId, change.subscriptionId, now);
-  const userId =
-    current?.user_id ??
-    change.userId ??
-    (await findLicence(db, "select * from licence where customer_id = ?1", change.customerId))
-      ?.user_id;
-  if (!userId) return []; // An event for nobody this app knows, such as a purchase made elsewhere.
+  // Only the user id this app put on the checkout counts. The payment account can sell other
+  // products to the same customer, so a customer id alone says nothing about Pro.
+  const userId = current?.user_id ?? change.userId;
+  if (!userId) return [];
   const user = await db
     .prepare(`select email, emailVerified from "user" where id = ?1`)
     .bind(userId)
