@@ -70,22 +70,55 @@
 .pro-page > .pro-page-header + section {
   margin-top: 56px;
 }
+.pro-screens-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pro-screens-arrows {
+  display: flex;
+  gap: 4px;
+  margin-right: -10px;
+}
+.pro-screens-arrows [aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
+}
+@media (hover: none) {
+  .pro-screens-arrows {
+    display: none;
+  }
+}
+/* Runs to both edges of the page area, so a cut-off screen shows there is more. */
 .pro-screens {
+  --pro-step: 56px;
+  /* --page-inset holds a percentage, which means something else on a nested element. */
+  --pro-edge: max(var(--gutter), calc((100cqw - var(--page-max)) / 2 + var(--gutter)));
+  margin: 12px calc(-1 * var(--pro-edge)) 0;
+  overflow-x: auto;
+  /* Reaching an end never triggers the browser's back gesture. */
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--pro-edge);
+  scrollbar-width: none;
+}
+.pro-screens::-webkit-scrollbar {
+  display: none;
+}
+.pro-screens-rows {
   display: grid;
-  gap: 24px;
-  margin-top: 16px;
+  gap: 20px;
+  width: max-content;
+  min-width: 100%;
+  /* Room for the focus ring, which the scroller would clip. */
+  padding: 4px var(--pro-edge);
 }
 .pro-screens-row {
   display: flex;
-  flex-wrap: wrap;
-  gap: 24px 12px;
+  gap: 12px;
 }
 .pro-screen {
-  flex: 1 1 100%;
+  flex: var(--span) 0 calc(var(--span) * var(--pro-step));
   min-width: 0;
-}
-.pro-screen[data-half] {
-  flex-basis: calc(50% - 6px);
 }
 .pro-screen figcaption {
   margin-top: 8px;
@@ -107,14 +140,11 @@
   container-type: size;
   isolation: isolate;
   overflow: hidden;
-  height: 300px;
+  height: 240px;
   border-radius: 8px;
   background: #0a0a0a;
   /* Nothing inside a screen can move the page around it. */
   contain: strict;
-}
-.pro-screen[data-half] .pro-screen-frame {
-  height: 240px;
 }
 .pro-screen-frame > img,
 .pro-screen-live {
@@ -126,13 +156,15 @@
 }
 .pro-screen-live {
   opacity: 0;
-  transition: opacity 300ms ease-out;
+  transition: opacity 100ms ease-out;
 }
 .pro-screen-live[data-shown="true"] {
   opacity: 1;
+  transition-duration: 300ms;
 }
 .pro-screens-more {
   display: grid;
+  margin-top: 24px;
   gap: 8px;
   font-size: 14px;
   color: hsl(var(--muted-foreground));
@@ -145,7 +177,7 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  padding: clamp(14px, 6cqi, 24px);
+  padding: clamp(14px, 6cqi, 20px);
   font-size: clamp(14px, 4cqi, 16px);
   line-height: 1.4;
   pointer-events: none;
@@ -156,19 +188,19 @@
   color: #fff;
 }
 .pro-screen-title {
-  font-size: clamp(24px, 8.6cqi, 40px);
+  font-size: clamp(22px, min(8.6cqi, 12cqh), 40px);
   font-weight: 500;
   line-height: 1.06;
   letter-spacing: -0.025em;
 }
 .pro-screen-number {
-  font-size: clamp(56px, 24cqi, 116px);
+  font-size: clamp(52px, min(24cqi, 36cqh), 116px);
   line-height: 0.98;
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
 }
 .pro-screen-number-long {
-  font-size: clamp(28px, 20cqi, 80px);
+  font-size: clamp(28px, min(20cqi, 30cqh), 80px);
 }
 .pro-screen-center {
   display: grid;
@@ -200,9 +232,9 @@
   display: inline-flex;
   align-items: center;
   align-self: start;
-  height: 36px;
-  padding: 0 16px;
-  border-radius: 18px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 16px;
   background: #fff;
   font-size: 14px;
   font-weight: 500;
@@ -212,24 +244,24 @@
   align-self: center;
 }
 .pro-screen-panel {
-  width: min(280px, 100%);
+  width: min(230px, 100%);
   margin-top: auto;
-  padding: 18px;
+  padding: 14px;
   border-radius: 8px;
   background: #06362a;
 }
 .pro-screen-panel .pro-screen-title {
-  font-size: 26px;
+  font-size: 22px;
 }
 .pro-screen-field {
   display: block;
-  height: 38px;
-  margin: 10px 0;
+  height: 32px;
+  margin: 8px 0;
   padding: 0 12px;
   border-radius: 8px;
   background: #042219;
   font-size: 14px;
-  line-height: 38px;
+  line-height: 32px;
 }
 .pro-screen-track {
   width: min(56%, 240px);
@@ -254,8 +286,8 @@
 .pro-screen-code span {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 46px;
+  width: 32px;
+  height: 42px;
   border: 1.5px solid #fff;
   border-radius: 7px;
   background: #0a0a0a;
@@ -376,28 +408,11 @@
   .pro-page h1 br {
     display: inline;
   }
-  .pro-screens-row {
-    flex-wrap: nowrap;
-  }
-  .pro-screen,
-  .pro-screen[data-half] {
-    flex-basis: 0;
-  }
-  .pro-screen-frame,
-  .pro-screen[data-half] .pro-screen-frame {
-    height: 320px;
-  }
   .pro-progress {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .pro-page-pricing {
     grid-template-columns: 1fr 1fr;
-  }
-}
-@container page (min-width: 1000px) {
-  .pro-screen-frame,
-  .pro-screen[data-half] .pro-screen-frame {
-    height: 360px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

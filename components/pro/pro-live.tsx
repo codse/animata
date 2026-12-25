@@ -21,8 +21,8 @@ const settings: Record<string, Record<string, unknown>> = {
 
 /** Long enough that sweeping the pointer across the page starts nothing. */
 const INTENT = 120;
-/** Matches the fade in pro-page.css. */
-const FADE = 300;
+/** The fade out in pro-page.css. Shorter than INTENT, so one background leaves before the next. */
+const FADE_OUT = 100;
 
 /** Runs a Pro background over its still picture while `on`, and removes it once it has faded. */
 export function ProLive({ id, on }: { id: string; on: boolean }) {
@@ -33,7 +33,7 @@ export function ProLive({ id, on }: { id: string; on: boolean }) {
   useEffect(() => {
     if (!on) {
       setShown(false);
-      const timer = window.setTimeout(() => setBackground(null), FADE);
+      const timer = window.setTimeout(() => setBackground(null), FADE_OUT);
       return () => window.clearTimeout(timer);
     }
     let cancelled = false;
@@ -52,16 +52,21 @@ export function ProLive({ id, on }: { id: string; on: boolean }) {
     };
   }, [id, on]);
 
+  // Also runs when the pointer comes back mid-fade, while the background is still mounted.
   useEffect(() => {
-    const element = layer.current;
-    if (!Background || !element) return;
+    if (!Background || !on) return;
     // Two frames: the background's first drawing is on screen before it fades in.
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => setShown(true));
     });
+    return () => cancelAnimationFrame(frame);
+  }, [Background, on]);
+
+  useEffect(() => {
+    const element = layer.current;
+    if (!Background || !element) return;
     const canvases = [...element.querySelectorAll("canvas")];
     return () => {
-      cancelAnimationFrame(frame);
       // Browsers keep only a few graphics contexts alive, so hand each one back right away.
       for (const canvas of canvases) {
         canvas.getContext("webgl")?.getExtension("WEBGL_lose_context")?.loseContext();

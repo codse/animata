@@ -74,7 +74,6 @@ function ProPage() {
 
       {items.length > 0 && (
         <section aria-labelledby="in-pro-today">
-          <h2 id="in-pro-today">In Pro today</h2>
           <ProScreens items={items} />
         </section>
       )}
