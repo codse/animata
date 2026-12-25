@@ -128,9 +128,30 @@ check(
 );
 r = await post("/sign-in/email", { email: "tester@example.com" }, "https://evil.example");
 check("cross-site form post refused", r.status === 403);
-r = await post("/sign-in/email", { email: "tester@example.com" });
+r = await post("/sign-in/email", { email: "tester@example" });
 t = await r.text();
-check("sign-in link sent", t.includes("Check your email"), t.slice(0, 200));
+check(
+  "unfinished address kept in the field with a reason",
+  r.status === 400 && t.includes("looks unfinished") && t.includes('value="tester@example"'),
+);
+r = await req(`${A}/sign-in/sent`);
+check("no sent page before a link was asked for", r.status === 303);
+r = await post("/sign-in/email", { email: "tester@example.com" });
+check(
+  "sending redirects, so a reload sends nothing",
+  r.status === 303 && r.headers.get("location") === "/sign-in/sent",
+);
+r = await req(`${A}/sign-in/sent`);
+t = await r.text();
+check(
+  "sign-in link sent",
+  t.includes("Check your email") && t.includes("tester@example.com") && t.includes("10 minutes"),
+  t.slice(0, 200),
+);
+await post("/sign-in/email", { email: "tester@example.com" });
+t = await (await req(`${A}/sign-in/sent`)).text();
+check("asking again says so", t.includes("Sent again"));
+check("no inline styles on account pages", !/\sstyle=/.test(t));
 await new Promise((s) => setTimeout(s, 500));
 const link = [
   ...readFileSync(process.env.ACCOUNT_LOG ?? "/tmp/acct.log", "utf8").matchAll(
@@ -156,12 +177,35 @@ r = await req(`${A}/`);
 t = await r.text();
 check(
   "signed in, no Pro yet",
-  t.includes("tester@example.com") && t.includes("have Animata Pro yet"),
+  t.includes("tester@example.com") &&
+    // Without a price in .dev.vars, checkout is closed.
+    (t.includes("have Animata Pro yet") || t.includes("on sale yet")),
 );
 check(
   "hint cookie set",
   r.headers.getSetCookie().some((c) => c.startsWith("animata_signed_in=1")),
 );
+check(
+  "the sent link is forgotten once signed in",
+  r.headers.getSetCookie().some((c) => c.startsWith("animata_link=;")),
+);
+{
+  // The same link a second time, signed out, right away and as if it had been sent long ago.
+  const old = new URL(link);
+  const back = async () => {
+    const res = await fetch(old, { redirect: "manual" });
+    return (await fetch(res.headers.get("location"))).text();
+  };
+  check("used link says so", (await back()).includes("already used"));
+  old.searchParams.set("errorCallbackURL", `${A}/?sent=1700000000000`);
+  check("old link says it ran out", (await back()).includes("has run out"));
+  let last;
+  for (let i = 0; i < 6; i++) last = await post("/sign-in/email", { email: "often@example.com" });
+  check(
+    "sixth link in an hour refused",
+    last.status === 429 && (await last.text()).includes("limit for an hour"),
+  );
+}
 r = await post("/tokens", { name: "x", expires: "never" });
 check("no tokens without Pro", r.status === 303);
 const user = d1(`select id from "user" where email='tester@example.com'`)[0].id;
@@ -178,6 +222,10 @@ r = await req(`${A}/api/paddle`, {
   headers: { "paddle-signature": "ts=1;h1=00" },
 });
 check("unsigned webhook refused", r.status === 401);
+const paid = async (id) => (await (await req(`${A}/checkout/status?for=${id}`)).json()).pro;
+check("payment still awaited", (await paid(user)) === false);
+r = await fetch(`${A}/checkout/status?for=${user}`, { redirect: "manual" });
+check("payment status needs a sign-in", r.status === 303);
 const done = {
   event_id: "evt_1",
   event_type: "transaction.completed",
@@ -193,6 +241,8 @@ r = await webhook(done);
 check("purchase webhook applied", r.status === 200 && (await r.text()) === "ok");
 r = await webhook(done);
 check("same event applied once", (await r.text()) === "already applied");
+check("payment confirmed to its buyer", (await paid(user)) === true);
+check("payment not confirmed for another account", (await paid("someone-else")) === false);
 r = await req(`${A}/`);
 t = await r.text();
 check("Pro active on account page", t.includes("Animata Pro") && t.includes("Create token"));
@@ -210,7 +260,7 @@ check(
   "only the hash is stored",
   d1(`select count(*) n from pro_token where hash='${token}' or hint='${token}'`)[0].n === 0,
 );
-r = await fetch(`${G}/pro/r/background-molten-light.json`, {
+r = await fetch(`${G}/pro/r/background-aurora.json`, {
   headers: { authorization: `Bearer ${token}` },
 });
 t = await r.text();
@@ -222,11 +272,11 @@ check(
 );
 r = await fetch(`${G}/pro/r/..%2Fsecret.json`, { headers: { authorization: `Bearer ${token}` } });
 check("bad item name refused", r.status === 404);
-r = await fetch(`${G}/pro/r/background-molten-light.json`, {
+r = await fetch(`${G}/pro/r/background-aurora.json`, {
   headers: { authorization: `Bearer anp_${"A".repeat(40)}` },
 });
 check("unknown token refused", r.status === 401);
-r = await fetch(`${G}/pro/r/background-molten-light.json`, {
+r = await fetch(`${G}/pro/r/background-aurora.json`, {
   method: "POST",
   headers: { authorization: `Bearer ${token}` },
 });
@@ -236,7 +286,7 @@ check(
   "last used recorded",
   !!d1(`select last_used_at from pro_token where hint='${token.slice(-4)}'`)[0].last_used_at,
 );
-r = await req(`${A}/api/source/background-molten-light`, { headers: { origin: SITE } });
+r = await req(`${A}/api/source/background-aurora`, { headers: { origin: SITE } });
 t = await r.text();
 check(
   "source for site with cookie",
@@ -244,14 +294,14 @@ check(
     r.headers.get("access-control-allow-origin") === SITE &&
     JSON.parse(t).files[0].content.length > 0,
 );
-r = await req(`${A}/api/source/background-molten-light`, {
+r = await req(`${A}/api/source/background-aurora`, {
   headers: { origin: "https://evil.example" },
 });
 check(
   "source refused for other origins",
   r.status === 403 && !r.headers.get("access-control-allow-origin"),
 );
-r = await fetch(`${A}/api/source/background-molten-light`, { headers: { origin: SITE } });
+r = await fetch(`${A}/api/source/background-aurora`, { headers: { origin: SITE } });
 check("source refused signed out", r.status === 401);
 const id = d1(`select id from pro_token where hint='${token.slice(-4)}'`)[0].id;
 r = await req(`${A}/tokens/${id}/revoke`);
@@ -259,7 +309,7 @@ t = await r.text();
 check("revoke asks first", t.includes("Revoke token"));
 r = await post(`/tokens/${id}/revoke`, {});
 check("revoked", r.status === 303);
-r = await fetch(`${G}/pro/r/background-molten-light.json`, {
+r = await fetch(`${G}/pro/r/background-aurora.json`, {
   headers: { authorization: `Bearer ${token}` },
 });
 check("revoked token refused", r.status === 401);
@@ -277,11 +327,11 @@ r = await webhook({
     customer_id: "ctm_1",
   },
 });
-r = await fetch(`${G}/pro/r/background-molten-light.json`, {
+r = await fetch(`${G}/pro/r/background-aurora.json`, {
   headers: { authorization: `Bearer ${token2}` },
 });
 check("refund ends access", r.status === 403);
-r = await req(`${A}/api/source/background-molten-light`, { headers: { origin: SITE } });
+r = await req(`${A}/api/source/background-aurora`, { headers: { origin: SITE } });
 check("refund hides source", r.status === 403);
 // A second purchase whose refund is delivered before the purchase itself.
 r = await webhook({
@@ -297,7 +347,7 @@ r = await webhook({
   occurred_at: at(2000),
   data: { id: "txn_2", customer_id: "ctm_1", custom_data: { user_id: user } },
 });
-r = await fetch(`${G}/pro/r/background-molten-light.json`, {
+r = await fetch(`${G}/pro/r/background-aurora.json`, {
   headers: { authorization: `Bearer ${token2}` },
 });
 check("refund that came first still ends access", r.status === 403);
@@ -320,7 +370,7 @@ const [p5, r5] = await Promise.all([
     data: { action: "refund", status: "approved", type: "full", transaction_id: "txn_3" },
   }),
 ]);
-r = await fetch(`${G}/pro/r/background-molten-light.json`, {
+r = await fetch(`${G}/pro/r/background-aurora.json`, {
   headers: { authorization: `Bearer ${token2}` },
 });
 check(
@@ -333,7 +383,7 @@ check(
 }
 // Refund, then the subscription's update, then the purchase itself, each older than the last.
 const gate = () =>
-  fetch(`${G}/pro/r/background-molten-light.json`, {
+  fetch(`${G}/pro/r/background-aurora.json`, {
     headers: { authorization: `Bearer ${token2}` },
   });
 await webhook({
@@ -421,13 +471,13 @@ check(
 r = await req(`${A}/`);
 t = await r.text();
 check("signed out after sign out", t.includes("Sign in to Animata"));
-r = await fetch("http://127.0.0.1:8787/");
+r = await fetch("http://127.0.0.1:8787/?_ptxn=txn_1");
 t = await r.text();
 check(
   "pay page loads only the payment script, strict CSP",
   t.includes("cdn.paddle.com/paddle/v2/paddle.js") &&
     r.headers.get("content-security-policy").includes("form-action 'none'"),
 );
-r = await fetch("http://127.0.0.1:8787/api/source/background-molten-light");
+r = await fetch("http://127.0.0.1:8787/api/source/background-aurora");
 check("pay host has no account routes", r.status === 404);
 console.log(`${ok} checks passed`);

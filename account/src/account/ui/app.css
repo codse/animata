@@ -19,8 +19,14 @@
   }
 }
 
-/* Alcyone and Knile are licensed for the docs site only, so account pages use the system face.
-   The wordmark keeps its own typeface, served by the Worker. */
+/* Alcyone and Knile are licensed for the docs site only. Account pages use the wordmark's typeface
+   throughout, served by the Worker; the checkout page uses the system face around the wordmark. */
+@font-face {
+  font-family: "Urbanist";
+  src: url("/urbanist-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
 @font-face {
   font-family: "Urbanist";
   src: url("/urbanist-600.woff2") format("woff2");
@@ -31,4 +37,28 @@
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-sans);
   --font-brand: "Urbanist", var(--font-sans);
+}
+
+/* Account pages take the docs' warm neutrals. The class sits on the root element, where the theme
+   turns these into colors. */
+html.account {
+  --background: 45 25% 98.6%;
+  --shade: 42 16% 94.6%;
+  --shade-hover: 41 13% 92.2%;
+  --shade-strong: 40 11% 89.4%;
+  --muted: var(--shade);
+  --border: 40 10% 86.6%;
+  --foreground: 40 8% 12%;
+  --muted-foreground: 40 5% 39%;
+  --destructive: 354 63% 41%;
+}
+html.account.dark {
+  --background: 40 5% 3.5%;
+  --shade: 40 4% 10.2%;
+  --shade-hover: 40 3% 15%;
+  --shade-strong: 40 3% 19%;
+  --border: 40 3% 16%;
+  --foreground: 40 12% 95%;
+  --muted-foreground: 40 4% 63%;
+  --destructive: 356 100% 75%;
 }
