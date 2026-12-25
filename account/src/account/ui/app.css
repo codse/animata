@@ -2,15 +2,11 @@
 @import "tailwindcss" source(none);
 @import "../../../../styles/app-ui.css";
 @import "../../../../styles/theme.css";
-@import "../../../../animata/text/roll-text.css";
 @import "./slats/slats.css";
 
 @source "./";
-@source "../../../../components/ui/button.tsx";
-@source "../../../../components/ui/input.tsx";
 @source "../../../../components/brand-lockup.tsx";
 @source "../../../../lib/brand-label.ts";
-@source "../../../../animata/text/roll-text.tsx";
 
 /* The account host can't share the site's theme setting, so it follows the system. */
 @media (prefers-color-scheme: dark) {
@@ -19,8 +15,8 @@
   }
 }
 
-/* Alcyone and Knile are licensed for the docs site only. Account pages use the wordmark's typeface
-   throughout, served by the Worker; the checkout page uses the system face around the wordmark. */
+/* Alcyone and Knile are licensed for the docs site only. These pages use the wordmark's typeface
+   throughout, served by the Worker. */
 @font-face {
   font-family: "Urbanist";
   src: url("/urbanist-500.woff2") format("woff2");
@@ -39,7 +35,7 @@
   --font-brand: "Urbanist", var(--font-sans);
 }
 
-/* Account pages take the docs' warm neutrals. The class sits on the root element, where the theme
+/* These pages take the docs' warm neutrals. The class sits on the root element, where the theme
    turns these into colors. */
 html.account {
   --background: 45 25% 98.6%;

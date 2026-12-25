@@ -13,7 +13,11 @@
   // The stylesheet is bundled as text, the wordmark font and the component stills as bytes.
   "rules": [
     { "type": "Text", "globs": ["**/*.css"], "fallthrough": false },
-    { "type": "Data", "globs": ["**/*.woff2", "**/*.webp"], "fallthrough": false }
+    {
+      "type": "Data",
+      "globs": ["**/*.woff2", "**/*.webp", "**/*.png", "**/*.jpg"],
+      "fallthrough": false
+    }
   ],
   "routes": [
     { "pattern": "account.animata.design", "custom_domain": true },

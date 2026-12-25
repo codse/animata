@@ -1,5 +1,4 @@
-/** Account pages, rendered on the server. They use plain controls in place of the site's Button,
- * whose rolling label needs inline styles: this host's policy blocks those, because it shows tokens. */
+/** Account pages, rendered on the server. */
 import type { ComponentProps, ReactNode } from "react";
 import { BrandLockup } from "@/components/brand-lockup";
 import { legalConfig, proOffer } from "@/config/legal";
@@ -12,6 +11,7 @@ import {
   RESEND_SECONDS,
   type SentLink,
 } from "../sent-link.ts";
+import { field, focusRing, inkPill, Submit, softPill, textLink } from "./controls.tsx";
 import { formatDate, lastUsed } from "./format.ts";
 import { slotsFrom, tokenSlots } from "./slots.ts";
 import { SLAT_COUNT, SlatThumb, TenSlats } from "./ten-slats.tsx";
@@ -29,22 +29,6 @@ export const LEGAL = [
 
 const LINK_MINUTES = LINK_SECONDS / 60;
 
-const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
-const pill = cn(
-  "inline-flex h-12 cursor-pointer items-center justify-center rounded-full border-0 px-[22px] text-[17px] leading-[22px] font-semibold whitespace-nowrap no-underline transition-colors",
-  focusRing,
-);
-const inkPill = cn(pill, "bg-foreground text-background hover:bg-foreground/85");
-const softPill = cn(pill, "bg-muted text-foreground hover:bg-[hsl(var(--shade-hover))]");
-const textLink = cn(
-  "cursor-pointer rounded-[2px] border-0 bg-transparent p-0 text-foreground underline decoration-1 underline-offset-4 hover:text-muted-foreground disabled:cursor-default disabled:text-muted-foreground disabled:no-underline disabled:tabular-nums",
-  focusRing,
-);
-const field = cn(
-  "h-12 w-full min-w-0 rounded-[12px] border-0 bg-muted px-4 text-[17px] leading-[22px] text-foreground placeholder:text-muted-foreground placeholder:opacity-100 aria-invalid:inset-ring-2 aria-invalid:inset-ring-destructive",
-  focusRing,
-);
 const small = "text-[15px] leading-5";
 
 function Layout({
@@ -96,15 +80,17 @@ function Layout({
                 className={cn("ml-auto flex min-w-0 items-center gap-4", small)}
               >
                 <span className="truncate text-muted-foreground max-sm:hidden">{shell.email}</span>
-                <button type="submit" className={cn(textLink, "shrink-0")}>
+                <Submit busy="Signing out…" className={cn(textLink, "shrink-0")}>
                   Sign out
-                </button>
+                </Submit>
               </form>
             ) : null}
           </header>
           <main className="flex-1 pb-14">
             {slats}
             {children}
+            {/* Says what a pressed button is doing, for screen readers. */}
+            <span role="status" data-busy-status="" className="sr-only" />
           </main>
           <footer className={cn("flex gap-5 pb-7", small)}>
             {LEGAL.map(([label, path]) => (
@@ -161,9 +147,9 @@ const Actions = ({ children }: { children: ReactNode }) => (
 
 const GitHubForm = ({ className }: { className?: string }) => (
   <form method="post" action="/sign-in/github">
-    <button type="submit" className={cn(inkPill, className)}>
+    <Submit busy="Opening GitHub…" className={cn(inkPill, className)}>
       Continue with GitHub
-    </button>
+    </Submit>
   </form>
 );
 
@@ -183,9 +169,9 @@ function SendLinkForm({
   return (
     <form method="post" action="/sign-in/email">
       <input type="hidden" name="email" value={email} />
-      <button type="submit" className={className} data-cooldown={cooldown || undefined}>
+      <Submit busy="Sending…" className={className} data-cooldown={cooldown || undefined}>
         {children}
-      </button>
+      </Submit>
     </form>
   );
 }
@@ -254,18 +240,21 @@ export function SignInPage({
                 name="email"
                 type="email"
                 autoComplete="email"
+                enterKeyHint="send"
                 placeholder="you@example.com"
                 required
                 maxLength={254}
                 defaultValue={wrong?.value}
+                // biome-ignore lint/a11y/noAutofocus: after a mistake, the cursor is back where it can be fixed.
+                autoFocus={wrong ? true : undefined}
                 aria-invalid={wrong ? true : undefined}
                 aria-describedby={wrong ? "email-error" : undefined}
                 className={field}
               />
               {wrong ? <ErrorText id="email-error">{wrong.message}</ErrorText> : null}
-              <button type="submit" className={linkGone ? inkPill : softPill}>
+              <Submit busy="Sending…" className={linkGone ? inkPill : softPill}>
                 {linkGone ? "Email me a new link" : "Email me a sign-in link"}
-              </button>
+              </Submit>
             </form>
           ) : null}
           {!github && !email ? <ErrorText>Sign-in is not set up yet.</ErrorText> : null}
@@ -469,9 +458,9 @@ function NoProPage({ shell, view }: { shell: Shell; view: AccountView }) {
   );
   const checkout = (label: string) => (
     <form method="post" action="/checkout">
-      <button type="submit" className={inkPill}>
+      <Submit busy="Opening checkout…" className={inkPill}>
         {label}
-      </button>
+      </Submit>
     </form>
   );
   const page = (title: string, text: ReactNode, actions: ReactNode) => (
@@ -549,9 +538,9 @@ function NoProPage({ shell, view }: { shell: Shell; view: AccountView }) {
 
 const BillingForm = ({ className }: { className?: string }) => (
   <form method="post" action="/billing" className={className}>
-    <button type="submit" className={textLink}>
+    <Submit busy="Opening billing…" className={textLink}>
       Invoices and billing
-    </button>
+    </Submit>
   </form>
 );
 
@@ -649,9 +638,9 @@ export function AccountPage({
             <option value="90">90 days</option>
             <option value="30">30 days</option>
           </select>
-          <button type="submit" className={inkPill}>
+          <Submit busy="Creating…" className={inkPill}>
             Create token
-          </button>
+          </Submit>
         </form>
         {view.error ? <ErrorText className="mb-2">{view.error}</ErrorText> : null}
         <TokenList view={view} now={now} />
@@ -758,9 +747,9 @@ export function RevokePage({
       </Text>
       <Actions>
         <form method="post" action={`/tokens/${token.id}/revoke`}>
-          <button type="submit" className={cn(softPill, "text-destructive")}>
+          <Submit busy="Revoking…" className={cn(softPill, "text-destructive")}>
             Revoke token
-          </button>
+          </Submit>
         </form>
         <a href="/" className={textLink}>
           Keep it

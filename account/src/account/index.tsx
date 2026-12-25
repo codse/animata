@@ -14,6 +14,7 @@ import { isItemName, readItem } from "../shared/registry.ts";
 import { sha256Hex } from "../shared/token.ts";
 import { APP_JS, PAY_JS, SLATS_JS, THEME_JS } from "./assets.ts";
 import { type Auth, createAuth, emailSignIn, githubSignIn } from "./auth.ts";
+import { EMAIL_IMAGES } from "./email/images.ts";
 import { billingPortalUrl, createCheckout, paymentsConfigured } from "./paddle-api.ts";
 import {
   isEmail,
@@ -122,12 +123,26 @@ function staticFile(pathname: string, scripts: Record<string, string>): Response
   const font = FONTS[pathname];
   if (font)
     return new Response(font, {
-      headers: { "content-type": "font/woff2", "cache-control": "public, max-age=31536000" },
+      headers: {
+        "content-type": "font/woff2",
+        "cache-control": "public, max-age=31536000",
+        // The sign-in email uses the font too, and mail apps ask for it from their own origin.
+        "access-control-allow-origin": "*",
+      },
     });
   const still = SLAT_IMAGES[pathname];
   if (still)
     return new Response(still, {
       headers: { "content-type": "image/webp", "cache-control": "public, max-age=31536000" },
+    });
+  const picture = EMAIL_IMAGES[pathname];
+  if (picture)
+    return new Response(picture, {
+      headers: {
+        "content-type": pathname.endsWith(".jpg") ? "image/jpeg" : "image/png",
+        "cache-control": "public, max-age=31536000",
+        "access-control-allow-origin": "*",
+      },
     });
   const script = pathname === "/theme.js" ? THEME_JS : scripts[pathname];
   if (script)

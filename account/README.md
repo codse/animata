@@ -15,9 +15,13 @@ Wrangler runs before every dev run and deploy.
 
 - `src/account/ui/pages.tsx`: the account host. One column, one typeface, and a row of ten slats
   (`ten-slats.tsx`) that counts something real: minutes left on a sign-in link, then tokens left to
-  make. These pages use plain controls, because the site's `Button` needs inline styles, which this
-  host's policy blocks.
-- `src/account/ui/pay-page.tsx`: the checkout page, with the site's own `Button`.
+  make.
+- `src/account/ui/pay-page.tsx`: the checkout page, with the same type and controls.
+- `src/account/ui/controls.tsx`: the buttons, links and fields both use. They are plain controls,
+  because the site's `Button` needs inline styles, which the account host's policy blocks. Use
+  `Submit` for a form's button: it is disabled and shows its `busy` label while the form is sent.
+- `src/account/email/`: the sign-in email. Its pictures are served under `/email/`; keep every one
+  that was ever sent, because inboxes load them later.
 
 After a sign-in link is sent, a short-lived `animata_link` cookie remembers the address and the
 time (`sent-link.ts`), so the next page can be reloaded, count down and send the link again.

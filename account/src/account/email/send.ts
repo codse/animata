@@ -1,17 +1,8 @@
-import { renderToStaticMarkup } from "react-dom/server";
-import type { Env } from "../shared/env.ts";
+import type { Env } from "../../shared/env.ts";
+import { signInEmailHtml } from "./sign-in-email.tsx";
 
 /** Sends the sign-in link through the transactional email API. */
 export async function sendSignInEmail(env: Env, email: string, url: string): Promise<void> {
-  const body = renderToStaticMarkup(
-    <>
-      <p>Use this link to sign in to Animata. It works once, for the next 10 minutes.</p>
-      <p>
-        <a href={url}>Sign in to Animata</a>
-      </p>
-      <p>If you did not ask to sign in, you can ignore this email.</p>
-    </>,
-  );
   const response = await fetch("https://next-api.useplunk.com/v1/send", {
     method: "POST",
     headers: {
@@ -22,7 +13,7 @@ export async function sendSignInEmail(env: Env, email: string, url: string): Pro
       to: email,
       from: { name: "Animata", email: "hello@animata.design" },
       subject: "Your Animata sign-in link",
-      body,
+      body: signInEmailHtml(url, env.ACCOUNT_ORIGIN),
     }),
   });
   if (!response.ok) throw new Error(`sign-in email failed with ${response.status}`);
