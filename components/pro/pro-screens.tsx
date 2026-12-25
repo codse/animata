@@ -275,6 +275,8 @@ type Item = { title: string; description: string; href: string };
 export function ProScreens({ items }: { items: Item[] }) {
   const reducedMotion = usePrefersReducedMotion();
   const [live, setLive] = useState<string>();
+  // The rows are out of the window: the chosen screen stops, and carries on when they return.
+  const [away, setAway] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   const [ends, setEnds] = useState({ start: true, end: false });
   const [settled, setSettled] = useState(false);
@@ -329,16 +331,23 @@ export function ProScreens({ items }: { items: Item[] }) {
     }
     const screens = document.querySelectorAll<HTMLElement>("[data-pro-screen]");
     if (window.matchMedia("(hover: hover)").matches) {
-      // The first one starts by itself, once the page has loaded and gone quiet.
+      // The first one starts by itself, once the page has loaded and gone quiet. Nothing runs while
+      // the rows are out of the window.
       let cancel = () => {};
+      const observer = new IntersectionObserver(([entry]) => {
+        const visible = entry?.isIntersecting ?? false;
+        setAway(!visible);
+        if (visible) setLive((current) => current ?? first);
+      });
       const start = () => {
-        cancel = whenIdle(() => setLive((current) => current ?? first), 2000, 500);
+        cancel = whenIdle(() => scroller.current && observer.observe(scroller.current), 2000, 500);
       };
       if (document.readyState === "complete") start();
       else window.addEventListener("load", start, { once: true });
       return () => {
         window.removeEventListener("load", start);
         cancel();
+        observer.disconnect();
       };
     }
     const inBand = new Set<string>();
@@ -415,7 +424,7 @@ export function ProScreens({ items }: { items: Item[] }) {
                         decoding="async"
                         loading={settled || index < 2 ? "eager" : "lazy"}
                       />
-                      <ProLive id={id} on={live === id} />
+                      <ProLive id={id} on={live === id && !away} />
                       <div className="pro-screen-content" aria-hidden="true">
                         {content}
                       </div>

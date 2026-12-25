@@ -9,6 +9,7 @@ import {
   Handshake,
   House,
   Menu,
+  Package,
   PanelLeft,
   Search,
   Wrench,
@@ -360,6 +361,14 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
           >
             <Grid2X2 aria-hidden="true" />
             Components
+          </Link>
+          <Link
+            href="/pro"
+            className="sidebar-link"
+            aria-current={pathname === "/pro" ? "page" : undefined}
+          >
+            <Package aria-hidden="true" />
+            Pro
           </Link>
         </div>
         {collections.map((group) => (

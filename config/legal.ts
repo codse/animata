@@ -27,6 +27,10 @@ export const proOffer = {
   price: "$79",
   /** The launch offer, or an empty string once the launch price ends (then set price to $159). */
   launchNote: "Launch price. It goes up to $159 after launch.",
+  /** Set to true once checkout takes orders. Until then /pro says buying opens soon. */
+  checkoutOpen: false,
+  /** Shown under "Buying opens soon". */
+  soonNote: "$79 at launch, $159 after.",
   /** Pro is a one-time purchase. */
   billing: "one-time",
   /** One line under the price. */
@@ -38,6 +42,17 @@ export const proOffer = {
     "Lifetime access, including new Pro components and updates",
     "Use in unlimited personal and commercial projects, including client work",
     "One licence covers one person",
+  ],
+  /** The same terms as `includes`, as short pairs for /pro. Change both together. */
+  terms: [
+    { title: "The full source", detail: "Every Pro component, for React and Tailwind CSS" },
+    { title: "Everything added later", detail: "Lifetime access to new components and updates" },
+    { title: "Unlimited projects", detail: "Personal, commercial and client work" },
+    {
+      title: "Two ways to install",
+      detail: "The shadcn CLI, or your coding agent with your token",
+    },
+    { title: "One person", detail: "Each licence covers one person" },
   ],
 };
 

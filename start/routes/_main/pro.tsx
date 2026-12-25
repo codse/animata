@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { LegalLinks } from "@/components/legal-page";
+import { ProPrice } from "@/components/pro/pro-price";
 import { ProProgress } from "@/components/pro/pro-progress";
 import { ProScreens } from "@/components/pro/pro-screens";
 import { ProBadge } from "@/components/pro-badge";
@@ -61,15 +63,12 @@ function ProPage() {
           {today}, with the full source code. Add them with the shadcn CLI, or let your coding agent
           do it.
         </p>
-        <div className="pro-page-buy">
-          <GetPro />
-          <p>
-            <strong>
-              {proOffer.price}, {proOffer.billing}
-            </strong>
-            {proOffer.launchNote ? <span>{proOffer.launchNote}</span> : null}
-          </p>
-        </div>
+        <Buy>
+          <strong>
+            {proOffer.price}, {proOffer.billing}
+          </strong>
+          <span>{proOffer.checkoutOpen ? proOffer.launchNote : "Buying opens soon."}</span>
+        </Buy>
       </header>
 
       {items.length > 0 && (
@@ -83,7 +82,7 @@ function ProPage() {
           <h2 id="in-progress">In progress</h2>
           <p className="pro-page-note">
             These are working prototypes, not part of Pro today. Each one joins Pro when it’s
-            finished, and a licence you buy now already covers it.
+            finished, and every Pro licence includes it then.
           </p>
           <ProProgress />
         </section>
@@ -91,23 +90,34 @@ function ProPage() {
 
       <section id="pricing" className="pro-page-pricing" aria-labelledby="pricing-title">
         <div>
-          <h2 id="pricing-title">
-            {proOffer.price}, {proOffer.billing}
-          </h2>
-          {proOffer.launchNote ? <p>{proOffer.launchNote}</p> : null}
-          <p>{proOffer.priceNote}</p>
-          <p>
-            Full refund within {legalConfig.refundDays} days, no reason needed. Orders are processed
-            by Paddle, our Merchant of Record.
-          </p>
-          <GetPro />
-          <LegalLinks className="pro-page-legal" />
+          <ProPrice id="pricing-title" price={proOffer.price} billing={proOffer.billing} />
+          <p className="pro-page-once">One-time payment for every Pro component</p>
+          <Buy>
+            {proOffer.checkoutOpen ? (
+              proOffer.launchNote
+            ) : (
+              <>
+                <strong>Buying opens soon</strong>
+                <span>{proOffer.soonNote}</span>
+              </>
+            )}
+          </Buy>
         </div>
-        <ul>
-          {proOffer.includes.map((line) => (
-            <li key={line}>{line}</li>
+        <dl>
+          {proOffer.terms.map(({ title, detail }) => (
+            <div key={title}>
+              <dt>{title}</dt>
+              <dd>{detail}</dd>
+            </div>
           ))}
-        </ul>
+        </dl>
+        <div className="pro-page-terms">
+          <p>
+            {proOffer.priceNote} Full refund within {legalConfig.refundDays} days, no reason needed.
+            Orders are processed by Paddle, our Merchant of Record.
+          </p>
+          <LegalLinks />
+        </div>
       </section>
 
       <section id="setup" className="pro-page-setup" aria-labelledby="setup-title">
@@ -135,10 +145,16 @@ function ProPage() {
   );
 }
 
-function GetPro() {
+/** The way to an account, where Pro is bought, with a note beside it. */
+function Buy({ children }: { children: ReactNode }) {
   return (
-    <Button asChild size="lg">
-      <a href={`${siteConfig.accountUrl}/`}>Get Pro</a>
-    </Button>
+    <div className="pro-page-buy">
+      <Button asChild size="lg">
+        <a href={`${siteConfig.accountUrl}/`}>
+          {proOffer.checkoutOpen ? "Get Pro" : "Create your account"}
+        </a>
+      </Button>
+      <p>{children}</p>
+    </div>
   );
 }

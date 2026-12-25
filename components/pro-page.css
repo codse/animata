@@ -49,8 +49,9 @@
 }
 .pro-page-buy {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 12px 16px;
   margin-top: 24px;
 }
 .pro-page-buy p {
@@ -64,6 +65,7 @@
 }
 .pro-page-buy a {
   flex: none;
+  font-family: inherit;
 }
 
 /* The list: each background inside a screen it suits. */
@@ -359,23 +361,68 @@
 /* Price and terms */
 .pro-page-pricing {
   display: grid;
-  gap: 28px 64px;
+  gap: 40px 56px;
 }
-.pro-page-pricing p {
-  max-width: 48ch;
-  margin-top: 8px;
+.pro-page .pro-price {
+  position: relative;
+  width: max-content;
+  font-size: min(52cqw, 300px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.055em;
 }
-.pro-page-pricing a[class*="h-10"] {
-  margin-top: 20px;
+.pro-price-text {
+  color: transparent;
 }
-.pro-page-pricing ul {
+.pro-price svg {
+  position: absolute;
+}
+/* Set in ems, so the cut follows the size and font of the heading. */
+.pro-price text {
+  transform: translate(0.04em, 0.92em);
+}
+/* A little larger than the words: the dollar sign reaches past the line. */
+.pro-price-fill {
+  position: absolute;
+  inset: -0.08em -0.06em -0.08em -0.04em;
+  clip-path: url("#pro-price-cut");
+  /* Shows until the picture arrives, or if it never does. */
+  background: hsl(var(--foreground));
+}
+.pro-price-fill img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pro-page .pro-page-once {
+  margin-top: 12px;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 30px;
+  letter-spacing: -0.015em;
+  color: hsl(var(--foreground));
+}
+.pro-page-pricing dl {
   display: grid;
-  gap: 12px;
-  align-content: start;
+  gap: 16px;
+  align-content: space-between;
+  font-size: 16px;
   line-height: 24px;
 }
-.pro-page-legal {
-  margin-top: 20px;
+.pro-page-pricing dt {
+  font-weight: 500;
+}
+.pro-page-pricing dd {
+  color: hsl(var(--muted-foreground));
+}
+.pro-page-terms {
+  display: grid;
+  gap: 12px;
+  max-width: 78ch;
+  font-size: 14px;
+  line-height: 21px;
 }
 .pro-page-setup ol {
   display: grid;
@@ -411,8 +458,17 @@
   .pro-progress {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+@container page (min-width: 900px) {
   .pro-page-pricing {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: auto minmax(0, 380px);
+    justify-content: space-between;
+  }
+  .pro-page .pro-price {
+    font-size: min(32cqw, 380px);
+  }
+  .pro-page-terms {
+    grid-column: 1 / -1;
   }
 }
 @media (prefers-reduced-motion: reduce) {
