@@ -4,7 +4,8 @@
  * the only one that loads the payment provider's script, has no session at all.
  */
 
-import URBANIST from "@fontsource/urbanist/files/urbanist-latin-600-normal.woff2";
+import URBANIST_500 from "@fontsource/urbanist/files/urbanist-latin-500-normal.woff2";
+import URBANIST_600 from "@fontsource/urbanist/files/urbanist-latin-600-normal.woff2";
 import type { ReactElement } from "react";
 import { type Env, intVar, mayStartCheckout } from "../shared/env.ts";
 import { hasAccess, type LicenceRow } from "../shared/licence.ts";
@@ -14,17 +15,28 @@ import { sha256Hex } from "../shared/token.ts";
 import { APP_JS, PAY_JS, SLATS_JS, THEME_JS } from "./assets.ts";
 import { type Auth, createAuth, emailSignIn, githubSignIn } from "./auth.ts";
 import { billingPortalUrl, createCheckout, paymentsConfigured } from "./paddle-api.ts";
+import {
+  isEmail,
+  LINKS_PER_HOUR,
+  linkTimeLeft,
+  readSentLink,
+  sentLinkCookie,
+} from "./sent-link.ts";
 import { cleanTokenName, createToken, EXPIRY_DAYS, listTokens, revokeToken } from "./tokens.ts";
 import APP_CSS from "./ui/app.generated.css";
 import {
   AccountPage,
+  type AccountView,
+  LinkSentPage,
   MessagePage,
-  PayPage,
   RevokePage,
   type Shell,
   SignInPage,
+  type SignInProblem,
   TokenCreatedPage,
+  TooManyLinksPage,
 } from "./ui/pages.tsx";
+import { PayPage } from "./ui/pay-page.tsx";
 import { renderPage } from "./ui/render.ts";
 import { SLAT_IMAGES } from "./ui/slats/images.ts";
 import { handlePaymentWebhook } from "./webhook.ts";
@@ -86,22 +98,36 @@ function withHeaders(response: Response, headers: Record<string, string>): Respo
   return out;
 }
 
-const html = (page: ReactElement, status = 200, extra: HeadersInit = {}) =>
-  new Response(renderPage(page), {
-    status,
-    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...extra },
+function html(page: ReactElement, status = 200, cookies: string[] = []) {
+  const headers = new Headers({
+    "content-type": "text/html; charset=utf-8",
+    "cache-control": "no-store",
   });
+  for (const cookie of cookies) headers.append("set-cookie", cookie);
+  return new Response(renderPage(page), { status, headers });
+}
 
-/** The stylesheet, font and scripts both hosts share, plus the host's own scripts. */
+const FONTS: Record<string, ArrayBuffer> = {
+  "/urbanist-500.woff2": URBANIST_500,
+  "/urbanist-600.woff2": URBANIST_600,
+};
+
+/** The stylesheet, fonts, pictures and scripts both hosts share, plus the host's own scripts. */
 function staticFile(pathname: string, scripts: Record<string, string>): Response | null {
   const cache = "public, max-age=300";
   if (pathname === "/app.css")
     return new Response(APP_CSS, {
       headers: { "content-type": "text/css; charset=utf-8", "cache-control": cache },
     });
-  if (pathname === "/urbanist-600.woff2")
-    return new Response(URBANIST, {
+  const font = FONTS[pathname];
+  if (font)
+    return new Response(font, {
       headers: { "content-type": "font/woff2", "cache-control": "public, max-age=31536000" },
+    });
+  const still = SLAT_IMAGES[pathname];
+  if (still)
+    return new Response(still, {
+      headers: { "content-type": "image/webp", "cache-control": "public, max-age=31536000" },
     });
   const script = pathname === "/theme.js" ? THEME_JS : scripts[pathname];
   if (script)
@@ -158,6 +184,18 @@ async function formOf(request: Request): Promise<FormData> {
   return request.formData().catch(() => new FormData());
 }
 
+const secure = (env: Env) => env.ACCOUNT_ORIGIN.startsWith("https://");
+
+/** What went wrong with a sign-in, from the address the library or GitHub sent the visitor back to. */
+function signInProblem(params: URLSearchParams): SignInProblem | undefined {
+  const error = params.get("error");
+  if (!error) return undefined;
+  if (error === "github") return { kind: "github" };
+  const sent = Number(params.get("sent"));
+  if (error !== "INVALID_TOKEN" || !sent) return { kind: "other" };
+  return { kind: linkTimeLeft(sent) > 0 ? "used" : "expired" };
+}
+
 async function routeAccount(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const { pathname } = url;
@@ -212,61 +250,86 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
     const email = String((await formOf(request)).get("email") ?? "")
       .trim()
       .toLowerCase();
-    const sign = (error?: string, sent?: string) =>
+    const shell = { site: env.SITE_ORIGIN };
+    const github = githubSignIn(env);
+    const wrong = (message: string, status: number) =>
       html(
         <SignInPage
-          shell={{ site: env.SITE_ORIGIN }}
-          github={githubSignIn(env)}
+          shell={shell}
+          github={github}
           email
-          error={error}
-          sent={sent}
+          problem={{ kind: "email", message, value: email.slice(0, 254) }}
         />,
-        error ? 400 : 200,
+        status,
       );
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
-      return sign("Enter a valid email address.");
+    if (!isEmail(email)) {
+      return wrong(
+        /^[^\s@]+@[^\s@]+$/.test(email)
+          ? "That address looks unfinished. Check the part after the @."
+          : "Enter an email address, like you@example.com.",
+        400,
+      );
+    }
     // At most 5 links an hour to one address, and 20 from one network, so the form can't be used to flood inboxes.
     const ip = request.headers.get("cf-connecting-ip") ?? "local";
-    const allowed =
-      (await withinHourlyLimit(env.DB, `email:${await sha256Hex(email)}`, 5)) &&
-      (await withinHourlyLimit(env.DB, `ip:${await sha256Hex(ip)}`, 20));
-    if (!allowed) return sign("Too many sign-in links were asked for. Try again in an hour.");
+    if (!(await withinHourlyLimit(env.DB, `email:${await sha256Hex(email)}`, LINKS_PER_HOUR)))
+      return html(<TooManyLinksPage shell={shell} github={github} scope="email" />, 429);
+    if (!(await withinHourlyLimit(env.DB, `ip:${await sha256Hex(ip)}`, 20)))
+      return html(<TooManyLinksPage shell={shell} github={github} scope="network" />, 429);
+    const at = Date.now();
     const response = await auth.api.signInMagicLink({
-      body: { email, callbackURL: `${env.ACCOUNT_ORIGIN}/` },
+      // The library reports a used link and an old one alike, so the way back says when it was sent.
+      body: {
+        email,
+        callbackURL: `${env.ACCOUNT_ORIGIN}/`,
+        errorCallbackURL: `${env.ACCOUNT_ORIGIN}/?sent=${at}`,
+      },
       headers: request.headers,
       asResponse: true,
     });
-    if (!response.ok) return sign("We couldn't send the email. Try again in a minute.");
-    return sign(undefined, email);
+    if (!response.ok) return wrong("We couldn’t send the email. Try again in a minute.", 502);
+    const last = readSentLink(request.headers.get("cookie"));
+    const sends = last?.email === email ? last.sends + 1 : 1;
+    // A redirect, so reloading the next page doesn't send another email.
+    return redirect("/sign-in/sent", [
+      sentLinkCookie({ email, at, sends: Math.min(sends, 99) }, secure(env)),
+    ]);
+  }
+
+  if (pathname === "/sign-in/sent" && method === "GET") {
+    const link = readSentLink(request.headers.get("cookie"));
+    if (!link || !emailSignIn(env)) return redirect("/");
+    return html(<LinkSentPage shell={{ site: env.SITE_ORIGIN }} link={link} />);
   }
 
   if (pathname === "/sign-out" && method === "POST") {
     const response = await auth.api.signOut({ headers: request.headers, asResponse: true });
-    return redirect("/", [...setCookies(response.headers), hintCookie(env, false)]);
+    return redirect("/", [
+      ...setCookies(response.headers),
+      hintCookie(env, false),
+      sentLinkCookie(null, secure(env)),
+    ]);
   }
 
   const user = await currentUser(auth, request);
   if (!user) {
     if (method !== "GET" || pathname !== "/") return redirect("/");
-    const error = url.searchParams.has("error") ? "Sign-in didn't finish. Try again." : undefined;
     return html(
       <SignInPage
         shell={{ site: env.SITE_ORIGIN }}
         github={githubSignIn(env)}
         email={emailSignIn(env)}
-        error={error}
+        problem={signInProblem(url.searchParams)}
       />,
       200,
-      {
-        "set-cookie": hintCookie(env, false),
-      },
+      [hintCookie(env, false)],
     );
   }
 
   const licence = await licenceOf(env, user.id);
   const maxTokens = intVar(env.MAX_TOKENS, 10);
   const shell: Shell = { site: env.SITE_ORIGIN, email: user.email };
-  const view = async (extra: { error?: string; notice?: string } = {}) => (
+  const view = async (extra: Pick<AccountView, "error" | "checkoutFailed" | "paying"> = {}) => (
     <AccountPage
       shell={shell}
       view={{
@@ -276,6 +339,7 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
         periodEndsAt: licence?.period_ends_at ?? null,
         canBuy: paymentsConfigured(env) && mayStartCheckout(env, user) && !hasAccess(licence),
         needsVerifiedEmail: !user.emailVerified,
+        canEmail: emailSignIn(env),
         canManageBilling: paymentsConfigured(env) && !!licence?.customer_id,
         tokens: hasAccess(licence) ? await listTokens(env.DB, user.id) : [],
         maxTokens,
@@ -285,11 +349,11 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
   );
 
   if (pathname === "/" && method === "GET") {
-    const notice =
-      url.searchParams.get("checkout") === "done" && !hasAccess(licence)
-        ? "Thanks! Your payment is being confirmed; refresh in a few seconds."
-        : undefined;
-    return html(await view({ notice }), 200, { "set-cookie": hintCookie(env, true) });
+    const paying = url.searchParams.get("checkout") === "done" && !hasAccess(licence);
+    return html(await view({ paying }), 200, [
+      hintCookie(env, true),
+      sentLinkCookie(null, secure(env)),
+    ]);
   }
 
   if (pathname === "/checkout" && method === "POST") {
@@ -300,7 +364,7 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
       return redirect(await createCheckout(env, user, licence?.customer_id ?? null));
     } catch (error) {
       console.error("checkout", error);
-      return html(await view({ error: "Checkout couldn't start. Try again in a minute." }), 502);
+      return html(await view({ checkoutFailed: true }), 502);
     }
   }
 
@@ -311,7 +375,7 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
     } catch (error) {
       console.error("billing", error);
       return html(
-        await view({ error: "The billing page couldn't open. Try again in a minute." }),
+        await view({ error: "The billing page couldn’t open. Try again in a minute." }),
         502,
       );
     }
@@ -326,7 +390,15 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
       return html(await view({ error: "Give the token a name." }), 400);
     const created = await createToken(env.DB, user.id, name, EXPIRY_DAYS[expires], maxTokens);
     if ("error" in created) return html(await view({ error: created.error }), 400);
-    return html(<TokenCreatedPage shell={shell} name={name} token={created.token} />);
+    return html(
+      <TokenCreatedPage
+        shell={shell}
+        name={name}
+        token={created.token}
+        tokens={await listTokens(env.DB, user.id)}
+        maxTokens={maxTokens}
+      />,
+    );
   }
 
   const revoke = /^\/tokens\/([0-9a-f-]{36})\/revoke$/.exec(pathname);
@@ -336,8 +408,10 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
       await revokeToken(env.DB, user.id, id);
       return redirect("/");
     }
-    const token = (await listTokens(env.DB, user.id)).find((t) => t.id === id);
-    return token ? html(<RevokePage shell={shell} token={token} />) : redirect("/");
+    const tokens = await listTokens(env.DB, user.id);
+    const token = tokens.find((t) => t.id === id);
+    if (!token) return redirect("/");
+    return html(<RevokePage shell={shell} token={token} tokens={tokens} maxTokens={maxTokens} />);
   }
 
   return html(
@@ -401,11 +475,6 @@ function routePay(request: Request, env: Env): Response {
   const { pathname, searchParams } = new URL(request.url);
   const file = staticFile(pathname, { "/pay.js": PAY_JS, "/slats.js": SLATS_JS });
   if (file) return file;
-  const still = SLAT_IMAGES[pathname];
-  if (still)
-    return new Response(still, {
-      headers: { "content-type": "image/webp", "cache-control": "public, max-age=31536000" },
-    });
   if (pathname !== "/" || request.method !== "GET" || !env.PADDLE_CLIENT_TOKEN)
     return new Response("Not found", { status: 404 });
   return html(
@@ -431,7 +500,7 @@ export default {
       return withHeaders(
         html(
           <MessagePage
-            shell={{ site: env.SITE_ORIGIN }}
+            shell={{ site: env.SITE_ORIGIN, account: env.ACCOUNT_ORIGIN }}
             title="Something went wrong"
             message="Try again in a minute."
           />,
