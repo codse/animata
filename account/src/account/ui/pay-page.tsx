@@ -145,9 +145,9 @@ function OfferPage({ shell, accountOrigin }: { shell: Shell; accountOrigin: stri
             Animata Pro is {proOffer.price}, once.
           </h2>
           <p className="mb-5 max-w-[46ch] text-muted-foreground">
-            A digital product: you install the code in your own project with a personal token, and
-            nothing is shipped. {proOffer.priceNote} Paddle, our Merchant of Record, processes the
-            order.
+            A digital product: software (React component source code) that you install in your own
+            project with a personal token. Nothing is shipped. {proOffer.priceNote} Paddle, our
+            Merchant of Record, processes the order.
           </p>
           <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <a href={`${accountOrigin}/`} className={inkPill}>
