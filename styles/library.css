@@ -131,6 +131,7 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
       .library-wordmark,
       .library-sidebar-nav,
       .sidebar-resources,
+      .sidebar-legal,
       .sidebar-colophon > a,
       .sidebar-search kbd,
       .sidebar-search span
@@ -324,6 +325,16 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
   border-radius: 6px;
 }
 /* Resources and the colophon stay pinned under the scrolling nav, past a hairline. */
+/* On a short screen, such as a phone on its side, the list keeps a usable height and scrolls on
+   its own, and the sidebar scrolls too, so its foot and the legal links stay reachable. */
+@media (max-height: 520px) {
+  .library-sidebar {
+    overflow-y: auto;
+  }
+  .library-sidebar-nav {
+    min-height: 120px;
+  }
+}
 .library-sidebar-bottom {
   flex: none;
   padding-top: 12px;
@@ -467,6 +478,9 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
 }
 .sidebar-colophon > button {
   margin-left: auto;
+}
+.sidebar-legal {
+  margin: 6px 8px 0;
 }
 .sidebar-colophon > a {
   display: flex;
@@ -2214,6 +2228,12 @@ html[data-browse-query] .collection {
 }
 .library-sidebar-nav {
   overscroll-behavior: contain;
+}
+/* On a short screen a swipe past the list's end carries on to the sidebar, so the foot is in reach. */
+@media (max-height: 520px) {
+  .library-sidebar-nav {
+    overscroll-behavior: auto;
+  }
 }
 .library-sidebar-mobile .sidebar-colophon {
   min-height: 44px;

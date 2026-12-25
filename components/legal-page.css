@@ -1,0 +1,128 @@
+/* Terms, Privacy and Refunds: the /pro page's single column, set for long reading. */
+.legal-page {
+  padding: 24px var(--page-inset, 24px) 64px;
+  font-family: var(--font-sans);
+}
+.legal-page > * {
+  max-width: 680px;
+}
+.legal-page-header h1 {
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 34px;
+  letter-spacing: -0.015em;
+}
+.legal-page-header p {
+  margin-top: 6px;
+  font-size: 14px;
+  color: hsl(var(--muted-foreground));
+}
+.legal-page-body {
+  margin-top: 32px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: hsl(var(--muted-foreground));
+}
+.legal-page-body h2 {
+  margin: 36px 0 8px;
+  scroll-margin-top: 64px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: hsl(var(--foreground));
+}
+.legal-page-body h3 {
+  margin: 20px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+.legal-page-body p + p,
+.legal-page-body p + ul,
+.legal-page-body ul + p {
+  margin-top: 10px;
+}
+.legal-page-body ul {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  padding-left: 20px;
+  list-style: disc;
+}
+.legal-page-body strong {
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+.legal-page-body a,
+.legal-page-address a {
+  color: hsl(var(--foreground));
+  text-decoration: underline;
+  text-decoration-color: hsl(var(--border));
+  text-underline-offset: 3px;
+}
+.legal-page-body a:hover,
+.legal-page-address a:hover {
+  text-decoration-color: currentColor;
+}
+.legal-page-table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.legal-page-table th,
+.legal-page-table td {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid hsl(var(--border));
+  text-align: left;
+  vertical-align: top;
+}
+.legal-page-table th {
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+.legal-page-address {
+  display: grid;
+  margin-top: 10px;
+  font-style: normal;
+}
+.legal-page-links {
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: 1px solid hsl(var(--border));
+}
+
+/* Terms · Privacy · Refunds wherever it sits: small, quiet, one row. */
+.legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+  line-height: 16px;
+  color: hsl(var(--muted-foreground));
+}
+.legal-links a:hover,
+.legal-links a[aria-current="page"] {
+  color: hsl(var(--foreground));
+}
+
+/* On a phone each row of the data table becomes a small block: name, then data, then reason. */
+@media (max-width: 560px) {
+  .legal-page-table thead {
+    display: none;
+  }
+  .legal-page-table tr {
+    display: grid;
+    gap: 2px;
+    padding: 10px 0;
+    border-bottom: 1px solid hsl(var(--border));
+  }
+  .legal-page-table td {
+    padding: 0;
+    border: 0;
+  }
+  .legal-page-table td:first-child {
+    font-weight: 600;
+    color: hsl(var(--foreground));
+  }
+}

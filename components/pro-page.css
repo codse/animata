@@ -84,3 +84,28 @@
 .pro-page-list a:hover {
   text-decoration: underline;
 }
+.pro-page-price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.pro-page-price strong {
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: hsl(var(--foreground));
+}
+.pro-page-includes {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+  padding-left: 20px;
+  list-style: disc;
+}
+.pro-page-fineprint {
+  margin-top: 14px;
+  font-size: 13px;
+}
+.pro-page-legal {
+  margin-top: 8px;
+}

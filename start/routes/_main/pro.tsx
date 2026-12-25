@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { LegalLinks } from "@/components/legal-page";
 import { ProBadge } from "@/components/pro-badge";
+import { legalConfig, proOffer } from "@/config/legal";
 import { siteConfig } from "@/config/site";
 import { createPageMetadata } from "@/lib/metadata";
 import { metadataToHead } from "../../lib/metadata-to-head";
@@ -49,6 +51,25 @@ function ProPage() {
           <a href={`${siteConfig.accountUrl}/`}>Get Pro or sign in</a>
         </p>
       </header>
+
+      <section id="pricing" className="pro-page-section pro-page-pricing">
+        <h2>Pricing</h2>
+        <p className="pro-page-price">
+          <strong>{proOffer.price}</strong> <span>{proOffer.billing}</span>
+        </p>
+        {proOffer.launchNote ? <p>{proOffer.launchNote}</p> : null}
+        <p>{proOffer.priceNote}</p>
+        <ul className="pro-page-includes">
+          {proOffer.includes.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <p className="pro-page-fineprint">
+          Full refund within {legalConfig.refundDays} days, no reason needed. Orders are processed
+          by Paddle, our Merchant of Record.
+        </p>
+        <LegalLinks className="pro-page-legal" />
+      </section>
 
       <section id="setup" className="pro-page-section">
         <h2>Set up your token</h2>

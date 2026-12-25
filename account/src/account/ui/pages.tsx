@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { BrandLockup } from "@/components/brand-lockup";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { legalConfig } from "@/config/legal";
 import { cn } from "@/lib/utils";
 import { formatDate, relative } from "./format.ts";
 
@@ -479,6 +480,10 @@ export function PayPage({
         <Narrow>
           <Title>Animata Pro checkout</Title>
           <Muted>Opening the secure checkout…</Muted>
+          <Muted>
+            Orders are processed by Paddle, our Merchant of Record. Full refund within{" "}
+            {legalConfig.refundDays} days.
+          </Muted>
           <a href={`${accountOrigin}/`} className={linkClass}>
             Back to your account
           </a>

@@ -21,6 +21,7 @@ import { CommandMenu } from "@/components/command-menu";
 import { useGalleryFilters } from "@/components/gallery-filters";
 import { GitHubStarLink } from "@/components/github-star-link";
 import { Icons } from "@/components/icons";
+import { LegalLinks } from "@/components/legal-page";
 import { LibraryBrowseLink as Link, useShellPathname } from "@/components/library-transitions";
 import { ModeToggle } from "@/components/mode-toggle";
 import { ProBadge } from "@/components/pro-badge";
@@ -417,6 +418,7 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
                 href={href}
                 className="sidebar-link"
                 aria-current={pathname === href ? "page" : undefined}
+                onClick={() => setOpen(false)}
               >
                 <Icon aria-hidden="true" />
                 {label}
@@ -433,6 +435,11 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
           ) : null}
           <ModeToggle />
         </div>
+        <LegalLinks
+          className="sidebar-legal"
+          current={pathname}
+          onLinkClick={() => setOpen(false)}
+        />
       </div>
     </>
   );
