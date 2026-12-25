@@ -44,11 +44,24 @@ export function SellerAddress() {
 }
 
 /** Terms · Privacy · Refunds, for footers and the sidebar. */
-export function LegalLinks({ current, className }: { current?: string; className?: string }) {
+export function LegalLinks({
+  current,
+  className,
+  onLinkClick,
+}: {
+  current?: string;
+  className?: string;
+  onLinkClick?: () => void;
+}) {
   return (
     <nav aria-label="Legal" className={cn("legal-links", className)}>
       {legalPages.map(({ href, label }) => (
-        <Link key={href} href={href} aria-current={current === href ? "page" : undefined}>
+        <Link
+          key={href}
+          href={href}
+          aria-current={current === href ? "page" : undefined}
+          onClick={onLinkClick}
+        >
           {label}
         </Link>
       ))}

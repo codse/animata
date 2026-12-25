@@ -295,6 +295,10 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
   }, [isMobile, open, navigationElement, router, openSections]);
   // One selected row at a time: a selected category takes over from the top-level link.
   const componentsActive = pathname === "/components" && !activeSection;
+  // A tapped link closes the phone drawer, also when it points at the page already open.
+  const closeOnLink = (event: React.MouseEvent) => {
+    if ((event.target as HTMLElement).closest("a")) setOpen(false);
+  };
   const navigation = (
     <>
       <div className="library-sidebar-brand">
@@ -339,9 +343,7 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
         ref={attachNavigation}
         aria-label="Library navigation"
         className="library-sidebar-nav"
-        onClick={(event) => {
-          if ((event.target as HTMLElement).closest("a")) setOpen(false);
-        }}
+        onClick={closeOnLink}
       >
         <h2 className="sidebar-section-label">Browse</h2>
         <div className="sidebar-primary">
@@ -407,15 +409,9 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
           )}
         </div>
       </nav>
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: Native links support keyboard activation. */}
-      <div
-        className="library-sidebar-bottom"
-        onClick={(event) => {
-          // A link here may point at the page already open, so the drawer closes on the tap.
-          if ((event.target as HTMLElement).closest("a")) setOpen(false);
-        }}
-      >
-        <nav aria-label="Resources" className="sidebar-resources">
+      <div className="library-sidebar-bottom">
+        {/* biome-ignore lint/a11y/useKeyWithClickEvents: Native links support keyboard activation. */}
+        <nav aria-label="Resources" className="sidebar-resources" onClick={closeOnLink}>
           <h2 className="sidebar-section-label">Resources</h2>
           {siteConfig.sidebarLinks.map(({ href, label, icon }) => {
             const Icon = sidebarIcons[icon];
@@ -441,7 +437,11 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
           ) : null}
           <ModeToggle />
         </div>
-        <LegalLinks className="sidebar-legal" current={pathname} />
+        <LegalLinks
+          className="sidebar-legal"
+          current={pathname}
+          onLinkClick={() => setOpen(false)}
+        />
       </div>
     </>
   );
