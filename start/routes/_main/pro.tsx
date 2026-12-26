@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { LegalLinks } from "@/components/legal-page";
+import { ProLaunchPrice } from "@/components/pro/pro-launch-price";
 import { ProPrice } from "@/components/pro/pro-price";
 import { ProProgress } from "@/components/pro/pro-progress";
 import { ProScreens } from "@/components/pro/pro-screens";
@@ -10,6 +11,7 @@ import { legalConfig, proOffer } from "@/config/legal";
 import { proInProgress } from "@/config/pro";
 import { siteConfig } from "@/config/site";
 import { createPageMetadata } from "@/lib/metadata";
+import { launchToday, proLaunch } from "@/lib/pro-launch";
 import { metadataToHead } from "../../lib/metadata-to-head";
 import { fetchStaticData, readsStaticData } from "../../lib/static-data";
 import { getProPage, type ProPageData } from "../../server/pro";
@@ -39,8 +41,28 @@ export const Route = createFileRoute("/_main/pro")({
   component: ProPage,
 });
 
+/** The page is prerendered, so it starts on the day it was built and then keeps up with the clock. */
+function useLaunchToday(builtOn: number) {
+  const [today, setToday] = useState(builtOn);
+  useEffect(() => {
+    const update = () => setToday(launchToday());
+    update();
+    const timer = setInterval(update, 60_000);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+  return today;
+}
+
 function ProPage() {
-  const { items } = Route.useLoaderData();
+  const { items, builtOn } = Route.useLoaderData();
+  const launch = proLaunch(proOffer.checkoutOpened, useLaunchToday(builtOn));
+  const { regularPrice, saving, billing } = proOffer;
+  const price = launch.phase === "after" ? regularPrice : proOffer.price;
+  const open = launch.phase !== "soon";
   // The install line shows a real item: /docs/<category>/<name> becomes <category>-<name>.
   const example = items[0]?.href.split("/").slice(-2).join("-") ?? "<category>-<name>";
   const kind = items.every((item) => item.href.startsWith("/docs/background/"))
@@ -63,11 +85,16 @@ function ProPage() {
           {today}, with the full source code. Add them with the shadcn CLI, or let your coding agent
           do it.
         </p>
-        <Buy>
+        <Buy open={open}>
           <strong>
-            {proOffer.price}, {proOffer.billing}
+            {price}, {billing}
           </strong>
-          <span>{proOffer.checkoutOpen ? proOffer.launchNote : "Buying opens soon."}</span>
+          {launch.phase === "soon" && <span>Buying opens soon.</span>}
+          {launch.phase === "launch" && (
+            <span>
+              Until {launch.lastDay}, then {regularPrice}.
+            </span>
+          )}
         </Buy>
       </header>
 
@@ -89,18 +116,39 @@ function ProPage() {
       )}
 
       <section id="pricing" className="pro-page-pricing" aria-labelledby="pricing-title">
+        {launch.phase === "after" ? (
+          <ProPrice id="pricing-title" price={price} billing={billing} />
+        ) : (
+          <ProLaunchPrice
+            id="pricing-title"
+            launch={launch}
+            price={price}
+            regularPrice={regularPrice}
+            saving={saving}
+          />
+        )}
         <div>
-          <ProPrice id="pricing-title" price={proOffer.price} billing={proOffer.billing} />
           <p className="pro-page-once">One-time payment for every Pro component</p>
-          <Buy>
-            {proOffer.checkoutOpen ? (
-              proOffer.launchNote
-            ) : (
+          <Buy open={open}>
+            {launch.phase === "soon" && (
               <>
                 <strong>Buying opens soon</strong>
-                <span>{proOffer.soonNote}</span>
+                <span>
+                  {price} for the first {launch.daysLeft} days, then {regularPrice}. Save {saving}.
+                </span>
               </>
             )}
+            {launch.phase === "launch" && (
+              <>
+                <strong>
+                  {price} until {launch.lastDay}
+                </strong>
+                <span>
+                  Then it’s {regularPrice}. Buy now and save {saving}.
+                </span>
+              </>
+            )}
+            {launch.phase === "after" && "Lifetime access, with every update."}
           </Buy>
         </div>
         <dl>
@@ -146,13 +194,11 @@ function ProPage() {
 }
 
 /** The way to an account, where Pro is bought, with a note beside it. */
-function Buy({ children }: { children: ReactNode }) {
+function Buy({ open, children }: { open: boolean; children: ReactNode }) {
   return (
     <div className="pro-page-buy">
       <Button asChild size="lg">
-        <a href={`${siteConfig.accountUrl}/`}>
-          {proOffer.checkoutOpen ? "Get Pro" : "Create your account"}
-        </a>
+        <a href={`${siteConfig.accountUrl}/`}>{open ? "Get Pro" : "Create your account"}</a>
       </Button>
       <p>{children}</p>
     </div>

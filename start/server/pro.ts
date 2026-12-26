@@ -2,8 +2,9 @@ import { createServerFn } from "@tanstack/react-start";
 
 /** The /pro page's list of Pro components, also written to /_data/pro/index.json. */
 export const getProPage = createServerFn({ method: "GET" }).handler(async () => {
-  const [{ getComponentLibrary }, { writeStaticData }] = await Promise.all([
+  const [{ getComponentLibrary }, { launchToday }, { writeStaticData }] = await Promise.all([
     import("@/lib/component-library"),
+    import("@/lib/pro-launch"),
     import("./static-data"),
   ]);
   const items = getComponentLibrary()
@@ -15,7 +16,7 @@ export const getProPage = createServerFn({ method: "GET" }).handler(async () => 
       categoryTitle,
     }))
     .sort((a, b) => a.title.localeCompare(b.title));
-  const page = { items };
+  const page = { items, builtOn: launchToday() };
   await writeStaticData("pro", "", page);
   return page;
 });
