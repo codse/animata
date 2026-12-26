@@ -45,6 +45,7 @@ export const componentCategories: Record<
   list: { title: "Lists", group: "components", path: "lists" },
   navigation: { title: "Navigation", group: "components", path: "navigation" },
   overlay: { title: "Overlays", group: "components", path: "overlays" },
+  scheduling: { title: "Scheduling", group: "components", path: "scheduling" },
   loading: { title: "Loading", group: "components", path: "loading" },
   carousel: { title: "Carousels", group: "components", path: "carousels" },
   text: { title: "Text animations", group: "effects", path: "text" },
