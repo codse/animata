@@ -2,23 +2,11 @@
 
 import Link from "next/link";
 
-import { formatSourceFiles } from "@/components/component-files-context";
 import { CopyButton } from "@/components/copy-button";
 import { ProBadge } from "@/components/pro-badge";
 import { ProInstall } from "@/components/registry-install";
 import { siteConfig } from "@/config/site";
-import type { ProSourceResult, useProSource } from "@/lib/pro-account";
-
-/** Every copy gives all files, with what they need on top, like the free Source tab. */
-export function formatProSource(result: ProSourceResult | null) {
-  if (result?.state !== "files") return undefined;
-  return formatSourceFiles(result.files, {
-    packages: result.packages,
-    components: [],
-    ui: result.ui,
-    utils: result.files.some((file) => file.content.includes("@/lib/utils")),
-  });
-}
+import { formatProSource, type useProSource } from "@/lib/pro-account";
 
 /**
  * The Source tab of an Animata Pro component. The page and its preview are open to everyone; the

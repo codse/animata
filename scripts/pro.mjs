@@ -27,6 +27,7 @@ import { hasFileFence } from "../lib/component-files.mjs";
 const ROOT = process.cwd();
 const PRO_DIR = path.join(ROOT, "pro");
 const CHECKOUT = path.join(PRO_DIR, "repo");
+const GIT_TIMEOUT = 3 * 60_000;
 const MANIFEST = path.join(PRO_DIR, "mounted.json");
 const REPO = process.env.PRO_REPO;
 const EXTENSIONS = ["", ".tsx", ".ts", ".css", "/index.tsx", "/index.ts"];
@@ -93,6 +94,8 @@ function source() {
       return execFileSync("git", args, {
         encoding: "utf8",
         stdio: ["ignore", "pipe", "pipe"],
+        // A remote that stops answering fails the build instead of holding it.
+        timeout: GIT_TIMEOUT,
         env: {
           ...process.env,
           GIT_TERMINAL_PROMPT: "0",
@@ -102,20 +105,25 @@ function source() {
         },
       });
     } catch (error) {
-      const detail = String(error.stderr ?? "")
-        .replaceAll(token, "***")
-        .replaceAll(auth, "***")
-        .trim();
+      const reason =
+        error.code === "ETIMEDOUT"
+          ? `no answer after ${GIT_TIMEOUT / 60_000} minutes`
+          : (error.stderr ?? "");
+      const detail = String(reason).replaceAll(token, "***").replaceAll(auth, "***").trim();
       throw new Error(`could not ${action}${detail ? `: ${detail}` : ""}`);
     }
   };
   // A change that spans both repositories previews together when its branches share a name. The
   // live site always builds from main.
+  const head = `refs/heads/${branch}`;
   const hasTwin =
     !process.env.PRO_REF &&
     branch &&
     branch !== "production" &&
-    git(`look for ${branch} in ${REPO}`, ["ls-remote", "--heads", url, `refs/heads/${branch}`]);
+    // Git also lists branches whose name only ends the same, so the name is compared in full.
+    git(`look for ${branch} in ${REPO}`, ["ls-remote", "--heads", url, head])
+      .split("\n")
+      .some((line) => line.split("\t")[1] === head);
   const ref = process.env.PRO_REF || (hasTwin ? branch : "main");
   fs.rmSync(CHECKOUT, { recursive: true, force: true });
   fs.mkdirSync(PRO_DIR, { recursive: true });

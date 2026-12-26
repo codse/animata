@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { formatSourceFiles } from "@/components/component-files-context";
 import { siteConfig } from "@/config/site";
 
 /** Set by the account app on .animata.design. It holds no secret: it only says someone signed in. */
@@ -71,4 +72,15 @@ export function useProSource(sourceId: string, enabled: boolean) {
     };
   }, [sourceId, enabled]);
   return { signedIn, result };
+}
+
+/** Every copy gives all files, with what they need on top, like the free Source tab. */
+export function formatProSource(result: ProSourceResult | null) {
+  if (result?.state !== "files") return undefined;
+  return formatSourceFiles(result.files, {
+    packages: result.packages,
+    components: [],
+    ui: result.ui,
+    utils: result.files.some((file) => file.content.includes("@/lib/utils")),
+  });
 }

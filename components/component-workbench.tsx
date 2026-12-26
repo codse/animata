@@ -17,11 +17,11 @@ import { HouseAd } from "@/components/house-ad";
 import { useSlidingPill } from "@/components/library-transitions";
 import { getPlayground } from "@/components/playground/loader";
 import { ProBadge } from "@/components/pro-badge";
-import { formatProSource, ProSource } from "@/components/pro-source";
+import { ProSource } from "@/components/pro-source";
 import { useFirstInteraction } from "@/hooks/use-first-interaction";
 import { whenIdle } from "@/lib/idle";
 import type { PreviewScene } from "@/lib/preview-scenes";
-import { useProSource } from "@/lib/pro-account";
+import { formatProSource, useProSource } from "@/lib/pro-account";
 
 function WorkbenchPage({
   sponsorInRail,
