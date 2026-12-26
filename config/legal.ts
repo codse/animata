@@ -31,8 +31,8 @@ export const proOffer = {
   saving: "$80",
   /**
    * The day checkout starts taking orders, as YYYY-MM-DD. While empty, /pro says buying opens soon.
-   * From that day /pro counts 30 days down and then shows `regularPrice` by itself, so the price
-   * charged at checkout has to change on the same day.
+   * From that day /pro counts 30 days down and then shows `regularPrice` by itself, at 12:00 UTC on
+   * the day after the last one. The price charged at checkout and `price` have to change then too.
    */
   checkoutOpened: "",
   /** Pro is a one-time purchase. */

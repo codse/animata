@@ -11,7 +11,7 @@ import { legalConfig, proOffer } from "@/config/legal";
 import { proInProgress } from "@/config/pro";
 import { siteConfig } from "@/config/site";
 import { createPageMetadata } from "@/lib/metadata";
-import { proLaunch } from "@/lib/pro-launch";
+import { launchToday, proLaunch } from "@/lib/pro-launch";
 import { metadataToHead } from "../../lib/metadata-to-head";
 import { fetchStaticData, readsStaticData } from "../../lib/static-data";
 import { getProPage, type ProPageData } from "../../server/pro";
@@ -41,12 +41,25 @@ export const Route = createFileRoute("/_main/pro")({
   component: ProPage,
 });
 
+/** The page is prerendered, so it starts on the day it was built and then keeps up with the clock. */
+function useLaunchToday(builtOn: number) {
+  const [today, setToday] = useState(builtOn);
+  useEffect(() => {
+    const update = () => setToday(launchToday());
+    update();
+    const timer = setInterval(update, 60_000);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+  return today;
+}
+
 function ProPage() {
-  const { items } = Route.useLoaderData();
-  // The page is prerendered, so the visitor's own date arrives after it loads.
-  const [now, setNow] = useState<Date>();
-  useEffect(() => setNow(new Date()), []);
-  const launch = proLaunch(proOffer.checkoutOpened, now);
+  const { items, builtOn } = Route.useLoaderData();
+  const launch = proLaunch(proOffer.checkoutOpened, useLaunchToday(builtOn));
   const { regularPrice, saving, billing } = proOffer;
   const price = launch.phase === "after" ? regularPrice : proOffer.price;
   const open = launch.phase !== "soon";
