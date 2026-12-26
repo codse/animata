@@ -14,7 +14,7 @@ export function DemoFrame() {
   return (
     <div id="root" className="flex min-h-svh w-full items-center justify-center">
       {/* A demo that fills its container gets the whole viewport to fill. */}
-      <div className="px-5 py-16 has-[>.h-full]:h-svh has-[>.h-full]:w-full has-[>.h-full]:p-0">
+      <div className="px-5 py-16 has-[>.h-full]:h-svh has-[>.h-full]:w-full has-[>.h-full]:content-center has-[>.h-full]:p-0">
         <StoryRenderer name={id} showOtherStories={false} canvasOnly />
       </div>
     </div>
