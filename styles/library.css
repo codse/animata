@@ -422,21 +422,27 @@ html[data-sidebar="collapsed"] .library-sidebar:not(.library-sidebar-mobile) {
   width: 1px;
   background: hsl(var(--border));
 }
+/* Names start on one edge and labels end on another, in line with the category counts. */
 .sidebar-item {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   height: 28px;
   margin-block: 1px;
   padding: 0 8px;
   border-radius: var(--radius-inner);
-  overflow: hidden;
   white-space: nowrap;
-  text-overflow: ellipsis;
   font-size: var(--app-ui-label-size, 13px);
   line-height: 28px;
   color: hsl(var(--muted-foreground));
   transition:
     background-color 130ms,
     color 130ms;
+}
+.sidebar-item-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .sidebar-item:hover {
   color: hsl(var(--foreground));
@@ -3282,13 +3288,17 @@ html.lenis.lenis-stopped:not(.lenis-autoToggle) {
   margin-top: -10px;
 }
 .sidebar-new {
-  margin-left: 6px;
-  vertical-align: 1px;
+  margin-left: auto;
 }
-.sidebar-item .sidebar-pro {
-  margin-left: 6px;
+.sidebar-pro {
+  margin-left: auto;
   font-size: 9px;
-  vertical-align: 1px;
+}
+.sidebar-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
 }
 .collection-tab .pro-badge {
   align-self: center;

@@ -82,6 +82,8 @@ function SidebarCategory({
   newSince: string | null;
 }) {
   const hasNew = category.items.some((item) => isNewSince(item.date, newSince));
+  // Where every component is Pro, one badge on the category says it for all of them.
+  const allPro = category.items.length > 0 && category.items.every((item) => item.pro);
   return (
     <div className="sidebar-category" data-open={open || undefined}>
       <div className="sidebar-category-row">
@@ -104,7 +106,10 @@ function SidebarCategory({
         >
           {category.title}
           {hasNew && <span className="sidebar-new-dot" title="New since your last visit" />}
-          <span className="sidebar-count">{category.count}</span>
+          <span className="sidebar-end">
+            {allPro && <ProBadge className="sidebar-pro" quiet />}
+            <span className="sidebar-count">{category.count}</span>
+          </span>
         </Link>
       </div>
       <div className="sidebar-items" id={id} inert={!open}>
@@ -117,8 +122,13 @@ function SidebarCategory({
                 data-story={item.story || undefined}
                 aria-current={pathname === item.href ? "page" : undefined}
               >
-                {item.title}
-                {item.pro && <ProBadge className="sidebar-pro" quiet />}
+                <span className="sidebar-item-text">{item.title}</span>
+                {item.pro &&
+                  (allPro ? (
+                    <span className="sr-only">, Animata Pro</span>
+                  ) : (
+                    <ProBadge className="sidebar-pro" quiet />
+                  ))}
                 {!item.pro && isNewSince(item.date, newSince) && (
                   <span className="sidebar-new">
                     <span className="sr-only">, </span>New
