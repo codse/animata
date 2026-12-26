@@ -23,14 +23,18 @@ export const legalConfig = {
 
 /** The Animata Pro offer shown on /pro. */
 export const proOffer = {
-  /** Shown as the price, in US dollars. */
+  /** The launch price, in US dollars. Set it to `regularPrice` once the launch price has ended. */
   price: "$79",
-  /** The launch offer, or an empty string once the launch price ends (then set price to $159). */
-  launchNote: "Launch price. It goes up to $159 after launch.",
-  /** Set to true once checkout takes orders. Until then /pro says buying opens soon. */
-  checkoutOpen: false,
-  /** Shown under "Buying opens soon". */
-  soonNote: "$79 at launch, $159 after.",
+  /** The price after the first 30 days. Pro has never sold at it, so never show it crossed out. */
+  regularPrice: "$159",
+  /** `regularPrice` minus `price`. */
+  saving: "$80",
+  /**
+   * The day checkout starts taking orders, as YYYY-MM-DD. While empty, /pro says buying opens soon.
+   * From that day /pro counts 30 days down and then shows `regularPrice` by itself, so the price
+   * charged at checkout has to change on the same day.
+   */
+  checkoutOpened: "",
   /** Pro is a one-time purchase. */
   billing: "one-time",
   /** One line under the price. */
