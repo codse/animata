@@ -73,8 +73,7 @@ const CATEGORY_META = {
   },
   scheduling: {
     title: "Scheduling overview",
-    description:
-      "Calendars, booking forms and team schedules for barbers, clinics, tutors and anyone who takes appointments.",
+    description: "Calendars, booking forms and team schedules for anyone who takes appointments.",
   },
   scroll: {
     title: "Scroll overview",
