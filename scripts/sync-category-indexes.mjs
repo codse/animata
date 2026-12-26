@@ -71,6 +71,10 @@ const CATEGORY_META = {
     title: "Overlay overview",
     description: "Modals and overlay patterns with polished entrance animations.",
   },
+  scheduling: {
+    title: "Scheduling overview",
+    description: "Calendars, booking forms and team schedules for anyone who takes appointments.",
+  },
   scroll: {
     title: "Scroll overview",
     description: "Scroll-driven sections, pinned tours, and stacked narrative reveals.",

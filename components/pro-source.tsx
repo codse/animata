@@ -1,43 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 
-import { formatSourceFiles } from "@/components/component-files-context";
 import { CopyButton } from "@/components/copy-button";
 import { ProBadge } from "@/components/pro-badge";
 import { ProInstall } from "@/components/registry-install";
 import { siteConfig } from "@/config/site";
-import { fetchProSource, hasSignedInHint, type ProSourceResult } from "@/lib/pro-account";
+import { formatProSource, type useProSource } from "@/lib/pro-account";
 
 /**
  * The Source tab of an Animata Pro component. The page and its preview are open to everyone; the
  * code is not in the page or its data at all. Signed-in members get it from their account; everyone
  * else sees how to get Pro, and members install it from the token-gated registry.
  */
-export function ProSource({ sourceId }: { sourceId: string }) {
+export function ProSource({
+  sourceId,
+  signedIn,
+  result,
+}: { sourceId: string } & ReturnType<typeof useProSource>) {
   const [category, name] = sourceId.split("/");
-  const [result, setResult] = useState<ProSourceResult | null>(null);
-  const [signedIn, setSignedIn] = useState(false);
-
-  useEffect(() => {
-    if (!category || !name || !hasSignedInHint()) return;
-    setSignedIn(true);
-    let live = true;
-    fetchProSource(`${category}-${name}`).then((r) => live && setResult(r));
-    return () => {
-      live = false;
-    };
-  }, [category, name]);
 
   if (result?.state === "files") {
-    // Every copy gives all files, with what they need on top, like the free Source tab.
-    const all = formatSourceFiles(result.files, {
-      packages: result.packages,
-      components: [],
-      ui: result.ui,
-      utils: result.files.some((file) => file.content.includes("@/lib/utils")),
-    });
+    const all = formatProSource(result) ?? "";
     return (
       <div className="pro-source-files">
         {result.files.map((file) => (

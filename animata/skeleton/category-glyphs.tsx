@@ -101,6 +101,45 @@ const GLYPHS: Record<string, ReactNode> = {
     </>
   ),
 
+  /** Calendar with two people's days, and an appointment that moves to the free slot */
+  scheduling: (
+    <>
+      <path
+        d="M22 9 V17 M42 9 V17"
+        stroke={INK}
+        strokeWidth="2.2"
+        strokeLinecap={CAP}
+        fill="none"
+      />
+      <rect
+        x="10"
+        y="13"
+        width="44"
+        height="42"
+        rx="4"
+        fill="none"
+        stroke={INK}
+        strokeWidth="2.2"
+      />
+      <path d="M10 23 H54" stroke={INK} strokeWidth="2" fill="none" />
+      <rect x="15" y="28" width="15" height="8" rx="2" fill={SOFT} />
+      <rect x="34" y="40" width="15" height="10" rx="2" fill={SOFT} />
+      <rect x="34" y="28" width="15" height="8" rx="2" fill={FAINT} />
+      <rect
+        x="15"
+        y="40"
+        width="15"
+        height="8"
+        rx="2"
+        fill={INK}
+        className={cn(
+          "cg-motion",
+          "motion-safe:group-hover/cg:translate-x-[19px] motion-safe:group-hover/cg:translate-y-[-12px]",
+        )}
+      />
+    </>
+  ),
+
   /** Pointer with a trail, and a ring where it lands */
   cursor: (
     <>

@@ -7,7 +7,8 @@
 // Where the Pro files come from, in order:
 //   PRO_SOURCE=<path>               a local checkout (development)
 //   ANIMATA_PRO_TOKEN=<token>       a read-only token; the build clones PRO_REPO (owner/name)
-//                                   at PRO_REF (default main)
+//                                   at PRO_REF. By default that is main, or on a preview
+//                                   build, the Pro branch with the same name if there is one
 //   neither, or PRO_DISABLED=1      nothing is mounted and the site builds without Pro
 //                                   (build:next sets it: the /pro page and leak check are
 //                                   only in the main build)
@@ -26,6 +27,7 @@ import { hasFileFence } from "../lib/component-files.mjs";
 const ROOT = process.cwd();
 const PRO_DIR = path.join(ROOT, "pro");
 const CHECKOUT = path.join(PRO_DIR, "repo");
+const GIT_TIMEOUT = 3 * 60_000;
 const MANIFEST = path.join(PRO_DIR, "mounted.json");
 const REPO = process.env.PRO_REPO;
 const EXTENSIONS = ["", ".tsx", ".ts", ".css", "/index.tsx", "/index.ts"];
@@ -83,25 +85,17 @@ function source() {
     return null;
   }
   if (!REPO) throw new Error("ANIMATA_PRO_TOKEN is set but PRO_REPO (owner/name) is not");
-  const ref = process.env.PRO_REF || "main";
-  fs.rmSync(CHECKOUT, { recursive: true, force: true });
-  fs.mkdirSync(PRO_DIR, { recursive: true });
   // The token goes in a header passed through the environment: not in the URL (.git/config), not
   // on the command line (process list, and the message of a failed command).
   const auth = Buffer.from(`x-access-token:${token}`).toString("base64");
-  try {
-    execFileSync(
-      "git",
-      [
-        "clone",
-        "--quiet",
-        "--depth=1",
-        `--branch=${ref}`,
-        `https://github.com/${REPO}.git`,
-        CHECKOUT,
-      ],
-      {
-        stdio: ["ignore", "ignore", "pipe"],
+  const url = `https://github.com/${REPO}.git`;
+  const git = (action, args) => {
+    try {
+      return execFileSync("git", args, {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        // A remote that stops answering fails the build instead of holding it.
+        timeout: GIT_TIMEOUT,
         env: {
           ...process.env,
           GIT_TERMINAL_PROMPT: "0",
@@ -109,15 +103,31 @@ function source() {
           GIT_CONFIG_KEY_0: "http.https://github.com/.extraHeader",
           GIT_CONFIG_VALUE_0: `Authorization: Basic ${auth}`,
         },
-      },
-    );
-  } catch (error) {
-    const detail = String(error.stderr ?? "")
-      .replaceAll(token, "***")
-      .replaceAll(auth, "***")
-      .trim();
-    throw new Error(`could not clone ${REPO}@${ref}${detail ? `: ${detail}` : ""}`);
-  }
+      });
+    } catch (error) {
+      const reason =
+        error.code === "ETIMEDOUT"
+          ? `no answer after ${GIT_TIMEOUT / 60_000} minutes`
+          : (error.stderr ?? "");
+      const detail = String(reason).replaceAll(token, "***").replaceAll(auth, "***").trim();
+      throw new Error(`could not ${action}${detail ? `: ${detail}` : ""}`);
+    }
+  };
+  // A change that spans both repositories previews together when its branches share a name. The
+  // live site always builds from main.
+  const head = `refs/heads/${branch}`;
+  const hasTwin =
+    !process.env.PRO_REF &&
+    branch &&
+    branch !== "production" &&
+    // Git also lists branches whose name only ends the same, so the name is compared in full.
+    git(`look for ${branch} in ${REPO}`, ["ls-remote", "--heads", url, head])
+      .split("\n")
+      .some((line) => line.split("\t")[1] === head);
+  const ref = process.env.PRO_REF || (hasTwin ? branch : "main");
+  fs.rmSync(CHECKOUT, { recursive: true, force: true });
+  fs.mkdirSync(PRO_DIR, { recursive: true });
+  git(`clone ${REPO}@${ref}`, ["clone", "--quiet", "--depth=1", `--branch=${ref}`, url, CHECKOUT]);
   const sha = execFileSync("git", ["-C", CHECKOUT, "rev-parse", "HEAD"], {
     encoding: "utf8",
   }).trim();

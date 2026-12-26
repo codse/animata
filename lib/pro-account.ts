@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { formatSourceFiles } from "@/components/component-files-context";
 import { siteConfig } from "@/config/site";
 
 /** Set by the account app on .animata.design. It holds no secret: it only says someone signed in. */
@@ -50,4 +52,35 @@ export async function fetchProSource(item: string): Promise<ProSourceResult> {
   } catch {
     return { state: "error" };
   }
+}
+
+/**
+ * A Pro component's files, once `enabled` and only for someone who is signed in. `signedIn` says
+ * that a member may be here; `result` stays null until the account app has answered.
+ */
+export function useProSource(sourceId: string, enabled: boolean) {
+  const [signedIn, setSignedIn] = useState(false);
+  const [result, setResult] = useState<ProSourceResult | null>(null);
+  useEffect(() => {
+    const [category, name] = sourceId.split("/");
+    if (!enabled || !category || !name || !hasSignedInHint()) return;
+    setSignedIn(true);
+    let live = true;
+    fetchProSource(`${category}-${name}`).then((answer) => live && setResult(answer));
+    return () => {
+      live = false;
+    };
+  }, [sourceId, enabled]);
+  return { signedIn, result };
+}
+
+/** Every copy gives all files, with what they need on top, like the free Source tab. */
+export function formatProSource(result: ProSourceResult | null) {
+  if (result?.state !== "files") return undefined;
+  return formatSourceFiles(result.files, {
+    packages: result.packages,
+    components: [],
+    ui: result.ui,
+    utils: result.files.some((file) => file.content.includes("@/lib/utils")),
+  });
 }
