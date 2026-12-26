@@ -55,6 +55,8 @@ export type StageDetails = {
   /** Contexts the stage can show the component in, the first being the component alone. */
   scenes?: PreviewScene[];
   source?: string;
+  /** An Animata Pro component: its source arrives later, and only for members. */
+  pro?: boolean;
 };
 
 const StageContext = createContext<StageDetails | null>(null);
@@ -277,7 +279,9 @@ function CopyCodeButton({
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   async function copy() {
-    const code = getCode() ?? "";
+    const code = getCode();
+    // Copying nothing would wipe what is on the clipboard.
+    if (!code) return;
     try {
       await navigator.clipboard.writeText(code);
       setState("copied");
@@ -429,6 +433,7 @@ export function ComponentStage({
   };
   // Copy code copies the component's source; a playground's usage snippet is the fallback.
   const copyCode = () => details?.source ?? getCode?.();
+  const canCopy = Boolean(details?.source || (getCode && !details?.pro));
   const showPanel = Boolean(panel);
   const readout: [number, number] | undefined = framed
     ? canvasWidth > 0
@@ -567,9 +572,16 @@ export function ComponentStage({
                   <ArrowCounterClockwise size={16} aria-hidden />
                 </button>
               </Tip>
-              <Tip label="Copy code">
-                <CopyCodeButton getCode={copyCode} onFail={setUnCopied} />
-              </Tip>
+              {canCopy && (
+                <Tip label="Copy code">
+                  <CopyCodeButton
+                    getCode={copyCode}
+                    onFail={setUnCopied}
+                    // It arrives late on a Pro page. First in the row, it moves no other button.
+                    className={details?.pro ? "-order-1" : undefined}
+                  />
+                </Tip>
+              )}
             </div>
           </div>
         </TipProvider>

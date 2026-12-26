@@ -68,8 +68,9 @@ function mirrorStyles(source: Document, target: Document) {
 /**
  * Every script runs in the page, not the frame, so checks such as `node instanceof Element` (which
  * animation libraries use) see the frame's nodes as foreign objects and skip them. Linking each of
- * the frame's DOM prototypes to the page's makes those checks pass. Native DOM methods work on
- * nodes from either window, and nothing else runs in the frame's window.
+ * the frame's DOM prototypes to the page's makes those checks pass. Drag libraries check against the
+ * window a node is in instead, so the frame's window gets the page's constructors too. Native DOM
+ * methods work on nodes from either window, and nothing else runs in the frame's window.
  */
 function adoptPrototypes(source: Window, target: Window) {
   const names = Object.getOwnPropertyNames(target).filter(
@@ -84,6 +85,11 @@ function adoptPrototypes(source: Window, target: Window) {
     if (!own || !page || own === page) continue;
     try {
       Object.setPrototypeOf(own, page);
+      Object.defineProperty(target, name, {
+        value: (source as unknown as Record<string, unknown>)[name],
+        configurable: true,
+        writable: true,
+      });
     } catch {
       // Some prototypes are immutable; their subclasses are linked instead.
     }
@@ -118,8 +124,10 @@ function forwardKeys(target: Document) {
       }),
     );
   };
-  target.addEventListener("keydown", forward);
-  return () => target.removeEventListener("keydown", forward);
+  // On the window, so a demo that listens on its document has handled the key by then.
+  const view = target.defaultView;
+  view?.addEventListener("keydown", forward);
+  return () => view?.removeEventListener("keydown", forward);
 }
 
 /** Keeps the theme class and font variables on the frame's root in step with the page. */

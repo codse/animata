@@ -17,10 +17,11 @@ import { HouseAd } from "@/components/house-ad";
 import { useSlidingPill } from "@/components/library-transitions";
 import { getPlayground } from "@/components/playground/loader";
 import { ProBadge } from "@/components/pro-badge";
-import { ProSource } from "@/components/pro-source";
+import { formatProSource, ProSource } from "@/components/pro-source";
 import { useFirstInteraction } from "@/hooks/use-first-interaction";
 import { whenIdle } from "@/lib/idle";
 import type { PreviewScene } from "@/lib/preview-scenes";
+import { useProSource } from "@/lib/pro-account";
 
 function WorkbenchPage({
   sponsorInRail,
@@ -64,13 +65,15 @@ function WorkbenchPage({
   pro?: boolean;
 }) {
   const Playground = getPlayground(sourceId);
-  // A Pro page has no source to load: its Source tab explains how to install it.
-  const sourcePanel = pro ? <ProSource sourceId={sourceId} /> : source;
   const [panel, setPanel] = useState<"guide" | "source">("guide");
   // The hidden Source tab fills in once the reader has engaged and the browser is idle (or when
   // it is opened), on the first page and after every move, so neither waits for its code.
   const [sourceMounted, setSourceMounted] = useState(false);
   const engaged = useFirstInteraction();
+  // A Pro page has no source of its own. Members get it from their account, for the Source tab and
+  // every copy button; everyone else sees how to install it, and no button that copies nothing.
+  const proSource = useProSource(sourceId, pro && engaged);
+  const sourcePanel = pro ? <ProSource sourceId={sourceId} {...proSource} /> : source;
   useEffect(() => {
     if (sourceMounted || !engaged) return;
     const show = () => setSourceMounted(true);
@@ -112,9 +115,11 @@ function WorkbenchPage({
     });
   };
   // Every copy on the page gives the same thing: all the files, with what they need on top.
-  const copyableSource = sourceFiles.length
-    ? formatSourceFiles(sourceFiles, dependencies)
-    : sourceCode;
+  const copyableSource = pro
+    ? formatProSource(proSource.result)
+    : sourceFiles.length
+      ? formatSourceFiles(sourceFiles, dependencies)
+      : sourceCode;
   return (
     <>
       <header className="workbench-header">
@@ -136,7 +141,7 @@ function WorkbenchPage({
         </div>
       </header>
       <StageProvider
-        value={{ title, sourceId, size: previewSize, source: copyableSource, ...stageSupport }}
+        value={{ title, sourceId, size: previewSize, source: copyableSource, pro, ...stageSupport }}
       >
         {Playground ? (
           <Playground />
