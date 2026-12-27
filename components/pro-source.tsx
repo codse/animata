@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { CopyButton } from "@/components/copy-button";
 import { ProBadge } from "@/components/pro-badge";
+import { ProSourceFiles } from "@/components/pro-source-files";
 import { ProInstall } from "@/components/registry-install";
 import { siteConfig } from "@/config/site";
 import { formatProSource, type useProSource } from "@/lib/pro-account";
@@ -24,23 +25,16 @@ export function ProSource({
   if (result?.state === "files") {
     const all = formatProSource(result) ?? "";
     return (
-      <div className="pro-source-files">
-        {result.files.map((file) => (
-          <div key={file.path} className="code-window" data-language="tsx">
-            <div className="code-window-bar">
-              <span className="code-window-label">{file.path}</span>
-              <CopyButton
-                className="code-window-copy"
-                value={all}
-                onClickCapture={() => proSourceCopy(sourceId)}
-              />
-            </div>
-            <pre className="code-window-body">
-              <code>{file.content}</code>
-            </pre>
-          </div>
-        ))}
-      </div>
+      <ProSourceFiles
+        files={result.files}
+        copy={
+          <CopyButton
+            className="code-window-copy"
+            value={all}
+            onClickCapture={() => proSourceCopy(sourceId)}
+          />
+        }
+      />
     );
   }
 
