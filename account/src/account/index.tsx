@@ -10,6 +10,8 @@ import type { ReactElement } from "react";
 import { isSiteMedia, siteMedia } from "@/lib/site-media";
 import { type Env, intVar, mayStartCheckout } from "../shared/env.ts";
 import { hasAccess, type LicenceRow } from "../shared/licence.ts";
+import { type Track, tracker } from "../shared/metrics.ts";
+import { readProFrom } from "../shared/pro-from.ts";
 import { withinHourlyLimit } from "../shared/rate.ts";
 import { isItemName, readItem } from "../shared/registry.ts";
 import { sha256Hex } from "../shared/token.ts";
@@ -190,16 +192,18 @@ function signInProblem(params: URLSearchParams): SignInProblem | undefined {
   return { kind: linkTimeLeft(sent) > 0 ? "used" : "expired" };
 }
 
-async function routeAccount(request: Request, env: Env): Promise<Response> {
+async function routeAccount(request: Request, env: Env, track: Track): Promise<Response> {
   const url = new URL(request.url);
   const { pathname } = url;
   const method = request.method;
-  const auth = createAuth(env);
+  const from = readProFrom(request.headers.get("cookie"));
+  const auth = createAuth(env, () => track("account_created", from));
 
   const file = staticFile(pathname);
   if (file) return file;
 
-  if (pathname === "/api/paddle" && method === "POST") return handlePaymentWebhook(request, env);
+  if (pathname === "/api/paddle" && method === "POST")
+    return handlePaymentWebhook(request, env, new Date(), track);
   // Only the sign-in return trips reach the auth library directly. Starting a sign-in goes through
   // the routes below, which check the origin and limit how many emails can be asked for.
   if (pathname.startsWith("/api/auth/")) {
@@ -362,7 +366,9 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
 
   const startCheckout = async (cookies: string[] = []) => {
     try {
-      return redirect(await createCheckout(env, user, licence?.customer_id ?? null), cookies);
+      const checkout = await createCheckout(env, user, licence?.customer_id ?? null, from);
+      track("checkout_started", from);
+      return redirect(checkout, cookies);
     } catch (error) {
       console.error("checkout", error);
       return html(await view({ checkoutFailed: true }), 502, cookies);
@@ -535,10 +541,12 @@ function checkoutMoved(request: Request, env: Env): Response {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const moved = new URL(request.url).host === new URL(env.PAY_ORIGIN).host;
     try {
-      const response = moved ? checkoutMoved(request, env) : await routeAccount(request, env);
+      const response = moved
+        ? checkoutMoved(request, env)
+        : await routeAccount(request, env, tracker(env, ctx));
       return withHeaders(response, securityHeaders(env));
     } catch (error) {
       console.error("account", error);

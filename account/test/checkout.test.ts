@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createCheckout } from "../src/account/paddle-api.ts";
 import { type Env, mayBuy, mayStartCheckout } from "../src/shared/env.ts";
+import { proFrom } from "../src/shared/pro-from.ts";
 
 const env = {
   PADDLE_ENV: "sandbox",
@@ -25,11 +26,17 @@ test("checkout carries the user id, reuses the customer and returns our checkout
       ? [{ id: "ctm_9" }]
       : { id: "txn_1", checkout: { url: "https://animata.design/pro?_ptxn=txn_1" } },
   );
-  const url = await createCheckout(env, { id: "u1", email: "a@b.co" }, null);
+  const from = {
+    component: "background-aurora",
+    channel: "x.com",
+    campaign: null,
+    placement: "pricing",
+  };
+  const url = await createCheckout(env, { id: "u1", email: "a@b.co" }, null, from);
   assert.equal(url, "https://animata.design/pro?_ptxn=txn_1");
   assert.ok(calls[0].url.startsWith("https://sandbox-api.paddle.com/customers?email=a%40b.co"));
   const tx = calls[1].body as Record<string, unknown>;
-  assert.deepEqual(tx.custom_data, { user_id: "u1" });
+  assert.deepEqual(tx.custom_data, { user_id: "u1", from });
   assert.equal(tx.customer_id, "ctm_9");
   assert.deepEqual(tx.items, [{ price_id: "pri_1", quantity: 1 }]);
 });
@@ -56,7 +63,7 @@ test("checkout refuses to send the browser anywhere but the checkout page", asyn
   for (const page of ["https://evil.example/pro", "https://animata.design/docs"]) {
     stubFetch(() => ({ id: "txn_1", checkout: { url: `${page}?_ptxn=txn_1` } }));
     await assert.rejects(
-      createCheckout(env, { id: "u1", email: "a@b.co" }, "ctm_1"),
+      createCheckout(env, { id: "u1", email: "a@b.co" }, "ctm_1", proFrom(null)),
       /not the checkout page/,
     );
   }

@@ -1,5 +1,6 @@
 /** Calls to the payment provider's API, made only by the account Worker with its secret key. */
 import type { Env } from "../shared/env.ts";
+import type { ProFrom } from "../shared/pro-from.ts";
 
 const base = (env: Env) =>
   env.PADDLE_ENV === "production" ? "https://api.paddle.com" : "https://sandbox-api.paddle.com";
@@ -30,13 +31,15 @@ export const paymentsConfigured = (env: Env) => !!(env.PADDLE_API_KEY && env.PAD
 
 /**
  * Starts a checkout for the signed-in user. The user id rides along in custom data and comes
- * back in the signed webhook, which is what activates the licence. Returns the checkout URL
+ * back in the signed webhook, which is what activates the licence. `from` (what led to
+ * Pro) comes back the same way. Returns the checkout URL
  * (animata.design/pro with the transaction id, which opens the checkout there).
  */
 export async function createCheckout(
   env: Env,
   user: { id: string; email: string },
   knownCustomerId: string | null,
+  from: ProFrom,
 ) {
   const customerId = knownCustomerId ?? (await customerFor(env, user.email));
   const transaction = await call<{ id: string; checkout?: { url?: string | null } }>(
@@ -46,7 +49,7 @@ export async function createCheckout(
       method: "POST",
       body: JSON.stringify({
         items: [{ price_id: env.PADDLE_PRICE_ID, quantity: 1 }],
-        custom_data: { user_id: user.id },
+        custom_data: { user_id: user.id, from },
         customer_id: customerId,
         checkout: { url: `${env.SITE_ORIGIN}/pro` },
       }),

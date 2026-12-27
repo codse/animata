@@ -27,6 +27,10 @@ export type Env = {
    * cards, so without this list anyone could unlock Pro on a live site that is still testing.
    */
   SANDBOX_BUYERS?: string;
+  /** The analytics project's public key. Without it no business event is sent. */
+  POSTHOG_KEY?: string;
+  /** Defaults to https://us.i.posthog.com. */
+  POSTHOG_HOST?: string;
 };
 
 /**

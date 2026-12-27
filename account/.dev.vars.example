@@ -14,5 +14,7 @@ PADDLE_CLIENT_TOKEN=test_local
 PADDLE_ENV=sandbox
 # Who may buy while PADDLE_ENV is sandbox (comma-separated emails).
 SANDBOX_BUYERS=tester@example.com
+# Business events go nowhere without a key.
+POSTHOG_KEY=
 MAX_TOKENS=10
 TOKEN_HOURLY_LIMIT=300

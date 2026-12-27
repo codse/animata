@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChatGPTIcon, ClaudeIcon, V0Icon } from "@/components/ai-brand-icons";
 import * as Menu from "@/components/ui/lazy-dropdown-menu";
 import { siteConfig } from "@/config/site";
+import { proSourceCopy } from "@/lib/pro-metrics";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || siteConfig.url).replace(/\/$/, "");
 
@@ -143,7 +144,13 @@ export function CopyForAI({
               Copy install command
             </Menu.Item>
             {sourceCode && (
-              <Menu.Item className="copy-menu-item" onSelect={() => copy("source", sourceCode)}>
+              <Menu.Item
+                className="copy-menu-item"
+                onSelect={() => {
+                  void copy("source", sourceCode);
+                  if (pro) proSourceCopy(sourceId);
+                }}
+              >
                 <Code2 size={16} aria-hidden />
                 Copy component source
               </Menu.Item>

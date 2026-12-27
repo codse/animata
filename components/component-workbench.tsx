@@ -22,6 +22,7 @@ import { useFirstInteraction } from "@/hooks/use-first-interaction";
 import { whenIdle } from "@/lib/idle";
 import type { PreviewScene } from "@/lib/preview-scenes";
 import { formatProSource, useProSource } from "@/lib/pro-account";
+import { proComponentView } from "@/lib/pro-metrics";
 
 function WorkbenchPage({
   sponsorInRail,
@@ -73,6 +74,9 @@ function WorkbenchPage({
   // A Pro page has no source of its own. Members get it from their account, for the Source tab and
   // every copy button; everyone else sees how to install it, and no button that copies nothing.
   const proSource = useProSource(sourceId, pro && engaged);
+  useEffect(() => {
+    if (pro) proComponentView(sourceId);
+  }, [pro, sourceId]);
   const sourcePanel = pro ? <ProSource sourceId={sourceId} {...proSource} /> : source;
   useEffect(() => {
     if (sourceMounted || !engaged) return;

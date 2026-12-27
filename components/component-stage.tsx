@@ -26,6 +26,7 @@ import { PreviewFrame } from "@/components/preview-frame";
 import { SCENES } from "@/components/stage-scenes";
 import { useFirstInteraction } from "@/hooks/use-first-interaction";
 import type { PreviewScene } from "@/lib/preview-scenes";
+import { proSourceCopy } from "@/lib/pro-metrics";
 import { cn } from "@/lib/utils";
 import "./component-stage.css";
 
@@ -576,6 +577,7 @@ export function ComponentStage({
                 <Tip label="Copy code">
                   <CopyCodeButton
                     getCode={copyCode}
+                    onClick={details?.pro ? () => proSourceCopy(details.sourceId) : undefined}
                     onFail={setUnCopied}
                     // It arrives late on a Pro page. First in the row, it moves no other button.
                     className={details?.pro ? "-order-1" : undefined}
