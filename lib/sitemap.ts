@@ -57,5 +57,9 @@ export function buildLibrarySitemap(): MetadataRoute.Sitemap {
       : [],
   );
 
+  // Every Pro component in one grid; a build without the Pro files has no such page.
+  if (allDocs.some((doc) => doc.published && doc.pro))
+    staticRoutes.push({ url: `${domain}/pro/all`, lastModified: now });
+
   return [...staticRoutes, ...browseRoutes, ...docRoutes, ...blogRoutes];
 }

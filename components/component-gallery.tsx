@@ -101,10 +101,12 @@ function GalleryEnd({ title }: { title: string }) {
 const GalleryTile = memo(function GalleryTile({
   item,
   showCategory,
+  showPro,
   isNew,
 }: {
   item: LibraryComponent;
   showCategory: boolean;
+  showPro: boolean;
   /** Added since the visitor's previous visit. */
   isNew: boolean;
 }) {
@@ -122,7 +124,7 @@ const GalleryTile = memo(function GalleryTile({
                 {item.title}
               </LibraryLink>
             </h2>
-            {item.pro && <ProBadge />}
+            {item.pro && showPro && <ProBadge />}
             {isNew && !item.pro && (
               <span className="collection-new">
                 <span className="sr-only">, </span>New
@@ -176,25 +178,28 @@ const GalleryGrid = memo(function GalleryGrid({
   items,
   pending,
   showCategory,
+  pro,
 }: {
   items: LibraryComponent[];
   pending: boolean;
   showCategory: boolean;
+  pro: boolean;
 }) {
   const newSince = useNewSince();
   return (
     <ul className="collection-grid" data-pending={pending || undefined}>
-      {/* The sponsor always takes the second place, whatever the filter or sort. */}
+      {/* The sponsor always takes the second place, whatever the filter or sort. The Pro grid has none. */}
       {items.flatMap((item, index) => {
         const tile = (
           <GalleryTile
             key={item.href}
             item={item}
             showCategory={showCategory}
+            showPro={!pro}
             isNew={isNewSince(item.date, newSince)}
           />
         );
-        return index === 0 ? [tile, SPONSOR] : [tile];
+        return index === 0 && !pro ? [tile, SPONSOR] : [tile];
       })}
     </ul>
   );
@@ -205,11 +210,14 @@ export function ComponentGallery({
   collections,
   discover = false,
   collectionPage,
+  pro = false,
 }: {
   items: LibraryComponent[];
   collections: LibraryCollection[];
   discover?: boolean;
   collectionPage?: { collection: string; section?: string };
+  /** The grid of Pro components: no badge on each tile, since all of them are Pro, and no ad. */
+  pro?: boolean;
 }) {
   const filters = useGalleryFilters();
   // The active filter and the search field update at once; the grid follows at lower priority.
@@ -273,7 +281,9 @@ export function ComponentGallery({
     return () => observer.disconnect();
   }, [hasMore, visibleCount, filterKey]);
 
-  const title = section?.title ?? (discover ? "Explore" : (collection?.title ?? "Components"));
+  const title = pro
+    ? "All Pro components"
+    : (section?.title ?? (discover ? "Explore" : (collection?.title ?? "Components")));
 
   return (
     <main
@@ -287,7 +297,7 @@ export function ComponentGallery({
         {count} {count === 1 ? "component" : "components"}
       </span>
       <div className="collection-results">
-        <GalleryGrid items={visible} pending={isPending} showCategory={!section} />
+        <GalleryGrid items={visible} pending={isPending} showCategory={!section} pro={pro} />
         {hasMore && <div ref={moreRef} className="collection-more" aria-hidden="true" />}
         {!hasMore && filtered.length > 0 && (
           <>

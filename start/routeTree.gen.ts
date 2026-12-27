@@ -34,6 +34,7 @@ import { Route as MainDemosIndexRouteImport } from './routes/_main/demos/index'
 import { Route as MainDocsSplatRouteImport } from './routes/_main/docs/$'
 import { Route as MainEffectsIndexRouteImport } from './routes/_main/effects/index'
 import { Route as MainEffectsCategoryRouteImport } from './routes/_main/effects/$category'
+import { Route as MainProAllRouteImport } from './routes/_main/pro_.all'
 import { Route as MainSectionsIndexRouteImport } from './routes/_main/sections/index'
 import { Route as MainSectionsCategoryRouteImport } from './routes/_main/sections/$category'
 import { Route as DemoGroupItemRouteImport } from './routes/demo/$group/$item'
@@ -163,6 +164,11 @@ const MainEffectsCategoryRoute = MainEffectsCategoryRouteImport.update({
   path: '/effects/$category',
   getParentRoute: () => MainRoute,
 } as any)
+const MainProAllRoute = MainProAllRouteImport.update({
+  id: '/pro_/all',
+  path: '/pro/all',
+  getParentRoute: () => MainRoute,
+} as any)
 const MainSectionsIndexRoute = MainSectionsIndexRouteImport.update({
   id: '/sections/',
   path: '/sections/',
@@ -206,6 +212,7 @@ export interface FileRoutesByFullPath {
   '/components/$category': typeof MainComponentsCategoryRoute
   '/docs/$': typeof MainDocsSplatRoute
   '/effects/$category': typeof MainEffectsCategoryRoute
+  '/pro/all': typeof MainProAllRoute
   '/sections/$category': typeof MainSectionsCategoryRoute
   '/demo/$group/$item': typeof DemoGroupItemRoute
   '/components/': typeof MainComponentsIndexRoute
@@ -235,6 +242,7 @@ export interface FileRoutesByTo {
   '/components/$category': typeof MainComponentsCategoryRoute
   '/docs/$': typeof MainDocsSplatRoute
   '/effects/$category': typeof MainEffectsCategoryRoute
+  '/pro/all': typeof MainProAllRoute
   '/sections/$category': typeof MainSectionsCategoryRoute
   '/demo/$group/$item': typeof DemoGroupItemRoute
   '/components': typeof MainComponentsIndexRoute
@@ -267,6 +275,7 @@ export interface FileRoutesById {
   '/_main/components/$category': typeof MainComponentsCategoryRoute
   '/_main/docs/$': typeof MainDocsSplatRoute
   '/_main/effects/$category': typeof MainEffectsCategoryRoute
+  '/_main/pro_/all': typeof MainProAllRoute
   '/_main/sections/$category': typeof MainSectionsCategoryRoute
   '/demo/$group/$item': typeof DemoGroupItemRoute
   '/_main/components/': typeof MainComponentsIndexRoute
@@ -299,6 +308,7 @@ export interface FileRouteTypes {
     | '/components/$category'
     | '/docs/$'
     | '/effects/$category'
+    | '/pro/all'
     | '/sections/$category'
     | '/demo/$group/$item'
     | '/components/'
@@ -328,6 +338,7 @@ export interface FileRouteTypes {
     | '/components/$category'
     | '/docs/$'
     | '/effects/$category'
+    | '/pro/all'
     | '/sections/$category'
     | '/demo/$group/$item'
     | '/components'
@@ -359,6 +370,7 @@ export interface FileRouteTypes {
     | '/_main/components/$category'
     | '/_main/docs/$'
     | '/_main/effects/$category'
+    | '/_main/pro_/all'
     | '/_main/sections/$category'
     | '/demo/$group/$item'
     | '/_main/components/'
@@ -557,6 +569,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MainEffectsCategoryRouteImport
       parentRoute: typeof MainRoute
     }
+    '/_main/pro_/all': {
+      id: '/_main/pro_/all'
+      path: '/pro/all'
+      fullPath: '/pro/all'
+      preLoaderRoute: typeof MainProAllRouteImport
+      parentRoute: typeof MainRoute
+    }
     '/_main/sections/': {
       id: '/_main/sections/'
       path: '/sections'
@@ -628,6 +647,7 @@ interface MainRouteChildren {
   MainComponentsCategoryRoute: typeof MainComponentsCategoryRoute
   MainDocsSplatRoute: typeof MainDocsSplatRoute
   MainEffectsCategoryRoute: typeof MainEffectsCategoryRoute
+  MainProAllRoute: typeof MainProAllRoute
   MainSectionsCategoryRoute: typeof MainSectionsCategoryRoute
   MainComponentsIndexRoute: typeof MainComponentsIndexRoute
   MainEffectsIndexRoute: typeof MainEffectsIndexRoute
@@ -648,6 +668,7 @@ const MainRouteChildren: MainRouteChildren = {
   MainComponentsCategoryRoute: MainComponentsCategoryRoute,
   MainDocsSplatRoute: MainDocsSplatRoute,
   MainEffectsCategoryRoute: MainEffectsCategoryRoute,
+  MainProAllRoute: MainProAllRoute,
   MainSectionsCategoryRoute: MainSectionsCategoryRoute,
   MainComponentsIndexRoute: MainComponentsIndexRoute,
   MainEffectsIndexRoute: MainEffectsIndexRoute,

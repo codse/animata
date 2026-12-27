@@ -375,7 +375,7 @@ export function LibraryNavigation({ collections }: { collections: LibraryCollect
           <Link
             href="/pro"
             className="sidebar-link"
-            aria-current={pathname === "/pro" ? "page" : undefined}
+            aria-current={pathname === "/pro" || pathname === "/pro/all" ? "page" : undefined}
           >
             <Package aria-hidden="true" />
             Pro

@@ -67,10 +67,10 @@ function ProPage() {
   const example = items[0]?.href.split("/").slice(-2).join("-") ?? "<category>-<name>";
   const kind = items.every((item) => item.href.startsWith("/docs/background/"))
     ? "animated backgrounds"
-    : "animated components";
+    : "components";
   // A build without the Pro files has no list, so it names no number.
   const today =
-    items.length > 0 ? `${items.length} ${kind} for React today` : "Animated components for React";
+    items.length > 0 ? `${items.length} ${kind} for React today` : "Components for React";
   return (
     <main id="main-content" className="pro-page">
       <header className="pro-page-header">
