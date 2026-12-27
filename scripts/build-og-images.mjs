@@ -117,9 +117,9 @@ function categoryInfo() {
   const source = readFileSync(TAXONOMY, "utf8");
   const info = {};
   for (const m of source.matchAll(
-    /^\s*"?([\w-]+)"?: \{ title: "([^"]+)", group: "(\w+)", path: "([\w-]+)" \}/gm,
+    /^\s*"?([\w-]+)"?: \{ title: "([^"]+)", group: "(\w+)", path: "([\w-]+)"(, animated: false)? \}/gm,
   ))
-    info[m[1]] = { title: m[2], group: m[3], path: m[4] };
+    info[m[1]] = { title: m[2], group: m[3], path: m[4], animated: !m[5] };
   return info;
 }
 
@@ -162,6 +162,7 @@ function collectItems(all = false) {
       key: `og/${category}/${name}`,
       category,
       categoryTitle: categories[category].title,
+      animated: categories[category].animated,
       name,
       title: doc.title,
       storyId,
@@ -267,7 +268,7 @@ function itemCard(item, image) {
     return {
       title: item.title,
       lines: [
-        { pre: "Animated ", strong: "React", post: " component" },
+        { pre: item.animated ? "Animated " : "", strong: "React", post: " component" },
         { pre: "animata.design/docs/", strong: `${item.category}/${item.name}`, post: "" },
         { pre: "Part of Animata ", strong: "Pro", post: "" },
       ],
@@ -277,7 +278,7 @@ function itemCard(item, image) {
   return {
     title: item.title,
     lines: [
-      { pre: "Animated ", strong: "React", post: " component" },
+      { pre: item.animated ? "Animated " : "", strong: "React", post: " component" },
       { pre: "animata.design/r/", strong: `${item.category}/${item.name}`, post: ".json" },
       { pre: "Free and ", strong: "open source", post: "" },
     ],

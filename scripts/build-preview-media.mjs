@@ -190,6 +190,11 @@ function collectItems() {
     // Untracked pages are work-in-progress drafts, unless they are mounted Pro pages.
     if (!tracked.has(page) && !isPro) continue;
     const story = /<ComponentPreview\s+name=["']([^"']+)/.exec(doc.body || "")?.[1];
+    // A component with a composed screenshot shows that, so there is nothing to film.
+    const hasStill = ["light", "dark"].every((theme) =>
+      existsSync(join(ROOT, "components", "gallery-stills", `${story}.${theme}.webp`)),
+    );
+    if (hasStill) continue;
     if (story) items.set(story, { story, slug: doc.slug, files: storyFiles(story), pro: isPro });
   }
   return [...items.values()];
