@@ -461,17 +461,6 @@
   font-size: 16px;
   line-height: 24px;
 }
-/* The drawing stands beside both lines. */
-.pro-page-pricing dl > div {
-  position: relative;
-  min-height: 50px;
-  padding-left: 96px;
-}
-.pro-page-pricing dl svg {
-  position: absolute;
-  top: 3px;
-  left: 0;
-}
 .pro-page-pricing dt {
   font-weight: 500;
 }

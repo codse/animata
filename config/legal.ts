@@ -39,25 +39,22 @@ export const proOffer = {
   billing: "one-time",
   /** One line under the price. */
   priceNote: "Prices in US dollars. Sales tax or VAT is added at checkout where it applies.",
-  /** What a purchase includes, on /pro, which has a drawing for each `id`. */
+  /** What a purchase includes, on /pro. */
   terms: [
     {
-      id: "source",
       title: "The full source",
       detail: "Every Pro component, for React and Tailwind CSS",
     },
     {
-      id: "later",
       title: "Everything added later",
       detail: "Lifetime access to new components and updates",
     },
-    { id: "projects", title: "Unlimited projects", detail: "Personal, commercial and client work" },
+    { title: "Unlimited projects", detail: "Personal, commercial and client work" },
     {
-      id: "install",
       title: "Two ways to install",
       detail: "The shadcn CLI, or your coding agent with your token",
     },
-    { id: "person", title: "One person", detail: "Each license covers one person" },
+    { title: "One person", detail: "Each license covers one person" },
   ],
 };
 
