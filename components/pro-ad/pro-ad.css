@@ -4,7 +4,8 @@
   --gold: linear-gradient(115deg, #b98a42, #c89b50 45%, #f0d08c 62%, #c79a4f 85%);
   --gold-ink: #2e1a02;
 }
-.pro-ad canvas {
+.pro-gold,
+.pro-gold canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -18,8 +19,8 @@
 .pro-ad [data-state="loading"] {
   opacity: 0;
 }
-.pro-ad[data-state="flat"] canvas,
-.pro-ad [data-state="flat"] canvas {
+.pro-ad[data-state="flat"] .pro-gold,
+.pro-ad [data-state="flat"] .pro-gold {
   display: none;
 }
 
@@ -35,9 +36,6 @@
 }
 .pro-plate[data-state="flat"] {
   background: var(--gold);
-}
-.pro-plate canvas {
-  z-index: -1;
 }
 .pro-plate-name {
   position: absolute;

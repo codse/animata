@@ -3,75 +3,78 @@
 import { type RefObject, useEffect, useState } from "react";
 
 import { useInView } from "@/hooks/use-in-view";
-import type { GoldSurface } from "./gold";
+import type { GoldReply, GoldRequest } from "./gold.worker";
 
-type Gold = typeof import("./gold");
+export type Gold = {
+  setLight: (x: number, y: number) => void;
+  setTurn: (radians: number) => void;
+  /** Drawing is slow on this device, so the gold should hold still. */
+  slow: boolean;
+};
 
 /**
- * Draws gold into `canvas`, which fills its parent. The renderer loads once the ad is near the
- * screen. The ad stays hidden while `state` is "loading", then fades in finished: as `gold`, or as
- * `flat` where WebGL is missing, lost or fails to load.
+ * Fills `host` with gold. A worker shapes and draws it, so the page stays free, and starts once the
+ * ad is near the screen. The ad stays hidden while `state` is "loading", then fades in finished: as
+ * `gold`, or as `flat` where a worker can't draw with WebGL or fails.
  */
 export function useGold(
-  canvas: RefObject<HTMLCanvasElement | null>,
+  host: RefObject<HTMLElement | null>,
   kind: "plate" | "coin",
   price: string,
 ) {
-  const near = useInView(canvas, { margin: "200px", once: true });
-  const [surface, setSurface] = useState<GoldSurface>();
+  const near = useInView(host, { margin: "200px", once: true });
+  const [gold, setGold] = useState<Gold>();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    const element = canvas.current;
-    const box = element?.parentElement;
-    if (!near || !element || !box) return;
-    let gold: Gold | undefined;
-    let made: GoldSurface | undefined;
-    let last = "";
-    const fit = () => {
-      const { clientWidth, clientHeight } = box;
-      if (!gold || !made || !clientWidth || !clientHeight) return;
+    const box = host.current;
+    if (!near || !box) return;
+    // A canvas can be handed to a worker only once, so each run brings its own.
+    const canvas = document.createElement("canvas");
+    if (!("transferControlToOffscreen" in canvas) || typeof Worker === "undefined") {
+      setFailed(true);
+      return;
+    }
+    const size = () => {
       const density = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1));
-      const width = Math.round(clientWidth * density);
-      const height = Math.round(clientHeight * density);
-      if (last === `${width} ${height}`) return;
-      last = `${width} ${height}`;
-      made.resize(
-        width,
-        height,
-        density,
-        kind === "plate"
-          ? gold.plateRelief(width, height, density)
-          : gold.coinRelief(Math.min(width, height, 320), price),
-      );
+      const width = Math.round(box.clientWidth * density);
+      const height = Math.round(box.clientHeight * density);
+      return { width, height, density };
     };
-    const observer = new ResizeObserver(fit);
+    let last = size();
     const fail = () => {
-      setSurface(undefined);
+      setGold(undefined);
       setFailed(true);
     };
-    element.addEventListener("webglcontextlost", fail);
-    let live = true;
-    // Not left for an idle moment: a busy page can put that off, and the ad stays hidden meanwhile.
-    import("./gold")
-      .then(async (module) => {
-        await module.loadGoldFont();
-        if (!live) return;
-        gold = module;
-        made = gold.createGold(element, kind);
-        if (!made) return fail();
-        fit();
-        observer.observe(box);
-        setSurface(made);
-      })
-      .catch(() => live && fail());
-    return () => {
-      live = false;
-      observer.disconnect();
-      element.removeEventListener("webglcontextlost", fail);
-      made?.dispose();
-      setSurface(undefined);
+    const worker = new Worker(new URL("./gold.worker.ts", import.meta.url), { type: "module" });
+    const send = (request: GoldRequest, transfer: Transferable[] = []) =>
+      worker.postMessage(request, transfer);
+    worker.onerror = fail;
+    worker.onmessage = ({ data }: MessageEvent<GoldReply>) => {
+      if (data.type === "failed") return fail();
+      setGold({
+        setLight: (x, y) => send({ type: "light", x, y }),
+        setTurn: (radians) => send({ type: "turn", radians }),
+        slow: data.slow,
+      });
     };
-  }, [near, canvas, kind, price]);
-  const state = surface ? "gold" : failed ? "flat" : "loading";
-  return { surface, state } as const;
+    box.append(canvas);
+    const offscreen = canvas.transferControlToOffscreen();
+    send({ type: "start", canvas: offscreen, kind, price, ...last }, [offscreen]);
+    const observer = new ResizeObserver(() => {
+      const next = size();
+      if (!next.width || !next.height) return;
+      if (next.width === last.width && next.height === last.height) return;
+      last = next;
+      send({ type: "size", ...next });
+    });
+    observer.observe(box);
+    return () => {
+      observer.disconnect();
+      worker.terminate();
+      canvas.remove();
+      setGold(undefined);
+    };
+  }, [near, host, kind, price]);
+  const state = gold ? "gold" : failed ? "flat" : "loading";
+  return { gold, state } as const;
 }

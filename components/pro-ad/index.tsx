@@ -10,8 +10,7 @@ import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { useSponsorMetrics } from "@/hooks/use-sponsor-metrics";
 import { launchToday, proLaunch } from "@/lib/pro-launch";
 import { cn } from "@/lib/utils";
-import type { GoldSurface } from "./gold";
-import { useGold } from "./use-gold";
+import { type Gold, useGold } from "./use-gold";
 import "./pro-ad.css";
 
 /**
@@ -49,19 +48,19 @@ function ProAdMetrics({ placement, ready }: { placement: string; ready: boolean 
 
 /** The light crosses the plate as the page scrolls and the pointer moves, while it is on screen. */
 function useMovingLight(
-  plate: RefObject<HTMLCanvasElement | null>,
-  surface: GoldSurface | undefined,
+  plate: RefObject<HTMLElement | null>,
+  gold: Gold | undefined,
   still: boolean,
 ) {
   useEffect(() => {
     const element = plate.current;
-    if (!surface || !element || still) return;
+    if (!gold || !element || still) return;
     const pointer = { x: 0, y: 0 };
     const clamp = (value: number) => Math.max(-1, Math.min(1, value / 500));
     const update = () => {
       const { top, height } = element.getBoundingClientRect();
       const scrolled = (top + height / 2) / window.innerHeight - 0.5;
-      surface.setLight(pointer.x * 0.34, scrolled * 0.75 - pointer.y * 0.22);
+      gold.setLight(pointer.x * 0.34, scrolled * 0.75 - pointer.y * 0.22);
     };
     const move = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
@@ -86,16 +85,16 @@ function useMovingLight(
       observer.disconnect();
       stop();
     };
-  }, [plate, surface, still]);
+  }, [plate, gold, still]);
 }
 
 /** A plate of brushed gold for the slot above the sponsor on component pages. */
 export function ProPlateAd({ placement, className }: { placement: string; className?: string }) {
   const price = useProPrice();
   const still = usePrefersReducedMotion();
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const { surface, state } = useGold(canvas, "plate", price);
-  useMovingLight(canvas, surface, still);
+  const metal = useRef<HTMLSpanElement>(null);
+  const { gold, state } = useGold(metal, "plate", price);
+  useMovingLight(metal, gold, still || !!gold?.slow);
   return (
     <div className={cn("pro-plate-slot", className)}>
       <LibraryLink
@@ -105,7 +104,7 @@ export function ProPlateAd({ placement, className }: { placement: string; classN
         inert={state === "loading"}
         aria-label={`Animata Pro: every Pro component, bought once, ${price}`}
       >
-        <canvas ref={canvas} />
+        <span ref={metal} className="pro-gold" />
         {state === "flat" && <span className="pro-plate-name">Pro</span>}
         <span className="pro-plate-copy">
           <span>
@@ -129,15 +128,15 @@ const PRICE_SIDE = MARK_SIDE + Math.PI;
  * Turns the coin like something with weight: a spring toward `target`, started again from
  * wherever it is. It turns in once when it first comes on screen.
  */
-function useCoinTurn(surface: GoldSurface | undefined, target: number, still: boolean) {
+function useCoinTurn(gold: Gold | undefined, target: number, still: boolean) {
   const state = useRef({ turn: MARK_SIDE - Math.PI * 2, speed: 0 });
   useEffect(() => {
-    if (!surface) return;
+    if (!gold) return;
     const coin = state.current;
     if (still) {
       coin.turn = target;
       coin.speed = 0;
-      surface.setTurn(target);
+      gold.setTurn(target);
       return;
     }
     let frame = 0;
@@ -150,22 +149,23 @@ function useCoinTurn(surface: GoldSurface | undefined, target: number, still: bo
       const settled = Math.abs(target - coin.turn) < 0.004 && Math.abs(coin.speed) < 0.02;
       if (settled) coin.turn = target;
       else frame = requestAnimationFrame(step);
-      surface.setTurn(coin.turn);
+      gold.setTurn(coin.turn);
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-  }, [surface, target, still]);
+  }, [gold, target, still]);
 }
 
 /** The gallery's Pro tile: Pro costs one coin, once. The mark is on one side, the price on the other. */
 export function ProCoinTile() {
   const price = useProPrice();
-  const still = usePrefersReducedMotion();
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const { surface, state } = useGold(canvas, "coin", price);
+  const reduced = usePrefersReducedMotion();
+  const metal = useRef<HTMLSpanElement>(null);
+  const { gold, state } = useGold(metal, "coin", price);
+  const still = reduced || !!gold?.slow;
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  // Without a pointer to turn it, or with motion reduced, the coin rests on its price.
+  // Without a pointer to turn it, or where it holds still, the coin rests on its price.
   const [canHover, setCanHover] = useState(true);
   useEffect(() => {
     const query = window.matchMedia("(hover: hover)");
@@ -175,7 +175,7 @@ export function ProCoinTile() {
     return () => query.removeEventListener("change", update);
   }, []);
   const showPrice = hovered || focused || still || !canHover;
-  useCoinTurn(surface, showPrice ? PRICE_SIDE : MARK_SIDE, still);
+  useCoinTurn(gold, showPrice ? PRICE_SIDE : MARK_SIDE, still);
   return (
     <li className="collection-item pro-coin-tile">
       <LibraryLink
@@ -197,7 +197,7 @@ export function ProCoinTile() {
         </span>
         <span className="collection-stage">
           <span className="pro-coin" data-state={state}>
-            <canvas ref={canvas} />
+            <span ref={metal} className="pro-gold" />
             {state === "flat" && <span className="pro-coin-flat">{price}</span>}
           </span>
           <span className="pro-coin-copy">

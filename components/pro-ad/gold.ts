@@ -1,6 +1,7 @@
 /**
  * Gold as a material: a surface with real relief that reflects a small studio, drawn with WebGL.
  * A surface draws once each time its light or turn changes, and nothing runs while it is still.
+ * All of it runs in `gold.worker.ts`, so shaping the metal never holds up the page.
  */
 
 type Draw = (context: OffscreenCanvasRenderingContext2D) => void;
@@ -16,14 +17,8 @@ type Layer = {
 
 export type Relief = { width: number; height: number; data: Float32Array };
 
+/** The brand face, loaded by the worker. */
 const FONT = "Urbanist, sans-serif";
-
-/** The brand face, which the raised letters are cut from. A slow font is not worth waiting for. */
-export const loadGoldFont = () =>
-  Promise.race([
-    document.fonts.load(`600 40px ${FONT}`, "Pro$0123456789").catch(() => []),
-    new Promise((resolve) => setTimeout(resolve, 1500)),
-  ]);
 
 /**
  * Distance in pixels from each filled pixel to the shape's edge. A partly covered pixel counts as
@@ -139,17 +134,6 @@ function relief(width: number, height: number, layers: Layer[]): Relief {
   return { width, height, data };
 }
 
-/** Keeps the last few reliefs, since pages that show the same ad would shape the same metal. */
-const reliefs = new Map<string, Relief[]>();
-function cached(key: string, make: () => Relief[]) {
-  const found = reliefs.get(key) ?? make();
-  reliefs.delete(key);
-  reliefs.set(key, found);
-  const oldest = reliefs.keys().next().value;
-  if (reliefs.size > 4 && oldest) reliefs.delete(oldest);
-  return found;
-}
-
 /** The Animata mark from `components/icons.tsx`, centered on x, y. */
 function drawMark(
   context: OffscreenCanvasRenderingContext2D,
@@ -197,71 +181,69 @@ function drawText(
 }
 
 /** A rounded plate with "Pro" raised out of it. */
-export const plateRelief = (width: number, height: number, scale: number) =>
-  cached(`plate ${width} ${height} ${scale}`, () => [
-    relief(width, height, [
+export const plateRelief = (width: number, height: number, scale: number) => [
+  relief(width, height, [
+    {
+      draw: (context) => {
+        context.beginPath();
+        context.roundRect(0, 0, width, height, 14 * scale);
+        context.fill();
+      },
+      bevel: 2.5 * scale,
+      height: 2 * scale,
+    },
+    {
+      draw: (context) => drawText(context, "Pro", 102 * scale, 10 * scale, 87 * scale, -0.01),
+      bevel: 1.8 * scale,
+      height: 1.7 * scale,
+      soften: Math.max(1, Math.round(0.7 * scale)),
+    },
+  ]),
+];
+
+/** Both faces of the coin: the mark, then the price. */
+export const coinRelief = (size: number, price: string) => {
+  const center = size / 2;
+  const unit = size / 240;
+  const face = (art: Draw) =>
+    relief(size, size, [
       {
         draw: (context) => {
           context.beginPath();
-          context.roundRect(0, 0, width, height, 14 * scale);
+          context.arc(center, center, center, 0, Math.PI * 2);
           context.fill();
         },
-        bevel: 2.5 * scale,
-        height: 2 * scale,
+        bevel: 1,
+        height: 0,
       },
       {
-        draw: (context) => drawText(context, "Pro", 102 * scale, 10 * scale, 87 * scale, -0.01),
-        bevel: 1.8 * scale,
-        height: 1.7 * scale,
-        soften: Math.max(1, Math.round(0.7 * scale)),
+        draw: (context) => {
+          context.beginPath();
+          context.arc(center, center, size * 0.477, 0, Math.PI * 2);
+          context.lineWidth = size * 0.04;
+          context.stroke();
+        },
+        bevel: 4 * unit,
+        height: 4.4 * unit,
       },
-    ]),
-  ]);
-
-/** Both faces of the coin: the mark, then the price. */
-export const coinRelief = (size: number, price: string) =>
-  cached(`coin ${size} ${price}`, () => {
-    const center = size / 2;
-    const unit = size / 240;
-    const face = (art: Draw) =>
-      relief(size, size, [
-        {
-          draw: (context) => {
-            context.beginPath();
-            context.arc(center, center, center, 0, Math.PI * 2);
-            context.fill();
-          },
-          bevel: 1,
-          height: 0,
-        },
-        {
-          draw: (context) => {
-            context.beginPath();
-            context.arc(center, center, size * 0.477, 0, Math.PI * 2);
-            context.lineWidth = size * 0.04;
-            context.stroke();
-          },
-          bevel: 4 * unit,
-          height: 4.4 * unit,
-        },
-        {
-          draw: art,
-          bevel: 5 * unit,
-          height: 5 * unit,
-          soften: Math.max(1, Math.round(1.4 * unit)),
-        },
-      ]);
-    return [
-      face((context) => drawMark(context, center, center, size * 0.56)),
-      face((context) => {
-        // The price fills the same width whether it has two figures or three.
-        context.textAlign = "center";
-        context.font = `600 100px ${FONT}`;
-        const fit = Math.min(size * 0.42, (size * 0.72 * 100) / context.measureText(price).width);
-        drawText(context, price, fit, size * 0.49, center + fit * 0.35, -0.03);
-      }),
-    ];
-  });
+      {
+        draw: art,
+        bevel: 5 * unit,
+        height: 5 * unit,
+        soften: Math.max(1, Math.round(1.4 * unit)),
+      },
+    ]);
+  return [
+    face((context) => drawMark(context, center, center, size * 0.56)),
+    face((context) => {
+      // The price fills the same width whether it has two figures or three.
+      context.textAlign = "center";
+      context.font = `600 100px ${FONT}`;
+      const fit = Math.min(size * 0.42, (size * 0.72 * 100) / context.measureText(price).width);
+      drawText(context, price, fit, size * 0.49, center + fit * 0.35, -0.03);
+    }),
+  ];
+};
 
 const COMMON = `#version 300 es
 precision highp float;
@@ -406,15 +388,16 @@ export type GoldSurface = {
   setLight: (x: number, y: number) => void;
   /** The coin's turn around its upright axis, in radians. */
   setTurn: (radians: number) => void;
-  dispose: () => void;
+  /** Draws once and returns how many milliseconds the graphics chip took. */
+  time: () => number;
 };
 
 /** Sets up a canvas as gold. Returns undefined where WebGL 2 is missing. */
 export function createGold(
-  canvas: HTMLCanvasElement,
+  canvas: OffscreenCanvas,
   kind: "plate" | "coin",
 ): GoldSurface | undefined {
-  const gl = canvas.getContext("webgl2", { antialias: false });
+  const gl = canvas.getContext("webgl2", { antialias: false, powerPreference: "low-power" });
   if (!gl) return undefined;
   const program = gl.createProgram();
   for (const [type, source] of [
@@ -445,12 +428,15 @@ export function createGold(
 
   let frame = 0;
   let sized = false;
+  const paint = () => {
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
   const draw = () => {
     if (!sized || frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      paint();
     });
   };
 
@@ -481,7 +467,7 @@ export function createGold(
       gl.uniform2f(resolution, width, height);
       gl.uniform1f(density, scale);
       sized = true;
-      draw();
+      paint();
     },
     setLight(x, y) {
       gl.uniform2f(light, x, y);
@@ -491,13 +477,12 @@ export function createGold(
       gl.uniform1f(turn, radians);
       draw();
     },
-    dispose() {
-      cancelAnimationFrame(frame);
-      for (const texture of textures) gl.deleteTexture(texture);
-      gl.deleteProgram(program);
-      // A canvas that has left the page gives its context back at once. One still on the page may
-      // be set up again, and a lost context can't be.
-      if (!canvas.isConnected) gl.getExtension("WEBGL_lose_context")?.loseContext();
+    time() {
+      const start = performance.now();
+      paint();
+      // Reading a pixel back waits for the drawing to finish.
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      return performance.now() - start;
     },
   };
 }
