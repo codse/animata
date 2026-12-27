@@ -224,7 +224,7 @@ export function ComponentGallery({
   const results = useDeferredValue(filters);
   const isPending = results !== filters;
   // The Pro grid always shows everything, so a filter left in its URL does nothing.
-  const singleCollection = collections.length === 1 ? collections[0] : undefined;
+  const singleCollection = !pro && collections.length === 1 ? collections[0] : undefined;
   const collection =
     singleCollection ??
     collections.find(
