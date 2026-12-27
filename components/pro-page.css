@@ -447,25 +447,36 @@
   height: 100%;
   object-fit: cover;
 }
-.pro-page .pro-page-once {
-  font-size: 22px;
-  font-weight: 500;
-  line-height: 30px;
-  letter-spacing: -0.015em;
-  color: hsl(var(--foreground));
-}
-.pro-page-pricing dl {
+/* The section's one action: as wide as the bar, and nothing under the price is larger. */
+.pro-page-buy-wide {
   display: grid;
-  gap: 20px 32px;
+  gap: 14px;
+  margin-top: 0;
+}
+.pro-page-buy-wide a,
+.pro-page-buy-wide button {
+  width: 100%;
+  height: 64px;
+  font-size: 20px;
+  line-height: 28px;
+}
+.pro-page-buy-wide p {
+  font-size: 15px;
+  line-height: 22px;
+}
+.pro-page-buy-wide p:not([role="alert"]) strong {
+  display: inline;
+}
+.pro-page .pro-page-offer {
+  max-width: 40em;
   margin-top: 12px;
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 18px;
+  line-height: 28px;
+  text-wrap: pretty;
 }
-.pro-page-pricing dt {
+.pro-page-offer strong {
   font-weight: 500;
-}
-.pro-page-pricing dd {
-  color: hsl(var(--muted-foreground));
+  color: hsl(var(--foreground));
 }
 .pro-page-terms {
   display: grid;
@@ -505,8 +516,7 @@
   .pro-page h1 br {
     display: inline;
   }
-  .pro-progress,
-  .pro-page-pricing dl {
+  .pro-progress {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .pro-page .pro-launch-prices {
@@ -518,6 +528,16 @@
   }
   .pro-launch-saving {
     display: inline;
+  }
+  .pro-page-buy-wide a,
+  .pro-page-buy-wide button {
+    height: 80px;
+    font-size: 26px;
+    line-height: 34px;
+  }
+  .pro-page .pro-page-offer {
+    font-size: 20px;
+    line-height: 32px;
   }
   .pro-page .pro-price {
     font-size: min(32cqw, 380px);

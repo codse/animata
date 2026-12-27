@@ -133,34 +133,16 @@ function ProPage() {
             saving={saving}
           />
         )}
-        <div>
-          <p className="pro-page-once">One-time payment for every Pro component</p>
-          <ProBuy
-            open={open}
-            checkout={checkout}
-            onBuy={() => proBuyClick("pricing", { price, open })}
-          >
-            {launch.phase === "soon" && (
-              <>
-                <strong>Buying opens soon</strong>
-                <span>
-                  {price} for the first {launch.daysLeft} days, then {regularPrice}. Save {saving}.
-                </span>
-              </>
-            )}
-            {launch.phase === "launch" && (
-              <>
-                <strong>
-                  {price} until {launch.lastDay}
-                </strong>
-                <span>
-                  Then it’s {regularPrice}. Buy now and save {saving}.
-                </span>
-              </>
-            )}
-            {launch.phase === "after" && "Lifetime access, with every update."}
-          </ProBuy>
-        </div>
+        <ProBuy
+          open={open}
+          checkout={checkout}
+          onBuy={() => proBuyClick("pricing", { price, open })}
+          label={`Get Pro for ${price}`}
+          wide
+        >
+          {launch.phase === "soon" && <strong>Buying opens soon. </strong>}
+          One-time payment for every Pro component.
+        </ProBuy>
         <ProTerms />
         <div className="pro-page-terms">
           <p>{proOffer.priceNote} Orders are processed by Paddle, our Merchant of Record.</p>

@@ -1,23 +1,14 @@
-import { legalConfig, proOffer } from "@/config/legal";
+import { legalConfig } from "@/config/legal";
 
-const terms = [
-  ...proOffer.terms,
-  {
-    title: `${legalConfig.refundDays} days to decide`,
-    detail: "Full refund, no reason needed",
-  },
-];
-
-/** What a purchase includes. Text only: the bar under the price is the section's one drawing. */
+/** What a purchase includes. The darker words are the list, for anyone who only skims. */
 export function ProTerms() {
   return (
-    <dl>
-      {terms.map(({ title, detail }) => (
-        <div key={title}>
-          <dt>{title}</dt>
-          <dd>{detail}</dd>
-        </div>
-      ))}
-    </dl>
+    <p className="pro-page-offer">
+      You get <strong>the full source</strong> of every Pro component, and{" "}
+      <strong>everything added later</strong>. Use it in <strong>unlimited projects</strong>, yours
+      or a client’s, and install with <strong>the shadcn CLI or your coding agent</strong>. Each
+      license covers <strong>one person</strong>, with{" "}
+      <strong>{legalConfig.refundDays} days to get a full refund</strong>, no reason needed.
+    </p>
   );
 }

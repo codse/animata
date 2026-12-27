@@ -39,23 +39,6 @@ export const proOffer = {
   billing: "one-time",
   /** One line under the price. */
   priceNote: "Prices in US dollars. Sales tax or VAT is added at checkout where it applies.",
-  /** What a purchase includes, on /pro. */
-  terms: [
-    {
-      title: "The full source",
-      detail: "Every Pro component, for React and Tailwind CSS",
-    },
-    {
-      title: "Everything added later",
-      detail: "Lifetime access to new components and updates",
-    },
-    { title: "Unlimited projects", detail: "Personal, commercial and client work" },
-    {
-      title: "Two ways to install",
-      detail: "The shadcn CLI, or your coding agent with your token",
-    },
-    { title: "One person", detail: "Each license covers one person" },
-  ],
 };
 
 export const legalPages = [
