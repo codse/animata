@@ -30,7 +30,7 @@ export const proOffer = {
   /** `regularPrice` minus `price`. */
   saving: "$80",
   /**
-   * The day checkout starts taking orders, as YYYY-MM-DD. While empty, /pro says buying opens soon.
+   * The day checkout starts taking orders, as YYYY-MM-DD. While empty, /pro offers an account instead.
    * From that day /pro counts 30 days down and then shows `regularPrice` by itself, at 12:00 UTC on
    * the day after the last one. The price charged at checkout and `price` have to change then too.
    */

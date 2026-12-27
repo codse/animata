@@ -95,7 +95,6 @@ function ProPage() {
           <strong>
             {price}, {billing}
           </strong>
-          {launch.phase === "soon" && <span>Buying opens soon.</span>}
           {launch.phase === "launch" && (
             <span>
               Until {launch.lastDay}, then {regularPrice}.
@@ -140,7 +139,6 @@ function ProPage() {
           label={`Get Pro for ${price}`}
           wide
         >
-          {launch.phase === "soon" && <strong>Buying opens soon. </strong>}
           One-time payment for every Pro component.
         </ProBuy>
         <ProTerms />

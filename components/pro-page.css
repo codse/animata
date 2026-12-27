@@ -464,9 +464,6 @@
   font-size: 15px;
   line-height: 22px;
 }
-.pro-page-buy-wide p:not([role="alert"]) strong {
-  display: inline;
-}
 .pro-page .pro-page-offer {
   max-width: 40em;
   margin-top: 12px;
