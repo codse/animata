@@ -23,7 +23,7 @@ function TermsPage() {
     <LegalPage title="Terms of Service" path="/terms">
       <h2 id="who">1. Who we are</h2>
       <p>
-        Animata (animata.design, account.animata.design and pay.animata.design) is run by{" "}
+        Animata (animata.design and account.animata.design) is run by{" "}
         <strong>{legal.legalName}</strong>, trading as {legal.tradingName} ("we", "us"). When you
         use the site or buy Animata Pro, your agreement is with {legal.legalName}.
       </p>

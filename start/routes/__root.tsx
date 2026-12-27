@@ -44,9 +44,10 @@ const legacyBrowsePaths = {
 /**
  * Before first paint: ignore a failed CSS preload (a blocked web font import must not break the
  * page), send an old filtered gallery link (?collection=…&section=…) to its path, hide a sorted
- * gallery until it hydrates with the URL's sort, and restore a collapsed sidebar.
+ * gallery until it hydrates with the URL's sort, and restore a collapsed sidebar. On /pro, take the
+ * checkout to open (?_ptxn=…) out of the address, so analytics and ads never see it.
  */
-const BOOTSTRAP = `addEventListener("vite:preloadError",function(e){if(/\\.css$/.test(e.payload&&e.payload.message||""))e.preventDefault()});(function(){var p=new URLSearchParams(location.search),m=${scriptJson(legacyBrowsePaths)},t=/^\\/(components\\/?)?$/.test(location.pathname)&&(m.s[p.get("section")]||m.c[p.get("collection")]);if(t){p.delete("section");p.delete("collection");var q=p.toString();location.replace(t+(q?"?"+q:""));return}if(/^\\/((components|effects|sections)(\\/[^/]+)?\\/?|pro\\/all)?$/.test(location.pathname)&&/[?&](q|sort)=/.test(location.search))document.documentElement.dataset.browseQuery=""})();try{if(localStorage.getItem("animata:sidebar")==="collapsed")document.documentElement.dataset.sidebar="collapsed"}catch(e){}`;
+const BOOTSTRAP = `addEventListener("vite:preloadError",function(e){if(/\\.css$/.test(e.payload&&e.payload.message||""))e.preventDefault()});(function(){var p=new URLSearchParams(location.search),m=${scriptJson(legacyBrowsePaths)},t=/^\\/(components\\/?)?$/.test(location.pathname)&&(m.s[p.get("section")]||m.c[p.get("collection")]);if(t){p.delete("section");p.delete("collection");var q=p.toString();location.replace(t+(q?"?"+q:""));return}if(/^\\/((components|effects|sections)(\\/[^/]+)?\\/?|pro\\/all)?$/.test(location.pathname)&&/[?&](q|sort)=/.test(location.search))document.documentElement.dataset.browseQuery="";if(/^\\/pro\\/?$/.test(location.pathname)&&p.get("_ptxn")){window.animataCheckout=p.get("_ptxn");p.delete("_ptxn");q=p.toString();history.replaceState(null,"",location.pathname+(q?"?"+q:"")+location.hash)}})();try{if(localStorage.getItem("animata:sidebar")==="collapsed")document.documentElement.dataset.sidebar="collapsed"}catch(e){}`;
 
 export const Route = createRootRoute({
   head: () => ({

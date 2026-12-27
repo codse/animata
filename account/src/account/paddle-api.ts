@@ -31,7 +31,7 @@ export const paymentsConfigured = (env: Env) => !!(env.PADDLE_API_KEY && env.PAD
 /**
  * Starts a checkout for the signed-in user. The user id rides along in custom data and comes
  * back in the signed webhook, which is what activates the licence. Returns the checkout URL
- * (the checkout page on pay.animata.design, with the transaction id).
+ * (animata.design/pro with the transaction id, which opens the checkout there).
  */
 export async function createCheckout(
   env: Env,
@@ -48,7 +48,7 @@ export async function createCheckout(
         items: [{ price_id: env.PADDLE_PRICE_ID, quantity: 1 }],
         custom_data: { user_id: user.id },
         customer_id: customerId,
-        checkout: { url: `${env.PAY_ORIGIN}/` },
+        checkout: { url: `${env.SITE_ORIGIN}/pro` },
       }),
     },
   );
@@ -56,7 +56,8 @@ export async function createCheckout(
   if (!url) throw new Error("payment API returned no checkout URL");
   const target = new URL(url);
   // Never send the browser anywhere but our own checkout page.
-  if (target.origin !== env.PAY_ORIGIN) throw new Error("checkout URL is not the checkout page");
+  if (target.origin !== env.SITE_ORIGIN || target.pathname !== "/pro")
+    throw new Error("checkout URL is not the checkout page");
   return target.toString();
 }
 

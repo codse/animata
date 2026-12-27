@@ -190,6 +190,10 @@ export type SignInProblem =
   | { kind: "github" | "used" | "expired" | "other" };
 
 const SIGN_IN_TEXT = {
+  buying: [
+    "Sign in to buy Animata Pro",
+    "Pro belongs to your account. Checkout opens right after.",
+  ],
   start: ["Sign in to Animata", "For Animata Pro and your install tokens."],
   github: ["GitHub didn’t finish", "Nothing was changed. Try again."],
   used: ["That link was already used", "Each link signs you in once. Ask for a new one."],
@@ -205,13 +209,17 @@ export function SignInPage({
   github,
   email,
   problem,
+  buying = false,
 }: {
   shell: Shell;
   github: boolean;
   email: boolean;
   problem?: SignInProblem;
+  /** They pressed Get Pro, so the checkout follows. */
+  buying?: boolean;
 }) {
-  const kind = !problem || problem.kind === "email" ? "start" : problem.kind;
+  const start = buying ? "buying" : "start";
+  const kind = !problem || problem.kind === "email" ? start : problem.kind;
   const wrong = problem?.kind === "email" ? problem : null;
   const [title, text] = SIGN_IN_TEXT[kind];
   const linkGone = kind === "used" || kind === "expired";

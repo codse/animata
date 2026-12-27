@@ -7,7 +7,7 @@ const env = {
   PADDLE_ENV: "sandbox",
   PADDLE_API_KEY: "key",
   PADDLE_PRICE_ID: "pri_1",
-  PAY_ORIGIN: "https://pay.animata.design",
+  SITE_ORIGIN: "https://animata.design",
 } as Env;
 
 function stubFetch(handler: (url: string, init: RequestInit) => unknown) {
@@ -23,10 +23,10 @@ test("checkout carries the user id, reuses the customer and returns our checkout
   const calls = stubFetch((url) =>
     url.includes("/customers?email=")
       ? [{ id: "ctm_9" }]
-      : { id: "txn_1", checkout: { url: "https://pay.animata.design/?_ptxn=txn_1" } },
+      : { id: "txn_1", checkout: { url: "https://animata.design/pro?_ptxn=txn_1" } },
   );
   const url = await createCheckout(env, { id: "u1", email: "a@b.co" }, null);
-  assert.equal(url, "https://pay.animata.design/?_ptxn=txn_1");
+  assert.equal(url, "https://animata.design/pro?_ptxn=txn_1");
   assert.ok(calls[0].url.startsWith("https://sandbox-api.paddle.com/customers?email=a%40b.co"));
   const tx = calls[1].body as Record<string, unknown>;
   assert.deepEqual(tx.custom_data, { user_id: "u1" });
@@ -53,9 +53,11 @@ test("starting a checkout needs a confirmed email, with live payments too", () =
 });
 
 test("checkout refuses to send the browser anywhere but the checkout page", async () => {
-  stubFetch(() => ({ id: "txn_1", checkout: { url: "https://evil.example/?_ptxn=txn_1" } }));
-  await assert.rejects(
-    createCheckout(env, { id: "u1", email: "a@b.co" }, "ctm_1"),
-    /not the checkout page/,
-  );
+  for (const page of ["https://evil.example/pro", "https://animata.design/docs"]) {
+    stubFetch(() => ({ id: "txn_1", checkout: { url: `${page}?_ptxn=txn_1` } }));
+    await assert.rejects(
+      createCheckout(env, { id: "u1", email: "a@b.co" }, "ctm_1"),
+      /not the checkout page/,
+    );
+  }
 });

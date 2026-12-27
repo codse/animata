@@ -2,7 +2,6 @@
 @import "tailwindcss" source(none);
 @import "../../../../styles/app-ui.css";
 @import "../../../../styles/theme.css";
-@import "./slats/slats.css";
 
 @source "./";
 @source "../../../../components/brand-lockup.tsx";
