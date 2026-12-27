@@ -100,6 +100,13 @@ Notable component changes use [four tiers of release notes](/docs/contributing/c
 
 Also update the monthly release file (tier 2), the category index table (tier 3), and the site changelog index (tier 1) when the change warrants it — see the [changelog guide](/docs/contributing/changelog) for the checklist.
 
+## Pictures on the site's own pages
+
+Pictures and videos for blog posts and other pages are served from `assets.animata.design` and never
+committed. Put the files in `.site-media/`, run `pnpm media:upload`, and commit
+`lib/site-media.json`. Uploads need the same Cloudflare login as share images, so if you don't have
+one, attach the files to your pull request and a maintainer will upload them.
+
 ## Social (OG) image
 
 Each component doc can have its own social-share image: a card with the component's name and its

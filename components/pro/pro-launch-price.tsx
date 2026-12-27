@@ -5,8 +5,8 @@ import { useRef } from "react";
 import { useInView } from "@/hooks/use-in-view";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { LAUNCH_DAYS, type ProLaunch } from "@/lib/pro-launch";
+import { siteMedia } from "@/lib/site-media";
 import { ProLive } from "./pro-live";
-import still from "./stills/reeded-glass.webp?url";
 
 /** The gap between two days, as a share of the bar. */
 const GAP = 0.0065;
@@ -54,7 +54,14 @@ export function ProLaunchPrice({
       </svg>
       <div ref={bar} className="pro-launch-bar" aria-hidden="true">
         <div style={{ left: `${gone * 100}%` }}>
-          <img src={still} alt="" width={720} height={576} loading="lazy" decoding="async" />
+          <img
+            src={siteMedia("pro/stills/reeded-glass.webp")}
+            alt=""
+            width={720}
+            height={576}
+            loading="lazy"
+            decoding="async"
+          />
           <ProLive id="background/reeded-glass" on={inView && !reducedMotion} />
         </div>
       </div>

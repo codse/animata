@@ -21,6 +21,9 @@
 /.preview-review/
 /.preview-stale.json
 
+# pictures for the blog and /pro, uploaded with pnpm media:upload
+/.site-media/
+
 # production
 /build
 

@@ -4,8 +4,8 @@ import { useRef } from "react";
 
 import { useInView } from "@/hooks/use-in-view";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
+import { siteMedia } from "@/lib/site-media";
 import { ProLive } from "./pro-live";
-import still from "./stills/reeded-glass.webp?url";
 
 /** The price as a heading, cut out of a Pro background that runs while it is on screen. */
 export function ProPrice({ id, price, billing }: { id: string; price: string; billing: string }) {
@@ -23,7 +23,14 @@ export function ProPrice({ id, price, billing }: { id: string; price: string; bi
         </clipPath>
       </svg>
       <span className="pro-price-fill" aria-hidden="true">
-        <img src={still} alt="" width={720} height={576} loading="lazy" decoding="async" />
+        <img
+          src={siteMedia("pro/stills/reeded-glass.webp")}
+          alt=""
+          width={720}
+          height={576}
+          loading="lazy"
+          decoding="async"
+        />
         <ProLive id="background/reeded-glass" on={inView && !reducedMotion} />
       </span>
     </h2>

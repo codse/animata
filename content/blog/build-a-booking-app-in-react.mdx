@@ -61,8 +61,8 @@ export function Bookings({ data }) {
 
 **The hard part:** hair color takes two and a half hours, but the stylist is only needed for the first part and the last. A calendar that blocks all of it loses a haircut each time.
 
-<img className="mt-6 dark:hidden" src="/blog/build-a-booking-app-in-react/salon-light.webp" width="1440" height="1152" loading="lazy" alt="A salon calendar with a haircut booked inside the waiting time of a full color, for the same stylist." />
-<img className="mt-6 hidden dark:block" src="/blog/build-a-booking-app-in-react/salon-dark.webp" width="1440" height="1152" loading="lazy" alt="A salon calendar with a haircut booked inside the waiting time of a full color, for the same stylist." />
+<img className="mt-6 dark:hidden" src="https://assets.animata.design/blog/build-a-booking-app-in-react/salon-light.d5c00b7ebe2cb161.webp" width="1440" height="1152" loading="lazy" alt="A salon calendar with a haircut booked inside the waiting time of a full color, for the same stylist." />
+<img className="mt-6 hidden dark:block" src="https://assets.animata.design/blog/build-a-booking-app-in-react/salon-dark.73d5a3567e9985d4.webp" width="1440" height="1152" loading="lazy" alt="A salon calendar with a haircut booked inside the waiting time of a full color, for the same stylist." />
 
 Give the service a `pause`. The stylist is free during it. The chair is not, because the first client is still sitting in it.
 
@@ -93,8 +93,8 @@ Ola's 45-minute haircut fits in the wait. Start it 15 minutes late and it is ref
 
 **The hard part:** four therapists share two treatment rooms and a gym. A therapist can be free at 2:35 with nowhere to treat anyone.
 
-<img className="mt-6 dark:hidden" src="/blog/build-a-booking-app-in-react/clinic-light.webp" width="1440" height="1152" loading="lazy" alt="A clinic's day with a column for each treatment room instead of each therapist." />
-<img className="mt-6 hidden dark:block" src="/blog/build-a-booking-app-in-react/clinic-dark.webp" width="1440" height="1152" loading="lazy" alt="A clinic's day with a column for each treatment room instead of each therapist." />
+<img className="mt-6 dark:hidden" src="https://assets.animata.design/blog/build-a-booking-app-in-react/clinic-light.373c8c91f0569746.webp" width="1440" height="1152" loading="lazy" alt="A clinic's day with a column for each treatment room instead of each therapist." />
+<img className="mt-6 hidden dark:block" src="https://assets.animata.design/blog/build-a-booking-app-in-react/clinic-dark.e90abe7fa21878d0.webp" width="1440" height="1152" loading="lazy" alt="A clinic's day with a column for each treatment room instead of each therapist." />
 
 Each service says what it `needs`. Manual therapy needs one of the two rooms. Exercise needs the gym, which takes three patients at once. A video check-in needs no room at all, so it stays bookable when the rooms are full.
 
@@ -133,8 +133,8 @@ To look at the same day by room, as in the picture, change one prop:
 
 **The hard part:** two large dogs in at once is a bad afternoon, even with two groomers free. No calendar has a setting for that.
 
-<img className="mt-6 dark:hidden" src="/blog/build-a-booking-app-in-react/groomer-light.webp" width="1440" height="1152" loading="lazy" alt="A groomer's booking form that asks for the dog's name and breed, and offers no large-dog times while another large dog is in." />
-<img className="mt-6 hidden dark:block" src="/blog/build-a-booking-app-in-react/groomer-dark.webp" width="1440" height="1152" loading="lazy" alt="A groomer's booking form that asks for the dog's name and breed, and offers no large-dog times while another large dog is in." />
+<img className="mt-6 dark:hidden" src="https://assets.animata.design/blog/build-a-booking-app-in-react/groomer-light.6b757c6250d20acf.webp" width="1440" height="1152" loading="lazy" alt="A groomer's booking form that asks for the dog's name and breed, and offers no large-dog times while another large dog is in." />
+<img className="mt-6 hidden dark:block" src="https://assets.animata.design/blog/build-a-booking-app-in-react/groomer-dark.c90b6e5452d9fc34.webp" width="1440" height="1152" loading="lazy" alt="A groomer's booking form that asks for the dog's name and breed, and offers no large-dog times while another large dog is in." />
 
 So write it. A rule is a function that looks at a time and returns what is wrong with it, or `null`. This one comes with the pack's setup skill:
 
@@ -164,8 +164,8 @@ Set `settings.showAnswer = "Dog's name"` and the calendar says "Lars Holm, Pip",
 
 **The hard part:** nobody books a time. They book a place in a class that is happening anyway, until it is full.
 
-<img className="mt-6 dark:hidden" src="/blog/build-a-booking-app-in-react/yoga-light.webp" width="1440" height="1152" loading="lazy" alt="A yoga booking page on a phone showing two classes with the number of places left in each." />
-<img className="mt-6 hidden dark:block" src="/blog/build-a-booking-app-in-react/yoga-dark.webp" width="1440" height="1152" loading="lazy" alt="A yoga booking page on a phone showing two classes with the number of places left in each." />
+<img className="mt-6 dark:hidden" src="https://assets.animata.design/blog/build-a-booking-app-in-react/yoga-light.8a9807e0be107398.webp" width="1440" height="1152" loading="lazy" alt="A yoga booking page on a phone showing two classes with the number of places left in each." />
+<img className="mt-6 hidden dark:block" src="https://assets.animata.design/blog/build-a-booking-app-in-react/yoga-dark.f2f8f524eb6b44ee.webp" width="1440" height="1152" loading="lazy" alt="A yoga booking page on a phone showing two classes with the number of places left in each." />
 
 Give the service `places` and it becomes a class. The booking page then offers only the classes you have planned, with the places left in each.
 
@@ -198,8 +198,8 @@ There is also a noon class that Wednesday. All 14 places are taken, so it isn't 
 
 **The hard part:** the thing people book isn't a person. If your data model puts a staff member on every booking, you end up with an employee called "Court 2".
 
-<img className="mt-6 dark:hidden" src="/blog/build-a-booking-app-in-react/tennis-light.webp" width="1440" height="1152" loading="lazy" alt="A tennis club calendar with a column for each court, showing court rentals in blue and private lessons in pink." />
-<img className="mt-6 hidden dark:block" src="/blog/build-a-booking-app-in-react/tennis-dark.webp" width="1440" height="1152" loading="lazy" alt="A tennis club calendar with a column for each court, showing court rentals in blue and private lessons in pink." />
+<img className="mt-6 dark:hidden" src="https://assets.animata.design/blog/build-a-booking-app-in-react/tennis-light.9180f4a1cb738414.webp" width="1440" height="1152" loading="lazy" alt="A tennis club calendar with a column for each court, showing court rentals in blue and private lessons in pink." />
+<img className="mt-6 hidden dark:block" src="https://assets.animata.design/blog/build-a-booking-app-in-react/tennis-dark.8f27afb2932e0cf3.webp" width="1440" height="1152" loading="lazy" alt="A tennis club calendar with a column for each court, showing court rentals in blue and private lessons in pink." />
 
 The first kind in your list gets the columns. Put courts first. Renting a court needs only the court, and a lesson needs a coach as well.
 
@@ -231,8 +231,8 @@ Meeting rooms, music studios and photo spaces work the same way with one kind an
 
 **The hard part:** the student is in London and you are in New York. If the page shows one clock, one of you turns up five hours off.
 
-<img className="mt-6 dark:hidden" src="/blog/build-a-booking-app-in-react/tutor-light.webp" width="1440" height="1152" loading="lazy" alt="A booking confirmation that gives the lesson time in London and in New York." />
-<img className="mt-6 hidden dark:block" src="/blog/build-a-booking-app-in-react/tutor-dark.webp" width="1440" height="1152" loading="lazy" alt="A booking confirmation that gives the lesson time in London and in New York." />
+<img className="mt-6 dark:hidden" src="https://assets.animata.design/blog/build-a-booking-app-in-react/tutor-light.4b404a75ecbf8058.webp" width="1440" height="1152" loading="lazy" alt="A booking confirmation that gives the lesson time in London and in New York." />
+<img className="mt-6 hidden dark:block" src="https://assets.animata.design/blog/build-a-booking-app-in-react/tutor-dark.161236cc4ef903eb.webp" width="1440" height="1152" loading="lazy" alt="A booking confirmation that gives the lesson time in London and in New York." />
 
 One person, no rooms. Pass the visitor's time zone, and the page shows their times and confirms both:
 

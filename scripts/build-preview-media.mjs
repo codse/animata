@@ -190,11 +190,6 @@ function collectItems() {
     // Untracked pages are work-in-progress drafts, unless they are mounted Pro pages.
     if (!tracked.has(page) && !isPro) continue;
     const story = /<ComponentPreview\s+name=["']([^"']+)/.exec(doc.body || "")?.[1];
-    // A component with a composed screenshot shows that, so there is nothing to film.
-    const hasStill = ["light", "dark"].every((theme) =>
-      existsSync(join(ROOT, "components", "gallery-stills", `${story}.${theme}.webp`)),
-    );
-    if (hasStill) continue;
     if (story) items.set(story, { story, slug: doc.slug, files: storyFiles(story), pro: isPro });
   }
   return [...items.values()];
@@ -807,7 +802,10 @@ async function main() {
 
   const { entries: manifest } = openManifest();
   const plans = readPlans();
-  const all = collectItems().map((item) => ({ ...item, plan: plans[item.story] }));
+  // A component with a composed screenshot shows that, so there is nothing to film.
+  const all = collectItems()
+    .filter((item) => !manifest[item.story]?.composed)
+    .map((item) => ({ ...item, plan: plans[item.story] }));
   const items = ONLY
     ? all.filter((i) => ONLY.some((t) => i.story.includes(t) || i.slug.includes(t)))
     : all;
@@ -1055,6 +1053,7 @@ function check() {
   const missing = [];
   for (const item of collectItems()) {
     const entry = manifest[item.story];
+    if (entry?.composed) continue;
     if (!entry) missing.push(item.story);
     else if (sourceOf(entry) !== hashItem({ ...item, plan: plans[item.story] }))
       stale.push(item.story);
@@ -1085,7 +1084,7 @@ function accept() {
   let count = 0;
   for (const item of collectItems()) {
     const entry = manifest[item.story];
-    if (!entry) continue;
+    if (!entry || entry.composed) continue;
     if (ONLY && !ONLY.some((t) => item.story.includes(t) || item.slug.includes(t))) continue;
     const source = hashItem({ ...item, plan: plans[item.story] });
     if (sourceOf(entry) === source) continue;
