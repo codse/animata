@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
+import { ProBlinds } from "./pro-blinds";
 
 const PADDLE_JS = "https://cdn.paddle.com/paddle/v2/paddle.js";
 
@@ -131,14 +132,16 @@ export function ProBuy({
         >
           <Button asChild size="lg">
             <button type="submit" disabled={busy}>
-              {busy ? "Opening checkout…" : label}
+              {wide && <ProBlinds open={busy} />}
+              <span>{busy ? "Opening checkout…" : label}</span>
             </button>
           </Button>
         </form>
       ) : (
         <Button asChild size="lg">
           <a href={`${siteConfig.accountUrl}/`} onClick={onBuy}>
-            Create your account
+            {wide && <ProBlinds open={false} />}
+            <span>Create your account</span>
           </a>
         </Button>
       )}

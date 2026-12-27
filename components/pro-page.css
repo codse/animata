@@ -455,10 +455,36 @@
 }
 .pro-page-buy-wide a,
 .pro-page-buy-wide button {
+  position: relative;
+  overflow: hidden;
+  /* Its slats answer a press, so it doesn't shrink or fade like other buttons. */
+  scale: none;
+  opacity: 1;
+  touch-action: manipulation;
+  user-select: none;
   width: 100%;
   height: 64px;
   font-size: 20px;
   line-height: 28px;
+}
+.pro-page-buy-wide a > span,
+.pro-page-buy-wide button > span {
+  position: relative;
+}
+/* The slats have the button's own color; the green is behind them. */
+.pro-blinds {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--app-ui-button-fill);
+  background: #0f6b50;
+}
+.pro-blinds[hidden] {
+  display: none;
+}
+.dark .pro-blinds {
+  background: #5fd3a6;
 }
 .pro-page-buy-wide p {
   font-size: 15px;
