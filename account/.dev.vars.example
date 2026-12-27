@@ -11,6 +11,8 @@ PADDLE_API_KEY=
 PADDLE_WEBHOOK_SECRET=local-webhook-secret
 PADDLE_PRICE_ID=
 PADDLE_CLIENT_TOKEN=test_local
+# The sandbox product that PADDLE_PRICE_ID belongs to.
+PADDLE_PRODUCT_ID=pro_local
 PADDLE_ENV=sandbox
 # Who may buy while PADDLE_ENV is sandbox (comma-separated emails).
 SANDBOX_BUYERS=tester@example.com

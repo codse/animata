@@ -1,5 +1,6 @@
 /** Calls to the payment provider's API, made only by the account Worker with its secret key. */
 import type { Env } from "../shared/env.ts";
+import { isForProduct } from "../shared/licence.ts";
 import type { ProFrom } from "../shared/pro-from.ts";
 
 const base = (env: Env) =>
@@ -27,25 +28,66 @@ async function call<T>(env: Env, path: string, init: RequestInit = {}): Promise<
   return json.data;
 }
 
-export const paymentsConfigured = (env: Env) => !!(env.PADDLE_API_KEY && env.PADDLE_PRICE_ID);
+export const paymentsConfigured = (env: Env) =>
+  !!(env.PADDLE_API_KEY && env.PADDLE_PRICE_ID && env.PADDLE_PRODUCT_ID);
+
+type Transaction = {
+  id: string;
+  status: string;
+  custom_data?: { user_id?: unknown } | null;
+  items?: { price?: { id?: string; product_id?: string } | null; quantity?: number }[];
+  checkout?: { url?: string | null } | null;
+};
+
+/** This account's transactions for Pro, newest first. */
+async function proTransactions(env: Env, customerId: string, userId: string) {
+  const query = new URLSearchParams({
+    customer_id: customerId,
+    status: "draft,ready,paid,completed",
+    order_by: "created_at[DESC]",
+    per_page: "30",
+  });
+  const all = await call<Transaction[]>(env, `/transactions?${query}`);
+  return all.filter(
+    (transaction) =>
+      transaction.custom_data?.user_id === userId &&
+      isForProduct(transaction, env.PADDLE_PRODUCT_ID ?? ""),
+  );
+}
+
+/** Still exactly what a new checkout would sell: one Pro licence at today's price. */
+function isCurrentOffer(env: Env, { items }: Transaction): boolean {
+  return (
+    items?.length === 1 && items[0].price?.id === env.PADDLE_PRICE_ID && items[0].quantity === 1
+  );
+}
 
 /**
  * Starts a checkout for the signed-in user. The user id rides along in custom data and comes
  * back in the signed webhook, which is what activates the licence. `from` (what led to
  * Pro) comes back the same way. Returns the checkout URL
  * (animata.design/pro with the transaction id, which opens the checkout there).
+ *
+ * Nobody pays twice: an account's unpaid checkout is opened again instead of a second one, and
+ * the provider takes one payment per transaction. Returns null when the account has paid already
+ * and only the payment event is still missing. `settled` holds the transactions whose event has
+ * arrived; after a refund they don't stand in the way of buying again.
  */
 export async function createCheckout(
   env: Env,
   user: { id: string; email: string },
   knownCustomerId: string | null,
   from: ProFrom,
-) {
+  settled: ReadonlySet<string> = new Set(),
+): Promise<string | null> {
   const customerId = knownCustomerId ?? (await customerFor(env, user.email));
-  const transaction = await call<{ id: string; checkout?: { url?: string | null } }>(
-    env,
-    "/transactions",
-    {
+  const earlier = await proTransactions(env, customerId, user.id);
+  const isPaid = ({ status }: Transaction) => status === "paid" || status === "completed";
+  if (earlier.some((transaction) => isPaid(transaction) && !settled.has(transaction.id)))
+    return null;
+  const transaction =
+    earlier.find((unpaid) => !isPaid(unpaid) && isCurrentOffer(env, unpaid)) ??
+    (await call<Transaction>(env, "/transactions", {
       method: "POST",
       body: JSON.stringify({
         items: [{ price_id: env.PADDLE_PRICE_ID, quantity: 1 }],
@@ -53,8 +95,7 @@ export async function createCheckout(
         customer_id: customerId,
         checkout: { url: `${env.SITE_ORIGIN}/pro` },
       }),
-    },
-  );
+    }));
   const url = transaction.checkout?.url;
   if (!url) throw new Error("payment API returned no checkout URL");
   const target = new URL(url);

@@ -43,6 +43,12 @@ const DATA = [
     basis: "Contract, legitimate interests",
   },
   {
+    what: "Pro installs",
+    data: "Which Pro components your account installs or opens the source of, when, how often and with which token",
+    why: "To help you with your components, see which ones are used and stop shared accounts",
+    basis: "Contract, legitimate interests",
+  },
+  {
     what: "Purchases",
     data: "Paddle customer and order ids, what you bought, licence status and dates, and the Pro component and site or link that led you to buy. Paddle collects your payment details; we never see your card",
     why: "To give and manage your Pro licence, handle refunds, keep records and learn what leads to sales",
@@ -139,7 +145,10 @@ function PrivacyPage() {
       <ul>
         <li>Analytics events: up to 12 months.</li>
         <li>Newsletter: until you unsubscribe.</li>
-        <li>Account and tokens: until you delete your account. Sessions expire after 30 days.</li>
+        <li>
+          Account, tokens and Pro installs: until you delete your account. Sessions expire after 30
+          days.
+        </li>
         <li>
           Purchase records: as long as tax and accounting law requires, usually up to 7 years.
         </li>

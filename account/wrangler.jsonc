@@ -32,6 +32,7 @@
     "SITE_ORIGIN": "https://animata.design",
     "HINT_COOKIE_DOMAIN": ".animata.design",
     "PADDLE_ENV": "production",
+    "PADDLE_PRODUCT_ID": "pro_01mapkah4ngx5qj4m67t7091c9",
     "MAX_TOKENS": "10",
     "TOKEN_HOURLY_LIMIT": "300"
   },

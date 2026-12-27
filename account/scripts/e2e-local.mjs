@@ -17,9 +17,9 @@ const devVars = (() => {
 // Values as Wrangler reads them: Node's dotenv parser handles quotes and inline comments alike.
 const devVar = (name) => readDevVar(devVars, name);
 const WEBHOOK_SECRET = devVar("PADDLE_WEBHOOK_SECRET");
-if (!WEBHOOK_SECRET || !devVar("PADDLE_CLIENT_TOKEN")) {
+if (!WEBHOOK_SECRET || !devVar("PADDLE_CLIENT_TOKEN") || !devVar("PADDLE_PRODUCT_ID")) {
   console.error(
-    "Set PADDLE_WEBHOOK_SECRET and PADDLE_CLIENT_TOKEN in .dev.vars (see .dev.vars.example), then restart pnpm dev.",
+    "Set PADDLE_WEBHOOK_SECRET, PADDLE_CLIENT_TOKEN and PADDLE_PRODUCT_ID in .dev.vars (see .dev.vars.example), then restart pnpm dev.",
   );
   process.exit(1);
 }
@@ -91,7 +91,10 @@ const d1 = (sql) =>
     ),
   )[0].results;
 const { signWebhook } = await import("../src/shared/paddle.ts");
+// Every sale here is for the Pro product, unless an event names its own items.
+const PRO_ITEMS = [{ price: { product_id: devVar("PADDLE_PRODUCT_ID") }, quantity: 1 }];
 async function webhook(evt) {
+  evt.data.items ??= PRO_ITEMS;
   const body = JSON.stringify(evt);
   return req(`${A}/api/paddle`, {
     method: "POST",
@@ -108,7 +111,7 @@ const start = Date.now();
 const at = (ms) => new Date(start + ms).toISOString();
 
 d1(
-  `delete from licence; delete from payment_event; delete from pro_token; delete from token_rate; delete from refund; delete from session; delete from account; delete from verification; delete from "user"`,
+  `delete from pro_use; delete from licence; delete from payment_event; delete from pro_token; delete from token_rate; delete from refund; delete from session; delete from account; delete from verification; delete from "user"`,
 );
 {
   const direct = await req(`${A}/api/auth/sign-in/magic-link`, {
@@ -226,6 +229,17 @@ const paid = async (id) => (await (await req(`${A}/checkout/status?for=${id}`)).
 check("payment still awaited", (await paid(user)) === false);
 r = await fetch(`${A}/checkout/status?for=${user}`, { redirect: "manual" });
 check("payment status needs a sign-in", r.status === 303);
+await webhook({
+  event_id: "evt_other",
+  event_type: "transaction.completed",
+  occurred_at: at(0),
+  data: {
+    id: "txn_other_product",
+    custom_data: { user_id: user },
+    items: [{ price: { product_id: "pro_other" }, quantity: 1 }],
+  },
+});
+check("paying for another product doesn't unlock Pro", (await paid(user)) === false);
 const done = {
   event_id: "evt_1",
   event_type: "transaction.completed",
@@ -303,6 +317,14 @@ check(
 );
 r = await fetch(`${A}/api/source/background-aurora`, { headers: { origin: SITE } });
 check("source refused signed out", r.status === 401);
+{
+  const uses = d1(`select item, via, count from pro_use where user_id='${user}' order by via`);
+  check(
+    "installs and opened source are recorded for the account",
+    uses.length === 2 && uses.every((u) => u.item === "background-aurora" && u.count === 1),
+    JSON.stringify(uses),
+  );
+}
 const id = d1(`select id from pro_token where hint='${token.slice(-4)}'`)[0].id;
 r = await req(`${A}/tokens/${id}/revoke`);
 t = await r.text();

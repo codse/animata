@@ -7,6 +7,8 @@ import type { Env } from "../src/shared/env.ts";
 import { signWebhook } from "../src/shared/paddle.ts";
 
 const SECRET = "test-secret";
+const PRO = [{ price: { id: "pri_1", product_id: "pro_1" }, quantity: 1 }];
+const OTHER = [{ price: { id: "pri_2", product_id: "pro_2" }, quantity: 1 }];
 const MIGRATIONS = new URL("../migrations/", import.meta.url);
 
 /** The part of D1 the webhook uses, on an in-memory SQLite database with the real migrations. */
@@ -42,11 +44,13 @@ function setUp(user: { email: string; emailVerified: boolean }, vars: Partial<En
     DB: fakeD1(sqlite),
     PADDLE_ENV: "sandbox",
     PADDLE_WEBHOOK_SECRET: SECRET,
+    PADDLE_PRODUCT_ID: "pro_1",
     SANDBOX_BUYERS: "tester@example.com",
     ...vars,
   } as unknown as Env;
 
   const metrics: [string, Record<string, unknown>?][] = [];
+  const paidTwice: string[] = [];
   let sent = 0;
   const send = async (event_type: string, data: Record<string, unknown>) => {
     sent += 1;
@@ -66,15 +70,19 @@ function setUp(user: { email: string; emailVerified: boolean }, vars: Partial<En
       env,
       new Date(),
       (event, properties) => void metrics.push([event, properties]),
+      (transaction) => void paidTwice.push(transaction),
     );
     assert.equal(response.status, 200);
   };
   return {
     env,
     metrics,
-    buy: () =>
+    paidTwice,
+    send,
+    buy: (id = "txn_1", items = PRO) =>
       send("transaction.completed", {
-        id: "txn_1",
+        id,
+        items,
         customer_id: "ctm_1",
         custom_data: { user_id: "u1", from: { component: "background-aurora", channel: "x.com" } },
         details: {
@@ -88,13 +96,13 @@ function setUp(user: { email: string; emailVerified: boolean }, vars: Partial<En
           },
         },
       }),
-    refund: () =>
+    refund: (id = "txn_1") =>
       send("adjustment.updated", {
         action: "refund",
         status: "approved",
         type: "full",
         customer_id: "ctm_1",
-        transaction_id: "txn_1",
+        transaction_id: id,
       }),
     buyOtherProduct: () =>
       send("transaction.completed", { id: "txn_other", customer_id: "ctm_1", custom_data: null }),
@@ -105,7 +113,12 @@ function setUp(user: { email: string; emailVerified: boolean }, vars: Partial<En
         }
       ).n,
     subscription: (status: string) =>
-      send(`subscription.${status}`, { id: "sub_1", status, custom_data: { user_id: "u1" } }),
+      send(`subscription.${status}`, {
+        id: "sub_1",
+        status,
+        items: PRO,
+        custom_data: { user_id: "u1" },
+      }),
     status: () =>
       (sqlite.prepare("select status from licence").get() as { status: string } | undefined)
         ?.status ?? null,
@@ -196,4 +209,63 @@ test("a sale and its refund count once each, and other products never do", async
     account.metrics.slice(1).map(([name, properties]) => [name, properties?.days_since_purchase]),
     [["pro_refunded", 0]],
   );
+});
+
+const live = { PADDLE_ENV: "production", SANDBOX_BUYERS: undefined } as const;
+const buyer = { email: "someone@else.co", emailVerified: true };
+
+test("a payment for another product never grants Pro, even with an account's id on it", async (t) => {
+  const warn = t.mock.method(console, "warn", () => {});
+  const account = setUp(buyer, live);
+  await account.buy("txn_1", OTHER);
+  await account.buy("txn_2", []);
+  await account.send("subscription.created", {
+    id: "sub_1",
+    status: "active",
+    items: OTHER,
+    custom_data: { user_id: "u1" },
+  });
+  assert.equal(account.status(), null);
+  assert.equal(warn.mock.callCount(), 3);
+  assert.deepEqual(account.metrics, []);
+});
+
+test("a sale waits, unrecorded, while the product is not set", async () => {
+  const account = setUp(buyer, { ...live, PADDLE_PRODUCT_ID: undefined });
+  await assert.rejects(account.buy(), /PADDLE_PRODUCT_ID/);
+  assert.equal(account.status(), null);
+  account.env.PADDLE_PRODUCT_ID = "pro_1";
+  await account.buy();
+  assert.equal(account.status(), "active");
+});
+
+test("a second payment is reported, and refunding it keeps Pro", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const account = setUp(buyer, live);
+  await account.buy();
+  assert.deepEqual(account.paidTwice, []);
+  await account.buy("txn_2");
+  assert.deepEqual(account.paidTwice, ["txn_2"]);
+  await account.refund("txn_2");
+  assert.equal(account.active(), 1);
+});
+
+test("a chargeback ends Pro, and a reversed one doesn't", async () => {
+  const chargeback = (status: string) => ({
+    action: "chargeback",
+    status,
+    type: "partial",
+    transaction_id: "txn_1",
+  });
+  const account = setUp(buyer, live);
+  await account.buy();
+  await account.send("adjustment.updated", chargeback("reversed"));
+  assert.equal(account.active(), 1);
+  await account.send("adjustment.created", {
+    ...chargeback("approved"),
+    action: "chargeback_warning",
+  });
+  assert.equal(account.active(), 1);
+  await account.send("adjustment.created", chargeback("approved"));
+  assert.equal(account.active(), 0);
 });

@@ -4,6 +4,7 @@ import {
   applyChange,
   eventInstant,
   hasAccess,
+  isForProduct,
   type LicenceRow,
   licenceChange,
   licenceSource,
@@ -26,6 +27,7 @@ export async function handlePaymentWebhook(
   env: Env,
   now = new Date(),
   track?: Track,
+  onPaidTwice?: (transactionId: string) => void,
 ): Promise<Response> {
   const raw = await request.text();
   const valid = await verifyWebhookSignature(
@@ -63,7 +65,7 @@ export async function handlePaymentWebhook(
   const mark = env.DB.prepare(
     "insert into payment_event (event_id, type, received_at) values (?1, ?2, ?3)",
   ).bind(event.event_id, event.event_type, now.toISOString());
-  const { statements: effect, metric } = await planEvent(env, event, occurredAt, now);
+  const { statements: effect, metric, paidTwice } = await planEvent(env, event, occurredAt, now);
   try {
     await env.DB.batch([mark, ...effect]);
   } catch (error) {
@@ -71,6 +73,10 @@ export async function handlePaymentWebhook(
     throw error;
   }
   if (metric) track?.(metric.name, metric.properties);
+  if (paidTwice) {
+    console.error(`transaction ${paidTwice} paid for an account that already has Pro`);
+    onPaidTwice?.(paidTwice);
+  }
   return new Response("ok");
 }
 
@@ -81,6 +87,8 @@ type Plan = {
     name: Parameters<Track>[0];
     properties: Parameters<Track>[1];
   };
+  /** The transaction of a purchase by an account that already had Pro, so it can be refunded. */
+  paidTwice?: string;
 };
 
 /**
@@ -153,6 +161,7 @@ async function planEvent(
         name: "pro_refunded",
         properties: {
           ...money(event.data.payout_totals ?? event.data.totals),
+          chargeback: event.data.action === "chargeback",
           days_since_purchase: Math.max(0, Math.floor(days)),
         },
       },
@@ -169,11 +178,22 @@ async function planEvent(
   // products to the same customer, so a customer id alone says nothing about Pro.
   const userId = current?.user_id ?? change.userId;
   if (!userId) return nothing;
+  if (!current) {
+    // Failing here makes the provider send the event again, so a sale is never lost to a setting.
+    if (!env.PADDLE_PRODUCT_ID) throw new Error("PADDLE_PRODUCT_ID is not set");
+    if (!isForProduct(event.data, env.PADDLE_PRODUCT_ID)) {
+      console.warn(`payment event ${event.event_id} ignored: not for Animata Pro`);
+      return nothing;
+    }
+  }
   const user = await db
     .prepare(`select email, emailVerified from "user" where id = ?1`)
     .bind(userId)
     .first<{ email: string; emailVerified: number }>();
-  if (!user) return nothing;
+  if (!user) {
+    console.error(`payment event ${event.event_id} is for an account that doesn't exist`);
+    return nothing;
+  }
   // In sandbox, a test payment only grants access to the listed testers, whoever started it.
   // Every other change still applies, so removing a tester from the list can't keep them in or
   // leave their licence's status stale.
@@ -205,8 +225,16 @@ async function planEvent(
     details?: { totals?: unknown; payout_totals?: unknown };
     custom_data?: { from?: unknown } | null;
   };
+  const other = await db
+    .prepare(
+      `select 1 from licence
+        where user_id = ?1 and source != ?2 and status in ('active', 'trialing', 'past_due')`,
+    )
+    .bind(userId, source)
+    .first();
   return {
     statements,
+    paidTwice: other ? (change.transactionId ?? undefined) : undefined,
     metric: {
       name: "pro_purchased",
       properties: { ...money(details?.payout_totals ?? details?.totals), ...proFrom(custom?.from) },

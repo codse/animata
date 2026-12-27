@@ -8,6 +8,7 @@ import { type Track, tracker } from "../shared/metrics.ts";
 import { pruneRateWindows, withinHourlyLimit } from "../shared/rate.ts";
 import { isItemName, readItem } from "../shared/registry.ts";
 import { bearerToken, sha256Hex } from "../shared/token.ts";
+import { recordUse } from "../shared/use.ts";
 
 type GateEnv = Pick<Env, "DB" | "PRO" | "ACCOUNT_ORIGIN" | "TOKEN_HOURLY_LIMIT">;
 
@@ -100,8 +101,11 @@ export async function handleGate(
     ctx ? ctx.waitUntil(write) : await write;
   }
   // Which components buyers use, and how many buyers ever install one.
-  if (request.method === "GET")
+  if (request.method === "GET") {
     track?.("pro_installed", { component: name, first_install: !row.used_before });
+    const write = recordUse(env.DB, { userId: row.user_id, item: name, via: row.id }, now);
+    ctx ? ctx.waitUntil(write) : await write;
+  }
   return new Response(request.method === "HEAD" ? null : item, {
     headers: { ...HEADERS, "content-type": "application/json; charset=utf-8" },
   });

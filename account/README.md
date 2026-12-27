@@ -49,7 +49,27 @@ and the checkout opens right after. The site reads the public client token from 
   plain variable on both Workers.
 - Payment webhooks are checked against their HMAC signature and timestamp. Each event is applied
   once, and an older event never overrides a newer one.
+- Only a payment for PADDLE_PRODUCT_ID grants Pro. The browser can open a checkout with any price and
+  any account id, so neither counts as proof of what was bought.
+- Nobody pays twice: an account's unpaid checkout is opened again instead of a second one, and an
+  account whose payment is still being confirmed gets no checkout. If a second payment still
+  arrives, we get an email with the transaction to refund.
+- A full refund or a chargeback ends Pro. After a chargeback is reversed, give access back by hand.
+- The `pro_use` table records which account installed which item, or opened its source, how often
+  and with which token. It stays in our own database. See "Who installed what" below.
 - Only the Pro release step writes to the bucket. The site build holds no key to it.
+
+## Who installed what
+
+```bash
+wrangler d1 execute animata-account --remote --command \
+  'select u.email, p.item, coalesce(t.name, p.via) as via, p.count, p.first_at, p.last_at
+     from pro_use p join "user" u on u.id = p.user_id left join pro_token t on t.id = p.via
+    order by p.last_at desc limit 100'
+```
+
+`count` is how often the item was asked for; one install can ask more than once. A token with far
+more items or requests than the others may be shared: the account's owner can revoke it.
 
 ## Local development
 
@@ -77,7 +97,8 @@ pnpm test                               # unit tests
 2. `wrangler r2 bucket create animata-pro-registry`.
 3. Secrets: `wrangler secret put` BETTER_AUTH_SECRET, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET,
    PLUNK_SECRET_KEY, PADDLE_API_KEY and PADDLE_WEBHOOK_SECRET. Then set the plain variables
-   PADDLE_PRICE_ID and PADDLE_CLIENT_TOKEN in the dashboard. While PADDLE_ENV is sandbox, only
+   PADDLE_PRICE_ID and PADDLE_CLIENT_TOKEN in the dashboard. PADDLE_PRODUCT_ID, the product that
+   price belongs to, is in `wrangler.jsonc`. While PADDLE_ENV is sandbox, only
    the emails in SANDBOX_BUYERS can buy or be granted Pro; set it to the testers' emails. The
    account must have verified that email, by email link or on GitHub.
 4. In the payment dashboard, get `animata.design` approved as a checkout domain and set the
@@ -93,9 +114,12 @@ pnpm test                               # unit tests
 1. Set PADDLE_ENV to `production` in `wrangler.jsonc`. A value set only in the dashboard is
    replaced by the one in the file on the next deploy.
 2. Replace PADDLE_API_KEY, PADDLE_WEBHOOK_SECRET, PADDLE_PRICE_ID and PADDLE_CLIENT_TOKEN with
-   the live ones.
+   the live ones, and PADDLE_PRODUCT_ID in `wrangler.jsonc`. The API key and the webhook secret must
+   be secrets, never plain variables, which anyone with dashboard access can read.
 3. Upload the Pro items first, so a buyer has something to install. While PADDLE_PRICE_ID is
    empty, the account page says checkout is not open yet.
-4. Run `pnpm deploy` and check that checkout works, with an account that has no test licence.
+4. Run `pnpm db:migrate`, then `pnpm deploy`, and check that checkout works, with an account that has no test licence.
 5. Remove the licences that test payments created. They keep granting Pro otherwise, and their
    customer ids don't exist in the live payment account.
+6. In the payment dashboard, archive every other price of the Pro product, now and whenever the price
+   changes: any active price of it grants Pro. Limit every discount to the product it is for.
