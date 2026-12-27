@@ -14,12 +14,24 @@ import type { GoldSurface } from "./gold";
 import { useGold } from "./use-gold";
 import "./pro-ad.css";
 
-/** What Pro costs today. Pages are prerendered, so it follows the clock once mounted. */
+/**
+ * What Pro costs today. Pages are prerendered, so it follows the clock once mounted, and keeps
+ * following it: the plate stays mounted from one component page to the next.
+ */
 function useProPrice() {
   const [price, setPrice] = useState(proOffer.price);
   useEffect(() => {
-    if (proLaunch(proOffer.checkoutOpened, launchToday()).phase === "after")
-      setPrice(proOffer.regularPrice);
+    const update = () => {
+      const { phase } = proLaunch(proOffer.checkoutOpened, launchToday());
+      setPrice(phase === "after" ? proOffer.regularPrice : proOffer.price);
+    };
+    update();
+    const timer = window.setInterval(update, 60_000);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", update);
+    };
   }, []);
   return price;
 }
@@ -147,21 +159,29 @@ export function ProCoinTile() {
   const still = usePrefersReducedMotion();
   const canvas = useRef<HTMLCanvasElement>(null);
   const { surface, state } = useGold(canvas, "coin", price);
-  const [over, setOver] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   // Without a pointer to turn it, or with motion reduced, the coin rests on its price.
   const [canHover, setCanHover] = useState(true);
-  useEffect(() => setCanHover(window.matchMedia("(hover: hover)").matches), []);
-  useCoinTurn(surface, over || still || !canHover ? PRICE_SIDE : MARK_SIDE, still);
+  useEffect(() => {
+    const query = window.matchMedia("(hover: hover)");
+    const update = () => setCanHover(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  const showPrice = hovered || focused || still || !canHover;
+  useCoinTurn(surface, showPrice ? PRICE_SIDE : MARK_SIDE, still);
   return (
     <li className="collection-item pro-coin-tile">
       <LibraryLink
         href="/pro"
         className="collection-example pro-ad"
         aria-label={`Animata Pro: every Pro component for one payment of ${price}`}
-        onPointerEnter={(event) => setOver(event.pointerType === "mouse")}
-        onPointerLeave={() => setOver(false)}
-        onFocus={() => setOver(true)}
-        onBlur={() => setOver(false)}
+        onPointerEnter={(event) => setHovered(event.pointerType === "mouse")}
+        onPointerLeave={() => setHovered(false)}
+        onFocus={(event) => setFocused(event.currentTarget.matches(":focus-visible"))}
+        onBlur={() => setFocused(false)}
       >
         <span className="collection-caption">
           <span className="collection-tab">
