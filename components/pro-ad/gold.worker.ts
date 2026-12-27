@@ -44,7 +44,7 @@ async function start({ canvas, kind, price }: Extract<GoldRequest, { type: "star
   const made = createGold(canvas, kind);
   if (!made || !latest) return scope.postMessage({ type: "failed" });
   canvas.addEventListener("webglcontextlost", () => scope.postMessage({ type: "failed" }));
-  resize = ({ width, height, density }) =>
+  resize = ({ width, height, density }) => {
     made.resize(
       width,
       height,
@@ -53,6 +53,9 @@ async function start({ canvas, kind, price }: Extract<GoldRequest, { type: "star
         ? plateRelief(width, height, density)
         : coinRelief(Math.min(width, height, 320), price),
     );
+    // Uncaught on a later size, so it reaches the page as the worker's error.
+    if (made.broken()) throw new Error("The gold could not be drawn");
+  };
   resize(latest);
   surface = made;
   // The first drawing also warms the shader up, so the second one tells.

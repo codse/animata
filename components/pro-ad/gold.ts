@@ -276,7 +276,7 @@ float studio(vec3 ray) {
   ray.xy += light;
   float across = dot(ray.xy, vec2(.88, .47));
   float v = .36 + .18 * smoothstep(-.6, .7, ray.y);
-  v += .52 * smoothstep(-.02, .07, across) * smoothstep(.40, .16, across);
+  v += .52 * smoothstep(-.02, .07, across) * (1. - smoothstep(.16, .40, across));
   v += .50 * band(across, .53, .035) + .26 * band(across, -.44, .16);
   v -= .16 * band(across, -.13, .10) + .10 * band(across, .44, .05);
   return clamp(v * smoothstep(-1.15, -.35, ray.z - .45 * (1. - abs(ray.y)) + .6), 0., 1.2);
