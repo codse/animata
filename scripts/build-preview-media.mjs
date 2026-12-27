@@ -983,6 +983,8 @@ async function upload() {
   const needsPro = [];
   for (const [story, entry] of Object.entries(run.items)) {
     if (SKIP?.includes(story)) continue;
+    // The story got a composed screenshot after this take was filmed.
+    if (manifest[story]?.composed) continue;
     if (entry.pro && !proMounted) {
       needsPro.push(story);
       continue;
