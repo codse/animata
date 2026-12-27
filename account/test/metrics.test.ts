@@ -5,7 +5,7 @@ import { readProFrom } from "../src/shared/pro-from.ts";
 
 const cookie = (value: unknown) =>
   `other=1; animata_pro_from=${encodeURIComponent(JSON.stringify(value))}`;
-const nothing = { component: null, channel: null, campaign: null, placement: null };
+const nothing = { component: null, channel: null, campaign: null, placement: null, ad: null };
 
 test("what led to Pro is read from the site's cookie", () => {
   const from = {
@@ -13,6 +13,7 @@ test("what led to Pro is read from the site's cookie", () => {
     channel: "news.ycombinator.com",
     campaign: null,
     placement: "pricing",
+    ad: "gallery_pro",
   };
   assert.deepEqual(readProFrom(cookie(from)), from);
 });
