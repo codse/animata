@@ -164,11 +164,13 @@ function PrivacyPage() {
         <li>
           <strong>Analytics</strong>: PostHog stores an anonymous id in a cookie and local storage
           to tell visits apart. Your browser also remembers the last site or link that brought you
-          here for 30 days, and the last Pro component you opened until you close the tab.
+          here for 30 days, the last Pro ad you pressed for 7 days, and the last Pro component you
+          opened until you close the tab.
         </li>
         <li>
           <strong>Pro sales</strong>: when you press a button to get Pro, a cookie keeps that
-          component, that site or link and the button for 7 days, so we know what leads to sales.
+          component, that site or link, that ad and the button for 7 days, so we know what leads to
+          sales.
         </li>
         <li>
           <strong>Preferences</strong>: your theme and similar choices are kept in your browser's

@@ -14,6 +14,8 @@ const FROM_SECONDS = 7 * 24 * 3600;
 const CHANNEL_KEY = "animata-channel";
 const CHANNEL_DAYS = 30;
 const COMPONENT_KEY = "animata-pro-component";
+const AD_KEY = "animata-pro-ad";
+const AD_DAYS = 7;
 
 export type Channel = { channel: string; campaign: string | null };
 
@@ -94,11 +96,28 @@ export function proComponentView(sourceId: string) {
   trackEvent({ name: "pro_component_view", properties: { component, ...savedChannel() } });
 }
 
+/** Remembers the Pro ad that was pressed, so a later purchase counts for its slot. */
+export function proAdClick(placement: string) {
+  write(() => localStorage, AD_KEY, JSON.stringify({ placement, at: Date.now() }));
+}
+
+function lastAd(): string | null {
+  try {
+    const saved = JSON.parse(read(() => localStorage, AD_KEY) ?? "null") as {
+      placement: string;
+      at: number;
+    } | null;
+    return saved && Date.now() - saved.at < AD_DAYS * 24 * 3600 * 1000 ? saved.placement : null;
+  } catch {
+    return null;
+  }
+}
+
 export type ProOfferState = { price: string; open: boolean };
 
 /** A press on the way to buying. `placement` is the button; the component is what led here. */
 export function proBuyClick(placement: string, offer?: ProOfferState) {
-  const from = { component: lastComponent(), ...savedChannel(), placement };
+  const from = { component: lastComponent(), ...savedChannel(), placement, ad: lastAd() };
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
   const site = new URL(siteConfig.url).hostname;
   const domain = window.location.hostname === site ? `; Domain=.${site}` : "";

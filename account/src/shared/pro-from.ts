@@ -11,6 +11,8 @@ export type ProFrom = {
   campaign: string | null;
   /** The button that was pressed. */
   placement: string | null;
+  /** The Pro ad that was pressed in the days before, by its slot. */
+  ad: string | null;
 };
 
 const COOKIE = "animata_pro_from";
@@ -28,6 +30,7 @@ export function proFrom(value: unknown): ProFrom {
     channel: pick("channel"),
     campaign: pick("campaign"),
     placement: pick("placement"),
+    ad: pick("ad"),
   };
 }
 

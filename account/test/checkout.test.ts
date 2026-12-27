@@ -34,6 +34,7 @@ test("checkout carries the user id, reuses the customer and returns our checkout
     channel: "x.com",
     campaign: null,
     placement: "pricing",
+    ad: "gallery_pro",
   };
   const url = await createCheckout(env, { id: "u1", email: "a@b.co" }, null, from);
   assert.equal(url, "https://animata.design/pro?_ptxn=txn_1");

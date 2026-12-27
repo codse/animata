@@ -3,6 +3,7 @@
 import { type RefObject, useEffect } from "react";
 
 import { trackEvent } from "@/lib/events";
+import { proAdClick } from "@/lib/pro-metrics";
 
 /** What a slot shows: the network's ad, our own card in its place, the Pro ad, or nothing yet. */
 export type SponsorFill = "pending" | "carbon" | "house" | "pro";
@@ -131,6 +132,7 @@ export function useSponsorMetrics(
       // The network's own credit link is not a click on the sponsor.
       const link = target.closest(".carbon-poweredby") ? "network" : "sponsor";
       trackEvent({ name: "sponsor_ad_click", properties: { placement, format, fill, link } });
+      if (fill === "pro") proAdClick(placement);
     };
     slot.addEventListener("click", onClick, true);
     slot.addEventListener("auxclick", onClick, true);

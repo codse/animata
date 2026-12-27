@@ -204,6 +204,7 @@ test("a sale and its refund count once each, and other products never do", async
         channel: "x.com",
         campaign: null,
         placement: null,
+        ad: null,
       },
     ],
   ]);
