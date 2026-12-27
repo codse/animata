@@ -35,7 +35,7 @@ We put the same five appointments for three people into each event calendar, the
 | [MUI X Scheduler](#mui-x-scheduler) | Filter only | Mouse | Yes | 200 KB |
 | [DayPilot Lite](#daypilot-lite) | Yes | Mouse, touch | No | 110 KB |
 | [ilamy Calendar](#ilamy-calendar) | Yes | Mouse, touch | Yes | 124 KB |
-| [Animata](#animata-calendar) (ours, paid) | Yes | Mouse, touch | Yes | 101 KB |
+| [Animata](#animata-calendar) (ours, paid) | Yes | Mouse, touch | Yes | 108 KB |
 
 **How to read it**
 
@@ -205,11 +205,12 @@ Version 3.3.1, MIT. [Website](https://ilamy.dev)
 
 [Try it live](/docs/scheduling/calendar). You can move an appointment with a mouse, a finger or the keyboard: Alt with an arrow key moves it, and adding Shift changes its length. When a new time doesn't work, it says why and asks first. The code goes into your project, so you can change all of it.
 
+It also has a [sideways timeline](/docs/scheduling/calendar-timeline) with a row for each room or person, for bookings that last nights, days or weeks. It can load only the dates on screen, print the open view, and save it as a calendar file.
+
 **Watch out for**
 
-- It has no sideways timeline, no all-day events, and no bookings that last several days. For hotels or equipment rental, use DayPilot Lite or FullCalendar Premium.
-- It can't print or export a calendar file.
-- It loads all your bookings at once.
+- The calendar file is a copy from that moment. It doesn't stay in sync with Google Calendar or Outlook.
+- It has no place for several locations in one app.
 - Repeats are simple: the same time every few weeks, until a date.
 - It needs Tailwind CSS, and it reads from the pack's own data store.
 
