@@ -313,7 +313,10 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
     ]);
   }
 
-  const buying = isBuying(request.headers.get("cookie"));
+  // Never for someone who just paid: the payment may still be on its way here.
+  const paid = url.searchParams.get("checkout") === "done";
+  const pressed = isBuying(request.headers.get("cookie"));
+  const buying = pressed && !paid;
   const user = await currentUser(auth, request);
   if (!user) {
     // Get Pro, signed out: sign in first, then the checkout opens by itself.
@@ -329,7 +332,7 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
         buying={buying}
       />,
       200,
-      [hintCookie(env, false)],
+      [hintCookie(env, false), ...(pressed && paid ? [buyingCookie(false, secure(env))] : [])],
     );
   }
 
@@ -367,19 +370,18 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
   };
 
   if (pathname === "/" && method === "GET") {
-    // Never for someone who just paid, whose payment may still be on its way here.
-    if (buying && canBuy && url.searchParams.get("checkout") !== "done")
+    if (buying && canBuy)
       return startCheckout([
         buyingCookie(false, secure(env)),
         hintCookie(env, true),
         sentLinkCookie(null, secure(env)),
       ]);
-    const paying = url.searchParams.get("checkout") === "done" && !hasAccess(licence);
+    const paying = paid && !hasAccess(licence);
     return html(await view({ paying }), 200, [
       hintCookie(env, true),
       sentLinkCookie(null, secure(env)),
       // Only an email still to be confirmed keeps the checkout waiting.
-      ...(buying && user.emailVerified ? [buyingCookie(false, secure(env))] : []),
+      ...(pressed && (paid || user.emailVerified) ? [buyingCookie(false, secure(env))] : []),
     ]);
   }
 

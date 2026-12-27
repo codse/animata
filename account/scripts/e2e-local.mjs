@@ -496,6 +496,10 @@ check(
   "the sign-in page says when checkout follows",
   (await r.text()).includes("Checkout opens right") === checkoutOpen,
 );
+jar.set("animata_buying", "1");
+r = await req(`${A}/?checkout=done`);
+check("coming back from paying forgets the checkout", !jar.has("animata_buying"));
+await post("/checkout", {}, SITE);
 r = await post("/sign-out", {});
 check("signing out forgets the checkout", !jar.has("animata_buying"), `status ${r.status}`);
 r = await post("/checkout", {}, "https://evil.example");
