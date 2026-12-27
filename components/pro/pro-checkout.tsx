@@ -54,8 +54,11 @@ export function useProCheckout(): ProCheckoutState {
     if (!transactionId) return;
     window.animataCheckout = undefined;
     setState("opening");
+    // Someone who leaves the page while it loads gets no checkout over the next one.
+    let left = false;
     Promise.all([loadPaddle(), checkoutSettings()])
       .then(([paddle, { token, sandbox }]) => {
+        if (left) return;
         if (sandbox) paddle.Environment.set("sandbox");
         paddle.Initialize({
           token,
@@ -77,6 +80,9 @@ export function useProCheckout(): ProCheckoutState {
         });
       })
       .catch(() => setState("failed"));
+    return () => {
+      left = true;
+    };
   }, []);
   return state;
 }

@@ -496,6 +496,8 @@ check(
   "the sign-in page says when checkout follows",
   (await r.text()).includes("Checkout opens right") === checkoutOpen,
 );
+r = await post("/sign-out", {});
+check("signing out forgets the checkout", !jar.has("animata_buying"), `status ${r.status}`);
 r = await post("/checkout", {}, "https://evil.example");
 check("another site can't start a checkout", r.status === 403, `status ${r.status}`);
 r = await post("/tokens", {}, SITE);

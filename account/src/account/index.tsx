@@ -309,6 +309,7 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
       ...setCookies(response.headers),
       hintCookie(env, false),
       sentLinkCookie(null, secure(env)),
+      buyingCookie(false, secure(env)),
     ]);
   }
 
@@ -376,6 +377,8 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
     return html(await view({ paying }), 200, [
       hintCookie(env, true),
       sentLinkCookie(null, secure(env)),
+      // Only an email still to be confirmed keeps the checkout waiting.
+      ...(buying && user.emailVerified ? [buyingCookie(false, secure(env))] : []),
     ]);
   }
 

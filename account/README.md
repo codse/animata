@@ -81,7 +81,8 @@ pnpm test                               # unit tests
    page, so the account's default payment link can stay on another site.
 5. In the GitHub OAuth app, set the callback URL to
    `https://account.animata.design/api/auth/callback/github`.
-6. Run `pnpm deploy`.
+6. Release the site first (`docs/RELEASING.md`) and wait until it is live, because `/pro` opens the
+   checkouts. Then run `pnpm deploy`.
 
 ## Switching to live payments
 
