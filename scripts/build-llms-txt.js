@@ -91,6 +91,7 @@ function buildIndex(byCategory, catalog) {
     "",
     `- [Top Animated React Buttons (2026)](${SITE_URL}/docs/guides/animated-react-buttons)`,
     `- [Top Animated React Text Effects (2026)](${SITE_URL}/docs/guides/animated-react-text-effects)`,
+    `- [How to build a booking app in React: 6 examples](${SITE_URL}/blog/build-a-booking-app-in-react)`,
     `- [Aceternity UI vs Magic UI vs Animata](${SITE_URL}/blog/aceternity-ui-vs-magic-ui-vs-animata)`,
     "",
   ];
