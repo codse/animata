@@ -263,7 +263,7 @@ Save one row for each thing a booking keeps busy. A second booking that overlaps
 
 - **A stylist with a waiting time gets two rows**, one before it and one after. The chair gets one.
 - **Add the cleanup time** to the end of the range, for the person and the room.
-- **Leave out anything with `atOnce`**, such as the gym or the bikes. Count those in the same transaction instead.
+- **Leave out anything with `atOnce`**, such as the gym or the bikes, and places in a class. For those, lock the row of the gym or the class with `SELECT … FOR UPDATE`, count what is booked, then save, all in one transaction. Without the lock, two people can both count the last place as free.
 
 The pack's rules have no React in them, so your server can run the same `check` before it saves. Then the page and the server agree on what is free.
 
