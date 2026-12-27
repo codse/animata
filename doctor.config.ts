@@ -99,15 +99,6 @@ export default defineConfig({
         rules: ["react-doctor/no-unknown-property"],
       },
       {
-        files: ["components/sidebar-nav.tsx"],
-        rules: [
-          "react-doctor/advanced-event-handler-refs",
-          "react-doctor/no-chain-state-updates",
-          "react-doctor/no-derived-state",
-          "react-doctor/no-pass-data-to-parent",
-        ],
-      },
-      {
         files: [
           "components/in-view.tsx",
           "hooks/use-mouse-position.ts",
