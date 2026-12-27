@@ -16,6 +16,7 @@ import { CopyForAI } from "@/components/copy-for-ai";
 import { HouseAd } from "@/components/house-ad";
 import { useSlidingPill } from "@/components/library-transitions";
 import { getPlayground } from "@/components/playground/loader";
+import { ProPlateAd } from "@/components/pro-ad";
 import { ProBadge } from "@/components/pro-badge";
 import { ProSource } from "@/components/pro-source";
 import { useFirstInteraction } from "@/hooks/use-first-interaction";
@@ -130,6 +131,10 @@ function WorkbenchPage({
           </h1>
           <p>{description}</p>
         </div>
+        {/* Shown on phone-width pages, where the sponsor sits under the preview. */}
+        {sponsorInRail === false && (
+          <ProPlateAd placement="component_pro" className="workbench-pro" />
+        )}
         <div className="workbench-sponsor">
           {sponsorInRail === false && (
             <CarbonAds
@@ -268,11 +273,17 @@ export function ComponentWorkbench(props: WorkbenchProps) {
             before an ad arrives, so nothing moves when one loads. */}
         <aside ref={railRef} className="workbench-rail" aria-label="Sponsor">
           {sponsorInRail && (
-            <CarbonAds
-              placement="component_rail"
-              format="cover"
-              fallback={<HouseAd source="component_rail_house_ad" />}
-            />
+            <>
+              <ProPlateAd placement="component_rail_pro" />
+              {/* A box of its own, so views and clicks on the sponsor count apart from Pro's. */}
+              <div>
+                <CarbonAds
+                  placement="component_rail"
+                  format="cover"
+                  fallback={<HouseAd source="component_rail_house_ad" />}
+                />
+              </div>
+            </>
           )}
         </aside>
       </div>

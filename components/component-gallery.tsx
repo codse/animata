@@ -1,13 +1,22 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
-import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import {
+  memo,
+  type ReactNode,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import CarbonAds from "@/components/ads";
 import { readGalleryFilters, useGalleryFilters } from "@/components/gallery-filters";
 import { GallerySubscribe } from "@/components/gallery-subscribe";
 import { HouseAd } from "@/components/house-ad";
 import { LibraryPreview } from "@/components/library-preview";
 import { LibraryLink } from "@/components/library-transitions";
+import { ProCoinTile } from "@/components/pro-ad";
 import { ProBadge } from "@/components/pro-badge";
 import type { LibraryComponent } from "@/lib/component-library";
 import type { LibraryCollection } from "@/lib/component-taxonomy";
@@ -172,7 +181,17 @@ function GallerySponsor() {
 }
 
 // Built once, so the memoized grid and the loaded ad survive filter changes.
+const PRO = <ProCoinTile key="pro" />;
 const SPONSOR = <GallerySponsor key="sponsor" />;
+
+/**
+ * Pro takes the second place and the sponsor the eighth, whatever the filter or sort. In a view
+ * too short to reach it, the sponsor comes last.
+ */
+function withAds(tiles: ReactNode[]) {
+  if (!tiles.length) return tiles;
+  return [tiles[0], PRO, ...tiles.slice(1, 6), SPONSOR, ...tiles.slice(6)];
+}
 
 const GalleryGrid = memo(function GalleryGrid({
   items,
@@ -186,21 +205,19 @@ const GalleryGrid = memo(function GalleryGrid({
   pro: boolean;
 }) {
   const newSince = useNewSince();
+  const tiles = items.map((item) => (
+    <GalleryTile
+      key={item.href}
+      item={item}
+      showCategory={showCategory}
+      showPro={!pro}
+      isNew={isNewSince(item.date, newSince)}
+    />
+  ));
   return (
     <ul className="collection-grid" data-pending={pending || undefined}>
-      {/* The sponsor always takes the second place, whatever the filter or sort. The Pro grid has none. */}
-      {items.flatMap((item, index) => {
-        const tile = (
-          <GalleryTile
-            key={item.href}
-            item={item}
-            showCategory={showCategory}
-            showPro={!pro}
-            isNew={isNewSince(item.date, newSince)}
-          />
-        );
-        return index === 0 && !pro ? [tile, SPONSOR] : [tile];
-      })}
+      {/* The Pro grid has no ads. */}
+      {pro ? tiles : withAds(tiles)}
     </ul>
   );
 });

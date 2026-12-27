@@ -4,8 +4,8 @@ import { type RefObject, useEffect } from "react";
 
 import { trackEvent } from "@/lib/events";
 
-/** What a sponsor slot shows: the network's ad, our own card, or nothing yet. */
-export type SponsorFill = "pending" | "carbon" | "house";
+/** What a slot shows: the network's ad, our own card in its place, the Pro ad, or nothing yet. */
+export type SponsorFill = "pending" | "carbon" | "house" | "pro";
 
 /** Why a slot fell back to our own card. A script error almost always means an ad blocker. */
 export type FallbackReason = "blocked" | "timeout";
@@ -15,7 +15,7 @@ const VIEW_RATIO = 0.5;
 const VIEW_TIME = 1000;
 
 /** Links and buttons inside the slot that count as a click on what it shows. */
-const CLICK_TARGETS = "#carbonads a, .house-ad a, .house-ad button[type='submit']";
+const CLICK_TARGETS = "#carbonads a, .house-ad a, .house-ad button[type='submit'], a.pro-ad";
 
 /** `path` is the router's path, which can change before the address bar does. */
 type SlotInfo = { placement: string; format: string; path: string };
@@ -61,9 +61,9 @@ export function useSponsorMetrics(
   reason?: FallbackReason,
 ) {
   // Fill rate: how often the slot shows the network's ad, and why it didn't. A slot that stays on
-  // screen across pages reports again for each page.
+  // screen across pages reports again for each page. The Pro ad has a slot of its own, always full.
   useEffect(() => {
-    if (fill === "pending" || !firstOnPage(path, "fill", placement)) return;
+    if (fill === "pending" || fill === "pro" || !firstOnPage(path, "fill", placement)) return;
     trackWhenIdle({
       name: "sponsor_slot_fill",
       properties: { placement, format, fill, reason: reason ?? null, path },

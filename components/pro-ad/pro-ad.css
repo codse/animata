@@ -1,0 +1,107 @@
+/* The Pro ads. The canvas draws the gold; until it is ready, and where it can't run, the same
+   shapes show in flat gold. */
+.pro-ad {
+  --gold: #d9a441;
+  --gold-ink: #2e1a02;
+}
+.pro-ad canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.pro-ad canvas[data-ready] {
+  opacity: 1;
+}
+
+/* A plate above the sponsor. */
+.pro-plate {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  height: 140px;
+  border-radius: 14px;
+  overflow: hidden;
+  color: var(--gold-ink);
+  background: var(--gold);
+}
+.pro-plate:has(canvas[data-ready]) {
+  background: none;
+}
+.pro-plate canvas {
+  z-index: -1;
+}
+.pro-plate-name {
+  position: absolute;
+  top: 2px;
+  left: 9px;
+  font: 600 98px / 1 var(--font-brand);
+  letter-spacing: -0.04em;
+}
+.pro-plate-copy {
+  position: absolute;
+  inset: auto 14px 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.pro-plate-copy strong {
+  font: 600 26px / 24px var(--font-brand);
+  letter-spacing: -0.03em;
+}
+
+/* A folder like the other gallery tiles, with the coin in its body. */
+.pro-coin-title {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pro-coin-tile .collection-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 14px;
+}
+.pro-coin {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: 1;
+}
+.pro-coin-flat {
+  position: absolute;
+  inset: 3%;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--gold-ink);
+  background: var(--gold);
+  font: 600 40px / 1 var(--font-brand);
+  letter-spacing: -0.04em;
+}
+.pro-coin-copy {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+  color: hsl(var(--foreground));
+}
+.pro-coin-tile .pro-ad:hover {
+  --folder: hsl(var(--shade-hover));
+}
+.pro-coin-tile .pro-ad:hover .collection-go svg {
+  transform: rotate(45deg);
+}
+.pro-ad:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
