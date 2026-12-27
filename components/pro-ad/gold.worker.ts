@@ -1,5 +1,4 @@
 /** Shapes and draws one gold ad away from the page's own thread. See `use-gold.ts` for the page's side. */
-import fontUrl from "@fontsource/urbanist/files/urbanist-latin-600-normal.woff2?url";
 import { coinRelief, createGold, type GoldSurface, plateRelief } from "./gold";
 
 export type GoldSize = { width: number; height: number; density: number };
@@ -20,6 +19,11 @@ const scope = self as unknown as {
   onmessage: (event: MessageEvent<GoldRequest>) => void;
   postMessage: (reply: GoldReply) => void;
 };
+
+const fontUrl = new URL(
+  "@fontsource/urbanist/files/urbanist-latin-600-normal.woff2",
+  import.meta.url,
+);
 
 /** A slow font is not worth waiting for: without it the letters fall back to sans. */
 const loadFont = () => {

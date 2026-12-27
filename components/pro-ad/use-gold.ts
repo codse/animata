@@ -12,6 +12,9 @@ export type Gold = {
   slow: boolean;
 };
 
+/** How long the worker may take to start, in ms, before the ad settles for flat gold. */
+const START_LIMIT = 15_000;
+
 /**
  * Fills `host` with gold. A worker shapes and draws it, so the page stays free, and starts once the
  * ad is near the screen. The ad stays hidden while `state` is "loading", then fades in finished: as
@@ -30,50 +33,59 @@ export function useGold(
     if (!near || !box) return;
     // A canvas can be handed to a worker only once, so each run brings its own.
     const canvas = document.createElement("canvas");
-    if (!("transferControlToOffscreen" in canvas) || typeof Worker === "undefined") {
+    let worker: Worker | undefined;
+    let observer: ResizeObserver | undefined;
+    let deadline: number | undefined;
+    const stop = () => {
+      window.clearTimeout(deadline);
+      observer?.disconnect();
+      worker?.terminate();
+      canvas.remove();
+      setGold(undefined);
+    };
+    const fail = () => {
+      stop();
       setFailed(true);
-      return;
-    }
+    };
+    const send = (request: GoldRequest, transfer: Transferable[] = []) =>
+      worker?.postMessage(request, transfer);
     const size = () => {
       const density = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1));
       const width = Math.round(box.clientWidth * density);
       const height = Math.round(box.clientHeight * density);
       return { width, height, density };
     };
-    let last = size();
-    const fail = () => {
-      setGold(undefined);
-      setFailed(true);
-    };
-    const worker = new Worker(new URL("./gold.worker.ts", import.meta.url), { type: "module" });
-    const send = (request: GoldRequest, transfer: Transferable[] = []) =>
-      worker.postMessage(request, transfer);
-    worker.onerror = fail;
-    worker.onmessage = ({ data }: MessageEvent<GoldReply>) => {
-      if (data.type === "failed") return fail();
-      setGold({
-        setLight: (x, y) => send({ type: "light", x, y }),
-        setTurn: (radians) => send({ type: "turn", radians }),
-        slow: data.slow,
+    setFailed(false);
+    // Browsers that can't hand a canvas to a worker throw here, and get the flat version.
+    try {
+      const offscreen = canvas.transferControlToOffscreen();
+      worker = new Worker(new URL("./gold.worker.ts", import.meta.url), { type: "module" });
+      worker.onerror = fail;
+      worker.onmessage = ({ data }: MessageEvent<GoldReply>) => {
+        if (data.type === "failed") return fail();
+        window.clearTimeout(deadline);
+        setGold({
+          setLight: (x, y) => send({ type: "light", x, y }),
+          setTurn: (radians) => send({ type: "turn", radians }),
+          slow: data.slow,
+        });
+      };
+      deadline = window.setTimeout(fail, START_LIMIT);
+      box.append(canvas);
+      let last = size();
+      send({ type: "start", canvas: offscreen, kind, price, ...last }, [offscreen]);
+      observer = new ResizeObserver(() => {
+        const next = size();
+        if (!next.width || !next.height) return;
+        if (next.width === last.width && next.height === last.height) return;
+        last = next;
+        send({ type: "size", ...next });
       });
-    };
-    box.append(canvas);
-    const offscreen = canvas.transferControlToOffscreen();
-    send({ type: "start", canvas: offscreen, kind, price, ...last }, [offscreen]);
-    const observer = new ResizeObserver(() => {
-      const next = size();
-      if (!next.width || !next.height) return;
-      if (next.width === last.width && next.height === last.height) return;
-      last = next;
-      send({ type: "size", ...next });
-    });
-    observer.observe(box);
-    return () => {
-      observer.disconnect();
-      worker.terminate();
-      canvas.remove();
-      setGold(undefined);
-    };
+      observer.observe(box);
+    } catch {
+      fail();
+    }
+    return stop;
   }, [near, host, kind, price]);
   const state = gold ? "gold" : failed ? "flat" : "loading";
   return { gold, state } as const;

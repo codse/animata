@@ -35,14 +35,11 @@ function useProPrice() {
   return price;
 }
 
-/**
- * Reports views and clicks beside the other sponsor slots. The slot is the marker's parent. An ad
- * that is not `ready` is still hidden, so it can't count as seen.
- */
-function ProAdMetrics({ placement, ready }: { placement: string; ready: boolean }) {
+/** Reports views and clicks beside the other sponsor slots. The slot is the marker's parent. */
+function ProAdMetrics({ placement, visible }: { placement: string; visible: boolean }) {
   const marker = useRef<HTMLSpanElement>(null);
   const path = usePathname();
-  useSponsorMetrics(marker, { placement, format: "pro", path }, ready ? "pro" : "pending");
+  useSponsorMetrics(marker, { placement, format: "pro", path, visible }, "pro");
   return <span ref={marker} hidden />;
 }
 
@@ -115,7 +112,7 @@ export function ProPlateAd({ placement, className }: { placement: string; classN
           <strong>{price}</strong>
         </span>
       </LibraryLink>
-      <ProAdMetrics placement={placement} ready={state !== "loading"} />
+      <ProAdMetrics placement={placement} visible={state !== "loading"} />
     </div>
   );
 }
@@ -207,7 +204,7 @@ export function ProCoinTile() {
           </span>
         </span>
       </LibraryLink>
-      <ProAdMetrics placement="gallery_pro" ready={state !== "loading"} />
+      <ProAdMetrics placement="gallery_pro" visible={state !== "loading"} />
     </li>
   );
 }

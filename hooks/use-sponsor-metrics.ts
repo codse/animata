@@ -18,7 +18,13 @@ const VIEW_TIME = 1000;
 const CLICK_TARGETS = "#carbonads a, .house-ad a, .house-ad button[type='submit'], a.pro-ad";
 
 /** `path` is the router's path, which can change before the address bar does. */
-type SlotInfo = { placement: string; format: string; path: string };
+type SlotInfo = {
+  placement: string;
+  format: string;
+  path: string;
+  /** False while the ad is still hidden, which can't count as seen. */
+  visible?: boolean;
+};
 
 /**
  * Fills and views already recorded, as `path|kind|placement`. A slot that unmounts and mounts
@@ -56,7 +62,7 @@ function trackWhenIdle(event: Parameters<typeof trackEvent>[0]) {
  */
 export function useSponsorMetrics(
   marker: RefObject<HTMLElement | null>,
-  { placement, format, path }: SlotInfo,
+  { placement, format, path, visible = true }: SlotInfo,
   fill: SponsorFill,
   reason?: FallbackReason,
 ) {
@@ -74,7 +80,8 @@ export function useSponsorMetrics(
   // on screen restarts only when the slot drops below the bar or the tab is hidden.
   useEffect(() => {
     const slot = marker.current?.parentElement;
-    if (!slot || fill === "pending" || recorded.has(pageKey(path, "view", placement))) return;
+    if (!slot || !visible || fill === "pending") return;
+    if (recorded.has(pageKey(path, "view", placement))) return;
     if (typeof IntersectionObserver === "undefined") return;
 
     let onScreen = false;
@@ -110,7 +117,7 @@ export function useSponsorMetrics(
     observer.observe(slot);
     document.addEventListener("visibilitychange", update);
     return cleanup;
-  }, [marker, fill, placement, format, path]);
+  }, [marker, fill, placement, format, path, visible]);
 
   // Clicks, including middle clicks that open the ad in a new tab.
   useEffect(() => {

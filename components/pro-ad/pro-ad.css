@@ -21,7 +21,7 @@
 }
 .pro-ad[data-state="flat"] .pro-gold,
 .pro-ad [data-state="flat"] .pro-gold {
-  display: none;
+  visibility: hidden;
 }
 
 /* A plate above the sponsor. */
@@ -109,10 +109,4 @@
 .pro-ad:focus-visible {
   outline: 2px solid hsl(var(--foreground));
   outline-offset: 2px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .pro-plate,
-  .pro-coin {
-    transition: none;
-  }
 }
