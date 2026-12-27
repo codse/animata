@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { type SiteMediaName, siteMedia } from "@/lib/site-media";
 import "./slats.css";
 
-/** Every Pro component, in page order. `focus` is the part of the picture, in percent from the left,
+/** Every Pro background, in page order. `included.tsx` lists them again with links. `focus` is the part of the picture, in percent from the left,
  * that a closed slat shows. */
 export const slats = [
   {
@@ -106,13 +106,13 @@ export const slats = [
 const OPEN = "reeded-glass";
 const first = slats.find((slat) => slat.id === OPEN);
 
-/** One row with a slat per component. Radio buttons, so the arrow keys and taps work without a
+/** One row with a slat per background. Radio buttons, so the arrow keys and taps work without a
  * script; the script adds hover and finger sliding. */
 export function Slats() {
   return (
     <div data-slats="">
       <fieldset className="slats relative m-0 min-w-0 touch-pan-y border-0 p-0">
-        <legend className="sr-only">Pro components</legend>
+        <legend className="sr-only">Pro backgrounds</legend>
         {slats.map(({ id, name, description, focus }, index) => (
           <label
             key={id}

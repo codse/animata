@@ -4,6 +4,7 @@ import { BrandLockup } from "@/components/brand-lockup";
 import { legalConfig, proOffer } from "@/config/legal";
 import { cn } from "@/lib/utils";
 import { focusRing, inkPill, textLink } from "./controls.tsx";
+import { Included } from "./included.tsx";
 import { LEGAL, type Shell } from "./pages.tsx";
 import { Slats } from "./slats/slats.tsx";
 
@@ -164,6 +165,7 @@ function OfferPage({ shell, accountOrigin }: { shell: Shell; accountOrigin: stri
           <li>Full refund within {legalConfig.refundDays} days, no reason needed</li>
         </ul>
       </div>
+      <Included site={shell.site} />
     </Layout>
   );
 }

@@ -16,7 +16,8 @@ Wrangler runs before every dev run and deploy.
 - `src/account/ui/pages.tsx`: the account host. One column, one typeface, and a row of ten slats
   (`ten-slats.tsx`) that counts something real: minutes left on a sign-in link, then tokens left to
   make.
-- `src/account/ui/pay-page.tsx`: the checkout page, with the same type and controls.
+- `src/account/ui/pay-page.tsx`: the checkout page, with the same type and controls. `included.tsx`
+  lists every Pro component on it with a picture and a link. Add each new component there.
 - `src/account/ui/controls.tsx`: the buttons, links and fields both use. They are plain controls,
   because the site's `Button` needs inline styles, which the account host's policy blocks. Use
   `Submit` for a form's button: it is disabled and shows its `busy` label while the form is sent.
