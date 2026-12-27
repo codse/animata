@@ -10,9 +10,9 @@ import rehypePrettyCode, {
 import rehypeSlug from "rehype-slug";
 import { codeImport } from "remark-code-import";
 import remarkGfm from "remark-gfm";
-import { createCssVariablesTheme } from "shiki";
 import type { UnistNode, UnistTree } from "types/unist";
 import { visit } from "unist-util-visit";
+import { codeTheme, tokenClass } from "./code-theme";
 import { SHELL_LANGUAGES } from "./code-window-label";
 
 /**
@@ -30,13 +30,6 @@ type CodeElementNode = UnistNode & {
     meta?: string | { __raw?: string };
   };
 };
-
-const codeTheme = createCssVariablesTheme({
-  name: "animata",
-  variablePrefix: "--code-",
-  variableDefaults: {},
-  fontStyle: false,
-}) as unknown as PrettyCodeOptions["theme"];
 
 type MdastCode = { type: "code"; lang?: string | null; meta?: string | null };
 
@@ -132,28 +125,14 @@ const rehypeCodeToHtml = () => (tree: UnistTree) => {
   });
 };
 
-/** Token colors as short classes (styles/mdx.css), in place of a long inline style per token. */
-const TOKEN_CLASSES: Record<string, string> = {
-  "--code-token-keyword": "t-k",
-  "--code-token-constant": "t-c",
-  "--code-token-function": "t-f",
-  "--code-token-punctuation": "t-p",
-  "--code-token-string": "t-s",
-  "--code-token-string-expression": "t-s",
-  "--code-token-comment": "t-m",
-  "--code-token-parameter": "t-a",
-  "--code-token-link": "t-l",
-};
-
 function shortenTokens(line: UnistNode) {
   if (line.type !== "element" || !line.children) return;
   line.children = line.children.flatMap((token) => {
     const style = token.type === "element" ? token.properties?.style : undefined;
     if (typeof style !== "string") return [token];
-    const color = style.match(/^color:\s*var\((--code-[a-z-]+)\);?$/)?.[1];
+    const className = tokenClass(style.match(/^color:\s*([^;]+);?$/)?.[1]);
     // Code text is already the foreground color, so those tokens need no wrapper.
-    if (color === "--code-foreground") return token.children ?? [];
-    const className = color && TOKEN_CLASSES[color];
+    if (className === null) return token.children ?? [];
     if (!className || !token.properties) return [token];
     delete token.properties.style;
     token.properties.className = [className];
@@ -379,8 +358,7 @@ export const mdxOptions: Omit<CompileOptions, "outputFormat" | "providerImportSo
     [
       rehypePrettyCode,
       {
-        // Token colors are CSS variables, set with the code window tokens in styles/mdx.css.
-        theme: codeTheme,
+        theme: codeTheme as unknown as PrettyCodeOptions["theme"],
         onVisitLine(node: LineElement) {
           if (node.children.length === 0) {
             node.children = [{ type: "text", value: " " }];
