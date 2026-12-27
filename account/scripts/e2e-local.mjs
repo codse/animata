@@ -474,7 +474,7 @@ check("signed out after sign out", t.includes("Sign in to Animata"));
 r = await fetch("http://127.0.0.1:8787/?_ptxn=txn_1", { redirect: "manual" });
 check(
   "old checkout host sends a started checkout to /pro",
-  r.status === 301 && r.headers.get("location") === `${SITE}/pro?_ptxn=txn_1`,
+  r.status === 302 && r.headers.get("location") === `${SITE}/pro?_ptxn=txn_1`,
 );
 r = await fetch("http://127.0.0.1:8787/api/source/background-aurora", { redirect: "manual" });
 check("old checkout host has no account routes", r.headers.get("location") === `${SITE}/pro`);

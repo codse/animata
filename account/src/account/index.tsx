@@ -367,7 +367,8 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
   };
 
   if (pathname === "/" && method === "GET") {
-    if (buying && canBuy)
+    // Never for someone who just paid, whose payment may still be on its way here.
+    if (buying && canBuy && url.searchParams.get("checkout") !== "done")
       return startCheckout([
         buyingCookie(false, secure(env)),
         hintCookie(env, true),
@@ -389,7 +390,7 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
   }
 
   if (pathname === "/checkout" && method === "POST") {
-    if (canBuy) return startCheckout();
+    if (canBuy) return startCheckout([buyingCookie(false, secure(env))]);
     // Someone who still has to confirm their email gets the checkout right after.
     const later = paymentsConfigured(env) && !user.emailVerified && !hasAccess(licence);
     return redirect("/", later ? [buyingCookie(true, secure(env))] : []);
@@ -528,7 +529,7 @@ function checkoutMoved(request: Request, env: Env): Response {
   const target = new URL("/pro", env.SITE_ORIGIN);
   const transaction = new URL(request.url).searchParams.get("_ptxn");
   if (transaction) target.searchParams.set("_ptxn", transaction);
-  return Response.redirect(target.toString(), 301);
+  return Response.redirect(target.toString(), 302);
 }
 
 export default {
