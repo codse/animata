@@ -34,7 +34,7 @@ export const proOffer = {
    * From that day /pro counts 30 days down and then shows `regularPrice` by itself, at 12:00 UTC on
    * the day after the last one. The price charged at checkout and `price` have to change then too.
    */
-  checkoutOpened: "",
+  checkoutOpened: "2026-12-28",
   /** Pro is a one-time purchase. */
   billing: "one-time",
   /** One line under the price. */
