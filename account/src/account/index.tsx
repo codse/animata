@@ -1,7 +1,7 @@
 /**
- * The account app on account.animata.design (sign in, Pro checkout, tokens) and the checkout
- * page on pay.animata.design. The session cookie never leaves the account host, and the pay host,
- * the only one that loads the payment provider's script, has no session at all.
+ * The account app on account.animata.design: sign in, Pro checkout, tokens. The session cookie never
+ * leaves this host, and the payment provider's script never loads on it: a checkout opens on
+ * animata.design/pro. The old checkout host, pay.animata.design, only redirects there.
  */
 
 import URBANIST_500 from "@fontsource/urbanist/files/urbanist-latin-500-normal.woff2";
@@ -13,8 +13,9 @@ import { hasAccess, type LicenceRow } from "../shared/licence.ts";
 import { withinHourlyLimit } from "../shared/rate.ts";
 import { isItemName, readItem } from "../shared/registry.ts";
 import { sha256Hex } from "../shared/token.ts";
-import { APP_JS, PAY_JS, SLATS_JS, THEME_JS } from "./assets.ts";
+import { APP_JS, THEME_JS } from "./assets.ts";
 import { type Auth, createAuth, emailSignIn, githubSignIn } from "./auth.ts";
+import { buyingCookie, isBuying } from "./buying.ts";
 import { billingPortalUrl, createCheckout, paymentsConfigured } from "./paddle-api.ts";
 import {
   isEmail,
@@ -37,7 +38,6 @@ import {
   TokenCreatedPage,
   TooManyLinksPage,
 } from "./ui/pages.tsx";
-import { PayPage } from "./ui/pay-page.tsx";
 import { renderPage } from "./ui/render.ts";
 import { handlePaymentWebhook } from "./webhook.ts";
 
@@ -52,38 +52,25 @@ function setCookies(headers: Headers): string[] {
   return all.getSetCookie?.() ?? all.getAll?.("set-cookie") ?? [];
 }
 
-function securityHeaders(env: Env, pay: boolean): Record<string, string> {
-  const csp = pay
-    ? [
-        "default-src 'none'",
-        "script-src 'self' https://cdn.paddle.com",
-        "style-src 'self' 'unsafe-inline' https://cdn.paddle.com",
-        "font-src 'self'",
-        "frame-src https://*.paddle.com",
-        "connect-src https://*.paddle.com",
-        "img-src 'self' data: https://assets.animata.design https://*.paddle.com",
-        "base-uri 'none'",
-        "form-action 'none'",
-        "frame-ancestors 'none'",
-      ]
-    : [
-        "default-src 'none'",
-        "script-src 'self'",
-        "style-src 'self'",
-        "font-src 'self'",
-        "img-src 'self' https://assets.animata.design",
-        "connect-src 'self'",
-        "base-uri 'none'",
-        // Forms redirect to GitHub sign-in, the checkout page and the billing portal.
-        `form-action 'self' https://github.com ${env.PAY_ORIGIN} https://*.paddle.com`,
-        "frame-ancestors 'none'",
-      ];
+function securityHeaders(env: Env): Record<string, string> {
+  const csp = [
+    "default-src 'none'",
+    "script-src 'self'",
+    "style-src 'self'",
+    "font-src 'self'",
+    "img-src 'self' https://assets.animata.design",
+    "connect-src 'self'",
+    "base-uri 'none'",
+    // Forms redirect to GitHub sign-in, the checkout on /pro and the billing portal.
+    `form-action 'self' https://github.com ${env.SITE_ORIGIN} https://*.paddle.com`,
+    "frame-ancestors 'none'",
+  ];
   return {
     "content-security-policy": csp.join("; "),
     "x-content-type-options": "nosniff",
     "x-frame-options": "DENY",
     "referrer-policy": "strict-origin",
-    "cross-origin-opener-policy": pay ? "same-origin-allow-popups" : "same-origin",
+    "cross-origin-opener-policy": "same-origin",
     "permissions-policy": "camera=(), microphone=(), geolocation=()",
     ...(env.ACCOUNT_ORIGIN.startsWith("https://")
       ? { "strict-transport-security": "max-age=63072000" }
@@ -107,13 +94,15 @@ function html(page: ReactElement, status = 200, cookies: string[] = []) {
   return new Response(renderPage(page), { status, headers });
 }
 
+const SCRIPTS: Record<string, string> = { "/theme.js": THEME_JS, "/app.js": APP_JS };
+
 const FONTS: Record<string, ArrayBuffer> = {
   "/urbanist-500.woff2": URBANIST_500,
   "/urbanist-600.woff2": URBANIST_600,
 };
 
-/** The stylesheet, fonts, pictures and scripts both hosts share, plus the host's own scripts. */
-function staticFile(pathname: string, scripts: Record<string, string>): Response | null {
+/** The stylesheet, fonts, pictures and scripts of the account pages. */
+function staticFile(pathname: string): Response | null {
   const cache = "public, max-age=300";
   if (pathname === "/app.css")
     return new Response(APP_CSS, {
@@ -134,7 +123,7 @@ function staticFile(pathname: string, scripts: Record<string, string>): Response
   const picture = `account${pathname}`;
   if (/^\/(email|slats)\//.test(pathname) && isSiteMedia(picture))
     return Response.redirect(siteMedia(picture), 301);
-  const script = pathname === "/theme.js" ? THEME_JS : scripts[pathname];
+  const script = SCRIPTS[pathname];
   if (script)
     return new Response(script, {
       headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": cache },
@@ -207,7 +196,7 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
   const method = request.method;
   const auth = createAuth(env);
 
-  const file = staticFile(pathname, { "/app.js": APP_JS });
+  const file = staticFile(pathname);
   if (file) return file;
 
   if (pathname === "/api/paddle" && method === "POST") return handlePaymentWebhook(request, env);
@@ -224,8 +213,14 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
   if (pathname.startsWith("/api/source/"))
     return sourceForSite(request, env, auth, pathname.slice("/api/source/".length));
 
-  // Every other write must come from an account page: no cross-site form posts.
-  if (method === "POST" && request.headers.get("origin") !== env.ACCOUNT_ORIGIN) {
+  if (pathname === "/api/checkout" && method === "GET") return checkoutSettings(env);
+
+  // Every other write must come from an account page: no cross-site form posts. The one exception is
+  // the Get Pro button on animata.design/pro, which can only open a checkout.
+  const origin = request.headers.get("origin");
+  const allowed =
+    origin === env.ACCOUNT_ORIGIN || (pathname === "/checkout" && origin === env.SITE_ORIGIN);
+  if (method === "POST" && !allowed) {
     return html(
       <MessagePage
         shell={{ site: env.SITE_ORIGIN }}
@@ -264,6 +259,7 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
           github={github}
           email
           problem={{ kind: "email", message, value: email.slice(0, 254) }}
+          buying={isBuying(request.headers.get("cookie"))}
         />,
         status,
       );
@@ -316,8 +312,12 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
     ]);
   }
 
+  const buying = isBuying(request.headers.get("cookie"));
   const user = await currentUser(auth, request);
   if (!user) {
+    // Get Pro, signed out: sign in first, then the checkout opens by itself.
+    if (method === "POST" && pathname === "/checkout" && paymentsConfigured(env))
+      return redirect("/", [buyingCookie(true, secure(env))]);
     if (method !== "GET" || pathname !== "/") return redirect("/");
     return html(
       <SignInPage
@@ -325,6 +325,7 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
         github={githubSignIn(env)}
         email={emailSignIn(env)}
         problem={signInProblem(url.searchParams)}
+        buying={buying}
       />,
       200,
       [hintCookie(env, false)],
@@ -332,6 +333,7 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
   }
 
   const licence = await licenceOf(env, user.id);
+  const canBuy = paymentsConfigured(env) && mayStartCheckout(env, user) && !hasAccess(licence);
   const maxTokens = intVar(env.MAX_TOKENS, 10);
   const shell: Shell = { site: env.SITE_ORIGIN, email: user.email };
   const view = async (extra: Pick<AccountView, "error" | "checkoutFailed" | "paying"> = {}) => (
@@ -342,7 +344,7 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
         pro: hasAccess(licence),
         status: licence?.status ?? null,
         periodEndsAt: licence?.period_ends_at ?? null,
-        canBuy: paymentsConfigured(env) && mayStartCheckout(env, user) && !hasAccess(licence),
+        canBuy,
         needsVerifiedEmail: !user.emailVerified,
         canEmail: emailSignIn(env),
         canManageBilling: paymentsConfigured(env) && !!licence?.customer_id,
@@ -354,7 +356,22 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
     />
   );
 
+  const startCheckout = async (cookies: string[] = []) => {
+    try {
+      return redirect(await createCheckout(env, user, licence?.customer_id ?? null), cookies);
+    } catch (error) {
+      console.error("checkout", error);
+      return html(await view({ checkoutFailed: true }), 502, cookies);
+    }
+  };
+
   if (pathname === "/" && method === "GET") {
+    if (buying && canBuy)
+      return startCheckout([
+        buyingCookie(false, secure(env)),
+        hintCookie(env, true),
+        sentLinkCookie(null, secure(env)),
+      ]);
     const paying = url.searchParams.get("checkout") === "done" && !hasAccess(licence);
     return html(await view({ paying }), 200, [
       hintCookie(env, true),
@@ -369,15 +386,10 @@ async function routeAccount(request: Request, env: Env): Promise<Response> {
   }
 
   if (pathname === "/checkout" && method === "POST") {
-    if (!paymentsConfigured(env) || !mayStartCheckout(env, user) || hasAccess(licence)) {
-      return redirect("/");
-    }
-    try {
-      return redirect(await createCheckout(env, user, licence?.customer_id ?? null));
-    } catch (error) {
-      console.error("checkout", error);
-      return html(await view({ checkoutFailed: true }), 502);
-    }
+    if (canBuy) return startCheckout();
+    // Someone who still has to confirm their email gets the checkout right after.
+    const later = paymentsConfigured(env) && !user.emailVerified && !hasAccess(licence);
+    return redirect("/", later ? [buyingCookie(true, secure(env))] : []);
   }
 
   if (pathname === "/billing" && method === "POST") {
@@ -488,30 +500,40 @@ async function sourceForSite(
   });
 }
 
-function routePay(request: Request, env: Env): Response {
-  const { pathname, searchParams } = new URL(request.url);
-  const file = staticFile(pathname, { "/pay.js": PAY_JS, "/slats.js": SLATS_JS });
-  if (file) return file;
-  if (pathname !== "/" || request.method !== "GET" || !env.PADDLE_CLIENT_TOKEN)
-    return new Response("Not found", { status: 404 });
-  return html(
-    <PayPage
-      shell={{ site: env.SITE_ORIGIN, account: env.ACCOUNT_ORIGIN }}
-      clientToken={env.PADDLE_CLIENT_TOKEN}
-      environment={env.PADDLE_ENV === "production" ? "production" : "sandbox"}
-      accountOrigin={env.ACCOUNT_ORIGIN}
-      // The payment provider adds the transaction to the link it sends buyers to.
-      paying={searchParams.has("_ptxn")}
-    />,
+/**
+ * What animata.design/pro needs to open a checkout: the payment provider's client token, which is
+ * public by design, and whether it is a test one. Asked for only when there is a checkout to open.
+ */
+function checkoutSettings(env: Env): Response {
+  return Response.json(
+    {
+      token: env.PADDLE_CLIENT_TOKEN ?? "",
+      environment: env.PADDLE_ENV === "production" ? "production" : "sandbox",
+    },
+    {
+      headers: {
+        "access-control-allow-origin": env.SITE_ORIGIN,
+        "cache-control": "no-store",
+        vary: "Origin",
+      },
+    },
   );
+}
+
+/** The old checkout host. A link to a checkout that was already started still opens it. */
+function checkoutMoved(request: Request, env: Env): Response {
+  const target = new URL("/pro", env.SITE_ORIGIN);
+  const transaction = new URL(request.url).searchParams.get("_ptxn");
+  if (transaction) target.searchParams.set("_ptxn", transaction);
+  return Response.redirect(target.toString(), 301);
 }
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const pay = new URL(request.url).host === new URL(env.PAY_ORIGIN).host;
+    const moved = new URL(request.url).host === new URL(env.PAY_ORIGIN).host;
     try {
-      const response = pay ? routePay(request, env) : await routeAccount(request, env);
-      return withHeaders(response, securityHeaders(env, pay));
+      const response = moved ? checkoutMoved(request, env) : await routeAccount(request, env);
+      return withHeaders(response, securityHeaders(env));
     } catch (error) {
       console.error("account", error);
       return withHeaders(
@@ -523,7 +545,7 @@ export default {
           />,
           500,
         ),
-        securityHeaders(env, pay),
+        securityHeaders(env),
       );
     }
   },

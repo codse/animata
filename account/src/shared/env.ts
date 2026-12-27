@@ -3,7 +3,7 @@ export type Env = {
   PRO: R2Bucket;
   /** https://account.animata.design */
   ACCOUNT_ORIGIN: string;
-  /** https://pay.animata.design: the checkout page, the only page that loads the payment script. */
+  /** https://pay.animata.design, the old checkout page. It redirects to /pro on SITE_ORIGIN. */
   PAY_ORIGIN: string;
   /** https://animata.design */
   SITE_ORIGIN: string;
@@ -20,7 +20,7 @@ export type Env = {
   PADDLE_API_KEY?: string;
   PADDLE_WEBHOOK_SECRET?: string;
   PADDLE_PRICE_ID?: string;
-  /** Client-side token for the checkout page; public by design. */
+  /** Client-side token that /pro opens the checkout with; public by design. */
   PADDLE_CLIENT_TOKEN?: string;
   /**
    * Emails, comma-separated, that may buy while PADDLE_ENV is sandbox. Sandbox payments use test

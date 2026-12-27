@@ -64,6 +64,7 @@
   color: hsl(var(--foreground));
 }
 .pro-page-buy a,
+.pro-page-buy button,
 .pro-screens-all {
   flex: none;
   font-family: inherit;
@@ -455,10 +456,21 @@
 }
 .pro-page-pricing dl {
   display: grid;
-  gap: 16px 32px;
+  gap: 20px 32px;
   margin-top: 12px;
   font-size: 16px;
   line-height: 24px;
+}
+/* The drawing stands beside both lines. */
+.pro-page-pricing dl > div {
+  position: relative;
+  min-height: 50px;
+  padding-left: 96px;
+}
+.pro-page-pricing dl svg {
+  position: absolute;
+  top: 3px;
+  left: 0;
 }
 .pro-page-pricing dt {
   font-weight: 500;
@@ -520,11 +532,6 @@
   }
   .pro-page .pro-price {
     font-size: min(32cqw, 380px);
-  }
-}
-@container page (min-width: 1000px) {
-  .pro-page-pricing dl {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 @media (prefers-reduced-motion: reduce) {

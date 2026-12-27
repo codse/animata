@@ -1,4 +1,4 @@
-/** Buttons, links and fields shared by the account pages and the checkout page, so both hosts use
+/** Buttons, links and fields shared by the account pages, so they all use
  * the same sizes. They are plain controls in place of the site's Button, whose rolling label needs
  * inline styles: the account host's policy blocks those, because it shows tokens. */
 import type { ComponentProps } from "react";

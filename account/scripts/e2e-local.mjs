@@ -471,13 +471,28 @@ check(
 r = await req(`${A}/`);
 t = await r.text();
 check("signed out after sign out", t.includes("Sign in to Animata"));
-r = await fetch("http://127.0.0.1:8787/?_ptxn=txn_1");
-t = await r.text();
+r = await fetch("http://127.0.0.1:8787/?_ptxn=txn_1", { redirect: "manual" });
 check(
-  "pay page loads only the payment script, strict CSP",
-  t.includes("cdn.paddle.com/paddle/v2/paddle.js") &&
-    r.headers.get("content-security-policy").includes("form-action 'none'"),
+  "old checkout host sends a started checkout to /pro",
+  r.status === 301 && r.headers.get("location") === `${SITE}/pro?_ptxn=txn_1`,
 );
-r = await fetch("http://127.0.0.1:8787/api/source/background-aurora");
-check("pay host has no account routes", r.status === 404);
+r = await fetch("http://127.0.0.1:8787/api/source/background-aurora", { redirect: "manual" });
+check("old checkout host has no account routes", r.headers.get("location") === `${SITE}/pro`);
+r = await fetch(`${A}/api/checkout`);
+check(
+  "only the site can read the checkout settings",
+  r.headers.get("access-control-allow-origin") === SITE && !!(await r.json()).token,
+);
+r = await post("/checkout", {}, SITE);
+check(
+  "Get Pro, signed out, asks to sign in",
+  r.status === 302 || r.status === 303 ? jar.get("animata_buying") === "1" : false,
+  `status ${r.status}`,
+);
+r = await req(`${A}/`);
+check("the sign-in page says checkout follows", (await r.text()).includes("Checkout opens right"));
+r = await post("/checkout", {}, "https://evil.example");
+check("another site can't start a checkout", r.status === 403, `status ${r.status}`);
+r = await post("/tokens", {}, SITE);
+check("the site can't post anything else", r.status === 403, `status ${r.status}`);
 console.log(`${ok} checks passed`);

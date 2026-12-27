@@ -16,7 +16,7 @@ export const legalConfig = {
   /** Where buyers and readers write to. */
   email: "hello@animata.design",
   /** Date shown at the top of each policy. Bump it on every change. */
-  updated: "2026-12-25",
+  updated: "2026-12-27",
   /** Days after purchase in which any order can be refunded, no reason needed. */
   refundDays: 14,
 };
@@ -39,7 +39,7 @@ export const proOffer = {
   billing: "one-time",
   /** One line under the price. */
   priceNote: "Prices in US dollars. Sales tax or VAT is added at checkout where it applies.",
-  /** What a purchase includes, on /pro and the checkout page, which has a drawing for each `id`. */
+  /** What a purchase includes, on /pro, which has a drawing for each `id`. */
   terms: [
     {
       id: "source",

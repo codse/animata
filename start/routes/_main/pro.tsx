@@ -1,15 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { LegalLinks } from "@/components/legal-page";
+import { ProBuy, useProCheckout } from "@/components/pro/pro-checkout";
 import { ProLaunchPrice } from "@/components/pro/pro-launch-price";
 import { ProPrice } from "@/components/pro/pro-price";
 import { ProProgress } from "@/components/pro/pro-progress";
 import { ProScreens } from "@/components/pro/pro-screens";
+import { ProTerms } from "@/components/pro/pro-terms";
 import { ProBadge } from "@/components/pro-badge";
-import { Button } from "@/components/ui/button";
-import { legalConfig, proOffer } from "@/config/legal";
+import { proOffer } from "@/config/legal";
 import { proInProgress } from "@/config/pro";
-import { siteConfig } from "@/config/site";
 import { createPageMetadata } from "@/lib/metadata";
 import { launchToday, proLaunch } from "@/lib/pro-launch";
 import { metadataToHead } from "../../lib/metadata-to-head";
@@ -63,6 +63,7 @@ function ProPage() {
   const { regularPrice, saving, billing } = proOffer;
   const price = launch.phase === "after" ? regularPrice : proOffer.price;
   const open = launch.phase !== "soon";
+  const checkout = useProCheckout();
   // The install line shows a real item: /docs/<category>/<name> becomes <category>-<name>.
   const example = items[0]?.href.split("/").slice(-2).join("-") ?? "<category>-<name>";
   const kind = items.every((item) => item.href.startsWith("/docs/background/"))
@@ -85,7 +86,7 @@ function ProPage() {
           {today}, with the full source code. Add them with the shadcn CLI, or let your coding agent
           do it.
         </p>
-        <Buy open={open}>
+        <ProBuy open={open} checkout={checkout}>
           <strong>
             {price}, {billing}
           </strong>
@@ -95,7 +96,7 @@ function ProPage() {
               Until {launch.lastDay}, then {regularPrice}.
             </span>
           )}
-        </Buy>
+        </ProBuy>
       </header>
 
       {items.length > 0 && (
@@ -129,7 +130,7 @@ function ProPage() {
         )}
         <div>
           <p className="pro-page-once">One-time payment for every Pro component</p>
-          <Buy open={open}>
+          <ProBuy open={open} checkout={checkout}>
             {launch.phase === "soon" && (
               <>
                 <strong>Buying opens soon</strong>
@@ -149,21 +150,11 @@ function ProPage() {
               </>
             )}
             {launch.phase === "after" && "Lifetime access, with every update."}
-          </Buy>
+          </ProBuy>
         </div>
-        <dl>
-          {proOffer.terms.map(({ title, detail }) => (
-            <div key={title}>
-              <dt>{title}</dt>
-              <dd>{detail}</dd>
-            </div>
-          ))}
-        </dl>
+        <ProTerms />
         <div className="pro-page-terms">
-          <p>
-            {proOffer.priceNote} Full refund within {legalConfig.refundDays} days, no reason needed.
-            Orders are processed by Paddle, our Merchant of Record.
-          </p>
+          <p>{proOffer.priceNote} Orders are processed by Paddle, our Merchant of Record.</p>
           <LegalLinks />
         </div>
       </section>
@@ -190,17 +181,5 @@ function ProPage() {
         </ol>
       </section>
     </main>
-  );
-}
-
-/** The way to an account, where Pro is bought, with a note beside it. */
-function Buy({ open, children }: { open: boolean; children: ReactNode }) {
-  return (
-    <div className="pro-page-buy">
-      <Button asChild size="lg">
-        <a href={`${siteConfig.accountUrl}/`}>{open ? "Get Pro" : "Create your account"}</a>
-      </Button>
-      <p>{children}</p>
-    </div>
   );
 }

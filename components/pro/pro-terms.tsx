@@ -1,5 +1,5 @@
-/** The terms of a purchase, each with a small drawing made of slats, like the row above it. Green
- * slats are what the buyer has. */
+/** The terms of a purchase, each with a small drawing made of slats, like the bar under the price.
+ * Green slats are what the buyer has. */
 import { legalConfig, proOffer } from "@/config/legal";
 import { cn } from "@/lib/utils";
 
@@ -88,18 +88,18 @@ const terms = [
   },
 ] as const;
 
-export function Terms() {
+export function ProTerms() {
   return (
-    <ul className="space-y-4">
+    <dl>
       {terms.map(({ id, title, detail }) => (
-        <li key={id} className="flex items-center gap-5">
-          <Drawing slats={drawings[id]} />
-          <div>
-            <p className="leading-6 font-semibold">{title}</p>
-            <p className="text-[15px] leading-[21px] text-pretty text-muted-foreground">{detail}</p>
-          </div>
-        </li>
+        <div key={id}>
+          <dt>
+            <Drawing slats={drawings[id]} />
+            {title}
+          </dt>
+          <dd>{detail}</dd>
+        </div>
       ))}
-    </ul>
+    </dl>
   );
 }
