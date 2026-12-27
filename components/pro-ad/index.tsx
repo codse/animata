@@ -36,11 +36,14 @@ function useProPrice() {
   return price;
 }
 
-/** Reports views and clicks beside the other sponsor slots. The slot is the marker's parent. */
-function ProAdMetrics({ placement }: { placement: string }) {
+/**
+ * Reports views and clicks beside the other sponsor slots. The slot is the marker's parent. An ad
+ * that is not `ready` is still hidden, so it can't count as seen.
+ */
+function ProAdMetrics({ placement, ready }: { placement: string; ready: boolean }) {
   const marker = useRef<HTMLSpanElement>(null);
   const path = usePathname();
-  useSponsorMetrics(marker, { placement, format: "pro", path }, "pro");
+  useSponsorMetrics(marker, { placement, format: "pro", path }, ready ? "pro" : "pending");
   return <span ref={marker} hidden />;
 }
 
@@ -99,6 +102,7 @@ export function ProPlateAd({ placement, className }: { placement: string; classN
         href="/pro"
         className="pro-ad pro-plate"
         data-state={state}
+        inert={state === "loading"}
         aria-label={`Animata Pro: every Pro component, bought once, ${price}`}
       >
         <canvas ref={canvas} />
@@ -112,7 +116,7 @@ export function ProPlateAd({ placement, className }: { placement: string; classN
           <strong>{price}</strong>
         </span>
       </LibraryLink>
-      <ProAdMetrics placement={placement} />
+      <ProAdMetrics placement={placement} ready={state !== "loading"} />
     </div>
   );
 }
@@ -203,7 +207,7 @@ export function ProCoinTile() {
           </span>
         </span>
       </LibraryLink>
-      <ProAdMetrics placement="gallery_pro" />
+      <ProAdMetrics placement="gallery_pro" ready={state !== "loading"} />
     </li>
   );
 }

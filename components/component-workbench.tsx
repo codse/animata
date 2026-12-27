@@ -131,9 +131,6 @@ function WorkbenchPage({
           </h1>
           <p>{description}</p>
         </div>
-        {/* Shown on phone-width pages, where the sponsor sits under the preview. In the page from the
-            start, so nothing below it moves. */}
-        {!sponsorInRail && <ProPlateAd placement="component_pro" className="workbench-pro" />}
         <div className="workbench-sponsor">
           {sponsorInRail === false && (
             <CarbonAds
@@ -266,6 +263,9 @@ export function ComponentWorkbench(props: WorkbenchProps) {
   return (
     <main ref={mainRef} id="main-content" className="component-workbench">
       <div className="workbench-panels">
+        {/* Shown on phone-width pages, above the sponsor under the preview: both have the same `order`,
+            so this comes first. It is in the page from the start, so nothing below it moves. */}
+        {!sponsorInRail && <ProPlateAd placement="component_pro" className="workbench-pro" />}
         <WorkbenchPage key={props.sourceId} {...props} sponsorInRail={sponsorInRail} />
         {/* The sponsor is in view on load, as the ad network requires: in the rail beside the
             preview on a wide page, beside or under the title otherwise. Each box keeps its size
