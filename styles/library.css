@@ -757,11 +757,16 @@ html[data-browse-query] .collection {
   color: hsl(var(--foreground));
 }
 /* The category sits in the body's bottom-left corner, only while the grid mixes categories,
-   and only shows while the tile is hovered or focused. */
+   and only shows while the tile is hovered or focused. It carries the folder's shade, so it stays
+   readable over a picture that fills the tile. */
 .collection-category {
   position: absolute;
-  bottom: 12px;
-  left: 14px;
+  z-index: 1;
+  bottom: 10px;
+  left: 8px;
+  padding: 2px 6px;
+  background: var(--folder);
+  border-radius: 4px;
   pointer-events: none;
   opacity: 0;
   transform: translateY(2px);
