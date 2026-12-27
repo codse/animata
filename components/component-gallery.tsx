@@ -223,16 +223,23 @@ export function ComponentGallery({
   // The active filter and the search field update at once; the grid follows at lower priority.
   const results = useDeferredValue(filters);
   const isPending = results !== filters;
+  // The Pro grid always shows everything, so a filter left in its URL does nothing.
   const singleCollection = collections.length === 1 ? collections[0] : undefined;
   const collection =
     singleCollection ??
-    collections.find((item) => item.slug === (collectionPage?.collection ?? filters.collection));
+    collections.find(
+      (item) =>
+        item.slug === (collectionPage?.collection ?? (pro ? undefined : filters.collection)),
+    );
   const section = collection?.sections.find(
     (item) => item.slug === (collectionPage?.section ?? filters.section),
   );
   const resultsCollection =
     singleCollection ??
-    collections.find((item) => item.slug === (collectionPage?.collection ?? results.collection));
+    collections.find(
+      (item) =>
+        item.slug === (collectionPage?.collection ?? (pro ? undefined : results.collection)),
+    );
   const resultsSection = resultsCollection?.sections.find(
     (item) => item.slug === (collectionPage?.section ?? results.section),
   );
