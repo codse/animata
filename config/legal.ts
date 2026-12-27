@@ -30,7 +30,7 @@ export const proOffer = {
   /** `regularPrice` minus `price`. */
   saving: "$80",
   /**
-   * The day checkout starts taking orders, as YYYY-MM-DD. While empty, /pro says buying opens soon.
+   * The day checkout starts taking orders, as YYYY-MM-DD. While empty, /pro offers an account instead.
    * From that day /pro counts 30 days down and then shows `regularPrice` by itself, at 12:00 UTC on
    * the day after the last one. The price charged at checkout and `price` have to change then too.
    */
@@ -39,26 +39,6 @@ export const proOffer = {
   billing: "one-time",
   /** One line under the price. */
   priceNote: "Prices in US dollars. Sales tax or VAT is added at checkout where it applies.",
-  /** What a purchase includes, on /pro, which has a drawing for each `id`. */
-  terms: [
-    {
-      id: "source",
-      title: "The full source",
-      detail: "Every Pro component, for React and Tailwind CSS",
-    },
-    {
-      id: "later",
-      title: "Everything added later",
-      detail: "Lifetime access to new components and updates",
-    },
-    { id: "projects", title: "Unlimited projects", detail: "Personal, commercial and client work" },
-    {
-      id: "install",
-      title: "Two ways to install",
-      detail: "The shadcn CLI, or your coding agent with your token",
-    },
-    { id: "person", title: "One person", detail: "Each license covers one person" },
-  ],
 };
 
 export const legalPages = [

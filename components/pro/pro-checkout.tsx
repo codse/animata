@@ -3,6 +3,8 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
+import { cn } from "@/lib/utils";
+import { ProBlinds } from "./pro-blinds";
 
 const PADDLE_JS = "https://cdn.paddle.com/paddle/v2/paddle.js";
 
@@ -88,19 +90,25 @@ export function useProCheckout(): ProCheckoutState {
 }
 
 /**
- * The button that buys Pro, with a note beside it. It asks the account app to start a checkout,
+ * The button that buys Pro, with a note beside it, or under it when the button is `wide`. It asks the account app to start a checkout,
  * which first signs the buyer in if it has to. Before checkout opens, it leads to an account.
  */
 export function ProBuy({
   open,
   checkout,
   onBuy,
+  label = "Get Pro",
+  wide = false,
   children,
 }: {
   open: boolean;
   checkout: ProCheckoutState;
   /** Runs on a press, before the browser leaves the page. */
   onBuy: () => void;
+  /** What the button says once checkout is open. */
+  label?: string;
+  /** Fills the page's width. For the one place where the page asks for the purchase. */
+  wide?: boolean;
   children: ReactNode;
 }) {
   const [sent, setSent] = useState(false);
@@ -112,7 +120,7 @@ export function ProBuy({
   }, []);
   const busy = sent || checkout === "opening";
   return (
-    <div className="pro-page-buy">
+    <div className={cn("pro-page-buy", wide && "pro-page-buy-wide")}>
       {open || checkout !== "idle" ? (
         <form
           method="post"
@@ -124,14 +132,16 @@ export function ProBuy({
         >
           <Button asChild size="lg">
             <button type="submit" disabled={busy}>
-              {busy ? "Opening checkout…" : "Get Pro"}
+              <ProBlinds open={busy} />
+              <span>{busy ? "Opening checkout…" : label}</span>
             </button>
           </Button>
         </form>
       ) : (
         <Button asChild size="lg">
           <a href={`${siteConfig.accountUrl}/`} onClick={onBuy}>
-            Create your account
+            <ProBlinds open={false} />
+            <span>Create your account</span>
           </a>
         </Button>
       )}
