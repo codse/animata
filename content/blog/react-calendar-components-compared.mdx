@@ -1,0 +1,255 @@
+---
+title: "React calendar components compared: 8 libraries, tested"
+date: 2026-12-27
+description: "Two date pickers and six event calendars, built with the same five appointments. What is free, what each one weighs, and what happens on a touch screen."
+seoTitle: "React Calendar Components Compared: 8 Libraries Tested"
+seoDescription: "react-big-calendar, FullCalendar, Schedule-X, MUI X Scheduler, DayPilot Lite, ilamy, react-day-picker and react-calendar: size, price, drag, touch and keyboard."
+author: AnimataDesign
+labels:
+  - Comparison
+  - React
+  - Calendar
+published: true
+---
+
+"React calendar" can mean a small month grid for picking a date, or a full week with events you can drag. They are different components, and most of the wrong choices start there.
+
+**The short answer:**
+
+- **To pick a date:** [react-day-picker](#react-day-picker).
+- **To show events in a week or month:** [FullCalendar](#fullcalendar). It did everything we tried except staff columns, which are paid.
+- **To show a column for each person or room, for free:** [ilamy Calendar](#ilamy-calendar) if you use Tailwind and shadcn/ui, or [DayPilot Lite](#daypilot-lite) if you don't. [react-big-calendar](#react-big-calendar) has them too, if touch matters less.
+- **To take bookings:** a calendar is only part of it. See [what a calendar doesn't do](#what-a-calendar-doesnt-do).
+
+We make Animata, and our paid scheduling pack has [a calendar](#animata-calendar) too. We ran it through the same tests and put it last, with what it can't do yet, so you can judge it like the others.
+
+## The results
+
+We put the same five appointments for three people into each event calendar, then dragged one with a mouse and with a finger, and tried to reach it with the keyboard.
+
+| Library | Staff columns | Drag | Keyboard | Size |
+| --- | --- | --- | --- | --- |
+| [react-big-calendar](#react-big-calendar) | Yes | Mouse | Yes | 74 KB |
+| [FullCalendar](#fullcalendar) | Paid | Mouse, touch | Yes | 80 KB |
+| [Schedule-X](#schedule-x) | Paid | Paid | Yes | 67 KB |
+| [MUI X Scheduler](#mui-x-scheduler) | Filter only | Mouse | Yes | 200 KB |
+| [DayPilot Lite](#daypilot-lite) | Yes | Mouse, touch | No | 110 KB |
+| [ilamy Calendar](#ilamy-calendar) | Yes | Mouse, touch | Yes | 124 KB |
+| [Animata](#animata-calendar) (ours, paid) | Yes | Mouse, touch | Yes | 101 KB |
+
+**How to read it**
+
+- **Keyboard** means you can reach an appointment and open it without a mouse. It doesn't mean you can move it.
+- **Drag** lists what worked. We tested touch in Chromium with an emulated touch screen, by holding an appointment and then moving it. Try it on a real phone before you rely on it.
+- **Size** is gzipped JavaScript on top of React, in a production build of our test page. It includes what the library needs, such as a date library or Material UI. If your app already has those, you add less.
+
+## Date pickers
+
+### react-day-picker
+
+**Pick it for** a date field, a date range or a booking form.
+
+It shows a month and lets people choose one day, several days or a range. The calendar in shadcn/ui is built on it, so you may have it already. It added 20 KB in our test.
+
+```tsx
+import { DayPicker } from "react-day-picker";
+import "react-day-picker/style.css";
+
+<DayPicker mode="single" selected={date} onSelect={setDate} />;
+```
+
+Version 10.0.3, MIT. [Website](https://daypicker.dev)
+
+### react-calendar
+
+**Pick it for** the smallest month grid that works.
+
+It added 8 KB, the least of all eight. It shows months, years and decades, and it handles ranges. It comes with its own stylesheet, which you override to match your design.
+
+Version 6.0.1, MIT. [Source](https://github.com/wojtekmaj/react-calendar)
+
+## Event calendars
+
+### react-big-calendar
+
+**Pick it for** a free, well-known calendar on a desktop screen.
+
+<img className="mt-6 rounded-md border border-border" src="/blog/react-calendar-components-compared/react-big-calendar.webp" width="1600" height="1011" loading="lazy" alt="react-big-calendar showing one day with a column each for Maya, Leo and Ana." />
+
+It has month, week, day and agenda views, and a column for each person when you pass `resources`. You keep the events in your own state, so refusing a clash is a normal `if`:
+
+```tsx
+<DragAndDropCalendar
+  localizer={localizer}
+  events={events}
+  resources={staff}
+  onEventDrop={({ event, start, end, resourceId }) => {
+    const clash = events.some(
+      (other) =>
+        other.id !== event.id &&
+        other.resourceId === resourceId &&
+        start < other.end &&
+        end > other.start,
+    );
+    if (!clash) move(event.id, { start, end, resourceId });
+  }}
+/>
+```
+
+**Watch out for**
+
+- Holding and dragging an appointment did nothing on our emulated touch screen, with a hold of 300, 500 or 900 milliseconds. The code does listen for touch, so test it on the phones you support.
+- Dragging is a separate add-on with its own stylesheet.
+- You choose a date library and connect it yourself.
+
+Version 1.20.0, MIT. [Source](https://github.com/bigcalendar/react-big-calendar)
+
+### FullCalendar
+
+**Pick it for** the safest all-round choice, as long as you don't need staff columns for free.
+
+<img className="mt-6 rounded-md border border-border" src="/blog/react-calendar-components-compared/fullcalendar.webp" width="1600" height="1011" loading="lazy" alt="FullCalendar showing a week with five appointments." />
+
+Mouse, touch and keyboard all worked. Version 7 comes with five themes. It can also refuse a clash while you drag, and you decide what counts as one. Here two appointments may overlap unless they are for the same person:
+
+```tsx
+<FullCalendar
+  plugins={[themePlugin, timeGridPlugin, interactionPlugin]}
+  initialView="timeGridWeek"
+  editable
+  events={events}
+  eventOverlap={(other, moving) =>
+    other.extendedProps.staff !== moving.extendedProps.staff
+  }
+/>
+```
+
+**Watch out for**
+
+- A column for each person and the timeline are part of [Premium](https://fullcalendar.io/premium), which starts at $480 for up to 10 developers.
+- Appointments can be reached with the keyboard only if you handle clicks on them with `eventClick`.
+- Many guides online are for version 6. In version 7 the plugins are inside `@fullcalendar/react`, so don't install the old `@fullcalendar/daygrid` packages beside it.
+
+Version 7.2.0, MIT for the standard version. [Website](https://fullcalendar.io)
+
+### Schedule-X
+
+**Pick it for** a good-looking calendar that people only read, or if you plan to pay.
+
+<img className="mt-6 rounded-md border border-border" src="/blog/react-calendar-components-compared/schedule-x.webp" width="1600" height="1011" loading="lazy" alt="Schedule-X showing a week with three appointments in view." />
+
+It looks the most finished before you change anything, and it switches to a day view on a phone by itself. It was also the smallest event calendar we tried.
+
+**Watch out for**
+
+- Drag and drop, resizing and staff columns need a [Premium license](https://schedule-x.dev/premium), at €479 a year or €999 once, for each project.
+- It uses `Temporal` for dates, so you also install a polyfill for browsers that don't have it yet.
+
+Calendar version 4.9.2, MIT for the free part. [Website](https://schedule-x.dev)
+
+### MUI X Scheduler
+
+**Pick it for** an app that already uses Material UI, once it is stable.
+
+<img className="mt-6 rounded-md border border-border" src="/blog/react-calendar-components-compared/mui-x-scheduler.webp" width="1600" height="1011" loading="lazy" alt="MUI X Scheduler showing a week, with a small month calendar and a list of people to filter by." />
+
+You get the most without writing code: a form for editing, a small month calendar and a list of people to show or hide. It is also the only one here with a full keyboard grid, where the arrow keys move between days and Enter goes into one.
+
+**Watch out for**
+
+- It is still a beta, so expect changes.
+- People are colors and filters in the free version, not columns. The timeline and repeating events are in Premium, which is [$599 a year for each developer](https://mui.com/pricing/).
+- On touch, tapping an appointment opens edit and delete buttons and handles for resizing. Holding and dragging didn't move it in our test.
+- It added 200 KB, and most apps without Material UI won't want that.
+
+Version 9.0.0-beta.18, MIT for the free package. [Docs](https://mui.com/x/react-scheduler/)
+
+### DayPilot Lite
+
+**Pick it for** free staff columns and a free horizontal timeline.
+
+<img className="mt-6 rounded-md border border-border" src="/blog/react-calendar-components-compared/daypilot-lite.webp" width="1600" height="1011" loading="lazy" alt="DayPilot Lite showing one day with a column each for Maya, Leo and Ana." />
+
+It gives away what others charge for: a column for each person, a timeline and dragging on both mouse and touch. To refuse a move, call `args.preventDefault()` in `onEventMove`.
+
+**Watch out for**
+
+- We couldn't reach appointments with the keyboard, even with a click handler on them.
+- The default look is dated. Plan time for a theme.
+- You bring your own title and buttons for changing the date.
+
+Version 6.4.0, Apache 2.0. [Pro](https://www.daypilot.org/react/) starts at $649. [Website](https://javascript.daypilot.org/open-source/)
+
+### ilamy Calendar
+
+**Pick it for** a Tailwind and shadcn/ui app that needs staff columns.
+
+<img className="mt-6 rounded-md border border-border" src="/blog/react-calendar-components-compared/ilamy-calendar.webp" width="1600" height="1011" loading="lazy" alt="ilamy Calendar showing one day with a column each for Maya, Leo and Ana." />
+
+It has no stylesheet of its own. It uses the same color names as shadcn/ui, so it takes on your theme. Staff columns, repeating events and dragging on mouse and touch are all free.
+
+**Watch out for**
+
+- It needs React 19 and Tailwind CSS 4.
+- It is newer and less known than react-big-calendar or FullCalendar, so expect fewer answers when you get stuck.
+- Its own notes say times can be an hour off when you show another time zone on a computer whose clocks change. Check this if your customers are in other countries.
+
+Version 3.3.1, MIT. [Website](https://ilamy.dev)
+
+### Animata Calendar
+
+**Pick it for** a booking app, where the calendar has to know your opening hours and your services. This one is ours, and it is paid.
+
+<img className="mt-6 rounded-md border border-border dark:hidden" src="/blog/react-calendar-components-compared/animata-calendar-light.webp" width="1600" height="1011" loading="lazy" alt="Animata Calendar showing one day with a column each for Maya, Leo and Ana." />
+<img className="mt-6 hidden rounded-md border border-border dark:block" src="/blog/react-calendar-components-compared/animata-calendar-dark.webp" width="1600" height="1011" loading="lazy" alt="Animata Calendar showing one day with a column each for Maya, Leo and Ana." />
+
+[Try it live](/docs/scheduling/calendar). You can move an appointment with a mouse, a finger or the keyboard: Alt with an arrow key moves it, and adding Shift changes its length. When a new time doesn't work, it says why and asks first. The code goes into your project, so you can change all of it.
+
+**Watch out for**
+
+- It has no sideways timeline, no all-day events, and no bookings that last several days. For hotels or equipment rental, use DayPilot Lite or FullCalendar Premium.
+- It can't print or export a calendar file.
+- It loads all your bookings at once.
+- Repeats are simple: the same time every few weeks, until a date.
+- It needs Tailwind CSS, and it reads from the pack's own data store.
+
+Part of [Animata Pro](/pro), with the booking page, checkout, waiting list and staff hours. [Docs](/docs/scheduling/calendar)
+
+## What a calendar doesn't do
+
+The six libraries show appointments. None of them knows which times are free, and that is what a booking app is about.
+
+With any of them, you still have to write:
+
+- **Free times.** Opening hours, breaks, how long each service takes, and who can do it.
+- **The page customers book on.** It needs a service, a person and a time, not a week full of other people's appointments.
+- **Rules.** How late someone can cancel, how early they can book, and what a no-show costs.
+- **A check in the database.** You need this with ours too. Two people can press Book at the same moment, and a check in the browser won't stop that. This [Postgres table refuses the second one](/blog/build-a-booking-app-in-react#stop-double-bookings-in-the-database), with any calendar.
+
+Our [guide to building a booking app](/blog/build-a-booking-app-in-react) goes through this for a salon, a clinic, a dog groomer, a yoga studio, a tennis club and a tutor. It uses the [scheduling pack](/docs/scheduling/booking-app), part of [Animata Pro](/pro), which is paid.
+
+## Questions
+
+### Is react-big-calendar still maintained?
+
+Yes, but slowly. Version 1.20.0 came out in June 2026, and that release mostly updated what it depends on.
+
+### Is FullCalendar free for commercial use?
+
+The standard version is, under the MIT license. The timeline and the columns for people or rooms need a paid license in a commercial product.
+
+### What is the difference between a calendar and a scheduler?
+
+A calendar is arranged by date. A scheduler is arranged by person, room or machine, with time running along the other side. If your question is "who is free at three?", you want a scheduler.
+
+### Which one works with shadcn/ui?
+
+react-day-picker for dates, because shadcn/ui's own calendar uses it. ilamy Calendar for events, because it reads the same theme colors.
+
+### Which paid libraries did you leave out?
+
+Bryntum, Syncfusion, DevExtreme, Kendo UI, Mobiscroll and DHTMLX. They are large, and most are sold for each developer. Look at them when you need thousands of rows or a Gantt chart.
+
+## How we tested
+
+We used React 19.2 and the newest version of each library on December 27, 2026, with one small page for each. Animata Calendar was tested the same way. The prices are from each company's website on the same day, and they may have changed since.

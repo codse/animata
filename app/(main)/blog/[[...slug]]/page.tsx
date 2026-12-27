@@ -8,7 +8,6 @@ import { Mdx } from "@/components/mdx-components";
 import { DocsPager } from "@/components/pager";
 import { DashboardTableOfContents } from "@/components/toc";
 import { badgeVariants } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { blogSidebarNav } from "@/config/blog";
 import { siteConfig } from "@/config/site";
 import { buildBlogMetadata } from "@/lib/metadata";
@@ -62,27 +61,28 @@ export default async function BlogPage({ params }: BlogPageProps) {
   const toc = await getTableOfContents(blog.body);
 
   return (
-    <main className="relative pt-4 pb-6 lg:grid lg:grid-cols-[1fr_200px] lg:gap-10 lg:pb-8">
+    <main className="relative min-w-0 gap-10 @5xl/page:grid @5xl/page:grid-cols-[minmax(0,1fr)_180px]">
       <BlogJsonLd blog={blog} />
-      <div className="mx-auto w-full min-w-0">
+      <div className="w-full min-w-0">
         <div className="space-y-2">
           <h1 className={cn("scroll-m-20 text-4xl font-bold tracking-tight")}>{blog.title}</h1>
           {blog.description && (
             <p className="text-lg text-balance text-muted-foreground">{blog.description}</p>
           )}
-          <div
-            className={cn("flex items-center space-x-2 text-sm text-muted-foreground", {
-              invisible: !blog.labels?.length,
-            })}
-          >
-            {blog.labels?.map((label) => {
-              return (
-                <span key={label} className={cn(badgeVariants({ variant: "secondary" }), "gap-1")}>
-                  {label}
-                </span>
-              );
-            })}
-          </div>
+          {blog.labels?.length ? (
+            <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+              {blog.labels?.map((label) => {
+                return (
+                  <span
+                    key={label}
+                    className={cn(badgeVariants({ variant: "secondary" }), "gap-1")}
+                  >
+                    {label}
+                  </span>
+                );
+              })}
+            </div>
+          ) : null}
         </div>
         {blog.links ? (
           <div className="flex items-center space-x-2 pt-4">
@@ -129,13 +129,9 @@ export default async function BlogPage({ params }: BlogPageProps) {
         <DocsPager doc={blog} nav={blogSidebarNav} />
       </div>
       {blog.toc && (
-        <div className="hidden text-sm lg:block">
-          <div className="sticky top-[6.25rem] -mt-10 pt-4">
-            <ScrollArea className="pb-10">
-              <div className="sticky top-[6.25rem] -mt-10 h-[calc(100vh-6.25rem)] py-12">
-                <DashboardTableOfContents toc={toc} />
-              </div>
-            </ScrollArea>
+        <div className="hidden text-sm @5xl/page:block" data-blog-toc>
+          <div className="sticky top-16 max-h-[calc(100svh-5rem)] overflow-y-auto">
+            <DashboardTableOfContents toc={toc} />
           </div>
         </div>
       )}

@@ -1,0 +1,301 @@
+---
+title: "How to build a booking app in React: 6 examples"
+date: 2026-12-27
+description: "A salon, a clinic, a dog groomer, a yoga studio, a tennis club and an online tutor. What makes each one hard, and the React parts that handle it."
+seoTitle: "How to Build a Booking App in React: 6 Examples"
+seoDescription: "Build an appointment booking app in React: six working examples, the components for each, and the SQL that stops double bookings."
+author: AnimataDesign
+labels:
+  - Guide
+  - React
+  - Scheduling
+  - Booking
+published: true
+---
+
+A booking app looks like a calendar with a form next to it. Then a client asks for a haircut while another client's color develops, and the calendar says no, the stylist is busy. The stylist is standing right there.
+
+The calendar is the easy half. The hard half is knowing which times are really free, and every business answers that differently. This guide goes through six of them, with the data and the React components for each.
+
+The components are the [scheduling pack](/docs/scheduling/booking-app), part of [Animata Pro](/pro), which is paid. Every part has a live preview you can click through, set up as a barber shop. The way of thinking works with any calendar, and so does the [SQL that stops double bookings](#stop-double-bookings-in-the-database).
+
+## Every booking is three things
+
+A booking is **a stretch of time**, **the things it keeps busy**, and **who it is for**.
+
+The middle one decides everything. A haircut keeps a stylist and a chair busy. A tennis lesson keeps a court and a coach. A video call keeps one person. Write that down first, and most of the rules follow from it.
+
+| You are building | What gets booked | The hard part |
+| --- | --- | --- |
+| [Salon or barber shop](#1-hair-salon-or-barber-shop) | Stylist, chair | Two clients can overlap |
+| [Clinic](#2-clinic-or-physical-therapy) | Therapist, room | Rooms run out before people |
+| [Dog groomer](#3-dog-groomer) | Groomer, table | A rule only this shop has |
+| [Yoga studio](#4-yoga-or-fitness-studio) | A place in a class | Many people, one time |
+| [Tennis club](#5-tennis-club-or-any-rental) | Court, sometimes a coach | Nobody works there |
+| [Online tutor](#6-online-tutor-or-coach) | One person | Two time zones |
+
+## Start with one working screen
+
+Give the store your data and put the app inside it. There is no backend yet, so changes last until you reload.
+
+```tsx
+import { useState } from "react";
+
+import { BookingApp } from "@/components/animata/scheduling/booking-app";
+import { ScheduleProvider } from "@/components/animata/scheduling/schedule-provider";
+import { createScheduleStore } from "@/components/animata/scheduling/schedule-store";
+
+export function Bookings({ data }) {
+  const [store] = useState(() => createScheduleStore({ data }));
+  return (
+    <ScheduleProvider store={store}>
+      <BookingApp className="h-dvh" />
+    </ScheduleProvider>
+  );
+}
+```
+
+`BookingApp` is the team's side: calendar, customers, services and reports. `BookingPage` is the page customers book on. All six examples use these two, and what changes is mostly the data. The snippets show the part that matters, not the whole file.
+
+## 1. Hair salon or barber shop
+
+**The hard part:** hair color takes two and a half hours, but the stylist is only needed for the first part and the last. A calendar that blocks all of it loses a haircut each time.
+
+<img className="mt-6 dark:hidden" src="/blog/build-a-booking-app-in-react/salon-light.webp" width="1440" height="1152" loading="lazy" alt="A salon calendar with a haircut booked inside the waiting time of a full color, for the same stylist." />
+<img className="mt-6 hidden dark:block" src="/blog/build-a-booking-app-in-react/salon-dark.webp" width="1440" height="1152" loading="lazy" alt="A salon calendar with a haircut booked inside the waiting time of a full color, for the same stylist." />
+
+Give the service a `pause`. The stylist is free during it. The chair is not, because the first client is still sitting in it.
+
+```ts
+settings.kinds = [
+  { id: "stylist", one: "Stylist", many: "Stylists", people: true },
+  { id: "chair", one: "Chair", many: "Chairs" },
+];
+
+data.services = [
+  { id: "cut", name: "Haircut", length: 45, price: 65, online: true },
+  {
+    id: "color",
+    name: "Full color",
+    length: 150,
+    price: 160,
+    online: true,
+    pause: { after: 45, length: 45 },
+  },
+];
+```
+
+Ola's 45-minute haircut fits in the wait. Start it 15 minutes late and it is refused, because it would run into the rinse.
+
+**Parts to use:** [Calendar](/docs/scheduling/calendar) for the day, [Checkout](/docs/scheduling/checkout) for tips and products, and [Waiting List](/docs/scheduling/waiting-list) for the days that fill up.
+
+## 2. Clinic or physical therapy
+
+**The hard part:** four therapists share two treatment rooms and a gym. A therapist can be free at 2:35 with nowhere to treat anyone.
+
+<img className="mt-6 dark:hidden" src="/blog/build-a-booking-app-in-react/clinic-light.webp" width="1440" height="1152" loading="lazy" alt="A clinic's day with a column for each treatment room instead of each therapist." />
+<img className="mt-6 hidden dark:block" src="/blog/build-a-booking-app-in-react/clinic-dark.webp" width="1440" height="1152" loading="lazy" alt="A clinic's day with a column for each treatment room instead of each therapist." />
+
+Each service says what it `needs`. Manual therapy needs one of the two rooms. Exercise needs the gym, which takes three patients at once. A video check-in needs no room at all, so it stays bookable when the rooms are full.
+
+```ts
+data.resources = [
+  { id: "ana", kind: "therapist", name: "Ana Ruiz" },
+  { id: "room-1", kind: "room", name: "Room 1" },
+  { id: "room-2", kind: "room", name: "Room 2" },
+  { id: "gym", kind: "room", name: "Gym", atOnce: 3 },
+];
+
+data.services = [
+  {
+    id: "manual",
+    name: "Manual therapy",
+    length: 45,
+    price: 95,
+    cleanup: 10,
+    needs: [{ kind: "therapist" }, { kind: "room", resourceIds: ["room-1", "room-2"] }],
+  },
+  { id: "video", name: "Video check-in", length: 20, price: 45, needs: [{ kind: "therapist" }] },
+];
+```
+
+`cleanup` keeps ten minutes after each visit, and patients never see it in the length.
+
+To look at the same day by room, as in the picture, change one prop:
+
+```tsx
+<CalendarDay kind="room" />
+```
+
+**Parts to use:** [Calendar](/docs/scheduling/calendar) twice, by therapist and by room, and [Team Schedule](/docs/scheduling/team-schedule) for hours and time off. Health records come with their own laws, so keep them out of the booking data and check what applies where you are.
+
+## 3. Dog groomer
+
+**The hard part:** two large dogs in at once is a bad afternoon, even with two groomers free. No calendar has a setting for that.
+
+<img className="mt-6 dark:hidden" src="/blog/build-a-booking-app-in-react/groomer-light.webp" width="1440" height="1152" loading="lazy" alt="A groomer's booking form that asks for the dog's name and breed, and offers no large-dog times while another large dog is in." />
+<img className="mt-6 hidden dark:block" src="/blog/build-a-booking-app-in-react/groomer-dark.webp" width="1440" height="1152" loading="lazy" alt="A groomer's booking form that asks for the dog's name and breed, and offers no large-dog times while another large dog is in." />
+
+So write it. A rule is a function that looks at a time and returns what is wrong with it, or `null`. This one comes with the pack's setup skill:
+
+```ts
+const rules = [
+  ...defaultRules,
+  inWords("We already have a large dog in then", sameTimeLimit(["groom-large"], 1)),
+];
+
+createScheduleStore({ data, rules });
+```
+
+A large dog is booked from 11 to 1 that day. The form skips from 9 AM to 1 PM, and a small dog can still come at noon.
+
+Then ask about the dog. Any question goes in the form as a component:
+
+```tsx
+<BookingAnswer name="Dog's name" required />
+<BookingAnswer name="Breed" />
+```
+
+Set `settings.showAnswer = "Dog's name"` and the calendar says "Lars Holm, Pip", which is what the team calls out at the door.
+
+**Parts to use:** [Booking](/docs/scheduling/booking) to arrange the form yourself, and [Service List](/docs/scheduling/service-list) with a service for each size, since size changes the length and the price.
+
+## 4. Yoga or fitness studio
+
+**The hard part:** nobody books a time. They book a place in a class that is happening anyway, until it is full.
+
+<img className="mt-6 dark:hidden" src="/blog/build-a-booking-app-in-react/yoga-light.webp" width="1440" height="1152" loading="lazy" alt="A yoga booking page on a phone showing two classes with the number of places left in each." />
+<img className="mt-6 hidden dark:block" src="/blog/build-a-booking-app-in-react/yoga-dark.webp" width="1440" height="1152" loading="lazy" alt="A yoga booking page on a phone showing two classes with the number of places left in each." />
+
+Give the service `places` and it becomes a class. The booking page then offers only the classes you have planned, with the places left in each.
+
+```ts
+data.services = [
+  { id: "flow", name: "Vinyasa flow", length: 60, price: 18, places: 14, online: true },
+];
+
+data.visits = [
+  {
+    id: "wed-evening",
+    kind: "group",
+    title: "Evening flow",
+    date: "2027-01-13",
+    start: 17 * 60 + 30,
+    length: 60,
+    places: 14,
+    resourceIds: ["priya", "main-studio"],
+    serviceIds: ["flow"],
+    status: "confirmed",
+  },
+];
+```
+
+There is also a noon class that Wednesday. All 14 places are taken, so it isn't offered.
+
+**Parts to use:** [Booking Page](/docs/scheduling/booking-page) for students, [Calendar](/docs/scheduling/calendar) to plan the week, and [Schedule Report](/docs/scheduling/schedule-report) to see how the week went. Memberships and class packs are yours to add.
+
+## 5. Tennis club or any rental
+
+**The hard part:** the thing people book isn't a person. If your data model puts a staff member on every booking, you end up with an employee called "Court 2".
+
+<img className="mt-6 dark:hidden" src="/blog/build-a-booking-app-in-react/tennis-light.webp" width="1440" height="1152" loading="lazy" alt="A tennis club calendar with a column for each court, showing court rentals in blue and private lessons in pink." />
+<img className="mt-6 hidden dark:block" src="/blog/build-a-booking-app-in-react/tennis-dark.webp" width="1440" height="1152" loading="lazy" alt="A tennis club calendar with a column for each court, showing court rentals in blue and private lessons in pink." />
+
+The first kind in your list gets the columns. Put courts first. Renting a court needs only the court, and a lesson needs a coach as well.
+
+```ts
+settings.kinds = [
+  { id: "court", one: "Court", many: "Courts" },
+  { id: "coach", one: "Coach", many: "Coaches", people: true },
+];
+
+data.services = [
+  { id: "court", name: "Court for an hour", length: 60, price: 24, needs: [{ kind: "court" }] },
+  {
+    id: "lesson",
+    name: "Private lesson",
+    length: 60,
+    price: 70,
+    needs: [{ kind: "court" }, { kind: "coach" }],
+  },
+];
+```
+
+At 1 PM both coaches are teaching. Court 1 is free, so it can be rented, but not for a lesson.
+
+Meeting rooms, music studios and photo spaces work the same way with one kind and no coach. For a dozen identical bikes, use one resource with `atOnce: 12` instead of twelve columns.
+
+**Parts to use:** [Calendar](/docs/scheduling/calendar) by court, and [Schedule Settings](/docs/scheduling/schedule-settings) for hours and closed days. Set `settings.booking.every` to 60 so nobody leaves a 15-minute hole.
+
+## 6. Online tutor or coach
+
+**The hard part:** the student is in London and you are in New York. If the page shows one clock, one of you turns up five hours off.
+
+<img className="mt-6 dark:hidden" src="/blog/build-a-booking-app-in-react/tutor-light.webp" width="1440" height="1152" loading="lazy" alt="A booking confirmation that gives the lesson time in London and in New York." />
+<img className="mt-6 hidden dark:block" src="/blog/build-a-booking-app-in-react/tutor-dark.webp" width="1440" height="1152" loading="lazy" alt="A booking confirmation that gives the lesson time in London and in New York." />
+
+One person, no rooms. Pass the visitor's time zone, and the page shows their times and confirms both:
+
+```tsx
+<BookingPage timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone} />
+```
+
+Set `settings.booking.notice` to 1440, one day in minutes, or someone eight hours ahead can book you while you sleep.
+
+**Parts to use:** [Booking Page](/docs/scheduling/booking-page) on your site and [Customer List](/docs/scheduling/customer-list) for notes on each student. With one person you can delete the team pages. `BookingApp` is a plain list of parts, so it is a matter of removing lines.
+
+## Stop double bookings in the database
+
+Two people can press the button in the same second. Checking in the browser can't catch that, whichever components you use. The database can. In Postgres:
+
+```sql
+CREATE EXTENSION btree_gist;
+
+CREATE TABLE booked_time (
+  visit_id    text NOT NULL,
+  resource_id text NOT NULL,
+  during      tstzrange NOT NULL,
+  EXCLUDE USING gist (resource_id WITH =, during WITH &&)
+);
+```
+
+Save one row for each thing a booking keeps busy. A second booking that overlaps for the same room fails, and one that starts right when the first ends is fine. Three notes:
+
+- **A stylist with a waiting time gets two rows**, one before it and one after. The chair gets one.
+- **Add the cleanup time** to the end of the range, for the person and the room.
+- **Leave out anything with `atOnce`**, such as the gym or the bikes, and places in a class. For those, lock the row of the gym or the class with `SELECT … FOR UPDATE`, count what is booked, then save, all in one transaction at Postgres's default isolation level, `READ COMMITTED`. Without the lock, two people can both count the last place as free.
+
+The pack's rules have no React in them, so your server can run the same `check` before it saves. Then the page and the server agree on what is free.
+
+## What you still have to add
+
+The pack is the screens and the rules. These are yours:
+
+- **A database and sign-in.** The store hands you each change through `save`.
+- **Confirmations and reminders.** Send one right away and one the day before.
+- **Card payments.** It works out deposits and late fees, and your payment provider collects them.
+- **Syncing** with Google Calendar or Outlook. Customers can add a booking to their own calendar.
+
+It doesn't cover stays overnight or several locations in one app. For a hotel, start somewhere else.
+
+## Questions
+
+### Can AI build a booking system?
+
+It can build the screens quickly. It goes wrong on the rules nobody told it, such as what happens to a 2:30 booking when someone calls in sick. Write down what gets booked and what each service needs before you ask. The pack has a [setup skill](/docs/scheduling/booking-app#turn-it-into-your-booking-system) for coding agents that asks you those questions and lists every rule it chose.
+
+### How much does it cost to build a booking app?
+
+It depends on what is around the calendar more than on the calendar. Accounts, payments, messages and the case where two people book at once take most of the work. If you run one shop and need nothing special, a ready-made service is cheaper. Build your own when booking is part of your product, or when your rules don't fit anyone's settings.
+
+### Can I use react-big-calendar or FullCalendar?
+
+Yes, if you need to show events. Both draw a good calendar. react-big-calendar is MIT licensed and has resource columns. FullCalendar's vertical resource view is part of [its paid version](https://fullcalendar.io/premium). Neither one decides which times are free, so services, rooms, notice, cancellation and the booking page are yours to write. We [compared eight React calendars](/blog/react-calendar-components-compared) if you want to choose one.
+
+### Does it work with Next.js?
+
+Yes, and with any React app that has Tailwind CSS. The calendar depends on the clock, so render it in the browser only. Otherwise the server's first paint can show a different time.
+
+## Where to start
+
+Open the [Booking App preview](/docs/scheduling/booking-app) and drag a visit onto someone who is busy. Then write down three things about your own business: what gets booked, what each service needs, and the one rule that nobody else has. That is most of the design done.
