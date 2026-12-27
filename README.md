@@ -47,8 +47,8 @@ npx shadcn@latest add https://animata.design/r/graphs/ring-chart.json
 
 <a href="https://animata.design/components">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.webp" />
-    <img alt="A grid of Animata components: cards, backgrounds, image effects, text effects, buttons and widgets" src=".github/readme/banner-light.webp" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://assets.animata.design/readme/banner-dark.3803f06fe076e03a.webp" />
+    <img alt="A grid of Animata components: cards, backgrounds, image effects, text effects, buttons and widgets" src="https://assets.animata.design/readme/banner-light.c08ccb5433024f4a.webp" width="100%" />
   </picture>
 </a>
 

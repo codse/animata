@@ -26,7 +26,7 @@ const DEFAULT_TRACKS: MusicTrack[] = [
 export default function MusicWidget({
   className,
   tracks = DEFAULT_TRACKS,
-  coverUrl = "https://animata.design/widget/music.jpg",
+  coverUrl = "https://assets.animata.design/demos/music.5cedbb5a976bdc41.jpg",
   defaultPlaying = false,
 }: MusicWidgetProps) {
   const [index, setIndex] = useState(0);

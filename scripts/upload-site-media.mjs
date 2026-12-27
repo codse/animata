@@ -20,7 +20,7 @@ import { parseArgs, promisify } from "node:util";
 const { values: args } = parseArgs({
   options: {
     only: { type: "string" },
-    // Update the list without uploading.
+    // Show the addresses without uploading or changing the list.
     "dry-run": { type: "boolean", default: false },
   },
 });
@@ -51,6 +51,13 @@ const files = readdirSync(SOURCE, { recursive: true, withFileTypes: true })
   .filter(({ name }) => !args.only || name.startsWith(args.only))
   .sort((a, b) => a.name.localeCompare(b.name));
 
+// The name becomes part of an address, so keep to characters that need no encoding there.
+const unsafe = files.filter(({ name }) => !/^[\w./-]+$/.test(name));
+if (unsafe.length)
+  throw new Error(
+    `Use only letters, numbers, dots, dashes and underscores: ${unsafe.map(({ name }) => name).join(", ")}`,
+  );
+
 const manifest = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, "utf8")) : {};
 for (const { path, name } of files) {
   const hash = createHash("sha256").update(readFileSync(path)).digest("hex").slice(0, 16);
@@ -66,5 +73,7 @@ for (const { path, name } of files) {
   console.log(`${args["dry-run"] ? "listed  " : "uploaded"} ${PUBLIC_BASE}/${key}`);
 }
 
-const sorted = Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b));
-writeFileSync(MANIFEST, `${JSON.stringify(Object.fromEntries(sorted), null, 2)}\n`);
+if (!args["dry-run"]) {
+  const sorted = Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b));
+  writeFileSync(MANIFEST, `${JSON.stringify(Object.fromEntries(sorted), null, 2)}\n`);
+}

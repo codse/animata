@@ -2,8 +2,10 @@
  * field of controls, one tray for the thing to do, and a thread down to the last line. Email clients
  * need tables, inline styles and a picture for each theme. Every line still reads without pictures.
  * `fetchPriority="low"` keeps React from adding preload tags, which emails have no use for. */
+
 import type { CSSProperties, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { siteMedia } from "@/lib/site-media";
 import { LINK_SECONDS } from "../sent-link.ts";
 
 const FONT =
@@ -27,9 +29,9 @@ const EDGE = 16;
 const TEXT = EDGE + 12;
 const MINUTES = LINK_SECONDS / 60;
 
-const css = (images: string) => `
-@font-face{font-family:Urbanist;src:url('${images}/urbanist-500.woff2') format('woff2');font-weight:500}
-@font-face{font-family:Urbanist;src:url('${images}/urbanist-600.woff2') format('woff2');font-weight:600}
+const css = (origin: string) => `
+@font-face{font-family:Urbanist;src:url('${origin}/urbanist-500.woff2') format('woff2');font-weight:500}
+@font-face{font-family:Urbanist;src:url('${origin}/urbanist-600.woff2') format('woff2');font-weight:600}
 :root{color-scheme:light dark;supported-color-schemes:light dark}
 body{margin:0;padding:0;-webkit-text-size-adjust:100%}
 img{border:0;display:block}
@@ -43,7 +45,7 @@ img{border:0;display:block}
 .button{background-color:${DARK.ink} !important}
 .button a{color:${DARK.canvas} !important}
 .thread{border-color:${DARK.thread} !important}
-.field{background-image:url('${images}/email/field-dark.png') !important}
+.field{background-image:url('${siteMedia("account/email/field-dark.png")}') !important}
 .lt{display:none !important}
 .dk{display:block !important;max-height:none !important;overflow:visible !important}
 }`;
@@ -82,9 +84,14 @@ const type = (size: number, color: string, weight = 500, line = 1.55): CSSProper
 
 export function SignInEmail({ url, origin }: { url: string; origin: string }) {
   /** A drawing with a version for each theme. */
-  const drawing = (name: string, width: number, height: number, alt = "") => {
+  const drawing = (
+    name: "lockup" | "thread-start" | "thread-end",
+    width: number,
+    height: number,
+    alt = "",
+  ) => {
     const text = { ...type(18, LIGHT.ink, 600, 1.2), width, height };
-    const file = (theme: string) => `${origin}/email/${name}-${theme}.png`;
+    const file = (theme: "light" | "dark") => siteMedia(`account/email/${name}-${theme}.png`);
     return (
       <>
         <img
@@ -143,7 +150,7 @@ export function SignInEmail({ url, origin }: { url: string; origin: string }) {
                     className="field"
                     style={{
                       padding: `28px ${TEXT}px 28px`,
-                      backgroundImage: `url('${origin}/email/field-light.png')`,
+                      backgroundImage: `url('${siteMedia("account/email/field-light.png")}')`,
                       backgroundSize: "600px auto",
                       backgroundPosition: "right top",
                       backgroundRepeat: "no-repeat",
@@ -189,7 +196,7 @@ export function SignInEmail({ url, origin }: { url: string; origin: string }) {
                               >
                                 {/* The row of strips from the sign-in page. */}
                                 <img
-                                  src={`${origin}/email/slats.jpg`}
+                                  src={siteMedia("account/email/slats.jpg")}
                                   width={560}
                                   alt=""
                                   fetchPriority="low"

@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { type SiteMediaName, siteMedia } from "@/lib/site-media";
 import "./slats.css";
 
 /** Every Pro component, in page order. `focus` is the part of the picture, in percent from the left,
@@ -128,7 +129,7 @@ export function Slats() {
               className="sr-only"
             />
             <img
-              src={`/slats/${id}.webp`}
+              src={siteMedia(`account/slats/${id}.webp` as SiteMediaName)}
               alt=""
               width={720}
               height={576}

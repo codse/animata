@@ -119,3 +119,10 @@
 # The Storybook build that used to be published under /preview was removed.
 /preview / 301
 /preview/* / 301
+
+# Demo pictures moved to storage. Components people already installed still ask for these.
+/jumping-man.png https://assets.animata.design/demos/jumping-man.0694e389b287ba4f.png 301
+/widget/music.jpg https://assets.animata.design/demos/music.5cedbb5a976bdc41.jpg 301
+/bg-hills.jpg https://assets.animata.design/demos/bg-hills.8895759f335039b4.jpg 301
+/dog.png https://assets.animata.design/demos/dog.0d441281fc5f7c98.png 301
+/A.png https://assets.animata.design/demos/A.5277e1694448923f.png 301

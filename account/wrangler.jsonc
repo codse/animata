@@ -10,12 +10,12 @@
   "compatibility_flags": ["nodejs_compat"],
   // The page stylesheet is built from the site's theme before every dev run and deploy.
   "build": { "command": "pnpm build:css" },
-  // The stylesheet is bundled as text, the wordmark font and the component stills as bytes.
+  // The stylesheet is bundled as text, the wordmark font as bytes.
   "rules": [
     { "type": "Text", "globs": ["**/*.css"], "fallthrough": false },
     {
       "type": "Data",
-      "globs": ["**/*.woff2", "**/*.webp", "**/*.png", "**/*.jpg"],
+      "globs": ["**/*.woff2"],
       "fallthrough": false
     }
   ],

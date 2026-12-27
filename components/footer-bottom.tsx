@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BrandLockup } from "@/components/brand-lockup";
 import { siteConfig } from "@/config/site";
 import { withOutboundRef } from "@/lib/outbound-ref";
+import { siteMedia } from "@/lib/site-media";
 import { cn } from "@/lib/utils";
 
 const DISCLAIMER =
@@ -44,7 +45,7 @@ export function FooterBottom({ className }: { className?: string }) {
           className={attributionLinkClassName}
         >
           <Image
-            src="/codse.webp"
+            src={siteMedia("brand/codse.webp")}
             alt=""
             aria-hidden
             width={16}

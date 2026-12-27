@@ -1,5 +1,6 @@
 /** Ten slats, each a strip of a Pro component. A slat stands for one minute left on a sign-in link,
  * or for one token left to make: a used one drops out of the row. */
+import { siteMedia } from "@/lib/site-media";
 import { cn } from "@/lib/utils";
 
 /** The strips in row order, with the part of each picture they show. */
@@ -26,7 +27,7 @@ function Picture({ slot, className }: { slot: number; className?: string }) {
   const [id, focus] = PICTURES[slot % SLAT_COUNT];
   return (
     <img
-      src={`/slats/${id}.webp`}
+      src={siteMedia(`account/slats/${id}.webp`)}
       alt=""
       width={720}
       height={576}
