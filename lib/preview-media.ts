@@ -24,12 +24,15 @@ const entries: Record<string, PreviewMediaEntry> = {
 const stale = new Set(process.env.NEXT_PUBLIC_PREVIEW_STALE?.split(",").filter(Boolean));
 
 // Composed screenshots, kept with the code: `<story>.<theme>.webp`. A component that is a whole
-// screen reads better as one framed picture than as a loop of the screen at tile size.
-const stills = import.meta.glob<string>("../components/gallery-stills/*.webp", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
+// screen reads better as one framed picture than as a loop of the screen at tile size. Only Vite
+// has import.meta.glob (see pro-media.ts); under Next these components show live.
+const stills: Record<string, string> = import.meta.env?.MODE
+  ? import.meta.glob<string>("../components/gallery-stills/*.webp", {
+      eager: true,
+      query: "?url",
+      import: "default",
+    })
+  : {};
 const stillOf = (story: string, theme: PreviewTheme) =>
   stills[`../components/gallery-stills/${story}.${theme}.webp`];
 
