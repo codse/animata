@@ -13,6 +13,7 @@ import {
 import type { Track } from "../shared/metrics.ts";
 import { verifyWebhookSignature } from "../shared/paddle.ts";
 import { proFrom } from "../shared/pro-from.ts";
+import { notePaidTwice } from "./paid-twice.ts";
 
 async function findLicence(
   db: D1Database,
@@ -27,7 +28,6 @@ export async function handlePaymentWebhook(
   env: Env,
   now = new Date(),
   track?: Track,
-  onPaidTwice?: (transactionId: string) => void,
 ): Promise<Response> {
   const raw = await request.text();
   const valid = await verifyWebhookSignature(
@@ -65,7 +65,7 @@ export async function handlePaymentWebhook(
   const mark = env.DB.prepare(
     "insert into payment_event (event_id, type, received_at) values (?1, ?2, ?3)",
   ).bind(event.event_id, event.event_type, now.toISOString());
-  const { statements: effect, metric, paidTwice } = await planEvent(env, event, occurredAt, now);
+  const { statements: effect, metric } = await planEvent(env, event, occurredAt, now);
   try {
     await env.DB.batch([mark, ...effect]);
   } catch (error) {
@@ -73,10 +73,6 @@ export async function handlePaymentWebhook(
     throw error;
   }
   if (metric) track?.(metric.name, metric.properties);
-  if (paidTwice) {
-    console.error(`transaction ${paidTwice} paid for an account that already has Pro`);
-    onPaidTwice?.(paidTwice);
-  }
   return new Response("ok");
 }
 
@@ -87,8 +83,6 @@ type Plan = {
     name: Parameters<Track>[0];
     properties: Parameters<Track>[1];
   };
-  /** The transaction of a purchase by an account that already had Pro, so it can be refunded. */
-  paidTwice?: string;
 };
 
 /**
@@ -225,16 +219,12 @@ async function planEvent(
     details?: { totals?: unknown; payout_totals?: unknown };
     custom_data?: { from?: unknown } | null;
   };
-  const other = await db
-    .prepare(
-      `select 1 from licence
-        where user_id = ?1 and source != ?2 and status in ('active', 'trialing', 'past_due')`,
-    )
-    .bind(userId, source)
-    .first();
+  if (change.transactionId)
+    statements.push(
+      notePaidTwice(db, { transactionId: change.transactionId, userId, source }, now),
+    );
   return {
     statements,
-    paidTwice: other ? (change.transactionId ?? undefined) : undefined,
     metric: {
       name: "pro_purchased",
       properties: { ...money(details?.payout_totals ?? details?.totals), ...proFrom(custom?.from) },

@@ -23,7 +23,6 @@ export const sendSignInEmail = (env: Env, email: string, url: string) =>
 
 /** Tells us that someone paid for Pro twice, so the second payment can be refunded. */
 export async function sendPaidTwiceEmail(env: Env, to: string, transactionId: string) {
-  if (!env.PLUNK_SECRET_KEY) return;
   await send(env, {
     to,
     subject: `Refund needed: ${transactionId} paid for Pro twice`,

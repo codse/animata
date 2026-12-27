@@ -111,7 +111,7 @@ const start = Date.now();
 const at = (ms) => new Date(start + ms).toISOString();
 
 d1(
-  `delete from pro_use; delete from licence; delete from payment_event; delete from pro_token; delete from token_rate; delete from refund; delete from session; delete from account; delete from verification; delete from "user"`,
+  `delete from paid_twice; delete from pro_use; delete from licence; delete from payment_event; delete from pro_token; delete from token_rate; delete from refund; delete from session; delete from account; delete from verification; delete from "user"`,
 );
 {
   const direct = await req(`${A}/api/auth/sign-in/magic-link`, {

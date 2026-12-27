@@ -45,6 +45,8 @@
     }
   ],
   "r2_buckets": [{ "binding": "PRO", "bucket_name": "animata-pro-registry" }],
+  // Emails about second payments that could not be sent before.
+  "triggers": { "crons": ["41 * * * *"] },
   "observability": { "enabled": true },
   // `wrangler dev --env local`: no routes, so requests keep their localhost origin. Values come from .dev.vars.
   "env": {

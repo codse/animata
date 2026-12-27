@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
+import { reportPaidTwice } from "../src/account/paid-twice.ts";
 import { handlePaymentWebhook } from "../src/account/webhook.ts";
 import type { Env } from "../src/shared/env.ts";
 import { signWebhook } from "../src/shared/paddle.ts";
@@ -15,6 +16,7 @@ const MIGRATIONS = new URL("../migrations/", import.meta.url);
 function fakeD1(sqlite: DatabaseSync) {
   const prepare = (sql: string, args: (string | null)[] = []) => ({
     bind: (...values: (string | null)[]) => prepare(sql, values),
+    all: async () => ({ results: sqlite.prepare(sql).all(...args) }),
     first: async () => sqlite.prepare(sql).get(...args) ?? null,
     run: () => sqlite.prepare(sql).run(...args),
   });
@@ -50,7 +52,6 @@ function setUp(user: { email: string; emailVerified: boolean }, vars: Partial<En
   } as unknown as Env;
 
   const metrics: [string, Record<string, unknown>?][] = [];
-  const paidTwice: string[] = [];
   let sent = 0;
   const send = async (event_type: string, data: Record<string, unknown>) => {
     sent += 1;
@@ -70,14 +71,17 @@ function setUp(user: { email: string; emailVerified: boolean }, vars: Partial<En
       env,
       new Date(),
       (event, properties) => void metrics.push([event, properties]),
-      (transaction) => void paidTwice.push(transaction),
     );
     assert.equal(response.status, 200);
   };
   return {
     env,
     metrics,
-    paidTwice,
+    paidTwice: () =>
+      sqlite
+        .prepare("select transaction_id as id from paid_twice where notified_at is null")
+        .all()
+        .map((row) => row.id),
     send,
     buy: (id = "txn_1", items = PRO) =>
       send("transaction.completed", {
@@ -243,11 +247,27 @@ test("a second payment is reported, and refunding it keeps Pro", async (t) => {
   t.mock.method(console, "error", () => {});
   const account = setUp(buyer, live);
   await account.buy();
-  assert.deepEqual(account.paidTwice, []);
+  assert.deepEqual(account.paidTwice(), []);
   await account.buy("txn_2");
-  assert.deepEqual(account.paidTwice, ["txn_2"]);
+  assert.deepEqual(account.paidTwice(), ["txn_2"]);
+  await reportPaidTwice(account.env, async () => {
+    throw new Error("email is down");
+  });
+  assert.deepEqual(account.paidTwice(), ["txn_2"], "still owed after a failed email");
+  const sent: string[] = [];
+  const send = async (id: string) => void sent.push(id);
+  await reportPaidTwice(account.env, send);
+  await reportPaidTwice(account.env, send);
+  assert.deepEqual(sent, ["txn_2"]);
   await account.refund("txn_2");
   assert.equal(account.active(), 1);
+});
+
+test("of two payments that arrive together, exactly one is reported", async () => {
+  const account = setUp(buyer, live);
+  await Promise.all([account.buy("txn_1"), account.buy("txn_2")]);
+  assert.equal(account.active(), 2);
+  assert.equal(account.paidTwice().length, 1);
 });
 
 test("a chargeback ends Pro, and a reversed one doesn't", async () => {

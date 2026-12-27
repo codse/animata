@@ -22,6 +22,7 @@ import { type Auth, createAuth, emailSignIn, githubSignIn } from "./auth.ts";
 import { buyingCookie, isBuying } from "./buying.ts";
 import { sendPaidTwiceEmail } from "./email/send.ts";
 import { billingPortalUrl, createCheckout, paymentsConfigured } from "./paddle-api.ts";
+import { reportPaidTwice } from "./paid-twice.ts";
 import {
   isEmail,
   LINKS_PER_HOUR,
@@ -195,6 +196,9 @@ function signInProblem(params: URLSearchParams): SignInProblem | undefined {
   return { kind: linkTimeLeft(sent) > 0 ? "used" : "expired" };
 }
 
+const emailPaidTwice = (env: Env) =>
+  reportPaidTwice(env, (transaction) => sendPaidTwiceEmail(env, legalConfig.email, transaction));
+
 async function routeAccount(
   request: Request,
   env: Env,
@@ -211,12 +215,8 @@ async function routeAccount(
   if (file) return file;
 
   if (pathname === "/api/paddle" && method === "POST")
-    return handlePaymentWebhook(request, env, new Date(), track, (transaction) =>
-      ctx.waitUntil(
-        sendPaidTwiceEmail(env, legalConfig.email, transaction).catch((error) =>
-          console.error("paid twice email", error),
-        ),
-      ),
+    return handlePaymentWebhook(request, env, new Date(), track).finally(() =>
+      ctx.waitUntil(emailPaidTwice(env)),
     );
   // Only the sign-in return trips reach the auth library directly. Starting a sign-in goes through
   // the routes below, which check the origin and limit how many emails can be asked for.
@@ -586,4 +586,5 @@ export default {
       );
     }
   },
+  scheduled: (_event: ScheduledController, env: Env) => emailPaidTwice(env),
 } satisfies ExportedHandler<Env>;

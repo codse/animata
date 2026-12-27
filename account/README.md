@@ -53,7 +53,8 @@ and the checkout opens right after. The site reads the public client token from 
   any account id, so neither counts as proof of what was bought.
 - Nobody pays twice: an account's unpaid checkout is opened again instead of a second one, and an
   account whose payment is still being confirmed gets no checkout. If a second payment still
-  arrives, we get an email with the transaction to refund.
+  arrives, it is noted in the `paid_twice` table and we get an email with the transaction to
+  refund, tried again every hour until it is sent.
 - A full refund or a chargeback ends Pro. After a chargeback is reversed, give access back by hand.
 - The `pro_use` table records which account installed which item, or opened its source, how often
   and with which token. It stays in our own database. See "Who installed what" below.

@@ -14,7 +14,10 @@ export async function recordUse(
       .prepare(
         `insert into pro_use (user_id, item, via, first_at, last_at, count)
          values (?1, ?2, ?3, ?4, ?4, 1)
-         on conflict (user_id, item, via) do update set last_at = excluded.last_at, count = count + 1`,
+         on conflict (user_id, item, via) do update set
+           first_at = min(first_at, excluded.first_at),
+           last_at = max(last_at, excluded.last_at),
+           count = count + 1`,
       )
       .bind(use.userId, use.item, use.via, now.toISOString())
       .run();
