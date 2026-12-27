@@ -1,16 +1,16 @@
 "use client";
 
-import { ArrowUpRight, Check } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { type RefObject, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { LibraryLink } from "@/components/library-transitions";
 import { proOffer } from "@/config/legal";
-import { siteConfig } from "@/config/site";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { useSponsorMetrics } from "@/hooks/use-sponsor-metrics";
 import { hasProHint } from "@/lib/pro-account";
 import { launchToday, proLaunch } from "@/lib/pro-launch";
+import { siteMedia } from "@/lib/site-media";
 import { cn } from "@/lib/utils";
 import { type Gold, useGold } from "./use-gold";
 import "./pro-ad.css";
@@ -94,7 +94,7 @@ function useMovingLight(
 const useHasPro = () => useSyncExternalStore(neverChanges, hasProHint, () => false);
 const neverChanges = () => () => {};
 
-/** The slot above the sponsor on component pages: an ad for Pro, or a plain line for those who have it. */
+/** The slot above the sponsor on component pages: an ad for Pro, or what they own for those who have it. */
 export function ProPlateAd({ placement, className }: { placement: string; className?: string }) {
   return (
     <div className={cn("pro-plate-slot", className)}>
@@ -103,13 +103,41 @@ export function ProPlateAd({ placement, className }: { placement: string; classN
   );
 }
 
+/** Strips of Pro components, and the part of each picture they show. */
+const OWNED = [
+  ["aurora", "60%"],
+  ["fin-ribbon", "72%"],
+  ["prism-light", "8%"],
+  ["pill-meter", "68%"],
+  ["reeded-glass", "50%"],
+  ["oil-film", "7%"],
+  ["light-columns", "72%"],
+  ["light-tunnel", "30%"],
+  ["horizon-glow", "50%"],
+  ["warp-grid", "40%"],
+] as const;
+
+/** What someone who has Pro sees instead: a little of what they own, and the way to all of it. */
 function ProMember() {
   return (
-    <a className="pro-member" href={`${siteConfig.accountUrl}/`}>
-      <Check size={14} aria-hidden="true" />
-      <span>You have Pro</span>
-      <span className="pro-member-account">Your account</span>
-    </a>
+    <LibraryLink href="/pro/all" className="pro-member">
+      <span className="pro-member-strips">
+        {OWNED.map(([name, x]) => (
+          <img
+            key={name}
+            src={siteMedia(`account/slats/${name}.webp`)}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            style={{ objectPosition: `${x} 50%` }}
+          />
+        ))}
+      </span>
+      <span className="pro-member-line">
+        Pro is all yours
+        <ArrowRight size={16} aria-hidden="true" />
+      </span>
+    </LibraryLink>
   );
 }
 

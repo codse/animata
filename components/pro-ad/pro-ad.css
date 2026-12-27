@@ -60,25 +60,53 @@
   letter-spacing: -0.03em;
 }
 
-/* What someone who has Pro sees there instead. */
+/* What someone who has Pro sees there instead: flat, and still but for the arrow. */
 .pro-member {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 14px;
-  border: 1px solid hsl(var(--border));
+  flex-direction: column;
+  height: 112px;
+  padding: 6px;
   border-radius: 14px;
-  font-size: 14px;
-  line-height: 20px;
+  background: hsl(var(--muted));
   color: hsl(var(--foreground));
 }
-.pro-member-account {
-  margin-left: auto;
-  color: hsl(var(--muted-foreground));
+.pro-member-strips {
+  display: flex;
+  flex: 1;
+  gap: 3px;
+  min-height: 0;
+  /* The card's corner, less its padding. */
+  border-radius: 8px;
+  overflow: hidden;
 }
-.pro-member:hover .pro-member-account {
-  color: hsl(var(--foreground));
+.pro-member-strips img {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border-radius: 4px;
+  object-fit: cover;
+  /* Keeps the darkest strips visible on a dark page, and holds the place of one still loading. */
+  background: hsl(var(--border));
+  outline: 1px solid hsl(var(--foreground) / 0.08);
+  outline-offset: -1px;
+}
+.pro-member-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 8px 7px;
+  font: 600 16px / 20px var(--font-brand);
+}
+.pro-member-line svg {
+  transition: translate 160ms ease-out;
+}
+.pro-member:hover .pro-member-line svg {
+  translate: 3px 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pro-member-line svg {
+    transition: none;
+  }
 }
 .pro-member:focus-visible {
   outline: 2px solid hsl(var(--foreground));
@@ -86,7 +114,7 @@
 }
 /* The page arrives with the ads in it; these hold until React has replaced them. */
 html[data-pro] .pro-plate-slot {
-  min-height: 44px;
+  min-height: 112px;
 }
 html[data-pro] :is(.pro-plate, .pro-coin-tile) {
   display: none;
