@@ -63,7 +63,8 @@
   font-weight: 500;
   color: hsl(var(--foreground));
 }
-.pro-page-buy a {
+.pro-page-buy a,
+.pro-screens-all {
   flex: none;
   font-family: inherit;
 }
@@ -127,13 +128,11 @@
   font-size: 14px;
   line-height: 20px;
 }
-.pro-screen figcaption a,
-.pro-screens-more a {
+.pro-screen figcaption a {
   font-weight: 500;
   color: hsl(var(--foreground));
 }
-.pro-screen figcaption a:hover,
-.pro-screens-more a:hover {
+.pro-screen figcaption a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -164,12 +163,8 @@
   opacity: 1;
   transition-duration: 300ms;
 }
-.pro-screens-more {
-  display: grid;
+.pro-screens-all {
   margin-top: 24px;
-  gap: 8px;
-  font-size: 14px;
-  color: hsl(var(--muted-foreground));
 }
 
 /* Sample screens. Sizes follow the frame, so one layout serves every width. */

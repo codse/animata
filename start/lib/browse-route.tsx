@@ -6,12 +6,17 @@ import type { loadBrowse } from "./browse-loader";
 import { prefetchDocsRoute } from "./route-prefetch";
 import { loadStoryLoaders } from "./story-preload";
 
-export function BrowseView({ data }: { data: Awaited<ReturnType<typeof loadBrowse>> }) {
+/** Gets what a gallery's previews need, and the code of the page its tiles lead to. */
+export function useGalleryPreloads() {
   useEffect(() => {
     loadStoryLoaders().catch(() => {});
     // A gallery visit usually ends in a component page: have its code ready for the click.
     return whenNetworkStill(prefetchDocsRoute);
   }, []);
+}
+
+export function BrowseView({ data }: { data: Awaited<ReturnType<typeof loadBrowse>> }) {
+  useGalleryPreloads();
   return (
     <ComponentGallery
       items={data.items}

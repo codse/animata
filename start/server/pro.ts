@@ -9,11 +9,9 @@ export const getProPage = createServerFn({ method: "GET" }).handler(async () => 
   ]);
   const items = getComponentLibrary()
     .filter((item) => item.pro)
-    .map(({ title, description, href, categoryTitle }) => ({
+    .map(({ title, href }) => ({
       title,
-      description,
       href,
-      categoryTitle,
     }))
     .sort((a, b) => a.title.localeCompare(b.title));
   const page = { items, builtOn: launchToday() };

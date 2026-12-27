@@ -46,7 +46,7 @@ const legacyBrowsePaths = {
  * page), send an old filtered gallery link (?collection=…&section=…) to its path, hide a sorted
  * gallery until it hydrates with the URL's sort, and restore a collapsed sidebar.
  */
-const BOOTSTRAP = `addEventListener("vite:preloadError",function(e){if(/\\.css$/.test(e.payload&&e.payload.message||""))e.preventDefault()});(function(){var p=new URLSearchParams(location.search),m=${scriptJson(legacyBrowsePaths)},t=/^\\/(components\\/?)?$/.test(location.pathname)&&(m.s[p.get("section")]||m.c[p.get("collection")]);if(t){p.delete("section");p.delete("collection");var q=p.toString();location.replace(t+(q?"?"+q:""));return}if(/^\\/((components|effects|sections)(\\/[^/]+)?\\/?)?$/.test(location.pathname)&&/[?&](q|sort)=/.test(location.search))document.documentElement.dataset.browseQuery=""})();try{if(localStorage.getItem("animata:sidebar")==="collapsed")document.documentElement.dataset.sidebar="collapsed"}catch(e){}`;
+const BOOTSTRAP = `addEventListener("vite:preloadError",function(e){if(/\\.css$/.test(e.payload&&e.payload.message||""))e.preventDefault()});(function(){var p=new URLSearchParams(location.search),m=${scriptJson(legacyBrowsePaths)},t=/^\\/(components\\/?)?$/.test(location.pathname)&&(m.s[p.get("section")]||m.c[p.get("collection")]);if(t){p.delete("section");p.delete("collection");var q=p.toString();location.replace(t+(q?"?"+q:""));return}if(/^\\/((components|effects|sections)(\\/[^/]+)?\\/?|pro\\/all)?$/.test(location.pathname)&&/[?&](q|sort)=/.test(location.search))document.documentElement.dataset.browseQuery=""})();try{if(localStorage.getItem("animata:sidebar")==="collapsed")document.documentElement.dataset.sidebar="collapsed"}catch(e){}`;
 
 export const Route = createRootRoute({
   head: () => ({

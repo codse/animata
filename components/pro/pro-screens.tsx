@@ -265,7 +265,7 @@ const stills = import.meta.glob<string>("./stills/*.webp", {
 });
 const still = (id: string) => stills[`./stills/${id.split("/")[1]}.webp`];
 
-type Item = { title: string; description: string; href: string };
+type Item = { title: string; href: string };
 
 /**
  * The list of Pro components. Every screen is a still picture; the component itself runs in one
@@ -368,9 +368,6 @@ export function ProScreens({ items }: { items: Item[] }) {
     return () => observer.disconnect();
   }, [reducedMotion]);
 
-  const known = new Set(rows.flat().map((screen) => screen.id));
-  const others = items.filter((item) => !known.has(item.href.replace("/docs/", "")));
-
   return (
     <>
       <div className="pro-screens-head">
@@ -439,15 +436,9 @@ export function ProScreens({ items }: { items: Item[] }) {
           ))}
         </div>
       </div>
-      {others.length > 0 && (
-        <ul className="pro-screens-more">
-          {others.map((item) => (
-            <li key={item.href}>
-              <Link to={item.href}>{item.title}</Link> {item.description}
-            </li>
-          ))}
-        </ul>
-      )}
+      <Button asChild variant="outline" size="lg" className="pro-screens-all">
+        <Link to="/pro/all">View all {items.length} components</Link>
+      </Button>
     </>
   );
 }

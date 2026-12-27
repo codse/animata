@@ -101,7 +101,7 @@ function useCurrent() {
 
 /** The trail for any page: a component, a gallery, a doc, a blog post, or a standalone page. */
 function useCrumbs(): { crumbs: Crumb[]; gallery?: boolean } {
-  const { item } = useCurrent();
+  const { item, items } = useCurrent();
   const collections = use(CollectionsContext);
   const titles = use(TitlesContext);
   const pathname = useShellPathname().replace(/\/$/, "") || "/";
@@ -125,6 +125,14 @@ function useCrumbs(): { crumbs: Crumb[]; gallery?: boolean } {
         ],
       };
     }
+    if (pathname === "/pro/all")
+      return {
+        crumbs: [
+          { title: "Pro", href: "/pro" },
+          { title: "All components", count: items.filter((entry) => entry.pro).length },
+        ],
+        gallery: true,
+      };
     // A gallery puts its sort in the bar. /components lists every component, unless an older
     // link filters it with the query.
     const filtered =
@@ -175,7 +183,7 @@ function useCrumbs(): { crumbs: Crumb[]; gallery?: boolean } {
     }
     const title = titles[pathname];
     return { crumbs: title ? [{ title }] : [] };
-  }, [item, collections, titles, pathname, filters]);
+  }, [item, items, collections, titles, pathname, filters]);
 }
 
 /** One bar on every page: where you are on the left; the page's sort, then GitHub, on the right. */
