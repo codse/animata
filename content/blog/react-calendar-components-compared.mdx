@@ -21,7 +21,7 @@ published: true
 - **To show a column for each person or room, for free:** [ilamy Calendar](#ilamy-calendar) if you use Tailwind and shadcn/ui, or [DayPilot Lite](#daypilot-lite) if you don't. [react-big-calendar](#react-big-calendar) has them too, if touch matters less.
 - **To take bookings:** a calendar is only part of it. See [what a calendar doesn't do](#what-a-calendar-doesnt-do).
 
-We make Animata, and our paid [scheduling pack](/docs/scheduling/booking-app) has a calendar in it. It isn't ranked here, because it is a set of booking screens and not a general calendar.
+We make Animata, and our paid scheduling pack has [a calendar](#animata-calendar) too. We ran it through the same tests and put it last, with what it can't do yet, so you can judge it like the others.
 
 ## The results
 
@@ -35,6 +35,7 @@ We put the same five appointments for three people into each event calendar, the
 | [MUI X Scheduler](#mui-x-scheduler) | Filter only | Mouse | Yes | 200 KB |
 | [DayPilot Lite](#daypilot-lite) | Yes | Mouse, touch | No | 110 KB |
 | [ilamy Calendar](#ilamy-calendar) | Yes | Mouse, touch | Yes | 124 KB |
+| [Animata](#animata-calendar) (ours, paid) | Yes | Mouse, touch | Yes | 101 KB |
 
 **How to read it**
 
@@ -195,16 +196,35 @@ It has no stylesheet of its own. It uses the same color names as shadcn/ui, so i
 
 Version 3.3.1, MIT. [Website](https://ilamy.dev)
 
+### Animata Calendar
+
+**Pick it for** a booking app, where the calendar has to know your opening hours and your services. This one is ours, and it is paid.
+
+<img className="mt-6 rounded-md border border-border dark:hidden" src="/blog/react-calendar-components-compared/animata-calendar-light.webp" width="1600" height="1011" loading="lazy" alt="Animata Calendar showing one day with a column each for Maya, Leo and Ana." />
+<img className="mt-6 hidden rounded-md border border-border dark:block" src="/blog/react-calendar-components-compared/animata-calendar-dark.webp" width="1600" height="1011" loading="lazy" alt="Animata Calendar showing one day with a column each for Maya, Leo and Ana." />
+
+[Try it live](/docs/scheduling/calendar). You can move an appointment with a mouse, a finger or the keyboard: Alt with an arrow key moves it, and adding Shift changes its length. When a new time doesn't work, it says why and asks first. The code goes into your project, so you can change all of it.
+
+**Watch out for**
+
+- It has no sideways timeline, no all-day events, and no bookings that last several days. For hotels or equipment rental, use DayPilot Lite or FullCalendar Premium.
+- It can't print or export a calendar file.
+- It loads all your bookings at once.
+- Repeats are simple: the same time every few weeks, until a date.
+- It needs Tailwind CSS, and it reads from the pack's own data store.
+
+Part of [Animata Pro](/pro), with the booking page, checkout, waiting list and staff hours. [Docs](/docs/scheduling/calendar)
+
 ## What a calendar doesn't do
 
-All six event calendars show appointments. None of them knows which times are free, and that is what a booking app is about.
+The six libraries show appointments. None of them knows which times are free, and that is what a booking app is about.
 
-You still have to write:
+With any of them, you still have to write:
 
 - **Free times.** Opening hours, breaks, how long each service takes, and who can do it.
 - **The page customers book on.** It needs a service, a person and a time, not a week full of other people's appointments.
 - **Rules.** How late someone can cancel, how early they can book, and what a no-show costs.
-- **A check in the database.** Two people can press Book at the same moment, and a check in the browser won't stop that. This [Postgres table refuses the second one](/blog/build-a-booking-app-in-react#stop-double-bookings-in-the-database), with any calendar.
+- **A check in the database.** You need this with ours too. Two people can press Book at the same moment, and a check in the browser won't stop that. This [Postgres table refuses the second one](/blog/build-a-booking-app-in-react#stop-double-bookings-in-the-database), with any calendar.
 
 Our [guide to building a booking app](/blog/build-a-booking-app-in-react) goes through this for a salon, a clinic, a dog groomer, a yoga studio, a tennis club and a tutor. It uses the [scheduling pack](/docs/scheduling/booking-app), part of [Animata Pro](/pro), which is paid.
 
@@ -232,4 +252,4 @@ Bryntum, Syncfusion, DevExtreme, Kendo UI, Mobiscroll and DHTMLX. They are large
 
 ## How we tested
 
-We used React 19.2 and the newest version of each library on December 27, 2026, with one small page for each. The prices are from each company's website on the same day, and they may have changed since.
+We used React 19.2 and the newest version of each library on December 27, 2026, with one small page for each. Animata Calendar was tested the same way. The prices are from each company's website on the same day, and they may have changed since.
