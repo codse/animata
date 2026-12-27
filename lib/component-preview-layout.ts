@@ -70,19 +70,6 @@ const framing: Record<string, PreviewFraming> = {
   "/docs/hero/hero-section-text-hover": { size: [440, 352], edgeToEdge: true },
   // Room around the button for the hover stars.
   "/docs/button/ai-button": { size: [360, 288] },
-  // Whole screens with their own margins: each canvas is as wide as its columns need.
-  "/docs/scheduling/booking-app": { size: [960, 768], edgeToEdge: true },
-  "/docs/scheduling/calendar": { size: [800, 640], edgeToEdge: true },
-  "/docs/scheduling/booking": { size: [560, 448], edgeToEdge: true },
-  "/docs/scheduling/booking-page": { size: [640, 512], edgeToEdge: true },
-  "/docs/scheduling/visit-panel": { size: [560, 448], edgeToEdge: true },
-  "/docs/scheduling/checkout": { size: [560, 448], edgeToEdge: true },
-  "/docs/scheduling/waiting-list": { size: [560, 448], edgeToEdge: true },
-  "/docs/scheduling/team-schedule": { size: [800, 640], edgeToEdge: true },
-  "/docs/scheduling/service-list": { size: [640, 512], edgeToEdge: true },
-  "/docs/scheduling/customer-list": { size: [640, 512], edgeToEdge: true },
-  "/docs/scheduling/schedule-report": { size: [640, 512], edgeToEdge: true },
-  "/docs/scheduling/schedule-settings": { size: [560, 448], edgeToEdge: true },
 };
 const categorySizes: Record<string, [number, number]> = {
   button: [300, 180],
