@@ -3,7 +3,6 @@
 import { type RefObject, useEffect, useState } from "react";
 
 import { useInView } from "@/hooks/use-in-view";
-import { whenIdle } from "@/lib/idle";
 import type { GoldSurface } from "./gold";
 
 type Gold = typeof import("./gold");
@@ -52,23 +51,21 @@ export function useGold(
     };
     element.addEventListener("webglcontextlost", fail);
     let live = true;
-    const cancel = whenIdle(() => {
-      import("./gold")
-        .then(async (module) => {
-          await module.loadGoldFont();
-          if (!live) return;
-          gold = module;
-          made = gold.createGold(element, kind);
-          if (!made) return fail();
-          fit();
-          observer.observe(box);
-          setSurface(made);
-        })
-        .catch(() => live && fail());
-    }, 300);
+    // Not left for an idle moment: a busy page can put that off, and the ad stays hidden meanwhile.
+    import("./gold")
+      .then(async (module) => {
+        await module.loadGoldFont();
+        if (!live) return;
+        gold = module;
+        made = gold.createGold(element, kind);
+        if (!made) return fail();
+        fit();
+        observer.observe(box);
+        setSurface(made);
+      })
+      .catch(() => live && fail());
     return () => {
       live = false;
-      cancel();
       observer.disconnect();
       element.removeEventListener("webglcontextlost", fail);
       made?.dispose();
