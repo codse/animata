@@ -1677,7 +1677,8 @@ html[data-browse-query] .collection {
    ad, image above its copy. The column gives up width to make room, down to 660px at a 1000px
    page. The rail spans the preview and docs rows, so an ad taller than the preview never pushes
    the docs down. */
-.workbench-rail {
+.workbench-rail,
+.workbench-pro {
   display: none;
 }
 @container page (min-width: 1000px) {
@@ -1695,7 +1696,9 @@ html[data-browse-query] .collection {
     display: none;
   }
   .workbench-rail {
-    display: block;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
     grid-column: 2;
     grid-row: 2 / span 2;
     align-self: start;
@@ -2136,6 +2139,10 @@ html[data-browse-query] .collection {
 @container page (max-width: 500px) {
   .workbench-panels > .workbench-header {
     display: contents;
+  }
+  .workbench-panels .workbench-pro {
+    display: block;
+    order: 1;
   }
   .workbench-panels .workbench-sponsor {
     order: 1;

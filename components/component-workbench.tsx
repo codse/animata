@@ -16,6 +16,7 @@ import { CopyForAI } from "@/components/copy-for-ai";
 import { HouseAd } from "@/components/house-ad";
 import { useSlidingPill } from "@/components/library-transitions";
 import { getPlayground } from "@/components/playground/loader";
+import { ProPlateAd } from "@/components/pro-ad";
 import { ProBadge } from "@/components/pro-badge";
 import { ProSource } from "@/components/pro-source";
 import { useFirstInteraction } from "@/hooks/use-first-interaction";
@@ -266,17 +267,26 @@ export function ComponentWorkbench(props: WorkbenchProps) {
   return (
     <main ref={mainRef} id="main-content" className="component-workbench">
       <div className="workbench-panels">
+        {/* Shown on phone-width pages, above the sponsor under the preview: both have the same `order`,
+            so this comes first. It is in the page from the start, so nothing below it moves. */}
+        {!sponsorInRail && <ProPlateAd placement="component_pro" className="workbench-pro" />}
         <WorkbenchPage key={props.sourceId} {...props} sponsorInRail={sponsorInRail} />
         {/* The sponsor is in view on load, as the ad network requires: in the rail beside the
             preview on a wide page, beside or under the title otherwise. Each box keeps its size
             before an ad arrives, so nothing moves when one loads. */}
         <aside ref={railRef} className="workbench-rail" aria-label="Sponsor">
           {sponsorInRail && (
-            <CarbonAds
-              placement="component_rail"
-              format="cover"
-              fallback={<HouseAd source="component_rail_house_ad" />}
-            />
+            <>
+              <ProPlateAd placement="component_rail_pro" />
+              {/* A box of its own, so views and clicks on the sponsor count apart from Pro's. */}
+              <div>
+                <CarbonAds
+                  placement="component_rail"
+                  format="cover"
+                  fallback={<HouseAd source="component_rail_house_ad" />}
+                />
+              </div>
+            </>
           )}
         </aside>
       </div>
