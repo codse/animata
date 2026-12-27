@@ -124,3 +124,6 @@ pnpm test                               # unit tests
    customer ids don't exist in the live payment account.
 6. In the payment dashboard, archive every other price of the Pro product, now and whenever the price
    changes: any active price of it grants Pro. Limit every discount to the product it is for.
+7. Once checkout is open, fix problems with a new deploy instead of going back to a version from
+   before the product check and the `paid_twice` table. An older version accepts payments for any
+   product, and marks chargebacks and second payments as handled without acting on them.

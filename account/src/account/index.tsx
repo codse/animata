@@ -517,12 +517,12 @@ async function sourceForSite(
     return json({ error: "Too many requests." }, 429);
   const item = await readItem(env.PRO, name);
   if (!item) return json({ error: "Not found." }, 404);
-  await recordUse(env.DB, { userId: user.id, item: name, via: VIA_SITE });
   const parsed = JSON.parse(item) as {
     files?: { path?: string; target?: string; content?: string }[];
     dependencies?: unknown;
     registryDependencies?: unknown;
   };
+  await recordUse(env.DB, { userId: user.id, item: name, via: VIA_SITE });
   const names = (list: unknown) =>
     Array.isArray(list) ? list.filter((d): d is string => typeof d === "string") : [];
   const files = (parsed.files ?? []).map((f) => ({
