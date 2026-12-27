@@ -102,8 +102,10 @@ export async function handleGate(
   }
   // Which components buyers use, and how many buyers ever install one.
   if (request.method === "GET") {
-    track?.("pro_installed", { component: name, first_install: !row.used_before });
-    const write = recordUse(env.DB, { userId: row.user_id, item: name, via: row.id }, now);
+    const use = { userId: row.user_id, item: name, via: row.id };
+    const write = recordUse(env.DB, use, now).then((counted) => {
+      if (counted) track?.("pro_installed", { component: name, first_install: !row.used_before });
+    });
     ctx ? ctx.waitUntil(write) : await write;
   }
   return new Response(request.method === "HEAD" ? null : item, {
