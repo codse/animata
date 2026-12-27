@@ -12,6 +12,7 @@ import { proOffer } from "@/config/legal";
 import { proInProgress } from "@/config/pro";
 import { createPageMetadata } from "@/lib/metadata";
 import { launchToday, proLaunch } from "@/lib/pro-launch";
+import { proBuyClick } from "@/lib/pro-metrics";
 import { metadataToHead } from "../../lib/metadata-to-head";
 import { fetchStaticData, readsStaticData } from "../../lib/static-data";
 import { getProPage, type ProPageData } from "../../server/pro";
@@ -86,7 +87,11 @@ function ProPage() {
           {today}, with the full source code. Add them with the shadcn CLI, or let your coding agent
           do it.
         </p>
-        <ProBuy open={open} checkout={checkout}>
+        <ProBuy
+          open={open}
+          checkout={checkout}
+          onBuy={() => proBuyClick("page_top", { price, open })}
+        >
           <strong>
             {price}, {billing}
           </strong>
@@ -130,7 +135,11 @@ function ProPage() {
         )}
         <div>
           <p className="pro-page-once">One-time payment for every Pro component</p>
-          <ProBuy open={open} checkout={checkout}>
+          <ProBuy
+            open={open}
+            checkout={checkout}
+            onBuy={() => proBuyClick("pricing", { price, open })}
+          >
             {launch.phase === "soon" && (
               <>
                 <strong>Buying opens soon</strong>

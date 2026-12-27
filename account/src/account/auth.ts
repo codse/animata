@@ -10,7 +10,7 @@ export const emailSignIn = (env: Env) => !!env.PLUNK_SECRET_KEY || localDev(env)
 export const githubSignIn = (env: Env) => !!(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET);
 
 /** One Better Auth instance per request: bindings and secrets come from the request's env. */
-export function createAuth(env: Env) {
+export function createAuth(env: Env, onNewAccount?: () => void) {
   return betterAuth({
     appName: "Animata",
     database: env.DB,
@@ -33,6 +33,7 @@ export function createAuth(env: Env) {
           }),
         ]
       : [],
+    databaseHooks: { user: { create: { after: async () => onNewAccount?.() } } },
     session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
     advanced: {
       cookiePrefix: "animata",

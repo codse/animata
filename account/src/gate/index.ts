@@ -4,6 +4,7 @@
  */
 import { type Env, intVar } from "../shared/env.ts";
 import { hasAccess, type LicenceStatus } from "../shared/licence.ts";
+import { type Track, tracker } from "../shared/metrics.ts";
 import { pruneRateWindows, withinHourlyLimit } from "../shared/rate.ts";
 import { isItemName, readItem } from "../shared/registry.ts";
 import { bearerToken, sha256Hex } from "../shared/token.ts";
@@ -26,6 +27,8 @@ type TokenRow = {
   revoked_at: string | null;
   last_used_at: string | null;
   status: LicenceStatus | null;
+  /** 1 when this account has installed something before, with any of its tokens. */
+  used_before: number;
 };
 
 /** Limits count in clock hours, so a token is free again at the next one. */
@@ -37,6 +40,7 @@ export async function handleGate(
   request: Request,
   env: GateEnv,
   ctx?: ExecutionContext,
+  track?: Track,
 ): Promise<Response> {
   const url = new URL(request.url);
   const match = /^\/pro\/r\/([^/]+)\.json$/.exec(url.pathname);
@@ -62,7 +66,9 @@ export async function handleGate(
   const row = await env.DB.prepare(
     `select t.id, t.user_id, t.expires_at, t.revoked_at, t.last_used_at,
             (select l.status from licence l where l.user_id = t.user_id
-              order by l.status in ('active', 'trialing', 'past_due') desc limit 1) as status
+              order by l.status in ('active', 'trialing', 'past_due') desc limit 1) as status,
+            exists (select 1 from pro_token u
+              where u.user_id = t.user_id and u.last_used_at is not null) as used_before
        from pro_token t
       where t.hash = ?1`,
   )
@@ -93,12 +99,16 @@ export async function handleGate(
       .run();
     ctx ? ctx.waitUntil(write) : await write;
   }
+  // Which components buyers use, and how many buyers ever install one.
+  if (request.method === "GET")
+    track?.("pro_installed", { component: name, first_install: !row.used_before });
   return new Response(request.method === "HEAD" ? null : item, {
     headers: { ...HEADERS, "content-type": "application/json; charset=utf-8" },
   });
 }
 
 export default {
-  fetch: (request: Request, env: Env, ctx: ExecutionContext) => handleGate(request, env, ctx),
+  fetch: (request: Request, env: Env, ctx: ExecutionContext) =>
+    handleGate(request, env, ctx, tracker(env, ctx)),
   scheduled: async (_event: ScheduledController, env: Env) => pruneRateWindows(env.DB),
 } satisfies ExportedHandler<Env>;

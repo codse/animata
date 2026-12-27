@@ -7,6 +7,7 @@ import { ProBadge } from "@/components/pro-badge";
 import { ProInstall } from "@/components/registry-install";
 import { siteConfig } from "@/config/site";
 import { formatProSource, type useProSource } from "@/lib/pro-account";
+import { proBuyClick, proSourceCopy } from "@/lib/pro-metrics";
 
 /**
  * The Source tab of an Animata Pro component. The page and its preview are open to everyone; the
@@ -28,7 +29,11 @@ export function ProSource({
           <div key={file.path} className="code-window" data-language="tsx">
             <div className="code-window-bar">
               <span className="code-window-label">{file.path}</span>
-              <CopyButton className="code-window-copy" value={all} />
+              <CopyButton
+                className="code-window-copy"
+                value={all}
+                onClickCapture={() => proSourceCopy(sourceId)}
+              />
             </div>
             <pre className="code-window-body">
               <code>{file.content}</code>
@@ -40,6 +45,7 @@ export function ProSource({
   }
 
   const account = `${siteConfig.accountUrl}/`;
+  const member = signedIn && result?.state !== "no-pro";
   return (
     <div className="pro-source">
       <p className="pro-source-title">
@@ -52,8 +58,12 @@ export function ProSource({
       </p>
       {category && name ? <ProInstall category={category} name={name} /> : null}
       <p className="pro-source-actions">
-        <a className="pro-source-primary" href={account}>
-          {signedIn && result?.state !== "no-pro" ? "Your account" : "Get Pro"}
+        <a
+          className="pro-source-primary"
+          href={account}
+          onClick={member ? undefined : () => proBuyClick("source_tab")}
+        >
+          {member ? "Your account" : "Get Pro"}
         </a>
         <Link className="pro-source-secondary" href="/pro#setup">
           Set up your token

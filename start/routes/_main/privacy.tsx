@@ -20,7 +20,7 @@ export const Route = createFileRoute("/_main/privacy")({
 const DATA = [
   {
     what: "Visits",
-    data: "Pages viewed, clicks on ads and links, errors, browser and device type, approximate location from your IP address",
+    data: "Pages viewed, the site or link that brought you here, clicks on ads and links, errors, browser and device type, approximate location from your IP address",
     why: "To understand how the site is used, fix problems and count ad views",
     basis: "Legitimate interests",
   },
@@ -44,9 +44,9 @@ const DATA = [
   },
   {
     what: "Purchases",
-    data: "Paddle customer and order ids, what you bought, licence status and dates. Paddle collects your payment details; we never see your card",
-    why: "To give and manage your Pro licence, handle refunds and keep records",
-    basis: "Contract, legal obligation",
+    data: "Paddle customer and order ids, what you bought, licence status and dates, and the Pro component and site or link that led you to buy. Paddle collects your payment details; we never see your card",
+    why: "To give and manage your Pro licence, handle refunds, keep records and learn what leads to sales",
+    basis: "Contract, legal obligation, legitimate interests",
   },
   {
     what: "Messages",
@@ -109,7 +109,8 @@ function PrivacyPage() {
           <strong>Cloudflare</strong>, which hosts the site, the account service and its database.
         </li>
         <li>
-          <strong>PostHog</strong>, for site analytics.
+          <strong>PostHog</strong>, for site analytics. It also counts new accounts, checkouts,
+          purchases, refunds and Pro installs, without your name, email address or account id.
         </li>
         <li>
           <strong>Carbon Ads</strong> (BuySellAds), which shows the ad on some pages. The ad is
@@ -153,7 +154,12 @@ function PrivacyPage() {
         </li>
         <li>
           <strong>Analytics</strong>: PostHog stores an anonymous id in a cookie and local storage
-          to tell visits apart.
+          to tell visits apart. Your browser also remembers the last site or link that brought you
+          here for 30 days, and the last Pro component you opened until you close the tab.
+        </li>
+        <li>
+          <strong>Pro sales</strong>: when you press a button to get Pro, a cookie keeps that
+          component, that site or link and the button for 7 days, so we know what leads to sales.
         </li>
         <li>
           <strong>Preferences</strong>: your theme and similar choices are kept in your browser's

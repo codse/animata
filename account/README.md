@@ -43,6 +43,10 @@ and the checkout opens right after. The site reads the public client token from 
 - Tokens are `anp_` plus 40 random characters. Only their SHA-256 hash is stored, and each token
   is shown once. Tokens can be revoked, can expire, record when they were last used, and are
   rate limited per hour.
+- Business events (new account, checkout started, purchase, refund, install) are sent by the
+  Workers (`src/shared/metrics.ts`), never by a script on a page. They carry no name, email, account
+  id or token. Sending starts once POSTHOG_KEY, the analytics project's public key, is set as a
+  plain variable on both Workers.
 - Payment webhooks are checked against their HMAC signature and timestamp. Each event is applied
   once, and an older event never overrides a newer one.
 - Only the Pro release step writes to the bucket. The site build holds no key to it.

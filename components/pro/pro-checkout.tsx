@@ -94,10 +94,13 @@ export function useProCheckout(): ProCheckoutState {
 export function ProBuy({
   open,
   checkout,
+  onBuy,
   children,
 }: {
   open: boolean;
   checkout: ProCheckoutState;
+  /** Runs on a press, before the browser leaves the page. */
+  onBuy: () => void;
   children: ReactNode;
 }) {
   const [sent, setSent] = useState(false);
@@ -114,7 +117,10 @@ export function ProBuy({
         <form
           method="post"
           action={`${siteConfig.accountUrl}/checkout`}
-          onSubmit={() => setSent(true)}
+          onSubmit={() => {
+            setSent(true);
+            onBuy();
+          }}
         >
           <Button asChild size="lg">
             <button type="submit" disabled={busy}>
@@ -124,7 +130,9 @@ export function ProBuy({
         </form>
       ) : (
         <Button asChild size="lg">
-          <a href={`${siteConfig.accountUrl}/`}>Create your account</a>
+          <a href={`${siteConfig.accountUrl}/`} onClick={onBuy}>
+            Create your account
+          </a>
         </Button>
       )}
       <p role={checkout === "failed" ? "alert" : undefined}>

@@ -9,7 +9,9 @@ import {
   licenceSource,
   type PaymentEvent,
 } from "../shared/licence.ts";
+import type { Track } from "../shared/metrics.ts";
 import { verifyWebhookSignature } from "../shared/paddle.ts";
+import { proFrom } from "../shared/pro-from.ts";
 
 async function findLicence(
   db: D1Database,
@@ -23,6 +25,7 @@ export async function handlePaymentWebhook(
   request: Request,
   env: Env,
   now = new Date(),
+  track?: Track,
 ): Promise<Response> {
   const raw = await request.text();
   const valid = await verifyWebhookSignature(
@@ -60,14 +63,38 @@ export async function handlePaymentWebhook(
   const mark = env.DB.prepare(
     "insert into payment_event (event_id, type, received_at) values (?1, ?2, ?3)",
   ).bind(event.event_id, event.event_type, now.toISOString());
-  const effect = await planEvent(env, event, occurredAt, now);
+  const { statements: effect, metric } = await planEvent(env, event, occurredAt, now);
   try {
     await env.DB.batch([mark, ...effect]);
   } catch (error) {
     if (await seen.first()) return new Response("already applied");
     throw error;
   }
+  if (metric) track?.(metric.name, metric.properties);
   return new Response("ok");
+}
+
+type Plan = {
+  statements: D1PreparedStatement[];
+  /** Set when the event is a first sale of Pro, or a refund of one. */
+  metric?: {
+    name: Parameters<Track>[0];
+    properties: Parameters<Track>[1];
+  };
+};
+
+/**
+ * An event's money in whole units: the price without tax, and what is left after the provider's
+ * fee. The payout totals are in the currency we are paid in, so sales in any currency add up.
+ */
+function money(totals: unknown) {
+  const sums = (totals ?? {}) as Record<string, string | null | undefined>;
+  const units = (value: string | null | undefined) => Number(value ?? 0) / 100;
+  return {
+    revenue: units(sums.subtotal) - units(sums.discount),
+    earnings: units(sums.earnings),
+    currency: sums.currency_code ?? null,
+  };
 }
 
 // Fields an event leaves out keep the value in the stored row at write time, not the value read
@@ -85,23 +112,31 @@ const UPSERT = `insert into licence (source, user_id, status, customer_id, subsc
     updated_at = excluded.updated_at
   where excluded.event_at >= licence.event_at`;
 
-/** The statements that apply an event; empty when it changes nothing. */
+/** The statements that apply an event (none when it changes nothing), and what to count. */
 async function planEvent(
   env: Env,
   event: PaymentEvent,
   occurredAt: string,
   now: Date,
-): Promise<D1PreparedStatement[]> {
+): Promise<Plan> {
   const db = env.DB;
   const change = licenceChange(event);
-  if (!change) return [];
+  const nothing: Plan = { statements: [] };
+  if (!change) return nothing;
 
   if (change.status === "refunded") {
     // A refund is recorded, then applied by the reconcile statement, which matches licence rows
     // as they are at write time by the refunded transaction or subscription, never by customer.
     // A refund that matches nothing yet waits for its purchase, which runs the same statement.
-    if (!change.transactionId) return [];
-    return [
+    if (!change.transactionId) return nothing;
+    // The payment account sells other products too, and one refund can come as two events, so only
+    // the one that ends a licence counts.
+    const sold = await findLicence(
+      db,
+      "select * from licence where transaction_id = ?1 and status != 'refunded'",
+      change.transactionId,
+    );
+    const statements = [
       db
         .prepare(
           `insert into refund (transaction_id, subscription_id, event_at) values (?1, ?2, ?3)
@@ -110,10 +145,22 @@ async function planEvent(
         .bind(change.transactionId, change.subscriptionId, occurredAt),
       reconcileRefunds(db, change.transactionId, change.subscriptionId, now),
     ];
+    if (!sold) return { statements };
+    const days = (Date.parse(occurredAt) - Date.parse(sold.event_at)) / 86_400_000;
+    return {
+      statements,
+      metric: {
+        name: "pro_refunded",
+        properties: {
+          ...money(event.data.payout_totals ?? event.data.totals),
+          days_since_purchase: Math.max(0, Math.floor(days)),
+        },
+      },
+    };
   }
 
   const source = licenceSource(change);
-  if (!source) return [];
+  if (!source) return nothing;
   const current = await findLicence(db, "select * from licence where source = ?1", source);
   // Runs even when the event itself is stale, so a refund still lands on the row that its
   // purchase or subscription paid for.
@@ -121,23 +168,23 @@ async function planEvent(
   // Only the user id this app put on the checkout counts. The payment account can sell other
   // products to the same customer, so a customer id alone says nothing about Pro.
   const userId = current?.user_id ?? change.userId;
-  if (!userId) return [];
+  if (!userId) return nothing;
   const user = await db
     .prepare(`select email, emailVerified from "user" where id = ?1`)
     .bind(userId)
     .first<{ email: string; emailVerified: number }>();
-  if (!user) return [];
+  if (!user) return nothing;
   // In sandbox, a test payment only grants access to the listed testers, whoever started it.
   // Every other change still applies, so removing a tester from the list can't keep them in or
   // leave their licence's status stale.
   if (hasAccess(change) && !hasAccess(current) && !mayBuy(env, user)) {
     // The event still counts as applied, so leave a trace of why this payment granted nothing.
     console.warn(`payment event ${event.event_id} ignored: not a sandbox buyer`);
-    return [];
+    return nothing;
   }
   const next = applyChange(current, change, userId, occurredAt);
-  if (!next) return [reconcile];
-  return [
+  if (!next) return { statements: [reconcile] };
+  const statements = [
     db
       .prepare(UPSERT)
       .bind(
@@ -153,6 +200,18 @@ async function planEvent(
       ),
     reconcile,
   ];
+  if (event.event_type !== "transaction.completed" || current) return { statements };
+  const { details, custom_data: custom } = event.data as {
+    details?: { totals?: unknown; payout_totals?: unknown };
+    custom_data?: { from?: unknown } | null;
+  };
+  return {
+    statements,
+    metric: {
+      name: "pro_purchased",
+      properties: { ...money(details?.payout_totals ?? details?.totals), ...proFrom(custom?.from) },
+    },
+  };
 }
 
 /** Refunds that match a licence by its transaction or subscription, and are not older than it. */

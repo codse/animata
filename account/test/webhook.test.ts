@@ -46,6 +46,7 @@ function setUp(user: { email: string; emailVerified: boolean }, vars: Partial<En
     ...vars,
   } as unknown as Env;
 
+  const metrics: [string, Record<string, unknown>?][] = [];
   let sent = 0;
   const send = async (event_type: string, data: Record<string, unknown>) => {
     sent += 1;
@@ -63,16 +64,29 @@ function setUp(user: { email: string; emailVerified: boolean }, vars: Partial<En
         headers: { "paddle-signature": signature },
       }),
       env,
+      new Date(),
+      (event, properties) => void metrics.push([event, properties]),
     );
     assert.equal(response.status, 200);
   };
   return {
     env,
+    metrics,
     buy: () =>
       send("transaction.completed", {
         id: "txn_1",
         customer_id: "ctm_1",
-        custom_data: { user_id: "u1" },
+        custom_data: { user_id: "u1", from: { component: "background-aurora", channel: "x.com" } },
+        details: {
+          totals: { subtotal: "7200", earnings: "6500", currency_code: "EUR" },
+          payout_totals: {
+            subtotal: "7900",
+            discount: "0",
+            tax: "1000",
+            earnings: "7205",
+            currency_code: "USD",
+          },
+        },
       }),
     refund: () =>
       send("adjustment.updated", {
@@ -151,4 +165,35 @@ test("buying another product from the same payment account does not grant Pro", 
   assert.equal(account.active(), 0);
   await account.buyOtherProduct();
   assert.equal(account.active(), 0);
+});
+
+test("a sale and its refund count once each, and other products never do", async () => {
+  const account = setUp(
+    { email: "someone@else.co", emailVerified: true },
+    { PADDLE_ENV: "production", SANDBOX_BUYERS: undefined },
+  );
+  await account.buyOtherProduct();
+  assert.deepEqual(account.metrics, []);
+  await account.buy();
+  await account.buy();
+  assert.deepEqual(account.metrics, [
+    [
+      "pro_purchased",
+      {
+        revenue: 79,
+        earnings: 72.05,
+        currency: "USD",
+        component: "background-aurora",
+        channel: "x.com",
+        campaign: null,
+        placement: null,
+      },
+    ],
+  ]);
+  await account.refund();
+  await account.refund();
+  assert.deepEqual(
+    account.metrics.slice(1).map(([name, properties]) => [name, properties?.days_since_purchase]),
+    [["pro_refunded", 0]],
+  );
 });
