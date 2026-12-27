@@ -9,7 +9,7 @@ export function hasSignedInHint(): boolean {
   );
 }
 
-/** Set beside it for someone who has Pro. It opens nothing: it only leaves out the Pro ads. */
+/** Set beside it for someone who has Pro. It opens nothing: it only leaves out the ads. */
 export function hasProHint(): boolean {
   return typeof document !== "undefined" && /(?:^|;\s*)animata_pro=1(?:;|$)/.test(document.cookie);
 }
