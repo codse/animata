@@ -7,6 +7,7 @@
 import URBANIST_500 from "@fontsource/urbanist/files/urbanist-latin-500-normal.woff2";
 import URBANIST_600 from "@fontsource/urbanist/files/urbanist-latin-600-normal.woff2";
 import type { ReactElement } from "react";
+import { isSiteMedia, siteMedia } from "@/lib/site-media";
 import { type Env, intVar, mayStartCheckout } from "../shared/env.ts";
 import { hasAccess, type LicenceRow } from "../shared/licence.ts";
 import { withinHourlyLimit } from "../shared/rate.ts";
@@ -14,7 +15,6 @@ import { isItemName, readItem } from "../shared/registry.ts";
 import { sha256Hex } from "../shared/token.ts";
 import { APP_JS, PAY_JS, SLATS_JS, THEME_JS } from "./assets.ts";
 import { type Auth, createAuth, emailSignIn, githubSignIn } from "./auth.ts";
-import { EMAIL_IMAGES } from "./email/images.ts";
 import { billingPortalUrl, createCheckout, paymentsConfigured } from "./paddle-api.ts";
 import {
   isEmail,
@@ -39,7 +39,6 @@ import {
 } from "./ui/pages.tsx";
 import { PayPage } from "./ui/pay-page.tsx";
 import { renderPage } from "./ui/render.ts";
-import { SLAT_IMAGES } from "./ui/slats/images.ts";
 import { handlePaymentWebhook } from "./webhook.ts";
 
 const HINT_COOKIE = "animata_signed_in";
@@ -62,7 +61,7 @@ function securityHeaders(env: Env, pay: boolean): Record<string, string> {
         "font-src 'self'",
         "frame-src https://*.paddle.com",
         "connect-src https://*.paddle.com",
-        "img-src 'self' data: https://*.paddle.com",
+        "img-src 'self' data: https://assets.animata.design https://*.paddle.com",
         "base-uri 'none'",
         "form-action 'none'",
         "frame-ancestors 'none'",
@@ -72,7 +71,7 @@ function securityHeaders(env: Env, pay: boolean): Record<string, string> {
         "script-src 'self'",
         "style-src 'self'",
         "font-src 'self'",
-        "img-src 'self'",
+        "img-src 'self' https://assets.animata.design",
         "connect-src 'self'",
         "base-uri 'none'",
         // Forms redirect to GitHub sign-in, the checkout page and the billing portal.
@@ -130,20 +129,11 @@ function staticFile(pathname: string, scripts: Record<string, string>): Response
         "access-control-allow-origin": "*",
       },
     });
-  const still = SLAT_IMAGES[pathname];
-  if (still)
-    return new Response(still, {
-      headers: { "content-type": "image/webp", "cache-control": "public, max-age=31536000" },
-    });
-  const picture = EMAIL_IMAGES[pathname];
-  if (picture)
-    return new Response(picture, {
-      headers: {
-        "content-type": pathname.endsWith(".jpg") ? "image/jpeg" : "image/png",
-        "cache-control": "public, max-age=31536000",
-        "access-control-allow-origin": "*",
-      },
-    });
+  // Where the pictures were before they moved to storage. Inboxes load them long after an email is
+  // sent, so these addresses have to keep working.
+  const picture = `account${pathname}`;
+  if (/^\/(email|slats)\//.test(pathname) && isSiteMedia(picture))
+    return Response.redirect(siteMedia(picture), 301);
   const script = pathname === "/theme.js" ? THEME_JS : scripts[pathname];
   if (script)
     return new Response(script, {

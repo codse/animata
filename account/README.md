@@ -20,8 +20,9 @@ Wrangler runs before every dev run and deploy.
 - `src/account/ui/controls.tsx`: the buttons, links and fields both use. They are plain controls,
   because the site's `Button` needs inline styles, which the account host's policy blocks. Use
   `Submit` for a form's button: it is disabled and shows its `busy` label while the form is sent.
-- `src/account/email/`: the sign-in email. Its pictures are served under `/email/`; keep every one
-  that was ever sent, because inboxes load them later.
+- `src/account/email/`: the sign-in email. Its pictures are in storage (`pnpm media:upload` in the
+  repo root); the old `/email/` addresses redirect there. Never delete one that was ever sent,
+  because inboxes load them later.
 
 After a sign-in link is sent, a short-lived `animata_link` cookie remembers the address and the
 time (`sent-link.ts`), so the next page can be reloaded, count down and send the link again.

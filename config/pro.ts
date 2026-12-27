@@ -1,6 +1,6 @@
 /**
  * Components shown as in progress on /pro. List only prototypes that already work and will be
- * finished: the page says a licence covers them. Each one needs `pro/progress/<id>-{light,dark}.
+ * finished: the page says a license covers them. Each one needs `pro/progress/<id>-{light,dark}.
  * {webp,mp4}` in lib/site-media.json (pnpm media:upload). Remove it from here once it ships.
  */
 export const proInProgress = [

@@ -15,8 +15,9 @@ import { motion } from "motion/react";
 import { useState } from "react";
 
 import { cn } from "@/lib/utils";
-import Hills from "@/public/bg-hills.jpg";
-import Music from "@/public/widget/music.jpg";
+
+const HILLS = "https://assets.animata.design/demos/bg-hills.8895759f335039b4.jpg";
+const MUSIC = "https://assets.animata.design/demos/music.5cedbb5a976bdc41.jpg";
 
 interface SquareDivProps {
   bgColor?: string;
@@ -24,14 +25,9 @@ interface SquareDivProps {
   onClick?: () => void;
 }
 
-/** An imported image: a URL string in Vite, an object with `src` in Next.js. */
-type ImageSource = string | { src: string };
-
-const imageUrl = (image: ImageSource) => (typeof image === "string" ? image : image.src);
-
 interface ImageSlotProps {
   minimize: boolean;
-  imageSource: ImageSource;
+  imageSource: string;
   imageAlternate: string;
 }
 
@@ -67,7 +63,7 @@ function ImageSlot({ minimize, imageSource, imageAlternate }: ImageSlotProps) {
       className={cn(minimize ? "h-48 w-full" : "h-56 w-56")}
     >
       <img
-        src={imageUrl(imageSource)}
+        src={imageSource}
         alt={imageAlternate}
         className="h-full w-full rounded-2xl [corner-shape:squircle] object-cover"
       />
@@ -83,7 +79,7 @@ function YourImageSlot({ minimize, imageSource, imageAlternate }: ImageSlotProps
       className={cn(minimize ? "absolute bottom-2 right-0 h-20 w-20" : "h-56 w-56")}
     >
       <img
-        src={imageUrl(imageSource)}
+        src={imageSource}
         alt={imageAlternate}
         className="h-full w-full rounded-2xl [corner-shape:squircle] object-cover"
       />
@@ -114,15 +110,15 @@ function ControlIconState({ iconState, toggleIconState }: ControlIconStateProps)
 const persons = [
   {
     title: "Ram",
-    image: Music,
+    image: MUSIC,
   },
   {
     title: "Rick",
-    image: Hills,
+    image: HILLS,
   },
   {
     title: "Alex",
-    image: Hills,
+    image: HILLS,
   },
 ];
 
@@ -199,7 +195,7 @@ export default function VideoChat() {
             imageSource={person.image}
           />
         ))}
-        <YourImageSlot minimize={minimize} imageAlternate="Your Name" imageSource={Music} />
+        <YourImageSlot minimize={minimize} imageAlternate="Your Name" imageSource={MUSIC} />
       </motion.div>
     </motion.div>
   );

@@ -109,7 +109,7 @@ function ProPage() {
           <h2 id="in-progress">In progress</h2>
           <p className="pro-page-note">
             These are working prototypes, not part of Pro today. Each one joins Pro when it’s
-            finished, and every Pro licence includes it then.
+            finished, and every Pro license includes it then.
           </p>
           <ProProgress />
         </section>
