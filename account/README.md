@@ -55,7 +55,8 @@ and the checkout opens right after. The site reads the public client token from 
   account whose payment is still being confirmed gets no checkout. If a second payment still
   arrives, it is noted in the `paid_twice` table and we get an email with the transaction to
   refund, tried again every hour until it is sent.
-- A full refund or a chargeback ends Pro. After a chargeback is reversed, give access back by hand.
+- A refund of the whole payment, in one part or several, or a chargeback ends Pro. After a chargeback
+  is reversed, give access back by hand.
 - The `pro_use` table records which account installed which item, or opened its source, how often
   and with which token. It stays in our own database. See "Who installed what" below.
 - Only the Pro release step writes to the bucket. The site build holds no key to it.
