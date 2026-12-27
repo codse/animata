@@ -7,6 +7,7 @@ import { focusRing, inkPill, textLink } from "./controls.tsx";
 import { Included } from "./included.tsx";
 import { LEGAL, type Shell } from "./pages.tsx";
 import { Slats } from "./slats/slats.tsx";
+import { Terms } from "./terms.tsx";
 
 function Layout({
   title,
@@ -158,12 +159,7 @@ function OfferPage({ shell, accountOrigin }: { shell: Shell; accountOrigin: stri
             </a>
           </p>
         </section>
-        <ul className="space-y-2">
-          {proOffer.includes.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-          <li>Full refund within {legalConfig.refundDays} days, no reason needed</li>
-        </ul>
+        <Terms />
       </div>
       <Included site={shell.site} />
     </Layout>
