@@ -7,6 +7,7 @@
 import URBANIST_500 from "@fontsource/urbanist/files/urbanist-latin-500-normal.woff2";
 import URBANIST_600 from "@fontsource/urbanist/files/urbanist-latin-600-normal.woff2";
 import type { ReactElement } from "react";
+import { legalConfig } from "@/config/legal";
 import { isSiteMedia, siteMedia } from "@/lib/site-media";
 import { type Env, intVar, mayStartCheckout } from "../shared/env.ts";
 import { hasAccess, type LicenceRow } from "../shared/licence.ts";
@@ -15,10 +16,13 @@ import { readProFrom } from "../shared/pro-from.ts";
 import { withinHourlyLimit } from "../shared/rate.ts";
 import { isItemName, readItem } from "../shared/registry.ts";
 import { sha256Hex } from "../shared/token.ts";
+import { recordUse, VIA_SITE } from "../shared/use.ts";
 import { APP_JS, THEME_JS } from "./assets.ts";
 import { type Auth, createAuth, emailSignIn, githubSignIn } from "./auth.ts";
 import { buyingCookie, isBuying } from "./buying.ts";
+import { sendPaidTwiceEmail } from "./email/send.ts";
 import { billingPortalUrl, createCheckout, paymentsConfigured } from "./paddle-api.ts";
+import { reportPaidTwice } from "./paid-twice.ts";
 import {
   isEmail,
   LINKS_PER_HOUR,
@@ -192,7 +196,15 @@ function signInProblem(params: URLSearchParams): SignInProblem | undefined {
   return { kind: linkTimeLeft(sent) > 0 ? "used" : "expired" };
 }
 
-async function routeAccount(request: Request, env: Env, track: Track): Promise<Response> {
+const emailPaidTwice = (env: Env) =>
+  reportPaidTwice(env, (transaction) => sendPaidTwiceEmail(env, legalConfig.email, transaction));
+
+async function routeAccount(
+  request: Request,
+  env: Env,
+  track: Track,
+  ctx: ExecutionContext,
+): Promise<Response> {
   const url = new URL(request.url);
   const { pathname } = url;
   const method = request.method;
@@ -202,8 +214,11 @@ async function routeAccount(request: Request, env: Env, track: Track): Promise<R
   const file = staticFile(pathname);
   if (file) return file;
 
-  if (pathname === "/api/paddle" && method === "POST")
-    return handlePaymentWebhook(request, env, new Date(), track);
+  if (pathname === "/api/paddle" && method === "POST") {
+    const response = await handlePaymentWebhook(request, env, new Date(), track);
+    if (response.ok) ctx.waitUntil(emailPaidTwice(env));
+    return response;
+  }
   // Only the sign-in return trips reach the auth library directly. Starting a sign-in goes through
   // the routes below, which check the origin and limit how many emails can be asked for.
   if (pathname.startsWith("/api/auth/")) {
@@ -366,7 +381,15 @@ async function routeAccount(request: Request, env: Env, track: Track): Promise<R
 
   const startCheckout = async (cookies: string[] = []) => {
     try {
-      const checkout = await createCheckout(env, user, licence?.customer_id ?? null, from);
+      const { results } = await env.DB.prepare(
+        "select source, transaction_id from licence where user_id = ?1",
+      )
+        .bind(user.id)
+        .all<{ source: string; transaction_id: string | null }>();
+      const settled = new Set(results.flatMap((row) => [row.source, row.transaction_id ?? ""]));
+      const checkout = await createCheckout(env, user, licence?.customer_id ?? null, from, settled);
+      // Paid already: the page that waits for the payment event, never a second checkout.
+      if (!checkout) return redirect("/?checkout=done", cookies);
       track("checkout_started", from);
       return redirect(checkout, cookies);
     } catch (error) {
@@ -499,6 +522,7 @@ async function sourceForSite(
     dependencies?: unknown;
     registryDependencies?: unknown;
   };
+  await recordUse(env.DB, { userId: user.id, item: name, via: VIA_SITE });
   const names = (list: unknown) =>
     Array.isArray(list) ? list.filter((d): d is string => typeof d === "string") : [];
   const files = (parsed.files ?? []).map((f) => ({
@@ -546,7 +570,7 @@ export default {
     try {
       const response = moved
         ? checkoutMoved(request, env)
-        : await routeAccount(request, env, tracker(env, ctx));
+        : await routeAccount(request, env, tracker(env, ctx), ctx);
       return withHeaders(response, securityHeaders(env));
     } catch (error) {
       console.error("account", error);
@@ -563,4 +587,5 @@ export default {
       );
     }
   },
+  scheduled: (_event: ScheduledController, env: Env) => emailPaidTwice(env),
 } satisfies ExportedHandler<Env>;

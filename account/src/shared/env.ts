@@ -20,6 +20,8 @@ export type Env = {
   PADDLE_API_KEY?: string;
   PADDLE_WEBHOOK_SECRET?: string;
   PADDLE_PRICE_ID?: string;
+  /** The Animata Pro product. Only a payment for one of its prices grants Pro. */
+  PADDLE_PRODUCT_ID?: string;
   /** Client-side token that /pro opens the checkout with; public by design. */
   PADDLE_CLIENT_TOKEN?: string;
   /**

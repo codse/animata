@@ -32,6 +32,7 @@
     "SITE_ORIGIN": "https://animata.design",
     "HINT_COOKIE_DOMAIN": ".animata.design",
     "PADDLE_ENV": "production",
+    "PADDLE_PRODUCT_ID": "pro_01mapkah4ngx5qj4m67t7091c9",
     "MAX_TOKENS": "10",
     "TOKEN_HOURLY_LIMIT": "300"
   },
@@ -44,6 +45,8 @@
     }
   ],
   "r2_buckets": [{ "binding": "PRO", "bucket_name": "animata-pro-registry" }],
+  // Emails about second payments that could not be sent before.
+  "triggers": { "crons": ["41 * * * *"] },
   "observability": { "enabled": true },
   // `wrangler dev --env local`: no routes, so requests keep their localhost origin. Values come from .dev.vars.
   "env": {

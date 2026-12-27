@@ -61,6 +61,19 @@ function customUserId(data: Record<string, unknown>): string | null {
     : null;
 }
 
+/**
+ * Whether a transaction or subscription is for the given product. The browser can open a checkout
+ * with any price and any custom data, so the account named on a payment says nothing about what
+ * was bought.
+ */
+export function isForProduct(data: Record<string, unknown>, productId: string): boolean {
+  const items = Array.isArray(data.items) ? data.items : [];
+  return items.some(
+    (item: { price?: { product_id?: unknown } | null } | null) =>
+      item?.price?.product_id === productId,
+  );
+}
+
 /** The licence change an event describes, or null when the event does not touch licences. */
 export function licenceChange(event: PaymentEvent): LicenceChange | null {
   const { event_type: type, data } = event;
@@ -88,8 +101,11 @@ export function licenceChange(event: PaymentEvent): LicenceChange | null {
     };
   }
   if (type === "adjustment.created" || type === "adjustment.updated") {
-    // A full, approved refund ends the licence that the refunded transaction bought.
-    if (data.action !== "refund" || data.status !== "approved" || data.type !== "full") return null;
+    // A full, approved refund ends the licence that the refunded transaction bought. So does a
+    // chargeback, where the buyer's bank took the money back, unless it has been reversed.
+    const refunded = data.action === "refund" && data.status === "approved" && data.type === "full";
+    const chargedBack = data.action === "chargeback" && data.status !== "reversed";
+    if (!refunded && !chargedBack) return null;
     return {
       userId: null,
       customerId: str(data.customer_id),

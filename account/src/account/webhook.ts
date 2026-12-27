@@ -4,6 +4,7 @@ import {
   applyChange,
   eventInstant,
   hasAccess,
+  isForProduct,
   type LicenceRow,
   licenceChange,
   licenceSource,
@@ -12,6 +13,7 @@ import {
 import type { Track } from "../shared/metrics.ts";
 import { verifyWebhookSignature } from "../shared/paddle.ts";
 import { proFrom } from "../shared/pro-from.ts";
+import { notePaidTwice } from "./paid-twice.ts";
 
 async function findLicence(
   db: D1Database,
@@ -153,6 +155,7 @@ async function planEvent(
         name: "pro_refunded",
         properties: {
           ...money(event.data.payout_totals ?? event.data.totals),
+          chargeback: event.data.action === "chargeback",
           days_since_purchase: Math.max(0, Math.floor(days)),
         },
       },
@@ -169,11 +172,22 @@ async function planEvent(
   // products to the same customer, so a customer id alone says nothing about Pro.
   const userId = current?.user_id ?? change.userId;
   if (!userId) return nothing;
+  if (!current) {
+    // Failing here makes the provider send the event again, so a sale is never lost to a setting.
+    if (!env.PADDLE_PRODUCT_ID) throw new Error("PADDLE_PRODUCT_ID is not set");
+    if (!isForProduct(event.data, env.PADDLE_PRODUCT_ID)) {
+      console.warn(`payment event ${event.event_id} ignored: not for Animata Pro`);
+      return nothing;
+    }
+  }
   const user = await db
     .prepare(`select email, emailVerified from "user" where id = ?1`)
     .bind(userId)
     .first<{ email: string; emailVerified: number }>();
-  if (!user) return nothing;
+  if (!user) {
+    console.error(`payment event ${event.event_id} is for an account that doesn't exist`);
+    return nothing;
+  }
   // In sandbox, a test payment only grants access to the listed testers, whoever started it.
   // Every other change still applies, so removing a tester from the list can't keep them in or
   // leave their licence's status stale.
@@ -200,7 +214,13 @@ async function planEvent(
       ),
     reconcile,
   ];
-  if (event.event_type !== "transaction.completed" || current) return { statements };
+  if (event.event_type !== "transaction.completed") return { statements };
+  // A subscription's own event can arrive before its first payment. Later payments are renewals.
+  if (change.transactionId && !current?.transaction_id)
+    statements.push(
+      notePaidTwice(db, { transactionId: change.transactionId, userId, source }, now),
+    );
+  if (current) return { statements };
   const { details, custom_data: custom } = event.data as {
     details?: { totals?: unknown; payout_totals?: unknown };
     custom_data?: { from?: unknown } | null;
