@@ -69,8 +69,9 @@ wrangler d1 execute animata-account --remote --command \
     order by p.last_at desc limit 100'
 ```
 
-`count` is how often the item was asked for; one install can ask more than once. A token with far
-more items or requests than the others may be shared: the account's owner can revoke it.
+`count` is how often the item was installed or opened. The shadcn CLI asks for an item more than once
+per install, so asking again within a minute counts as the same use. A token with far more items or
+uses than the others may be shared: the account's owner can revoke it.
 
 ## Local development
 
