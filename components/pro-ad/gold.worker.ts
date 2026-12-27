@@ -57,7 +57,8 @@ async function start({ canvas, kind, price }: Extract<GoldRequest, { type: "star
   surface = made;
   // The first drawing also warms the shader up, so the second one tells.
   made.time();
-  scope.postMessage({ type: "ready", slow: made.time() > FRAME_SHARE });
+  const slow = made.time() > FRAME_SHARE;
+  scope.postMessage(made.broken() ? { type: "failed" } : { type: "ready", slow });
 }
 
 scope.onmessage = ({ data }) => {

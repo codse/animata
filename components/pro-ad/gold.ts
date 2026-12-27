@@ -390,6 +390,8 @@ export type GoldSurface = {
   setTurn: (radians: number) => void;
   /** Draws once and returns how many milliseconds the graphics chip took. */
   time: () => number;
+  /** Whether the graphics chip refused anything so far, such as running out of memory. */
+  broken: () => boolean;
 };
 
 /** Sets up a canvas as gold. Returns undefined where WebGL 2 is missing. */
@@ -484,5 +486,6 @@ export function createGold(
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
       return performance.now() - start;
     },
+    broken: () => gl.getError() !== gl.NO_ERROR,
   };
 }

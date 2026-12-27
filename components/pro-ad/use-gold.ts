@@ -70,16 +70,19 @@ export function useGold(
           slow: data.slow,
         });
       };
-      deadline = window.setTimeout(fail, START_LIMIT);
       box.append(canvas);
-      let last = size();
-      send({ type: "start", canvas: offscreen, kind, price, ...last }, [offscreen]);
+      let last: ReturnType<typeof size> | undefined;
+      // Starts with the first real size: the slot can be hidden at this width.
       observer = new ResizeObserver(() => {
         const next = size();
         if (!next.width || !next.height) return;
-        if (next.width === last.width && next.height === last.height) return;
+        if (next.width === last?.width && next.height === last.height) return;
+        if (last) send({ type: "size", ...next });
+        else {
+          deadline = window.setTimeout(fail, START_LIMIT);
+          send({ type: "start", canvas: offscreen, kind, price, ...next }, [offscreen]);
+        }
         last = next;
-        send({ type: "size", ...next });
       });
       observer.observe(box);
     } catch {
