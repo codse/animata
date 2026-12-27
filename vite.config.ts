@@ -176,6 +176,7 @@ export default defineConfig(({ mode }) => ({
       // Files that no page links to, so the crawl would not find them.
       pages: [
         "/search-nav.json",
+        "/latest.json",
         "/robots.txt",
         "/sitemap.xml",
         "/frame",

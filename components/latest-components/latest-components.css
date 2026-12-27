@@ -1,0 +1,157 @@
+/* The newest components, in the sponsor's place for people who have Pro. Beside a title it is a
+   row of three; the rail and the gallery tile lay it out for their own shape below. */
+.latest {
+  height: 100%;
+  color: hsl(var(--foreground));
+}
+.latest-heading {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.latest-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.latest-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-radius: 8px;
+}
+.latest-item:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+.latest-picture {
+  position: relative;
+  display: block;
+  height: 64px;
+  border-radius: 8px;
+  background: hsl(var(--muted));
+  overflow: hidden;
+}
+.latest-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Keeps the edge of a picture as light, or as dark, as the page behind it. */
+.latest-picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px hsl(var(--foreground) / 0.08);
+}
+.latest-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  text-wrap: balance;
+}
+.latest-item:hover .latest-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* The same mark as in the gallery and the sidebar. */
+.latest-new {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ffcc00;
+  color: #141210;
+  font: 500 9px / 1 var(--font-mono);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* The rail: the newest one large, the two before it side by side. */
+.workbench-rail .latest {
+  min-height: 392px;
+}
+.workbench-rail .latest-heading {
+  margin: 8px 0 8px;
+  font-size: 16px;
+  line-height: 20px;
+}
+.workbench-rail .latest-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 8px;
+}
+.workbench-rail .latest-list > :first-child {
+  grid-column: 1 / -1;
+}
+.workbench-rail .latest-picture {
+  height: auto;
+  aspect-ratio: 5 / 4;
+  border-radius: 12px;
+}
+
+/* The gallery tile: a list, named by the folder's tab. */
+.collection-sponsor .latest {
+  container-type: size;
+  padding: 10px;
+}
+.collection-sponsor:has(.latest) .collection-tab h2 {
+  font: 500 13px / 16px var(--font-sans);
+  letter-spacing: normal;
+  text-transform: none;
+  color: hsl(var(--foreground));
+}
+.collection-sponsor .latest-heading {
+  display: none;
+}
+.collection-sponsor .latest-list {
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 8px;
+  height: 100%;
+}
+.collection-sponsor .latest-list > li {
+  min-height: 0;
+}
+.collection-sponsor .latest-item {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+}
+.collection-sponsor .latest-picture {
+  flex-shrink: 0;
+  height: 100%;
+  aspect-ratio: 5 / 4;
+}
+.collection-sponsor .latest-name {
+  flex: 1;
+}
+.collection-sponsor .latest-new {
+  position: static;
+  flex-shrink: 0;
+}
+@container (max-width: 200px) {
+  .collection-sponsor .latest-item {
+    gap: 8px;
+  }
+  .collection-sponsor .latest-new {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+  }
+}
+/* The page arrives naming the sponsor; hold that until React has replaced it. */
+html[data-pro] .sponsor-label {
+  visibility: hidden;
+}

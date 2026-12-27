@@ -3,7 +3,10 @@
 import { usePathname } from "next/navigation";
 import { type ReactNode, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
+import { LatestComponents } from "@/components/latest-components";
+import { useHasPro } from "@/hooks/use-has-pro";
 import { type FallbackReason, useSponsorMetrics } from "@/hooks/use-sponsor-metrics";
+import { hasProHint } from "@/lib/pro-account";
 
 /** Carbon serves the live site only; local hosts get a placeholder instead. */
 function isLocalHost() {
@@ -58,21 +61,24 @@ function requestNewAd(element: HTMLElement) {
   else carbon?.refresh?.();
 }
 
-/**
- * A Carbon ad. With a `fallback`, the slot is never empty: when the script fails to load (blocked
- * or offline) or no ad arrives in time, the fallback takes its place.
- */
-export default function CarbonAds({
-  placement,
-  fallback,
-  format = "cover",
-}: {
+type CarbonProps = {
   /** Where the slot sits, such as `home` or `component_rail`. Sponsor reports group by it. */
   placement: string;
   fallback?: ReactNode;
   /** Cover sizes itself to the slot; classic is an image beside its copy, styled by the site. */
   format?: "cover" | "classic";
-}) {
+};
+
+/** The sponsor's slot: a Carbon ad, or the latest components for people who have Pro. */
+export default function CarbonAds(props: CarbonProps) {
+  return useHasPro() ? <LatestComponents /> : <CarbonSlot {...props} />;
+}
+
+/**
+ * A Carbon ad. With a `fallback`, the slot is never empty: when the script fails to load (blocked
+ * or offline) or no ad arrives in time, the fallback takes its place.
+ */
+function CarbonSlot({ placement, fallback, format = "cover" }: CarbonProps) {
   // The host never changes, so there is nothing to subscribe to; the server renders no ad.
   const local = useSyncExternalStore(noSubscription, isLocalHost, () => false);
   const container = useRef<HTMLDivElement>(null);
@@ -100,7 +106,8 @@ export default function CarbonAds({
 
   // Before paint, move the unit into this slot, so the last page's ad shows from the first frame.
   useLayoutEffect(() => {
-    if (isLocalHost()) return;
+    // The page arrives with this slot in it, so for people who have Pro it is here for a moment.
+    if (isLocalHost() || hasProHint()) return;
     const slot = container.current;
     if (!slot) return;
     // Another slot on screen holds the unit; Carbon serves one ad per page, so this one waits.

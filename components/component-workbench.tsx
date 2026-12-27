@@ -20,6 +20,7 @@ import { ProPlateAd } from "@/components/pro-ad";
 import { ProBadge } from "@/components/pro-badge";
 import { ProSource } from "@/components/pro-source";
 import { useFirstInteraction } from "@/hooks/use-first-interaction";
+import { useHasPro } from "@/hooks/use-has-pro";
 import { whenIdle } from "@/lib/idle";
 import type { PreviewScene } from "@/lib/preview-scenes";
 import { formatProSource, useProSource } from "@/lib/pro-account";
@@ -252,6 +253,7 @@ type WorkbenchProps = Omit<Parameters<typeof WorkbenchPage>[0], "sponsorInRail">
  */
 export function ComponentWorkbench(props: WorkbenchProps) {
   // CSS decides which sponsor box shows. Carbon serves one ad per page, so it loads only there.
+  const hasPro = useHasPro();
   const mainRef = useRef<HTMLElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const [sponsorInRail, setSponsorInRail] = useState<boolean>();
@@ -274,7 +276,11 @@ export function ComponentWorkbench(props: WorkbenchProps) {
         {/* The sponsor is in view on load, as the ad network requires: in the rail beside the
             preview on a wide page, beside or under the title otherwise. Each box keeps its size
             before an ad arrives, so nothing moves when one loads. */}
-        <aside ref={railRef} className="workbench-rail" aria-label="Sponsor">
+        <aside
+          ref={railRef}
+          className="workbench-rail"
+          aria-label={hasPro ? "Animata Pro" : "Sponsor"}
+        >
           {sponsorInRail && (
             <>
               <ProPlateAd placement="component_rail_pro" />

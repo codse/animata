@@ -18,6 +18,7 @@ import { LibraryPreview } from "@/components/library-preview";
 import { LibraryLink } from "@/components/library-transitions";
 import { ProCoinTile } from "@/components/pro-ad";
 import { ProBadge } from "@/components/pro-badge";
+import { useHasPro } from "@/hooks/use-has-pro";
 import type { LibraryComponent } from "@/lib/component-library";
 import type { LibraryCollection } from "@/lib/component-taxonomy";
 import { isNewSince, useNewSince } from "@/lib/visitor";
@@ -160,15 +161,26 @@ const GalleryTile = memo(function GalleryTile({
   );
 });
 
+/** The sponsor's tile. For people who have Pro it lists the latest components instead. */
 function GallerySponsor() {
+  const hasPro = useHasPro();
+  const { sort } = useGalleryFilters();
+  // Sorted by newest, the grid itself starts with the same components.
+  if (hasPro && sort === "recent") return null;
   return (
     <li className="collection-item collection-sponsor">
       <div className="collection-example">
         <div className="collection-caption">
           <div className="collection-tab">
             <h2>
-              <span className="sponsor-label">Sponsor</span>
-              <span className="house-label">From Animata</span>
+              {hasPro ? (
+                "Latest"
+              ) : (
+                <>
+                  <span className="sponsor-label">Sponsor</span>
+                  <span className="house-label">From Animata</span>
+                </>
+              )}
             </h2>
           </div>
         </div>

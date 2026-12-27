@@ -2,13 +2,13 @@
 
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { type RefObject, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 
 import { LibraryLink } from "@/components/library-transitions";
 import { proOffer } from "@/config/legal";
+import { useHasPro } from "@/hooks/use-has-pro";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { useSponsorMetrics } from "@/hooks/use-sponsor-metrics";
-import { hasProHint } from "@/lib/pro-account";
 import { launchToday, proLaunch } from "@/lib/pro-launch";
 import { siteMedia } from "@/lib/site-media";
 import { cn } from "@/lib/utils";
@@ -91,8 +91,6 @@ function useMovingLight(
  * Whether the visitor has Pro. Pages are prerendered with the ads in them, so the bootstrap script
  * marks the document (`data-pro`) and CSS hides them until this takes over.
  */
-const useHasPro = () => useSyncExternalStore(neverChanges, hasProHint, () => false);
-const neverChanges = () => () => {};
 
 /** The slot above the sponsor on component pages: an ad for Pro, or what they own for those who have it. */
 export function ProPlateAd({ placement, className }: { placement: string; className?: string }) {
