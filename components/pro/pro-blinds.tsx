@@ -9,6 +9,7 @@ const HOLD = 2500;
 const STIFFNESS = 210;
 const DAMPING = 15;
 
+/** `from` is a share of the width, because the button grows when its label changes. */
 type Wave = { from: number; start: number; opening: boolean };
 
 /**
@@ -51,7 +52,7 @@ export function ProBlinds({ open }: { open: boolean }) {
     const reach = (now: number) => (wave ? ((now - wave.start) / 400) * width : 0);
 
     const goal = (x: number, now: number) => {
-      if (wave && Math.abs(x - wave.from) < reach(now) === wave.opening) return 1;
+      if (wave && Math.abs(x - wave.from * width) < reach(now) === wave.opening) return 1;
       if (pointer === null) return 0;
       return 0.8 * Math.exp(-(((x - pointer) / (width * 0.075 + 18)) ** 2));
     };
@@ -117,6 +118,7 @@ export function ProBlinds({ open }: { open: boolean }) {
       wave = { from, start: performance.now(), opening };
       wake();
     };
+    const share = (x: number | null) => (x === null ? 0.5 : x / button.clientWidth);
     const close = () => {
       if (!held && wave?.opening) start(wave.from, false);
       wake();
@@ -129,7 +131,7 @@ export function ProBlinds({ open }: { open: boolean }) {
     const onDown = (event: PointerEvent) => {
       if (event.button !== 0) return;
       onMove(event);
-      start(pointer ?? width / 2, true);
+      start(share(pointer), true);
     };
     const onLeave = () => {
       pointer = null;
@@ -140,9 +142,10 @@ export function ProBlinds({ open }: { open: boolean }) {
       held = false;
       close();
     };
-    const onClick = () => {
+    const onClick = (event: MouseEvent) => {
       // A key press has no place on the button, so it opens from the middle.
-      start(pointer ?? button.clientWidth / 2, true);
+      const key = event.detail === 0;
+      start(share(key ? null : pointer), true);
       held = true;
       clearTimeout(timer);
       timer = setTimeout(release, HOLD);
@@ -159,9 +162,15 @@ export function ProBlinds({ open }: { open: boolean }) {
       held = next;
       // A disabled button gets no pointer events, so it can't tell when the pointer leaves.
       if (next) {
-        start(pointer ?? button.clientWidth / 2, true);
+        start(share(pointer), true);
         pointer = null;
       } else close();
+    };
+
+    const onMotion = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      wake();
     };
 
     const resize = new ResizeObserver(() => {
@@ -177,6 +186,7 @@ export function ProBlinds({ open }: { open: boolean }) {
     button.addEventListener("pointercancel", onLeave);
     button.addEventListener("click", onClick);
     addEventListener("pageshow", onShow);
+    still.addEventListener("change", onMotion);
     return () => {
       setOpen.current = undefined;
       cancelAnimationFrame(frame);
@@ -189,6 +199,7 @@ export function ProBlinds({ open }: { open: boolean }) {
       button.removeEventListener("pointercancel", onLeave);
       button.removeEventListener("click", onClick);
       removeEventListener("pageshow", onShow);
+      still.removeEventListener("change", onMotion);
     };
   }, []);
 

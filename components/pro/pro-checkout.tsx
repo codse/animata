@@ -132,7 +132,7 @@ export function ProBuy({
         >
           <Button asChild size="lg">
             <button type="submit" disabled={busy}>
-              {wide && <ProBlinds open={busy} />}
+              <ProBlinds open={busy} />
               <span>{busy ? "Opening checkout…" : label}</span>
             </button>
           </Button>
@@ -140,7 +140,7 @@ export function ProBuy({
       ) : (
         <Button asChild size="lg">
           <a href={`${siteConfig.accountUrl}/`} onClick={onBuy}>
-            {wide && <ProBlinds open={false} />}
+            <ProBlinds open={false} />
             <span>Create your account</span>
           </a>
         </Button>
