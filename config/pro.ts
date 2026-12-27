@@ -1,7 +1,7 @@
 /**
  * Components shown as in progress on /pro. List only prototypes that already work and will be
- * finished: the page says a licence covers them. Each one needs `components/pro/progress/
- * <id>-{light,dark}.{webp,mp4}`. Remove it from here once it ships.
+ * finished: the page says a licence covers them. Each one needs `pro/progress/<id>-{light,dark}.
+ * {webp,mp4}` in lib/site-media.json (pnpm media:upload). Remove it from here once it ships.
  */
 export const proInProgress = [
   {
@@ -19,4 +19,4 @@ export const proInProgress = [
     name: "Soft prints",
     description: "A photo carousel where every print has weight.",
   },
-];
+] as const;

@@ -22,6 +22,7 @@
     "og:build": "node ./scripts/build-og-images.mjs",
     "og:fonts:sync": "node ./scripts/sync-og-fonts.mjs",
     "og:upload": "node ./scripts/upload-og-r2.mjs",
+    "media:upload": "node ./scripts/upload-site-media.mjs",
     "previews:build": "node ./scripts/build-preview-media.mjs",
     "previews:check": "node ./scripts/build-preview-media.mjs --check",
     "previews:review": "node ./scripts/preview-review.mjs",

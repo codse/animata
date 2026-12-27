@@ -4,12 +4,7 @@ import { useEffect, useRef } from "react";
 import { proInProgress } from "@/config/pro";
 import { useInView } from "@/hooks/use-in-view";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
-
-const media = import.meta.glob<string>("./progress/*.{webp,mp4}", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
+import { siteMedia } from "@/lib/site-media";
 
 /** Components still being made: recordings of working prototypes, kept apart from what Pro has. */
 export function ProProgress() {
@@ -30,8 +25,10 @@ export function ProProgress() {
   );
 }
 
+type Prototype = (typeof proInProgress)[number]["id"];
+
 /** Downloads and plays only on screen. The loop of the other theme is hidden, so it never loads. */
-function Loop({ id, theme }: { id: string; theme: "light" | "dark" }) {
+function Loop({ id, theme }: { id: Prototype; theme: "light" | "dark" }) {
   const ref = useRef<HTMLVideoElement>(null);
   const reducedMotion = usePrefersReducedMotion();
   const inView = useInView(ref);
@@ -41,11 +38,11 @@ function Loop({ id, theme }: { id: string; theme: "light" | "dark" }) {
     if (inView && !reducedMotion) video.play().catch(() => {});
     else video.pause();
   }, [inView, reducedMotion]);
-  const file = `./progress/${id}-${theme}`;
+  const file = `pro/progress/${id}-${theme}` as const;
   return (
     <div className="pro-progress-loop" data-theme-only={theme}>
-      <img src={media[`${file}.webp`]} alt="" width={720} height={576} loading="lazy" />
-      <video ref={ref} src={media[`${file}.mp4`]} muted loop playsInline preload="none" />
+      <img src={siteMedia(`${file}.webp`)} alt="" width={720} height={576} loading="lazy" />
+      <video ref={ref} src={siteMedia(`${file}.mp4`)} muted loop playsInline preload="none" />
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useStat
 import { Button } from "@/components/ui/button";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { whenIdle } from "@/lib/idle";
+import { type SiteMediaName, siteMedia } from "@/lib/site-media";
 import { ProLive } from "./pro-live";
 
 type Screen = {
@@ -258,12 +259,7 @@ const rows: Screen[][] = [
 ];
 
 const first = rows[0]?.[0]?.id;
-const stills = import.meta.glob<string>("./stills/*.webp", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
-const still = (id: string) => stills[`./stills/${id.split("/")[1]}.webp`];
+const still = (id: string) => siteMedia(`pro/stills/${id.split("/")[1]}.webp` as SiteMediaName);
 
 type Item = { title: string; href: string };
 
