@@ -5,6 +5,7 @@ import {
   eventInstant,
   hasAccess,
   isForProduct,
+  isPartRefund,
   type LicenceRow,
   licenceChange,
   licenceSource,
@@ -13,6 +14,7 @@ import {
 import type { Track } from "../shared/metrics.ts";
 import { verifyWebhookSignature } from "../shared/paddle.ts";
 import { proFrom } from "../shared/pro-from.ts";
+import { isRefundedInFull } from "./paddle-api.ts";
 import { notePaidTwice } from "./paid-twice.ts";
 
 async function findLicence(
@@ -114,6 +116,17 @@ const UPSERT = `insert into licence (source, user_id, status, customer_id, subsc
     updated_at = excluded.updated_at
   where excluded.event_at >= licence.event_at`;
 
+/**
+ * The event, with a refund marked as full when nothing is left of the payment. If the provider
+ * can't be asked, this throws, so it sends the event again.
+ */
+async function withWholeRefund(env: Env, event: PaymentEvent): Promise<PaymentEvent> {
+  const { transaction_id: id } = event.data;
+  if (!isPartRefund(event) || typeof id !== "string") return event;
+  if (!(await isRefundedInFull(env, id))) return event;
+  return { ...event, data: { ...event.data, type: "full" } };
+}
+
 /** The statements that apply an event (none when it changes nothing), and what to count. */
 async function planEvent(
   env: Env,
@@ -122,7 +135,7 @@ async function planEvent(
   now: Date,
 ): Promise<Plan> {
   const db = env.DB;
-  const change = licenceChange(event);
+  const change = licenceChange(await withWholeRefund(env, event));
   const nothing: Plan = { statements: [] };
   if (!change) return nothing;
 

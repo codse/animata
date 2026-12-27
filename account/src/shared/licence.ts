@@ -74,6 +74,19 @@ export function isForProduct(data: Record<string, unknown>, productId: string): 
   );
 }
 
+/**
+ * An approved refund that the provider doesn't call full. It says so of every refund made per item,
+ * even one that returns the whole payment, so only the transaction tells whether any money is left.
+ */
+export function isPartRefund({ event_type: type, data }: PaymentEvent): boolean {
+  return (
+    (type === "adjustment.created" || type === "adjustment.updated") &&
+    data.action === "refund" &&
+    data.status === "approved" &&
+    data.type !== "full"
+  );
+}
+
 /** The licence change an event describes, or null when the event does not touch licences. */
 export function licenceChange(event: PaymentEvent): LicenceChange | null {
   const { event_type: type, data } = event;

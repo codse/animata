@@ -123,6 +123,8 @@ function setUp(user: { email: string; emailVerified: boolean }, vars: Partial<En
         items: PRO,
         custom_data: { user_id: "u1" },
       }),
+    eventCount: () =>
+      (sqlite.prepare("select count(*) as n from payment_event").get() as { n: number }).n,
     status: () =>
       (sqlite.prepare("select status from licence").get() as { status: string } | undefined)
         ?.status ?? null,
@@ -339,5 +341,60 @@ test("a chargeback ends Pro, and a reversed one doesn't", async () => {
   });
   assert.equal(account.active(), 1);
   await account.send("adjustment.created", chargeback("approved"));
+  assert.equal(account.active(), 0);
+});
+
+/** A refund of the transaction's one item, which the provider calls partial whatever its size. */
+const itemRefund = (total: string, status = "approved") => ({
+  action: "refund",
+  status,
+  type: "partial",
+  items: [{ type: "full", amount: total }],
+  totals: { total },
+  transaction_id: "txn_1",
+});
+
+test("a refund per item ends Pro once the whole payment is returned", async (t) => {
+  const account = setUp(buyer, { ...live, PADDLE_API_KEY: "key" });
+  let left = "210";
+  const asked = t.mock.method(globalThis, "fetch", async (url: string) => {
+    assert.equal(url, "https://api.paddle.com/transactions/txn_1");
+    return Response.json({ data: { details: { adjusted_totals: { grand_total: left } } } });
+  });
+  await account.buy();
+  await account.send("adjustment.created", itemRefund("210", "pending_approval"));
+  assert.equal(asked.mock.callCount(), 0);
+  assert.equal(account.active(), 1);
+
+  // Part of the money went back.
+  left = "100";
+  await account.send("adjustment.updated", itemRefund("110"));
+  assert.equal(account.active(), 1);
+
+  // The rest of it did too.
+  left = "0";
+  await account.send("adjustment.updated", itemRefund("100"));
+  assert.equal(account.active(), 0);
+  assert.equal(account.status(), "refunded");
+  assert.deepEqual(
+    account.metrics.map(([name]) => name),
+    ["pro_purchased", "pro_refunded"],
+  );
+});
+
+test("a refund that can't be checked is left for the provider to send again", async (t) => {
+  const account = setUp(buyer, { ...live, PADDLE_API_KEY: "key" });
+  await account.buy();
+  let up = false;
+  t.mock.method(globalThis, "fetch", async () =>
+    up
+      ? Response.json({ data: { details: { adjusted_totals: { grand_total: "0" } } } })
+      : Response.json({ error: { detail: "down" } }, { status: 503 }),
+  );
+  await assert.rejects(account.send("adjustment.updated", itemRefund("210")), /503/);
+  assert.equal(account.active(), 1);
+  assert.equal(account.eventCount(), 1);
+  up = true;
+  await account.send("adjustment.updated", itemRefund("210"));
   assert.equal(account.active(), 0);
 });

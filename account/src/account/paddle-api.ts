@@ -105,6 +105,16 @@ export async function createCheckout(
   return target.toString();
 }
 
+/** Whether refunds have returned the whole payment, in one part or several. */
+export async function isRefundedInFull(env: Env, transactionId: string): Promise<boolean> {
+  const { details } = await call<{
+    details?: { adjusted_totals?: { grand_total?: string | null } | null } | null;
+  }>(env, `/transactions/${encodeURIComponent(transactionId)}`);
+  const left = details?.adjusted_totals?.grand_total;
+  if (!left) throw new Error(`payment API gave no adjusted total for ${transactionId}`);
+  return Number(left) <= 0;
+}
+
 /** The customer record for an email, created on first checkout. */
 async function customerFor(env: Env, email: string): Promise<string> {
   const found = await call<{ id: string }[]>(env, `/customers?email=${encodeURIComponent(email)}`);
