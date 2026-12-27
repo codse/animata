@@ -483,14 +483,19 @@ check(
   "only the site can read the checkout settings",
   r.headers.get("access-control-allow-origin") === SITE && !!(await r.json()).token,
 );
+// Checkout is closed while the local app has no price or payment key.
+const checkoutOpen = !!(devVar("PADDLE_PRICE_ID") && devVar("PADDLE_API_KEY"));
 r = await post("/checkout", {}, SITE);
 check(
-  "Get Pro, signed out, asks to sign in",
-  r.status === 302 || r.status === 303 ? jar.get("animata_buying") === "1" : false,
+  "Get Pro, signed out, goes to sign in",
+  r.status === 303 && (jar.get("animata_buying") === "1") === checkoutOpen,
   `status ${r.status}`,
 );
 r = await req(`${A}/`);
-check("the sign-in page says checkout follows", (await r.text()).includes("Checkout opens right"));
+check(
+  "the sign-in page says when checkout follows",
+  (await r.text()).includes("Checkout opens right") === checkoutOpen,
+);
 r = await post("/checkout", {}, "https://evil.example");
 check("another site can't start a checkout", r.status === 403, `status ${r.status}`);
 r = await post("/tokens", {}, SITE);

@@ -83,7 +83,7 @@ const terms = [
   ...proOffer.terms,
   {
     id: "refund",
-    title: `${legalConfig.refundDays} days to change your mind`,
+    title: `${legalConfig.refundDays} days to decide`,
     detail: "Full refund, no reason needed",
   },
 ] as const;

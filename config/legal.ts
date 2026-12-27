@@ -57,7 +57,7 @@ export const proOffer = {
       title: "Two ways to install",
       detail: "The shadcn CLI, or your coding agent with your token",
     },
-    { id: "person", title: "One person", detail: "Each licence covers one person" },
+    { id: "person", title: "One person", detail: "Each license covers one person" },
   ],
 };
 
