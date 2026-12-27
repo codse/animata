@@ -159,7 +159,9 @@ function PrivacyPage() {
       <ul>
         <li>
           <strong>Sign-in</strong>: account.animata.design sets a session cookie when you sign in.
-          It is needed for your account to work and is never shared with animata.design.
+          It is needed for your account to work and is never shared with animata.design. Two more
+          cookies tell animata.design only that you are signed in and whether you have Pro, so it
+          can show you source code and leave out the ads.
         </li>
         <li>
           <strong>Analytics</strong>: PostHog stores an anonymous id in a cookie and local storage

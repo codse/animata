@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as R404RouteImport } from './routes/404'
 import { Route as MainRouteImport } from './routes/_main'
 import { Route as FrameRouteImport } from './routes/frame'
+import { Route as LatestDotjsonRouteImport } from './routes/latest[.]json'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SearchNavDotjsonRouteImport } from './routes/search-nav[.]json'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -52,6 +53,11 @@ const MainRoute = MainRouteImport.update({
 const FrameRoute = FrameRouteImport.update({
   id: '/frame',
   path: '/frame',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LatestDotjsonRoute = LatestDotjsonRouteImport.update({
+  id: '/latest.json',
+  path: '/latest.json',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -194,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/404': typeof R404Route
   '/': typeof MainIndexRoute
   '/frame': typeof FrameRoute
+  '/latest.json': typeof LatestDotjsonRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/search-nav.json': typeof SearchNavDotjsonRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -224,6 +231,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/404': typeof R404Route
   '/frame': typeof FrameRoute
+  '/latest.json': typeof LatestDotjsonRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/search-nav.json': typeof SearchNavDotjsonRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -256,6 +264,7 @@ export interface FileRoutesById {
   '/404': typeof R404Route
   '/_main': typeof MainRouteWithChildren
   '/frame': typeof FrameRoute
+  '/latest.json': typeof LatestDotjsonRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/search-nav.json': typeof SearchNavDotjsonRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -290,6 +299,7 @@ export interface FileRouteTypes {
     | '/404'
     | '/'
     | '/frame'
+    | '/latest.json'
     | '/robots.txt'
     | '/search-nav.json'
     | '/sitemap.xml'
@@ -320,6 +330,7 @@ export interface FileRouteTypes {
   to:
     | '/404'
     | '/frame'
+    | '/latest.json'
     | '/robots.txt'
     | '/search-nav.json'
     | '/sitemap.xml'
@@ -351,6 +362,7 @@ export interface FileRouteTypes {
     | '/404'
     | '/_main'
     | '/frame'
+    | '/latest.json'
     | '/robots.txt'
     | '/search-nav.json'
     | '/sitemap.xml'
@@ -384,6 +396,7 @@ export interface RootRouteChildren {
   R404Route: typeof R404Route
   MainRoute: typeof MainRouteWithChildren
   FrameRoute: typeof FrameRoute
+  LatestDotjsonRoute: typeof LatestDotjsonRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SearchNavDotjsonRoute: typeof SearchNavDotjsonRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -413,6 +426,13 @@ declare module '@tanstack/react-router' {
       path: '/frame'
       fullPath: '/frame'
       preLoaderRoute: typeof FrameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/latest.json': {
+      id: '/latest.json'
+      path: '/latest.json'
+      fullPath: '/latest.json'
+      preLoaderRoute: typeof LatestDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -681,6 +701,7 @@ const rootRouteChildren: RootRouteChildren = {
   R404Route: R404Route,
   MainRoute: MainRouteWithChildren,
   FrameRoute: FrameRoute,
+  LatestDotjsonRoute: LatestDotjsonRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SearchNavDotjsonRoute: SearchNavDotjsonRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

@@ -1,14 +1,16 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { type RefObject, useEffect, useRef, useState } from "react";
 
 import { LibraryLink } from "@/components/library-transitions";
 import { proOffer } from "@/config/legal";
+import { useHasPro } from "@/hooks/use-has-pro";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { useSponsorMetrics } from "@/hooks/use-sponsor-metrics";
 import { launchToday, proLaunch } from "@/lib/pro-launch";
+import { siteMedia } from "@/lib/site-media";
 import { cn } from "@/lib/utils";
 import { type Gold, useGold } from "./use-gold";
 import "./pro-ad.css";
@@ -85,15 +87,67 @@ function useMovingLight(
   }, [plate, gold, still]);
 }
 
-/** A plate of brushed gold for the slot above the sponsor on component pages. */
+/**
+ * Whether the visitor has Pro. Pages are prerendered with the ads in them, so the bootstrap script
+ * marks the document (`data-pro`) and CSS hides them until this takes over.
+ */
+
+/** The slot above the sponsor on component pages: an ad for Pro, or what they own for those who have it. */
 export function ProPlateAd({ placement, className }: { placement: string; className?: string }) {
+  return (
+    <div className={cn("pro-plate-slot", className)}>
+      {useHasPro() ? <ProMember /> : <ProPlate placement={placement} />}
+    </div>
+  );
+}
+
+/** Strips of Pro components, and the part of each picture they show. */
+const OWNED = [
+  ["aurora", "60%"],
+  ["fin-ribbon", "72%"],
+  ["prism-light", "8%"],
+  ["pill-meter", "68%"],
+  ["reeded-glass", "50%"],
+  ["oil-film", "7%"],
+  ["light-columns", "72%"],
+  ["light-tunnel", "30%"],
+  ["horizon-glow", "50%"],
+  ["warp-grid", "40%"],
+] as const;
+
+/** What someone who has Pro sees instead: a little of what they own, and the way to all of it. */
+function ProMember() {
+  return (
+    <LibraryLink href="/pro/all" className="pro-member">
+      <span className="pro-member-strips">
+        {OWNED.map(([name, x]) => (
+          <img
+            key={name}
+            src={siteMedia(`account/slats/${name}.webp`)}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            style={{ objectPosition: `${x} 50%` }}
+          />
+        ))}
+      </span>
+      <span className="pro-member-line">
+        Pro is all yours
+        <ArrowRight size={16} aria-hidden="true" />
+      </span>
+    </LibraryLink>
+  );
+}
+
+/** A plate of brushed gold. */
+function ProPlate({ placement }: { placement: string }) {
   const price = useProPrice();
   const still = usePrefersReducedMotion();
   const metal = useRef<HTMLSpanElement>(null);
   const { gold, state } = useGold(metal, "plate", price);
   useMovingLight(metal, gold, still || !!gold?.slow);
   return (
-    <div className={cn("pro-plate-slot", className)}>
+    <>
       <LibraryLink
         href="/pro"
         className="pro-ad pro-plate"
@@ -113,7 +167,7 @@ export function ProPlateAd({ placement, className }: { placement: string; classN
         </span>
       </LibraryLink>
       <ProAdMetrics placement={placement} visible={state !== "loading"} />
-    </div>
+    </>
   );
 }
 
@@ -153,8 +207,13 @@ function useCoinTurn(gold: Gold | undefined, target: number, still: boolean) {
   }, [gold, target, still]);
 }
 
-/** The gallery's Pro tile: Pro costs one coin, once. The mark is on one side, the price on the other. */
+/** The gallery's Pro tile. Those who have Pro get a gallery without it. */
 export function ProCoinTile() {
+  return useHasPro() ? null : <ProCoin />;
+}
+
+/** Pro costs one coin, once. The mark is on one side, the price on the other. */
+function ProCoin() {
   const price = useProPrice();
   const reduced = usePrefersReducedMotion();
   const metal = useRef<HTMLSpanElement>(null);

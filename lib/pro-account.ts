@@ -9,6 +9,21 @@ export function hasSignedInHint(): boolean {
   );
 }
 
+/** Set beside it for someone who has Pro. It opens nothing: it only leaves out the ads. */
+export function hasProHint(): boolean {
+  return typeof document !== "undefined" && /(?:^|;\s*)animata_pro=1(?:;|$)/.test(document.cookie);
+}
+
+const hintListeners = new Set<() => void>();
+
+/** Calls back when the account app may have changed the Pro hint; returns a way to stop. */
+export function onProHintChange(listener: () => void) {
+  hintListeners.add(listener);
+  return () => {
+    hintListeners.delete(listener);
+  };
+}
+
 export type ProSourceFile = { path: string; content: string };
 
 export type ProSourceResult =
@@ -29,6 +44,8 @@ export async function fetchProSource(item: string): Promise<ProSourceResult> {
         credentials: "include",
       },
     );
+    // The answer sets or clears the Pro hint, so whatever shows by it checks again.
+    for (const listener of hintListeners) listener();
     if (response.status === 401) return { state: "signed-out" };
     if (response.status === 403) return { state: "no-pro" };
     if (!response.ok) return { state: "error" };
