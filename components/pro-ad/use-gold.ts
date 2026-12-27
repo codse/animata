@@ -10,8 +10,8 @@ type Gold = typeof import("./gold");
 
 /**
  * Draws gold into `canvas`, which fills its parent. The renderer loads once the ad is near the
- * screen and the browser is idle. Undefined until the first picture is ready, and for good where
- * WebGL is missing or lost, so the ad shows its flat version until then.
+ * screen. The ad stays hidden while `state` is "loading", then fades in finished: as `gold`, or as
+ * `flat` where WebGL is missing, lost or fails to load.
  */
 export function useGold(
   canvas: RefObject<HTMLCanvasElement | null>,
@@ -20,6 +20,7 @@ export function useGold(
 ) {
   const near = useInView(canvas, { margin: "200px", once: true });
   const [surface, setSurface] = useState<GoldSurface>();
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     const element = canvas.current;
     const box = element?.parentElement;
@@ -41,12 +42,15 @@ export function useGold(
         density,
         kind === "plate"
           ? gold.plateRelief(width, height, density)
-          : gold.coinRelief(Math.min(width, height), price),
+          : gold.coinRelief(Math.min(width, height, 320), price),
       );
     };
     const observer = new ResizeObserver(fit);
-    const lost = () => setSurface(undefined);
-    element.addEventListener("webglcontextlost", lost);
+    const fail = () => {
+      setSurface(undefined);
+      setFailed(true);
+    };
+    element.addEventListener("webglcontextlost", fail);
     let live = true;
     const cancel = whenIdle(() => {
       import("./gold")
@@ -55,22 +59,22 @@ export function useGold(
           if (!live) return;
           gold = module;
           made = gold.createGold(element, kind);
-          if (!made) return;
+          if (!made) return fail();
           fit();
           observer.observe(box);
           setSurface(made);
         })
-        // The flat version stays when the renderer can't load.
-        .catch(() => {});
-    }, 2000);
+        .catch(() => live && fail());
+    }, 300);
     return () => {
       live = false;
       cancel();
       observer.disconnect();
-      element.removeEventListener("webglcontextlost", lost);
+      element.removeEventListener("webglcontextlost", fail);
       made?.dispose();
       setSurface(undefined);
     };
   }, [near, canvas, kind, price]);
-  return surface;
+  const state = surface ? "gold" : failed ? "flat" : "loading";
+  return { surface, state } as const;
 }

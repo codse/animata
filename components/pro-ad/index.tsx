@@ -79,17 +79,18 @@ export function ProPlateAd({ placement, className }: { placement: string; classN
   const price = useProPrice();
   const still = usePrefersReducedMotion();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const surface = useGold(canvas, "plate", price);
+  const { surface, state } = useGold(canvas, "plate", price);
   useMovingLight(canvas, surface, still);
   return (
     <div className={cn("pro-plate-slot", className)}>
       <LibraryLink
         href="/pro"
         className="pro-ad pro-plate"
+        data-state={state}
         aria-label={`Animata Pro: every Pro component, bought once, ${price}`}
       >
-        <canvas ref={canvas} data-ready={surface ? "" : undefined} />
-        {!surface && <span className="pro-plate-name">Pro</span>}
+        <canvas ref={canvas} />
+        {state === "flat" && <span className="pro-plate-name">Pro</span>}
         <span className="pro-plate-copy">
           <span>
             Every Pro component,
@@ -130,7 +131,7 @@ function useCoinTurn(surface: GoldSurface | undefined, target: number, still: bo
       last = now;
       coin.speed += ((target - coin.turn) * 22 - coin.speed * 6.4) * seconds;
       coin.turn += coin.speed * seconds;
-      const settled = Math.abs(target - coin.turn) < 0.002 && Math.abs(coin.speed) < 0.004;
+      const settled = Math.abs(target - coin.turn) < 0.004 && Math.abs(coin.speed) < 0.02;
       if (settled) coin.turn = target;
       else frame = requestAnimationFrame(step);
       surface.setTurn(coin.turn);
@@ -145,7 +146,7 @@ export function ProCoinTile() {
   const price = useProPrice();
   const still = usePrefersReducedMotion();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const surface = useGold(canvas, "coin", price);
+  const { surface, state } = useGold(canvas, "coin", price);
   const [over, setOver] = useState(false);
   // Without a pointer to turn it, or with motion reduced, the coin rests on its price.
   const [canHover, setCanHover] = useState(true);
@@ -171,9 +172,9 @@ export function ProCoinTile() {
           </span>
         </span>
         <span className="collection-stage">
-          <span className="pro-coin">
-            <canvas ref={canvas} data-ready={surface ? "" : undefined} />
-            {!surface && <span className="pro-coin-flat">{price}</span>}
+          <span className="pro-coin" data-state={state}>
+            <canvas ref={canvas} />
+            {state === "flat" && <span className="pro-coin-flat">{price}</span>}
           </span>
           <span className="pro-coin-copy">
             Every Pro component,

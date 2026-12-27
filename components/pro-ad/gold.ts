@@ -18,34 +18,44 @@ export type Relief = { width: number; height: number; data: Float32Array };
 
 const FONT = "Urbanist, sans-serif";
 
-/** The brand face, which the raised letters are cut from. Without it they fall back to sans. */
+/** The brand face, which the raised letters are cut from. A slow font is not worth waiting for. */
 export const loadGoldFont = () =>
-  document.fonts.load(`600 40px ${FONT}`, "Pro$0123456789").catch(() => []);
+  Promise.race([
+    document.fonts.load(`600 40px ${FONT}`, "Pro$0123456789").catch(() => []),
+    new Promise((resolve) => setTimeout(resolve, 1500)),
+  ]);
 
-/** Distance in pixels from each filled pixel to the nearest empty one. */
+/**
+ * Distance in pixels from each filled pixel to the shape's edge. A partly covered pixel counts as
+ * a fraction of one, so curves keep the smoothness of the drawing.
+ */
 function distanceInside(mask: Float32Array, width: number, height: number) {
-  const distance = mask.map((alpha) => (alpha > 0.5 ? 1e4 : 0));
-  const at = (x: number, y: number) =>
-    x < 0 || y < 0 || x >= width || y >= height ? 0 : distance[y * width + x];
-  // Two sweeps: down and right, then back up and left.
-  for (const step of [1, -1]) {
-    for (let row = 0; row < height; row++) {
-      const y = step > 0 ? row : height - 1 - row;
-      for (let column = 0; column < width; column++) {
-        const x = step > 0 ? column : width - 1 - column;
-        const i = y * width + x;
-        if (!distance[i]) continue;
-        distance[i] = Math.min(
-          distance[i],
-          at(x - step, y) + 1,
-          at(x, y - step) + 1,
-          at(x - step, y - step) + Math.SQRT2,
-          at(x + step, y - step) + Math.SQRT2,
-        );
-      }
+  // An empty border all around, so every pixel has neighbors.
+  const stride = width + 2;
+  const distance = new Float32Array(stride * (height + 2));
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const alpha = mask[y * width + x];
+      distance[(y + 1) * stride + x + 1] = alpha < 1 ? alpha : 1e4;
     }
   }
-  return distance;
+  // Two sweeps: down and right, then back up and left.
+  const first = stride + 1;
+  const last = height * stride + width;
+  for (const step of [1, -1]) {
+    for (let i = step > 0 ? first : last; i >= first && i <= last; i += step) {
+      const now = distance[i];
+      if (now <= 1) continue;
+      const straight = Math.min(distance[i - step], distance[i - step * stride]) + 1;
+      const diagonal =
+        Math.min(distance[i - step * (stride + 1)], distance[i - step * (stride - 1)]) + Math.SQRT2;
+      distance[i] = Math.min(now, straight, diagonal);
+    }
+  }
+  const result = new Float32Array(width * height);
+  for (let y = 0; y < height; y++)
+    result.set(distance.subarray((y + 1) * stride + 1, (y + 1) * stride + 1 + width), y * width);
+  return result;
 }
 
 /** One box blur along rows (`stride` 1) or columns (`stride` width). */
@@ -58,14 +68,18 @@ function blurLines(
   radius: number,
 ) {
   const result = new Float32Array(source.length);
+  const share = 1 / (2 * radius + 1);
   for (let line = 0; line < lines; line++) {
-    const at = (i: number) =>
-      source[line * lineStep + Math.max(0, Math.min(length - 1, i)) * stride];
-    let sum = 0;
-    for (let i = -radius; i <= radius; i++) sum += at(i);
+    const start = line * lineStep;
+    const end = start + (length - 1) * stride;
+    // Beyond either end, the last pixel repeats.
+    let sum = source[start] * (radius + 1);
+    for (let i = 1; i <= radius; i++) sum += source[Math.min(end, start + i * stride)];
     for (let i = 0; i < length; i++) {
-      result[line * lineStep + i * stride] = sum / (2 * radius + 1);
-      sum += at(i + radius + 1) - at(i - radius);
+      const at = start + i * stride;
+      result[at] = sum * share;
+      sum += source[Math.min(end, at + (radius + 1) * stride)];
+      sum -= source[Math.max(start, at - radius * stride)];
     }
   }
   return result;
@@ -172,9 +186,10 @@ function drawText(
   size: number,
   x: number,
   y: number,
+  tracking: number,
 ) {
   context.font = `600 ${size}px ${FONT}`;
-  context.letterSpacing = `${size * -0.04}px`;
+  context.letterSpacing = `${size * tracking}px`;
   context.lineJoin = "round";
   context.lineWidth = size * 0.025;
   context.fillText(text, x, y);
@@ -191,13 +206,14 @@ export const plateRelief = (width: number, height: number, scale: number) =>
           context.roundRect(0, 0, width, height, 14 * scale);
           context.fill();
         },
-        bevel: 3 * scale,
-        height: 3.4 * scale,
+        bevel: 2.5 * scale,
+        height: 2 * scale,
       },
       {
-        draw: (context) => drawText(context, "Pro", 98 * scale, 9 * scale, 80 * scale),
-        bevel: 2.2 * scale,
-        height: 2.6 * scale,
+        draw: (context) => drawText(context, "Pro", 102 * scale, 10 * scale, 87 * scale, -0.01),
+        bevel: 1.8 * scale,
+        height: 1.7 * scale,
+        soften: Math.max(1, Math.round(0.7 * scale)),
       },
     ]),
   ]);
@@ -230,8 +246,8 @@ export const coinRelief = (size: number, price: string) =>
         },
         {
           draw: art,
-          bevel: 6 * unit,
-          height: 6 * unit,
+          bevel: 5 * unit,
+          height: 5 * unit,
           soften: Math.max(1, Math.round(1.4 * unit)),
         },
       ]);
@@ -242,7 +258,7 @@ export const coinRelief = (size: number, price: string) =>
         context.textAlign = "center";
         context.font = `600 100px ${FONT}`;
         const fit = Math.min(size * 0.42, (size * 0.72 * 100) / context.measureText(price).width);
-        drawText(context, price, fit, size * 0.49, center + fit * 0.35);
+        drawText(context, price, fit, size * 0.49, center + fit * 0.35, -0.03);
       }),
     ];
   });
@@ -272,31 +288,36 @@ float band(float x, float center, float width) {
   return exp(-x * x);
 }
 
-// The studio: a bright ceiling, one big window, two strips, and dark gaps between them.
+// The studio: a dim room, one tall window with a crisp edge, a thin strip light and a soft lamp.
 float studio(vec3 ray) {
   ray = normalize(ray);
   ray.xy += light;
-  float across = dot(ray.xy, vec2(.83, .56));
-  float v = .40 + .20 * smoothstep(-.7, .8, ray.y);
-  v += .62 * band(across, .12, .13) + .34 * band(across, -.36, .06) + .40 * band(across, .74, .15);
-  v -= .20 * band(across, .40, .11) + .13 * band(across, -.16, .08);
-  return clamp(v * smoothstep(-1.15, -.35, ray.z - .45 * (1. - abs(ray.y)) + .6), 0., 1.25);
+  float across = dot(ray.xy, vec2(.88, .47));
+  float v = .36 + .18 * smoothstep(-.6, .7, ray.y);
+  v += .52 * smoothstep(-.02, .07, across) * smoothstep(.40, .16, across);
+  v += .50 * band(across, .53, .035) + .26 * band(across, -.44, .16);
+  v -= .16 * band(across, -.13, .10) + .10 * band(across, .44, .05);
+  return clamp(v * smoothstep(-1.15, -.35, ray.z - .45 * (1. - abs(ray.y)) + .6), 0., 1.2);
 }
 
-// Brightness to gold: brown in the shadows, nearly white where the window reflects.
+// Brightness to gold: umber in the shadows, champagne where it is lit, nearly white in the window.
 vec3 gold(float v) {
-  vec3 c = mix(vec3(.20, .105, .018), vec3(.56, .335, .075), smoothstep(0., .30, v));
-  c = mix(c, vec3(.835, .60, .20), smoothstep(.24, .52, v));
-  c = mix(c, vec3(.97, .82, .45), smoothstep(.50, .80, v));
-  return mix(c, vec3(1., .975, .87), smoothstep(.80, 1.12, v));
+  vec3 c = mix(vec3(.13, .075, .025), vec3(.45, .29, .105), smoothstep(0., .28, v));
+  c = mix(c, vec3(.76, .565, .27), smoothstep(.22, .50, v));
+  c = mix(c, vec3(.95, .82, .55), smoothstep(.46, .78, v));
+  return mix(c, vec3(1., .98, .92), smoothstep(.76, 1.08, v));
 }
 
 // A satin surface spreads its reflection in one direction.
 float satin(vec3 ray, vec3 normal, vec2 direction, float spread) {
   float v = 0.;
-  for (int i = -4; i <= 4; i++)
-    v += studio(reflect(ray, normalize(normal + vec3(direction * float(i) * spread, 0.))));
-  return v / 9.;
+  float total = 0.;
+  for (int i = -7; i <= 7; i++) {
+    float weight = 1. - abs(float(i)) / 8.;
+    v += weight * studio(reflect(ray, normalize(normal + vec3(direction * float(i) * spread, 0.))));
+    total += weight;
+  }
+  return v / total;
 }
 `;
 
@@ -307,15 +328,20 @@ void main() {
   vec2 p = (uv - .5) * 2. * vec2(1., resolution.y / resolution.x);
   vec3 ray = normalize(vec3(p * .62, -1.));
   vec2 px = gl_FragCoord.xy / density;
-  float brush = noise(vec2(px.x * .035, px.y * 2.1)) * .6 + noise(vec2(px.x * .09 + 7., px.y * 4.3)) * .4 - .5;
-  vec3 brushed = normalize(vec3(slope.xy + vec2(0., brush * .075), 1.));
-  float body = satin(ray, brushed, vec2(.3, 1.), .034) * .93 + brush * .07;
+  // Hairlines: long, very fine, and barely deeper than the light on them.
+  float brush = noise(vec2(px.x * .012, px.y * 2.)) * .55 + noise(vec2(px.x * .03 + 7., px.y * 5.)) * .45 - .5;
+  vec3 brushed = normalize(vec3(slope.xy + vec2(0., brush * .05), 1.));
+  float body = satin(ray, brushed, vec2(.35, 1.), .022) + brush * .045;
   // The letters are polished: a clean mirror, turned a little so it catches another part of the room.
-  vec3 mirror = reflect(ray, normalize(vec3(slope.xy * 1.15 + vec2(.10, -.16), 1.)));
-  vec3 offset = vec3(.03, .02, 0.);
-  float letters = (studio(mirror) + studio(mirror + offset) + studio(mirror - offset)) / 3.;
+  float letters = 0.;
+  for (int y = 0; y < 2; y++)
+    for (int x = 0; x < 2; x++) {
+      vec2 shift = (vec2(x, y) - .5) * .5;
+      vec2 near = texture(front, vec2(uv.x, 1. - uv.y) + shift / resolution).xy;
+      letters += studio(reflect(ray, normalize(vec3(near + vec2(.13, -.12), 1.)))) / 4.;
+    }
   // The body never goes dark, so the ink printed on it stays readable.
-  color = vec4(gold(mix(clamp(body, .44, .92), letters * 1.12 - .05, slope.z)), 1.) * slope.a;
+  color = vec4(gold(mix(clamp(body, .46, .90), letters, slope.z)), 1.) * slope.a;
 }`;
 
 const COIN = `${COMMON}
@@ -356,7 +382,7 @@ vec4 trace(vec2 p) {
   float grain = noise(at.xy * 90.) * .5 + noise(at.xy * 190.) * .5 - .5;
   float v = polish > .5
     ? studio(reflect(ray, normal))
-    : satin(ray, normalize(normal + vec3(grain * .05, grain * .05, 0.)), vec2(.7), .018) * 1.04 - .02 + grain * .05;
+    : satin(ray, normalize(normal + vec3(vec2(grain * .02), 0.)), vec2(.7), .012) + grain * .02;
   return vec4(gold(v), 1.);
 }
 
