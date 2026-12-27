@@ -26,6 +26,6 @@ export async function sendPaidTwiceEmail(env: Env, to: string, transactionId: st
   await send(env, {
     to,
     subject: `Refund needed: ${transactionId} paid for Pro twice`,
-    body: `<p>An account that already has Animata Pro paid again. Refund transaction ${transactionId} in the payment dashboard. The account keeps Pro from its first purchase.</p>`,
+    body: `<p>An account that already has Animata Pro paid again. Refund transaction ${transactionId} in the payment dashboard. First check that the account's other purchase has not been refunded since: that one keeps its Pro.</p>`,
   });
 }

@@ -214,10 +214,11 @@ async function routeAccount(
   const file = staticFile(pathname);
   if (file) return file;
 
-  if (pathname === "/api/paddle" && method === "POST")
-    return handlePaymentWebhook(request, env, new Date(), track).finally(() =>
-      ctx.waitUntil(emailPaidTwice(env)),
-    );
+  if (pathname === "/api/paddle" && method === "POST") {
+    const response = await handlePaymentWebhook(request, env, new Date(), track);
+    if (response.ok) ctx.waitUntil(emailPaidTwice(env));
+    return response;
+  }
   // Only the sign-in return trips reach the auth library directly. Starting a sign-in goes through
   // the routes below, which check the origin and limit how many emails can be asked for.
   if (pathname.startsWith("/api/auth/")) {

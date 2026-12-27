@@ -214,15 +214,17 @@ async function planEvent(
       ),
     reconcile,
   ];
-  if (event.event_type !== "transaction.completed" || current) return { statements };
+  if (event.event_type !== "transaction.completed") return { statements };
+  // A subscription's own event can arrive before its first payment. Later payments are renewals.
+  if (change.transactionId && !current?.transaction_id)
+    statements.push(
+      notePaidTwice(db, { transactionId: change.transactionId, userId, source }, now),
+    );
+  if (current) return { statements };
   const { details, custom_data: custom } = event.data as {
     details?: { totals?: unknown; payout_totals?: unknown };
     custom_data?: { from?: unknown } | null;
   };
-  if (change.transactionId)
-    statements.push(
-      notePaidTwice(db, { transactionId: change.transactionId, userId, source }, now),
-    );
   return {
     statements,
     metric: {

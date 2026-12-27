@@ -270,6 +270,57 @@ test("of two payments that arrive together, exactly one is reported", async () =
   assert.equal(account.paidTwice().length, 1);
 });
 
+test("two runs at once send one email, and a run that died is picked up later", async () => {
+  const account = setUp(buyer, live);
+  await account.buy("txn_1");
+  await account.buy("txn_2");
+  const sent: string[] = [];
+  const at = new Date();
+  const stuck = reportPaidTwice(account.env, () => new Promise(() => {}), at);
+  void stuck;
+  const send = async (id: string) => void sent.push(id);
+  await reportPaidTwice(account.env, send, at);
+  assert.deepEqual(sent, []);
+  await reportPaidTwice(account.env, send, new Date(at.getTime() + 3_600_000));
+  assert.deepEqual(sent, ["txn_2"]);
+});
+
+test("no refund is asked for once the other purchase was refunded", async () => {
+  const account = setUp(buyer, live);
+  await account.buy("txn_1");
+  await account.buy("txn_2");
+  await account.refund("txn_1");
+  const sent: string[] = [];
+  await reportPaidTwice(account.env, async (id) => void sent.push(id));
+  assert.deepEqual(sent, []);
+  assert.equal(account.active(), 1);
+});
+
+test("a second payment is noted when its subscription arrived first, and a renewal isn't", async () => {
+  const account = setUp(buyer, live);
+  await account.buy("txn_1");
+  const custom_data = { user_id: "u1" };
+  await account.send("subscription.created", {
+    id: "sub_2",
+    status: "active",
+    items: PRO,
+    customer_id: "ctm_1",
+    custom_data,
+  });
+  const pay = (id: string) =>
+    account.send("transaction.completed", {
+      id,
+      subscription_id: "sub_2",
+      items: PRO,
+      customer_id: "ctm_1",
+      custom_data,
+    });
+  await pay("txn_2");
+  assert.deepEqual(account.paidTwice(), ["txn_2"]);
+  await pay("txn_3");
+  assert.deepEqual(account.paidTwice(), ["txn_2"]);
+});
+
 test("a chargeback ends Pro, and a reversed one doesn't", async () => {
   const chargeback = (status: string) => ({
     action: "chargeback",
