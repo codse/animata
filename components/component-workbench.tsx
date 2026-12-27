@@ -131,10 +131,9 @@ function WorkbenchPage({
           </h1>
           <p>{description}</p>
         </div>
-        {/* Shown on phone-width pages, where the sponsor sits under the preview. */}
-        {sponsorInRail === false && (
-          <ProPlateAd placement="component_pro" className="workbench-pro" />
-        )}
+        {/* Shown on phone-width pages, where the sponsor sits under the preview. In the page from the
+            start, so nothing below it moves. */}
+        {!sponsorInRail && <ProPlateAd placement="component_pro" className="workbench-pro" />}
         <div className="workbench-sponsor">
           {sponsorInRail === false && (
             <CarbonAds
