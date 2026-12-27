@@ -1,13 +1,15 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { type RefObject, useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { LibraryLink } from "@/components/library-transitions";
 import { proOffer } from "@/config/legal";
+import { siteConfig } from "@/config/site";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { useSponsorMetrics } from "@/hooks/use-sponsor-metrics";
+import { hasProHint } from "@/lib/pro-account";
 import { launchToday, proLaunch } from "@/lib/pro-launch";
 import { cn } from "@/lib/utils";
 import { type Gold, useGold } from "./use-gold";
@@ -85,15 +87,41 @@ function useMovingLight(
   }, [plate, gold, still]);
 }
 
-/** A plate of brushed gold for the slot above the sponsor on component pages. */
+/**
+ * Whether the visitor has Pro. Pages are prerendered with the ads in them, so the bootstrap script
+ * marks the document (`data-pro`) and CSS hides them until this takes over.
+ */
+const useHasPro = () => useSyncExternalStore(neverChanges, hasProHint, () => false);
+const neverChanges = () => () => {};
+
+/** The slot above the sponsor on component pages: an ad for Pro, or a plain line for those who have it. */
 export function ProPlateAd({ placement, className }: { placement: string; className?: string }) {
+  return (
+    <div className={cn("pro-plate-slot", className)}>
+      {useHasPro() ? <ProMember /> : <ProPlate placement={placement} />}
+    </div>
+  );
+}
+
+function ProMember() {
+  return (
+    <a className="pro-member" href={`${siteConfig.accountUrl}/`}>
+      <Check size={14} aria-hidden="true" />
+      <span>You have Pro</span>
+      <span className="pro-member-account">Your account</span>
+    </a>
+  );
+}
+
+/** A plate of brushed gold. */
+function ProPlate({ placement }: { placement: string }) {
   const price = useProPrice();
   const still = usePrefersReducedMotion();
   const metal = useRef<HTMLSpanElement>(null);
   const { gold, state } = useGold(metal, "plate", price);
   useMovingLight(metal, gold, still || !!gold?.slow);
   return (
-    <div className={cn("pro-plate-slot", className)}>
+    <>
       <LibraryLink
         href="/pro"
         className="pro-ad pro-plate"
@@ -113,7 +141,7 @@ export function ProPlateAd({ placement, className }: { placement: string; classN
         </span>
       </LibraryLink>
       <ProAdMetrics placement={placement} visible={state !== "loading"} />
-    </div>
+    </>
   );
 }
 
@@ -153,8 +181,13 @@ function useCoinTurn(gold: Gold | undefined, target: number, still: boolean) {
   }, [gold, target, still]);
 }
 
-/** The gallery's Pro tile: Pro costs one coin, once. The mark is on one side, the price on the other. */
+/** The gallery's Pro tile. Those who have Pro get a gallery without it. */
 export function ProCoinTile() {
+  return useHasPro() ? null : <ProCoin />;
+}
+
+/** Pro costs one coin, once. The mark is on one side, the price on the other. */
+function ProCoin() {
   const price = useProPrice();
   const reduced = usePrefersReducedMotion();
   const metal = useRef<HTMLSpanElement>(null);

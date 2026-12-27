@@ -21,6 +21,7 @@ import { APP_JS, THEME_JS } from "./assets.ts";
 import { type Auth, createAuth, emailSignIn, githubSignIn } from "./auth.ts";
 import { buyingCookie, isBuying } from "./buying.ts";
 import { sendPaidTwiceEmail } from "./email/send.ts";
+import { proHint, signedInHint } from "./hints.ts";
 import { billingPortalUrl, createCheckout, paymentsConfigured } from "./paddle-api.ts";
 import { reportPaidTwice } from "./paid-twice.ts";
 import {
@@ -46,8 +47,6 @@ import {
 } from "./ui/pages.tsx";
 import { renderPage } from "./ui/render.ts";
 import { handlePaymentWebhook } from "./webhook.ts";
-
-const HINT_COOKIE = "animata_signed_in";
 
 /** Every Set-Cookie header, kept apart (a plain get() would join them with commas). */
 function setCookies(headers: Headers): string[] {
@@ -142,19 +141,6 @@ const redirect = (location: string, cookies: string[] = []) => {
   for (const cookie of cookies) headers.append("set-cookie", cookie);
   return new Response(null, { status: 303, headers });
 };
-
-/** The signed-in hint for animata.design: no secret in it, just enough to show an account link. */
-function hintCookie(env: Env, on: boolean): string {
-  const parts = [
-    `${HINT_COOKIE}=${on ? "1" : ""}`,
-    "Path=/",
-    "SameSite=Lax",
-    on ? "Max-Age=2592000" : "Max-Age=0",
-  ];
-  if (env.HINT_COOKIE_DOMAIN) parts.push(`Domain=${env.HINT_COOKIE_DOMAIN}`);
-  if (env.ACCOUNT_ORIGIN.startsWith("https://")) parts.push("Secure");
-  return parts.join("; ");
-}
 
 async function currentUser(auth: Auth, request: Request) {
   const session = await auth.api.getSession({ headers: request.headers });
@@ -326,7 +312,8 @@ async function routeAccount(
     const response = await auth.api.signOut({ headers: request.headers, asResponse: true });
     return redirect("/", [
       ...setCookies(response.headers),
-      hintCookie(env, false),
+      signedInHint(env, false),
+      proHint(env, false),
       sentLinkCookie(null, secure(env)),
       buyingCookie(false, secure(env)),
     ]);
@@ -351,7 +338,11 @@ async function routeAccount(
         buying={buying}
       />,
       200,
-      [hintCookie(env, false), ...(pressed && paid ? [buyingCookie(false, secure(env))] : [])],
+      [
+        signedInHint(env, false),
+        proHint(env, false),
+        ...(pressed && paid ? [buyingCookie(false, secure(env))] : []),
+      ],
     );
   }
 
@@ -402,12 +393,13 @@ async function routeAccount(
     if (buying && canBuy)
       return startCheckout([
         buyingCookie(false, secure(env)),
-        hintCookie(env, true),
+        signedInHint(env, true),
         sentLinkCookie(null, secure(env)),
       ]);
     const paying = paid && !hasAccess(licence);
     return html(await view({ paying }), 200, [
-      hintCookie(env, true),
+      signedInHint(env, true),
+      proHint(env, hasAccess(licence)),
       sentLinkCookie(null, secure(env)),
       // Only an email still to be confirmed keeps the checkout waiting.
       ...(pressed && (paid || user.emailVerified) ? [buyingCookie(false, secure(env))] : []),
@@ -504,15 +496,22 @@ async function sourceForSite(
         vary: "Origin",
       }
     : { vary: "Origin" };
-  const json = (body: unknown, status = 200) =>
-    Response.json(body, { status, headers: { ...cors, "cache-control": "private, no-store" } });
+  const json = (body: unknown, status = 200, cookie?: string) =>
+    Response.json(body, {
+      status,
+      headers: {
+        ...cors,
+        "cache-control": "private, no-store",
+        ...(cookie && { "set-cookie": cookie }),
+      },
+    });
   if (request.method !== "GET") return json({ error: "Method not allowed." }, 405);
   if (!allowed) return json({ error: "Not allowed from this origin." }, 403);
   if (!isItemName(name)) return json({ error: "Not found." }, 404);
   const user = await currentUser(auth, request);
   if (!user) return json({ error: "Sign in to see the source." }, 401);
   if (!hasAccess(await licenceOf(env, user.id)))
-    return json({ error: "Animata Pro is needed to see the source." }, 403);
+    return json({ error: "Animata Pro is needed to see the source." }, 403, proHint(env, false));
   if (!(await withinHourlyLimit(env.DB, `source:${user.id}`, 300)))
     return json({ error: "Too many requests." }, 429);
   const item = await readItem(env.PRO, name);
@@ -529,11 +528,15 @@ async function sourceForSite(
     path: f.target ?? f.path ?? "",
     content: f.content ?? "",
   }));
-  return json({
-    files,
-    dependencies: names(parsed.dependencies),
-    registryDependencies: names(parsed.registryDependencies),
-  });
+  return json(
+    {
+      files,
+      dependencies: names(parsed.dependencies),
+      registryDependencies: names(parsed.registryDependencies),
+    },
+    200,
+    proHint(env, true),
+  );
 }
 
 /**

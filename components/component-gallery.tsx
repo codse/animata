@@ -186,7 +186,8 @@ const SPONSOR = <GallerySponsor key="sponsor" />;
 
 /**
  * Pro takes the second place and the sponsor the eighth, whatever the filter or sort. In a view
- * too short to reach it, the sponsor comes last.
+ * too short to reach it, the sponsor comes last. For someone who has Pro the second place is empty,
+ * so everything after it moves up by one.
  */
 function withAds(tiles: ReactNode[]) {
   if (!tiles.length) return tiles;

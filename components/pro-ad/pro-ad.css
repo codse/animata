@@ -60,6 +60,38 @@
   letter-spacing: -0.03em;
 }
 
+/* What someone who has Pro sees there instead. */
+.pro-member {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 20px;
+  color: hsl(var(--foreground));
+}
+.pro-member-account {
+  margin-left: auto;
+  color: hsl(var(--muted-foreground));
+}
+.pro-member:hover .pro-member-account {
+  color: hsl(var(--foreground));
+}
+.pro-member:focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 2px;
+}
+/* The page arrives with the ads in it; these hold until React has replaced them. */
+html[data-pro] .pro-plate-slot {
+  min-height: 44px;
+}
+html[data-pro] :is(.pro-plate, .pro-coin-tile) {
+  display: none;
+}
+
 /* A folder like the other gallery tiles, with the coin in its body. */
 .pro-coin-title {
   overflow: hidden;
