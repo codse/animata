@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 
 import { siteConfig } from "@/config/site";
-import { getCollectionHref, getComponentPlacement } from "@/lib/component-taxonomy";
+import {
+  componentCategories,
+  getCollectionHref,
+  getComponentPlacement,
+} from "@/lib/component-taxonomy";
 import ogManifest from "@/lib/og-manifest.json";
 import { proManifest } from "@/lib/pro-media";
 import {
@@ -75,6 +79,10 @@ export function isGuideDoc(doc: PublishedDoc) {
   return doc.slugAsParams.startsWith("guides/");
 }
 
+function isAnimated(category: string | undefined) {
+  return !category || componentCategories[category]?.animated !== false;
+}
+
 function buildDocTitle(doc: PublishedDoc & SeoFields): Metadata["title"] {
   if (doc.seoTitle) {
     return { absolute: `${doc.seoTitle} | ${BRAND_SUFFIX}` };
@@ -85,7 +93,9 @@ function buildDocTitle(doc: PublishedDoc & SeoFields): Metadata["title"] {
   if (isCategoryIndexDoc(doc)) {
     const categoryLabel = titleCase(humanizeCategory(category ?? doc.slugAsParams));
     return {
-      absolute: `Animated ${categoryLabel} Components (React & Tailwind) | ${BRAND_SUFFIX}`,
+      absolute: isAnimated(category)
+        ? `Animated ${categoryLabel} Components (React & Tailwind) | ${BRAND_SUFFIX}`
+        : `React ${categoryLabel} Components (Tailwind CSS) | ${BRAND_SUFFIX}`,
     };
   }
 
@@ -99,6 +109,11 @@ function buildDocTitle(doc: PublishedDoc & SeoFields): Metadata["title"] {
       : category
         ? titleCase(humanizeCategory(category))
         : "UI";
+  if (!isAnimated(category)) {
+    return {
+      absolute: `${doc.title}: React ${categoryLabel} Component (Tailwind CSS) | ${BRAND_SUFFIX}`,
+    };
+  }
   return {
     absolute: `Animated ${doc.title} — ${categoryLabel} React Component (Tailwind CSS) | ${BRAND_SUFFIX}`,
   };
@@ -130,6 +145,7 @@ export function buildDocDescription(doc: PublishedDoc & SeoFields) {
   if (isCategoryIndexDoc(doc)) {
     // Pro pages sit in the same categories but are not free, so they are not counted here.
     const count = getPublishedCategoryDocs(doc.slugAsParams).filter((item) => !item.pro).length;
+    if (count === 0) return base;
     const category = humanizeCategory(doc.slugAsParams);
     return `${base} Browse ${count} free ${category} React components — copy-paste Tailwind CSS animations from Animata for Next.js apps. MIT licensed.`;
   }

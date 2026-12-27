@@ -35,7 +35,13 @@ export type ComponentGroupSlug = (typeof componentGroups)[number]["slug"];
  */
 export const componentCategories: Record<
   string,
-  { title: string; group: ComponentGroupSlug; path: string }
+  {
+    title: string;
+    group: ComponentGroupSlug;
+    path: string;
+    /** `false` for working screens, so titles and share cards don't call them animated. */
+    animated?: false;
+  }
 > = {
   button: { title: "Buttons", group: "components", path: "buttons" },
   inputs: { title: "Inputs", group: "components", path: "inputs" },
@@ -45,7 +51,7 @@ export const componentCategories: Record<
   list: { title: "Lists", group: "components", path: "lists" },
   navigation: { title: "Navigation", group: "components", path: "navigation" },
   overlay: { title: "Overlays", group: "components", path: "overlays" },
-  scheduling: { title: "Scheduling", group: "components", path: "scheduling" },
+  scheduling: { title: "Scheduling", group: "components", path: "scheduling", animated: false },
   loading: { title: "Loading", group: "components", path: "loading" },
   carousel: { title: "Carousels", group: "components", path: "carousels" },
   text: { title: "Text animations", group: "effects", path: "text" },
