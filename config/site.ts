@@ -33,6 +33,7 @@ export const siteConfig = {
   sidebarLinks: [
     { href: "/docs/setup", label: "Getting started", icon: "book" },
     { href: "/docs/changelog", label: "Changelog", icon: "changelog" },
+    { href: "/easings", label: "Easings", icon: "easings" },
     { href: "/resources", label: "Tools & resources", icon: "tools" },
     { href: "/docs/contributing", label: "Contribute", icon: "contribute" },
   ] satisfies SidebarLink[],
@@ -53,7 +54,7 @@ export type SiteRepo = {
   branch: string;
 };
 
-export type SidebarLinkIcon = "book" | "changelog" | "tools" | "contribute";
+export type SidebarLinkIcon = "book" | "changelog" | "easings" | "tools" | "contribute";
 
 export type SidebarLink = {
   href: string;

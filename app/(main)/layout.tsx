@@ -20,6 +20,7 @@ const pageTitles: Record<string, string> = {
   "/resources": "Resources",
   "/credits": "Inspiration",
   "/text-animations": "Text Animations",
+  "/easings": "Easings",
 };
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
