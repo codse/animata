@@ -139,7 +139,11 @@ export function springValues(timing: Timing & { type: "spring" }) {
  */
 export function springFrom(stiffness: number, wantedDamping: number): Timing & { type: "spring" } {
   const w = Math.sqrt(stiffness);
-  const damping = clamp(wantedDamping, Math.ceil(0.7 * w), Math.floor(3 * w));
+  const damping = clamp(
+    wantedDamping,
+    Math.ceil(0.7 * w),
+    Math.min(DAMPING.max, Math.floor(3 * w)),
+  );
   const bounce = 1 - damping / (2 * w);
   return {
     type: "spring",
