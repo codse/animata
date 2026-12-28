@@ -180,26 +180,32 @@ function drawText(
   context.strokeText(text, x, y);
 }
 
+/** How large "Pro" is on a plate, leaving room under it for the copy on a shorter one. */
+const plateLetters = (height: number) => Math.min(102, height - 54);
+
 /** A rounded plate with "Pro" raised out of it. */
-export const plateRelief = (width: number, height: number, scale: number) => [
-  relief(width, height, [
-    {
-      draw: (context) => {
-        context.beginPath();
-        context.roundRect(0, 0, width, height, 14 * scale);
-        context.fill();
+export const plateRelief = (width: number, height: number, scale: number) => {
+  const size = plateLetters(height / scale) * scale;
+  return [
+    relief(width, height, [
+      {
+        draw: (context) => {
+          context.beginPath();
+          context.roundRect(0, 0, width, height, 14 * scale);
+          context.fill();
+        },
+        bevel: 2.5 * scale,
+        height: 2 * scale,
       },
-      bevel: 2.5 * scale,
-      height: 2 * scale,
-    },
-    {
-      draw: (context) => drawText(context, "Pro", 102 * scale, 10 * scale, 87 * scale, -0.01),
-      bevel: 1.8 * scale,
-      height: 1.7 * scale,
-      soften: Math.max(1, Math.round(0.7 * scale)),
-    },
-  ]),
-];
+      {
+        draw: (context) => drawText(context, "Pro", size, 10 * scale, size * (87 / 102), -0.01),
+        bevel: 1.8 * scale,
+        height: 1.7 * scale,
+        soften: Math.max(1, Math.round(0.7 * scale)),
+      },
+    ]),
+  ];
+};
 
 /** Both faces of the coin: the mark, then the price. */
 export const coinRelief = (size: number, price: string) => {

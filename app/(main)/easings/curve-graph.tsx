@@ -27,9 +27,11 @@ function handlesOf(timing: Timing, size: Size): Point[] {
   const { x, y } = plot(size, timing.ms);
   if (timing.type === "curve") {
     const [x1, y1, x2, y2] = timing.bezier;
+    // Typed numbers can reach past the graph. Their dots wait at its edge, where a hand can get them.
+    const inside = (value: number) => clamp(y(value), 8, size.height - 8);
     return [
-      [x(x1 * timing.ms), y(y1)],
-      [x(x2 * timing.ms), y(y2)],
+      [x(x1 * timing.ms), inside(y1)],
+      [x(x2 * timing.ms), inside(y2)],
     ];
   }
   if (overshoot(timing) === 0) return [[x(timeAt(timing, 0.97)), y(1)]];

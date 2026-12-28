@@ -66,14 +66,13 @@
   font-weight: 500;
 }
 
-/* The component is the first choice, so its tabs sit on one line above both columns. The row
-   scrolls when there are more than fit. */
+/* The component is the first choice, so its tabs sit in a row above the columns. Only the one that
+   is on has a line. The row scrolls when there are more than fit. */
 .easing-components {
   display: flex;
   gap: 24px;
   overflow-x: auto;
   scrollbar-width: none;
-  box-shadow: inset 0 -1px hsl(var(--border));
 }
 .easing-components button {
   flex: none;
@@ -95,7 +94,7 @@
 
 .easing-feels {
   display: flex;
-  justify-content: space-between;
+  gap: 36px;
   align-items: flex-start;
 }
 .easing-feels button {
@@ -379,7 +378,6 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  overflow: visible;
   fill: none;
 }
 .easing-graph p {
@@ -438,16 +436,17 @@
 
 .easing-tune {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
-.easing-tune label {
+.easing-tune > label {
   display: grid;
   grid-template-columns: 1fr auto;
 }
-.easing-tune label .easing-muted {
+.easing-tune > label .easing-muted {
   font-variant-numeric: tabular-nums;
 }
-.easing-tune input {
+.easing-tune input[type="range"] {
   grid-column: 1 / -1;
   width: 100%;
   height: 26px;
@@ -458,7 +457,7 @@
     100% 3px no-repeat;
   cursor: ew-resize;
 }
-.easing-tune input::-webkit-slider-thumb {
+.easing-tune input[type="range"]::-webkit-slider-thumb {
   width: 16px;
   height: 16px;
   appearance: none;
@@ -467,7 +466,7 @@
   background: var(--easing-touch);
   box-shadow: 0 0 0 1.5px var(--easing-touch);
 }
-.easing-tune input::-moz-range-thumb {
+.easing-tune input[type="range"]::-moz-range-thumb {
   width: 10px;
   height: 10px;
   border: 3px solid hsl(var(--background));
@@ -475,6 +474,42 @@
   background: var(--easing-touch);
   box-shadow: 0 0 0 1.5px var(--easing-touch);
 }
+/* As tall as the slider it replaces. */
+.easing-numbers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  height: 44px;
+  align-items: center;
+}
+.easing-numbers label {
+  display: flex;
+  height: 32px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: hsl(var(--shade));
+  cursor: text;
+}
+.easing-numbers label:hover {
+  background: hsl(var(--shade-hover));
+}
+.easing-numbers label:focus-within {
+  border-color: hsl(var(--foreground));
+}
+.easing-numbers span {
+  color: hsl(var(--muted-foreground));
+}
+.easing-layout .easing-numbers input {
+  width: 100%;
+  min-width: 0;
+  background: none;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
 .easing-kind {
   display: flex;
   margin-left: -10px;
@@ -492,7 +527,7 @@
 
 /* Where there is no room beside the curve, the longer list opens in its place. The graph stays in
    the page so the stage can keep drawing on it. */
-@container page (max-width: 939px) {
+@container page (max-width: 983px) {
   .easings[data-browsing] :is(.easing-words, .easing-graph, .easing-tune),
   .easings:not([data-browsing]) .easing-library {
     display: none;
@@ -565,28 +600,60 @@
   font-size: 12px;
 }
 
-.easing-formats {
+/* One press copies. The button says so in place of its name, so nothing moves. */
+.easing-copy {
   display: flex;
-  padding: 2px;
-  border-radius: 18px;
+  align-items: center;
+  gap: 4px;
+}
+.easing-copy button {
+  position: relative;
+  min-width: 52px;
+  height: 32px;
+  flex: none;
+  padding: 0 10px;
+  border-radius: 16px;
   background: hsl(var(--shade));
 }
-.easing-formats button {
-  position: relative;
-  border-radius: 16px;
-  color: hsl(var(--muted-foreground));
+.easing-copy button:hover {
+  background: hsl(var(--shade-hover));
 }
-.easing-formats button:hover {
-  color: hsl(var(--foreground));
-}
-.easing-formats button[aria-pressed="true"] {
-  background: hsl(var(--raised));
-  color: hsl(var(--foreground));
-}
-.easing-layout .easing-copy {
+/* The one that works anywhere, for people who don't know which they need. */
+.easing-copy button:first-of-type {
   background: hsl(var(--foreground));
   color: hsl(var(--background));
   font-weight: 500;
+}
+.easing-copy button[data-result] span {
+  visibility: hidden;
+}
+.easing-copy button[data-result]::before {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  content: attr(data-result);
+}
+
+/* The Pro ad and the sponsor, under the list. Pages without that column leave them out. */
+.easing-ads {
+  display: none;
+}
+.easing-ads .pro-plate {
+  height: 120px;
+}
+.easing-ads .pro-plate-name {
+  font-size: 66px;
+}
+.easing-ads .workbench-sponsor {
+  width: 100%;
+  height: 100%;
+}
+.easing-ads .workbench-sponsor #carbonads:not(.ad-placeholder) > span {
+  grid-template-columns: 116px minmax(0, 1fr);
+  column-gap: 10px;
+  font-size: 12px;
+  line-height: 16px;
 }
 
 /* Side by side. */
@@ -598,7 +665,7 @@
     --beside: 492px;
     --phone-height: clamp(
       440px,
-      min(100svh - 200px, (100cqw - var(--beside)) / 0.485714),
+      min(100svh - 212px, (100cqw - var(--beside)) / 0.485714),
       var(--phone-max)
     );
     width: 100%;
@@ -606,7 +673,7 @@
     gap: 12px 36px;
     align-content: start;
     margin: 0;
-    padding: 8px var(--page-inset) 24px;
+    padding: 20px var(--page-inset) 24px;
   }
   .easing-components {
     grid-area: 1 / 1 / 2 / -1;
@@ -646,25 +713,11 @@
   .easing-graph {
     max-height: 250px;
   }
-  .easing-formats,
   .easing-copy {
     grid-area: 3 / 2;
   }
-  .easing-formats {
-    justify-self: start;
-  }
-  .easing-formats button {
-    height: 28px;
-    padding: 0 9px;
-  }
-  .easing-copy {
-    justify-self: end;
-    width: 108px;
-    height: 32px;
-    border-radius: 16px;
-  }
-  .easing-copy span {
-    display: none;
+  .easing-copy > .easing-muted {
+    margin-right: 5px;
   }
 }
 @media (orientation: portrait) and (min-height: 960px) {
@@ -682,11 +735,12 @@
 }
 
 /* Wide: every other easing sits beside the curve, so there is no "More". */
-@container page (min-width: 940px) {
+@container page (min-width: 984px) {
   .easing-layout {
     --phone-max: 680px;
-    --beside: 708px;
-    grid-template-columns: calc(var(--phone-width) + 8px) minmax(0, 1fr) 220px;
+    --beside: 764px;
+    --ads-height: 236px;
+    grid-template-columns: calc(var(--phone-width) + 8px) minmax(0, 1fr) 240px;
   }
   .easing-graph {
     max-height: 380px;
@@ -695,8 +749,24 @@
     gap: 20px;
   }
   .easing-library {
-    grid-area: 2 / 3 / 4 / 4;
+    grid-area: 2 / 3;
     margin: 0;
+  }
+  /* The list gives way to the ads, which stay in view, and fades where it goes on. */
+  .easing-layout:has(> .easing-ads) .easing-library {
+    margin-bottom: calc(var(--ads-height) - 32px);
+  }
+  .easing-list {
+    padding-bottom: 20px;
+    mask: linear-gradient(#000 calc(100% - 24px), transparent);
+  }
+  .easing-ads {
+    display: grid;
+    grid-area: 2 / 3 / 4 / 4;
+    height: var(--ads-height);
+    grid-template-rows: 120px minmax(0, 1fr);
+    gap: 12px;
+    align-self: end;
   }
   .easing-feels :is(.easing-more, .easing-listed),
   .easing-yours,
@@ -718,11 +788,12 @@
     --phone-max: 520px;
     --phone-frame: 5px;
     --words: 68px;
+    --phone-min: 300px;
     --phone-height: clamp(
-      300px,
+      var(--phone-min),
       min(
         100svh -
-        400px,
+        382px,
         (100cqw - 2 * var(--edge) - var(--side-width) - var(--between) - 10px) /
         0.485714
       ),
@@ -732,7 +803,7 @@
     width: calc(100% - 2 * var(--edge));
     min-height: calc(100svh - var(--easing-bars));
     grid-template-columns: var(--half) 8px var(--half) var(--between) minmax(0, 1fr);
-    grid-template-rows: auto minmax(64px, 1fr) auto auto minmax(44px, 1.2fr) auto;
+    grid-template-rows: auto minmax(64px, 1fr) auto auto minmax(68px, 1.4fr);
     row-gap: 12px;
     margin: 0 auto;
     padding: 4px 0 20px;
@@ -746,6 +817,8 @@
   .easing-feels {
     grid-area: 2 / 1 / 3 / -1;
     align-self: center;
+    justify-content: space-between;
+    gap: 0;
     height: 64px;
     padding-top: 4px;
   }
@@ -765,7 +838,7 @@
   .easing-slow {
     grid-area: 4 / 3 / 5 / 4;
   }
-  :is(.easing-play, .easing-slow, .easing-formats button, .easing-row > button)::after {
+  :is(.easing-play, .easing-slow, .easing-row > button)::after {
     position: absolute;
     inset: -4px 0;
     content: "";
@@ -809,17 +882,32 @@
   .easing-tune {
     gap: 4px;
   }
-  .easing-tune input {
+  .easing-tune input[type="range"] {
     height: 44px;
     margin: -8px 0;
   }
-  .easing-tune input::-webkit-slider-thumb {
+  .easing-tune input[type="range"]::-webkit-slider-thumb {
     width: 20px;
     height: 20px;
   }
-  .easing-tune input::-moz-range-thumb {
+  .easing-tune input[type="range"]::-moz-range-thumb {
     width: 14px;
     height: 14px;
+  }
+  /* Two by two, with type large enough that phones don't zoom in on a tap. */
+  .easing-numbers {
+    height: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .easing-numbers label {
+    height: 38px;
+    gap: 4px;
+    padding: 0 6px;
+  }
+  .easing-layout .easing-numbers input {
+    font-size: 16px;
   }
   .easing-kind {
     margin-left: -8px;
@@ -836,17 +924,20 @@
   .easing-list small {
     display: none;
   }
-  .easing-formats {
+  .easing-copy {
     grid-area: 5 / 1 / 6 / -1;
     align-self: end;
+    flex-wrap: wrap;
+    gap: 6px 4px;
   }
-  .easing-formats button {
-    height: 32px;
-    flex: 1;
+  .easing-copy > .easing-muted {
+    flex-basis: 100%;
   }
-  .easing-copy {
-    grid-area: 6 / 1 / 7 / -1;
+  .easing-copy button {
+    min-width: 0;
     height: 44px;
+    flex: 1 1 auto;
+    padding: 0 7px;
     border-radius: 22px;
   }
 }
@@ -862,7 +953,30 @@
   }
 }
 @container page (max-width: 359px) {
+  .easing-layout {
+    --phone-min: 260px;
+  }
+  .easing-copy {
+    column-gap: 3px;
+  }
+  .easing-copy button {
+    padding: 0 2px;
+  }
+  .easing-row > button,
+  .easing-kind button {
+    font-size: 12px;
+  }
+  .easing-kind button {
+    padding: 0 5px;
+  }
+  .easing-kind {
+    margin-left: -5px;
+  }
+  .easing-numbers span {
+    display: none;
+  }
   .easing-feels button,
+  .easing-copy,
   .easing-list button {
     font-size: 12px;
   }
@@ -882,7 +996,7 @@
     --phone-max: 680px;
     --words: 0px;
     /* Tall windows center the page instead of spreading it out. */
-    grid-template-rows: auto 84px auto auto 60px;
+    grid-template-rows: auto 84px auto auto 84px;
     align-content: center;
   }
   .easings .easing-words {
@@ -907,38 +1021,19 @@
   .easing-graph p {
     left: auto;
   }
-  .easing-formats {
-    width: 272px;
-  }
-  .easing-copy {
-    grid-area: 5 / 1 / 6 / -1;
-    place-self: end;
-    width: calc(100% - 288px);
-    height: 36px;
-    border-radius: 18px;
-  }
-  .easing-copy span {
-    display: none;
-  }
 }
 
 @media (pointer: coarse) {
   @container page (min-width: 701px) {
-    :is(.easing-formats button, .easing-copy, .easing-play, .easing-slow, .easing-row > button) {
+    .easing-row > button {
       position: relative;
     }
-    :is(
-        .easing-formats button,
-        .easing-copy,
-        .easing-play,
-        .easing-slow,
-        .easing-row > button
-      )::after {
+    :is(.easing-copy button, .easing-play, .easing-slow, .easing-row > button)::after {
       position: absolute;
       inset: -7px 0;
       content: "";
     }
-    .easing-tune input {
+    .easing-tune input[type="range"] {
       height: 40px;
       margin: -7px 0;
     }

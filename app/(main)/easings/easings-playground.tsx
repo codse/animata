@@ -2,10 +2,12 @@
 
 import "./easings.css";
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
-import { useCopyReset } from "@/hooks/use-copy-reset";
+import { BezierFields } from "./bezier-fields";
+import { CopyButtons } from "./copy-buttons";
 import { CurveGraph } from "./curve-graph";
 import { DemoPhone } from "./demo-phone";
 import { followPointer } from "./drag";
+import { EasingAds } from "./easing-ads";
 import { EasingLibrary } from "./easing-library";
 import { readLink, writeLink } from "./link";
 import {
@@ -21,7 +23,6 @@ import {
   type Selection,
   timingOf,
 } from "./presets";
-import { FORMATS, type FormatId, snippet } from "./snippets";
 import { type Size, Stage } from "./stage";
 import { Thumbnail } from "./thumbnail";
 import {
@@ -96,9 +97,6 @@ export function EasingsPlayground() {
   const [editing, setEditing] = useState(false);
   const [touched, setTouched] = useState(false);
   const [browsing, setBrowsing] = useState(false);
-  const [format, setFormat] = useState<FormatId>("prompt");
-  const [copied, setCopied] = useCopyReset(2600);
-  const [copyFailed, setCopyFailed] = useCopyReset(2600);
   const [stage] = useState(() => new Stage(START.move, timingOf(START)));
   /** The last curve and spring someone had, so switching between the two brings them back. */
   const remembered = useRef<{ curve?: Bezier; spring?: Timing }>({});
@@ -274,16 +272,6 @@ export function EasingsPlayground() {
     });
   };
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(snippet(format, move, timing));
-      setCopied(true);
-    } catch {
-      setCopyFailed(true);
-    }
-  };
-
-  const chosenFormat = FORMATS.find(({ id }) => id === format) ?? FORMATS[0];
   const spring = timing.type === "spring" ? springValues(timing) : undefined;
   const past = overshoot(timing);
 
@@ -478,16 +466,27 @@ export function EasingsPlayground() {
                   }
                   onDone={play}
                 />
-                <Slider
-                  label="Bounce"
-                  value={Math.min(past, MAX_BOUNCE)}
-                  text={`${past}%`}
-                  min={0}
-                  max={MAX_BOUNCE}
-                  step={1}
-                  onChange={setBounce}
-                  onDone={play}
-                />
+                {editing && timing.type === "curve" ? (
+                  <BezierFields
+                    bezier={timing.bezier}
+                    onChange={(bezier) => {
+                      setTouched(true);
+                      tune({ type: "curve", bezier, ms: timing.ms });
+                    }}
+                    onDone={play}
+                  />
+                ) : (
+                  <Slider
+                    label="Bounce"
+                    value={Math.min(past, MAX_BOUNCE)}
+                    text={`${past}%`}
+                    min={0}
+                    max={MAX_BOUNCE}
+                    step={1}
+                    onChange={setBounce}
+                    onDone={play}
+                  />
+                )}
               </>
             )}
           </div>
@@ -500,27 +499,9 @@ export function EasingsPlayground() {
           onChoose={choose}
           onClose={() => setBrowsing(false)}
         />
+        <EasingAds />
 
-        {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would add its own box */}
-        <div className="easing-formats" role="group" aria-label="Copy as">
-          {FORMATS.map(({ id, name }) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={id === format}
-              onClick={() => setFormat(id)}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-        <button type="button" className="easing-copy" onClick={copy}>
-          {copyFailed ? "Try again" : copied ? "Copied" : `Copy ${chosenFormat.short}`}
-          {copied && <span aria-hidden="true">. {chosenFormat.paste}</span>}
-        </button>
-        <span className="sr-only" role="status">
-          {copied ? `Copied. ${chosenFormat.paste}` : copyFailed ? "Copying failed." : ""}
-        </span>
+        <CopyButtons move={move} timing={timing} />
       </div>
     </main>
   );

@@ -75,6 +75,21 @@ function settlePeriods(bounce: number) {
   return last + 0.01;
 }
 
+/**
+ * A spring over its whole time, as the numbers in `1 - e^(-decay p) (cos(swing p) + ...)`. One that
+ * is damped too hard to swing uses cosh and sinh instead.
+ */
+export function springWave(bounce: number) {
+  const ratio = Math.abs(bounce) < 0.0005 ? 0.9995 : 1 - bounce;
+  const w = 2 * Math.PI * settlePeriods(bounce);
+  const round = (value: number) => Math.round(value * 1000) / 1000;
+  return {
+    decay: round(ratio * w),
+    swing: round(Math.sqrt(Math.abs(1 - ratio * ratio)) * w),
+    bounces: ratio < 1,
+  };
+}
+
 /** The bounce whose spring goes `percent` past its end before it settles. */
 export function bounceFor(percent: number) {
   if (percent <= 0) return 0;
