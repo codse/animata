@@ -22,16 +22,17 @@ const NUDGES: Record<string, [number, number]> = {
 
 type Point = [number, number];
 
+/** Typed numbers can reach past the graph. Their dots wait at its edge, where a hand can get them. */
+const inside = (py: number, size: Size) => clamp(py, 8, size.height - 8);
+
 /** Where the white dots sit: a curve's two handles, or the top of a spring's first bounce. */
 function handlesOf(timing: Timing, size: Size): Point[] {
   const { x, y } = plot(size, timing.ms);
   if (timing.type === "curve") {
     const [x1, y1, x2, y2] = timing.bezier;
-    // Typed numbers can reach past the graph. Their dots wait at its edge, where a hand can get them.
-    const inside = (value: number) => clamp(y(value), 8, size.height - 8);
     return [
-      [x(x1 * timing.ms), inside(y1)],
-      [x(x2 * timing.ms), inside(y2)],
+      [x(x1 * timing.ms), inside(y(y1), size)],
+      [x(x2 * timing.ms), inside(y(y2), size)],
     ];
   }
   if (overshoot(timing) === 0) return [[x(timeAt(timing, 0.97)), y(1)]];
@@ -47,15 +48,24 @@ function handlesOf(timing: Timing, size: Size): Point[] {
   return [[x(when), y(peak)]];
 }
 
-function reshape(timing: Timing, size: Size, index: number, [px, py]: Point): Timing {
-  const { time, progress } = plot(size, timing.ms);
+/** Moves a white dot by `dx` and `dy` px. */
+function reshape(timing: Timing, size: Size, index: number, [dx, dy]: Point): Timing {
+  const { x, y, time, progress } = plot(size, timing.ms);
   if (timing.type === "spring") {
-    const percent = clamp((progress(py) - 1) * 100, 0.6, 28);
+    const [, py] = handlesOf(timing, size)[0];
+    const percent = clamp((progress(py + dy) - 1) * 100, 0.6, 28);
     return { type: "spring", bounce: clamp(round(bounceFor(percent)), 0.05, 0.6), ms: timing.ms };
   }
   const bezier = [...timing.bezier] as [number, number, number, number];
-  bezier[index * 2] = round(clamp(time(px) / timing.ms, 0, 1));
-  bezier[index * 2 + 1] = round(clamp(progress(py), 0, 1.28));
+  const across = bezier[index * 2];
+  const up = bezier[index * 2 + 1];
+  if (dx) bezier[index * 2] = round(clamp(time(x(across * timing.ms) + dx) / timing.ms, 0, 1));
+  const at = y(up);
+  const shown = inside(at, size);
+  // A dot waiting at the edge keeps its number until it is clearly pulled back into the graph.
+  const waiting = at !== shown && (Math.abs(dy) < 6 || dy > 0 === at > shown);
+  if (dy && !waiting)
+    bezier[index * 2 + 1] = round(clamp(progress(shown + dy), Math.min(0, up), Math.max(1.28, up)));
   return { type: "curve", bezier: bezier as Bezier, ms: timing.ms };
 }
 
@@ -101,10 +111,9 @@ export function CurveGraph({
         Math.hypot(event.clientX - box.left - px, event.clientY - box.top - py);
       index = distance(handles[0]) < distance(handles[1]) ? 0 : 1;
     }
-    const [px, py] = handles[index];
     followPointer(
       event,
-      (dx, dy) => onReshape(reshape(timing, size, index, [px + dx, py + dy])),
+      (dx, dy) => onReshape(reshape(timing, size, index, [dx, dy])),
       (dragged) => dragged && onReshaped(),
     );
   };
@@ -113,8 +122,7 @@ export function CurveGraph({
     const by = NUDGES[event.key];
     if (!by) return;
     event.preventDefault();
-    const [px, py] = handles[index];
-    onReshape(reshape(timing, size, index, [px + by[0], py + by[1]]));
+    onReshape(reshape(timing, size, index, by));
   };
 
   return (
