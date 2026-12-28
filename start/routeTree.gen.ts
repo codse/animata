@@ -20,6 +20,7 @@ import { Route as MainIndexRouteImport } from './routes/_main/index'
 import { Route as MainBlogRouteImport } from './routes/_main/blog'
 import { Route as MainCreditsRouteImport } from './routes/_main/credits'
 import { Route as MainDemosRouteImport } from './routes/_main/demos'
+import { Route as MainEasingsRouteImport } from './routes/_main/easings'
 import { Route as MainPrivacyRouteImport } from './routes/_main/privacy'
 import { Route as MainProRouteImport } from './routes/_main/pro'
 import { Route as MainRefundsRouteImport } from './routes/_main/refunds'
@@ -93,6 +94,11 @@ const MainCreditsRoute = MainCreditsRouteImport.update({
 const MainDemosRoute = MainDemosRouteImport.update({
   id: '/demos',
   path: '/demos',
+  getParentRoute: () => MainRoute,
+} as any)
+const MainEasingsRoute = MainEasingsRouteImport.update({
+  id: '/easings',
+  path: '/easings',
   getParentRoute: () => MainRoute,
 } as any)
 const MainPrivacyRoute = MainPrivacyRouteImport.update({
@@ -207,6 +213,7 @@ export interface FileRoutesByFullPath {
   '/blog': typeof MainBlogRouteWithChildren
   '/credits': typeof MainCreditsRoute
   '/demos': typeof MainDemosRouteWithChildren
+  '/easings': typeof MainEasingsRoute
   '/privacy': typeof MainPrivacyRoute
   '/pro': typeof MainProRoute
   '/refunds': typeof MainRefundsRoute
@@ -237,6 +244,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/blog': typeof MainBlogRouteWithChildren
   '/credits': typeof MainCreditsRoute
+  '/easings': typeof MainEasingsRoute
   '/privacy': typeof MainPrivacyRoute
   '/pro': typeof MainProRoute
   '/refunds': typeof MainRefundsRoute
@@ -271,6 +279,7 @@ export interface FileRoutesById {
   '/_main/blog': typeof MainBlogRouteWithChildren
   '/_main/credits': typeof MainCreditsRoute
   '/_main/demos': typeof MainDemosRouteWithChildren
+  '/_main/easings': typeof MainEasingsRoute
   '/_main/privacy': typeof MainPrivacyRoute
   '/_main/pro': typeof MainProRoute
   '/_main/refunds': typeof MainRefundsRoute
@@ -306,6 +315,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/credits'
     | '/demos'
+    | '/easings'
     | '/privacy'
     | '/pro'
     | '/refunds'
@@ -336,6 +346,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/blog'
     | '/credits'
+    | '/easings'
     | '/privacy'
     | '/pro'
     | '/refunds'
@@ -369,6 +380,7 @@ export interface FileRouteTypes {
     | '/_main/blog'
     | '/_main/credits'
     | '/_main/demos'
+    | '/_main/easings'
     | '/_main/privacy'
     | '/_main/pro'
     | '/_main/refunds'
@@ -482,6 +494,13 @@ declare module '@tanstack/react-router' {
       path: '/demos'
       fullPath: '/demos'
       preLoaderRoute: typeof MainDemosRouteImport
+      parentRoute: typeof MainRoute
+    }
+    '/_main/easings': {
+      id: '/_main/easings'
+      path: '/easings'
+      fullPath: '/easings'
+      preLoaderRoute: typeof MainEasingsRouteImport
       parentRoute: typeof MainRoute
     }
     '/_main/privacy': {
@@ -657,6 +676,7 @@ interface MainRouteChildren {
   MainBlogRoute: typeof MainBlogRouteWithChildren
   MainCreditsRoute: typeof MainCreditsRoute
   MainDemosRoute: typeof MainDemosRouteWithChildren
+  MainEasingsRoute: typeof MainEasingsRoute
   MainPrivacyRoute: typeof MainPrivacyRoute
   MainProRoute: typeof MainProRoute
   MainRefundsRoute: typeof MainRefundsRoute
@@ -678,6 +698,7 @@ const MainRouteChildren: MainRouteChildren = {
   MainBlogRoute: MainBlogRouteWithChildren,
   MainCreditsRoute: MainCreditsRoute,
   MainDemosRoute: MainDemosRouteWithChildren,
+  MainEasingsRoute: MainEasingsRoute,
   MainPrivacyRoute: MainPrivacyRoute,
   MainProRoute: MainProRoute,
   MainRefundsRoute: MainRefundsRoute,

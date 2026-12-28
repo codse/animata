@@ -12,6 +12,7 @@ import {
   Package,
   PanelLeft,
   Search,
+  Spline,
   Wrench,
   X,
 } from "lucide-react";
@@ -46,6 +47,7 @@ const mobileQuery = "(max-width: 767px)";
 const sidebarIcons: Record<SidebarLinkIcon, typeof BookOpen> = {
   book: BookOpen,
   changelog: FileClock,
+  easings: Spline,
   tools: Wrench,
   contribute: Handshake,
 };
