@@ -116,7 +116,7 @@ export class Stage {
         ? `scale(${((606 - top) / 250).toFixed(4)})`
         : `translateY(${(top - to).toFixed(2)}px)`;
     const fades = move === "menu" || move === "dialog";
-    piece.style.opacity = String(fades ? clamp(progress * 3, 0, 1) : 1);
+    piece.style.opacity = String(fades ? clamp(progress, 0, 1) : 1);
     const dims = move === "dialog" || move === "sheet";
     dim.style.opacity = String(dims ? clamp(progress, 0, 1) * 0.34 : 0);
 
@@ -215,7 +215,8 @@ export class Stage {
 
   /** The first play. Then the piece dips once and comes back, to show that it can be dragged. */
   introduce() {
-    this.timer = window.setTimeout(() => this.run(true, () => this.dip()), 700);
+    if (this.still) this.run(true);
+    else this.timer = window.setTimeout(() => this.run(true, () => this.dip()), 700);
   }
 
   private dip() {

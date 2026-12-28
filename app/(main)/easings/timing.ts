@@ -14,6 +14,8 @@ export type Timing = Shape & { ms: number };
 export const MIN_MS = 100;
 export const MAX_MS = 800;
 export const MAX_BOUNCE = 25;
+/** The most `bounce` a spring can have when it is not set by stiffness and damping. */
+export const MAX_SPRING = 0.6;
 export const STIFFNESS = { min: 50, max: 1500 } as const;
 export const DAMPING = { min: 5, max: 100 } as const;
 
@@ -146,6 +148,18 @@ export function springFrom(stiffness: number, wantedDamping: number): Timing & {
     stiffness,
     damping,
   };
+}
+
+/**
+ * Keeps a timing within what the page's address can bring back. A spring set by stiffness and damping
+ * has its own limits, and takes as long as it needs.
+ */
+export function withinLimits(timing: Timing): Timing {
+  if (timing.type === "spring" && timing.stiffness && timing.damping) return timing;
+  const ms = clamp(timing.ms, MIN_MS, MAX_MS);
+  return timing.type === "curve"
+    ? { ...timing, ms }
+    : { ...timing, bounce: clamp(timing.bounce, 0, MAX_SPRING), ms };
 }
 
 /** Pulls a curve's handles back inside the move, so it no longer goes past the end. */

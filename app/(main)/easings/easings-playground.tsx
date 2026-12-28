@@ -39,6 +39,7 @@ import {
   springFrom,
   springValues,
   type Timing,
+  withinLimits,
   withoutOvershoot,
 } from "./timing";
 
@@ -182,7 +183,8 @@ export function EasingsPlayground() {
   const choose = (next: Choice) => show({ ...selection, choice: next });
 
   /** A change by hand. It becomes the person's own version and replaces the last one. */
-  const tune = (next: Timing) => {
+  const tune = (wanted: Timing) => {
+    const next = withinLimits(wanted);
     setSelection((current) => ({ ...current, choice: { type: "custom" }, custom: next }));
     stage.onPlaying(false);
     stage.tune(next);
@@ -207,7 +209,7 @@ export function EasingsPlayground() {
       remembered.current.curve = timing.bezier;
       const last = remembered.current.spring;
       next =
-        last?.ms === timing.ms
+        last && withinLimits({ ...timing, ms: last.ms }).ms === timing.ms
           ? last
           : { type: "spring", bounce: bounceFor(overshoot(timing)), ms: timing.ms };
     } else {
@@ -216,7 +218,7 @@ export function EasingsPlayground() {
       next = { type: "curve", bezier: withoutOvershoot(bezier), ms: timing.ms };
     }
     setTouched(false);
-    show({ ...selection, choice: { type: "custom" }, custom: next });
+    show({ ...selection, choice: { type: "custom" }, custom: withinLimits(next) });
   };
 
   const pull = (event: PointerEvent<HTMLDivElement>) => {
@@ -314,7 +316,7 @@ export function EasingsPlayground() {
               </button>
             );
           })}
-          {preset ? (
+          {preset && (
             <button
               type="button"
               className="easing-listed"
@@ -324,17 +326,17 @@ export function EasingsPlayground() {
               <Thumbnail name={preset.name} />
               {preset.name}
             </button>
-          ) : (
-            custom && (
-              <button
-                type="button"
-                aria-pressed={choice.type === "custom"}
-                onClick={() => choose({ type: "custom" })}
-              >
-                <Thumbnail name="Custom" shape={custom} />
-                Custom
-              </button>
-            )
+          )}
+          {custom && (
+            <button
+              type="button"
+              className={preset && "easing-saved"}
+              aria-pressed={choice.type === "custom"}
+              onClick={() => choose({ type: "custom" })}
+            >
+              <Thumbnail name="Custom" shape={custom} />
+              Custom
+            </button>
           )}
           <button
             type="button"

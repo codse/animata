@@ -8,7 +8,16 @@ import {
   type MoveId,
   type Selection,
 } from "./presets";
-import { type Bezier, DAMPING, MAX_MS, MIN_MS, STIFFNESS, springFrom, type Timing } from "./timing";
+import {
+  type Bezier,
+  DAMPING,
+  MAX_MS,
+  MAX_SPRING,
+  MIN_MS,
+  STIFFNESS,
+  springFrom,
+  type Timing,
+} from "./timing";
 
 /**
  * What is on screen, kept in the address so a reload or a shared link opens the same thing:
@@ -35,7 +44,7 @@ function parseCustom(value: string, ms: number): Timing | null {
   }
   if (!between(ms, MIN_MS, MAX_MS)) return null;
   if (spring)
-    return numbers.length === 1 && between(numbers[0], 0, 0.6)
+    return numbers.length === 1 && between(numbers[0], 0, MAX_SPRING)
       ? { type: "spring", bounce: numbers[0], ms }
       : null;
   const [x1, y1, x2, y2] = numbers;

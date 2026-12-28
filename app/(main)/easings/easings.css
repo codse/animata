@@ -525,11 +525,13 @@
   color: hsl(var(--foreground));
 }
 
-/* Where there is no room beside the curve, the longer list opens in its place. The graph stays in
+/* Where there is no room beside the curve, the longer list opens in its place, with your own easing
+   at its top. The graph stays in
    the page so the stage can keep drawing on it. */
-@container page (max-width: 983px) {
+@container page (width < 984px) {
   .easings[data-browsing] :is(.easing-words, .easing-graph, .easing-tune),
-  .easings:not([data-browsing]) .easing-library {
+  .easings:not([data-browsing]) .easing-library,
+  .easing-feels .easing-saved {
     display: none;
   }
 }
@@ -657,7 +659,7 @@
 }
 
 /* Side by side. */
-@container page (min-width: 701px) {
+@container page (width > 700px) {
   .easing-layout {
     --phone-max: 560px;
     --phone-frame: 4px;
@@ -721,7 +723,7 @@
   }
 }
 @media (orientation: portrait) and (min-height: 960px) {
-  @container page (min-width: 701px) {
+  @container page (width > 700px) {
     .easing-layout {
       --phone-max: 660px;
     }
@@ -735,7 +737,7 @@
 }
 
 /* Wide: every other easing sits beside the curve, so there is no "More". */
-@container page (min-width: 984px) {
+@container page (width >= 984px) {
   .easing-layout {
     --phone-max: 680px;
     --beside: 764px;
@@ -780,7 +782,7 @@
 
 /* Phones: every row starts and ends on the same two edges, Play sits under the screen it plays,
    and the words about the easing get the full width. */
-@container page (max-width: 700px) {
+@container page (width <= 700px) {
   .easing-layout {
     --edge: 16px;
     --between: 18px;
@@ -943,7 +945,7 @@
 }
 /* Short phones keep the one sentence and leave out the reason. */
 @media (max-height: 819px) {
-  @container page (max-width: 559px) {
+  @container page (width < 560px) {
     .easing-layout {
       --words: 34px;
     }
@@ -952,7 +954,7 @@
     }
   }
 }
-@container page (max-width: 359px) {
+@container page (width < 360px) {
   .easing-layout {
     --phone-min: 260px;
   }
@@ -988,7 +990,7 @@
   }
 }
 /* Wider, but not yet side by side: the words return to their column. */
-@container page (min-width: 560px) and (max-width: 700px) {
+@container page (width >= 560px) and (width <= 700px) {
   .easing-layout {
     --edge: 32px;
     --between: 32px;
@@ -1024,7 +1026,7 @@
 }
 
 @media (pointer: coarse) {
-  @container page (min-width: 701px) {
+  @container page (width > 700px) {
     .easing-row > button {
       position: relative;
     }

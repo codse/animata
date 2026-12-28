@@ -140,13 +140,19 @@ export function snippet(format: FormatId, move: MoveId, open: Timing) {
   if (format === "motion") {
     const { closed, open: opened, style } = recipe.motion;
     return [
-      "{/* Goes inside <AnimatePresence> */}",
-      "<motion.div",
-      ...(style ? [`  ${style}`] : []),
-      `  initial={{ ${closed} }}`,
-      `  animate={{ ${opened}, transition: ${motionTransition(open)} }}`,
-      `  exit={{ ${closed}, transition: ${motionTransition(close)} }}`,
-      "/>",
+      '<MotionConfig reducedMotion="user">',
+      "  <AnimatePresence>",
+      "    {open && (",
+      "      <motion.div",
+      `        key="${move}"`,
+      ...(style ? [`        ${style}`] : []),
+      `        initial={{ ${closed} }}`,
+      `        animate={{ ${opened}, transition: ${motionTransition(open)} }}`,
+      `        exit={{ ${closed}, transition: ${motionTransition(close)} }}`,
+      "      />",
+      "    )}",
+      "  </AnimatePresence>",
+      "</MotionConfig>",
     ].join("\n");
   }
 
