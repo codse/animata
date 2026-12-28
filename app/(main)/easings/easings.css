@@ -1,4 +1,5 @@
-/* The easings page. Two columns: the phone with its own controls, and the easing with its own.
+/* The easings page. The phone with its own controls, the easing with its own, and on wide pages
+   every other easing in a third column.
    It lays out by the page area's width (the `page` container), so the sidebar never squeezes it. */
 .easings {
   /* What the hand can move, and what has just moved. The only color on the page. */
@@ -489,16 +490,18 @@
   color: hsl(var(--foreground));
 }
 
-/* The longer list takes the place of the curve. The graph stays in the page so the stage can keep
-   drawing on it. */
-.easings[data-browsing] :is(.easing-words, .easing-graph, .easing-tune) {
-  display: none;
+/* Where there is no room beside the curve, the longer list opens in its place. The graph stays in
+   the page so the stage can keep drawing on it. */
+@container page (max-width: 939px) {
+  .easings[data-browsing] :is(.easing-words, .easing-graph, .easing-tune),
+  .easings:not([data-browsing]) .easing-library {
+    display: none;
+  }
 }
 .easing-library {
   display: flex;
-  min-height: 0;
-  flex: 1;
   flex-direction: column;
+  contain: size;
 }
 .easing-library h2 {
   font-weight: 500;
@@ -518,8 +521,8 @@
   font-size: 12px;
   line-height: 16px;
 }
-.easing-list > :first-child:is(h3),
-.easing-list > section:first-child h3 {
+.easing-list > section:first-child h3,
+.easing-yours + section h3 {
   margin-top: 4px;
 }
 .easing-list button {
@@ -591,17 +594,22 @@
   .easing-layout {
     --phone-max: 560px;
     --phone-frame: 4px;
+    /* What the columns beside the phone need, with the gaps and the page's own edges. */
+    --beside: 492px;
     --phone-height: clamp(
       440px,
-      min(100svh - 200px, (100cqw - 492px) / 0.485714),
+      min(100svh - 200px, (100cqw - var(--beside)) / 0.485714),
       var(--phone-max)
     );
-    grid-template: auto auto 32px / calc(var(--phone-width) + 8px) 400px;
+    width: 100%;
+    grid-template: auto auto 32px / calc(var(--phone-width) + 8px) minmax(0, 1fr);
     gap: 12px 36px;
-    padding: 8px 0 24px;
+    align-content: start;
+    margin: 0;
+    padding: 8px var(--page-inset) 24px;
   }
   .easing-components {
-    grid-area: 1 / 1 / 2 / 3;
+    grid-area: 1 / 1 / 2 / -1;
     margin-bottom: 8px;
   }
   .easing-feels {
@@ -626,7 +634,8 @@
     margin-left: 72px;
     padding: 0 4px;
   }
-  .easing-side {
+  .easing-side,
+  .easing-library {
     grid-area: 2 / 2;
     margin: 80px 0 4px;
   }
@@ -669,6 +678,33 @@
     .easing-side {
       gap: 20px;
     }
+  }
+}
+
+/* Wide: every other easing sits beside the curve, so there is no "More". */
+@container page (min-width: 940px) {
+  .easing-layout {
+    --phone-max: 680px;
+    --beside: 708px;
+    grid-template-columns: calc(var(--phone-width) + 8px) minmax(0, 1fr) 220px;
+  }
+  .easing-graph {
+    max-height: 380px;
+  }
+  .easing-side {
+    gap: 20px;
+  }
+  .easing-library {
+    grid-area: 2 / 3 / 4 / 4;
+    margin: 0;
+  }
+  .easing-feels :is(.easing-more, .easing-listed),
+  .easing-yours,
+  .easing-library .easing-row {
+    display: none;
+  }
+  .easing-list button {
+    height: 30px;
   }
 }
 
@@ -742,7 +778,8 @@
   .easing-row > b {
     display: none;
   }
-  .easing-side {
+  .easing-side,
+  .easing-library {
     position: relative;
     grid-area: 3 / 5 / 5 / 6;
     margin-top: var(--words);
@@ -905,7 +942,7 @@
       height: 40px;
       margin: -7px 0;
     }
-    .easing-list button {
+    .easing-library .easing-list button {
       height: 40px;
     }
   }

@@ -6,6 +6,7 @@ import { useCopyReset } from "@/hooks/use-copy-reset";
 import { CurveGraph } from "./curve-graph";
 import { DemoPhone } from "./demo-phone";
 import { followPointer } from "./drag";
+import { EasingLibrary } from "./easing-library";
 import { readLink, writeLink } from "./link";
 import {
   activeFeel,
@@ -13,7 +14,6 @@ import {
   FEEL_IDS,
   FEELS,
   findPreset,
-  LIBRARY,
   MOVE_IDS,
   MOVES,
   type MoveId,
@@ -23,6 +23,7 @@ import {
 } from "./presets";
 import { FORMATS, type FormatId, snippet } from "./snippets";
 import { type Size, Stage } from "./stage";
+import { Thumbnail } from "./thumbnail";
 import {
   type Bezier,
   bounceFor,
@@ -33,31 +34,14 @@ import {
   MAX_MS,
   MIN_MS,
   overshoot,
-  type Shape,
   STIFFNESS,
   springFrom,
   springValues,
   type Timing,
-  thumbnail,
   withoutOvershoot,
 } from "./timing";
 
 const START: Selection = { move: "sheet", choice: { type: "pick" }, custom: null };
-
-const THUMBNAILS = new Map(
-  [
-    ...FEEL_IDS.map((id) => [FEELS[id].name, FEELS[id].shape] as const),
-    ...LIBRARY.flatMap((group) => group.presets.map((item) => [item.name, item.shape] as const)),
-  ].map(([name, shape]) => [name, thumbnail(shape)]),
-);
-
-function Thumbnail({ name, shape }: { name: string; shape?: Shape }) {
-  return (
-    <svg viewBox="0 0 48 30" aria-hidden="true">
-      <path d={shape ? thumbnail(shape) : THUMBNAILS.get(name)} />
-    </svg>
-  );
-}
 
 function Slider({
   label,
@@ -343,7 +327,12 @@ export function EasingsPlayground() {
             );
           })}
           {preset ? (
-            <button type="button" aria-pressed onClick={() => choose(choice)}>
+            <button
+              type="button"
+              className="easing-listed"
+              aria-pressed
+              onClick={() => choose(choice)}
+            >
               <Thumbnail name={preset.name} />
               {preset.name}
             </button>
@@ -404,49 +393,6 @@ export function EasingsPlayground() {
         </button>
 
         <div className="easing-side">
-          {browsing && (
-            <div className="easing-library">
-              <div className="easing-row">
-                <h2>More</h2>
-                <button type="button" onClick={() => setBrowsing(false)}>
-                  Done
-                </button>
-              </div>
-              {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would add its own box */}
-              <div className="easing-list" ref={list} role="group" aria-label="More easings">
-                {custom && (
-                  <>
-                    <h3>Yours</h3>
-                    <button
-                      type="button"
-                      aria-pressed={choice.type === "custom"}
-                      onClick={() => choose({ type: "custom" })}
-                    >
-                      <Thumbnail name="Custom" shape={custom} />
-                      <span>Custom</span>
-                    </button>
-                  </>
-                )}
-                {LIBRARY.map((group) => (
-                  <section key={group.name} aria-label={group.name}>
-                    <h3>{group.name}</h3>
-                    {group.presets.map(({ name, tech }) => (
-                      <button
-                        key={name}
-                        type="button"
-                        aria-pressed={name === preset?.name}
-                        onClick={() => choose({ type: "preset", name })}
-                      >
-                        <Thumbnail name={name} />
-                        <span>{name}</span>
-                        <small>{tech}</small>
-                      </button>
-                    ))}
-                  </section>
-                ))}
-              </div>
-            </div>
-          )}
           <div className="easing-words">
             <h2>{describe(timing)}</h2>
             <p className="easing-muted">{reasonFor(selection)}</p>
@@ -546,6 +492,14 @@ export function EasingsPlayground() {
             )}
           </div>
         </div>
+
+        <EasingLibrary
+          choice={choice}
+          custom={custom}
+          listRef={list}
+          onChoose={choose}
+          onClose={() => setBrowsing(false)}
+        />
 
         {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would add its own box */}
         <div className="easing-formats" role="group" aria-label="Copy as">
